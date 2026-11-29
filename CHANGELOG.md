@@ -1,5 +1,18 @@
 # Zmiany
 
+## TRZEWIA Alpha 1 w C# i projekt Unity — na `main` — 29.11
+Prośba użytkownika: „scal to na main”. Z gałęzi `claude/friendly-mayer-7sx7tn` (10–29.11):
+- **`trzewia-cs/`** — Alpha 1 przeniesiona na C# (.NET 10, SkiaSharp, SDL3; warstwy przenośne w .NET Standard 2.1):
+  symulacja, wszystkie ekrany, interfejs, intro, kursor-rękawica, zapis w `Dokumenty\My Games\Trzewia`
+  (Linux: `~/.local/share/Trzewia`); postacie z arkuszy klatek wypieczonych z rysunku TS, dłonie z modeli 3D; cały
+  dźwięk jako pliki MP3 (`trzewia-cs/dane/dzwieki/`, 329 plików) nagrane kodem gry TS i odtwarzane mikserem gry.
+  Ekrany porównane z TS (najwyżej 1,3% pikseli innych), 130 testów. Paczki Windows/Linux: `trzewia-cs/buduj.sh`.
+  Opis i różnice względem TS: `trzewia-cs/README.md`, `trzewia-cs/PLAN.md`.
+- **`trzewia-unity/`** — ta sama gra jako gotowy projekt Unity 6 (kod i dane bez zmian, Skia na karcie graficznej we
+  własnym wątku, wejście, dźwięk, kursor, scena, budowanie); opis: `trzewia-unity/README.md`.
+- **`alpha-1/`** — wydajność z 8.11 (licznik F3, rycina w osobnym wątku, Ustawienia → Wydajność), na której stoi
+  wersja C# (wpis niżej).
+
 ## Dante's Inferno beta 1.0 — na `main` — 29.11
 Prośba użytkownika: „daj tę wersję gry na main pt. Dante's Inferno beta 1.0”. Krąg Trzeci (beta) — ze wszystkimi
 pięcioma podejściami i trzema paskami życia Cerbera — trafia na `main` jako **Dante's Inferno beta 1.0**:
