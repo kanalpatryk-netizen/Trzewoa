@@ -21,7 +21,7 @@ import { rolaPostaci, NAZWA_ROLI, NAZWA_ROLI_MNOGA, maxHp, stanyPostaci, type Ro
 import { linaPrzecieta, sklejajacy } from '../sim/lina-wiadra';
 import { cost, affordable, modliSie } from '../powers/powers';
 import { czoloDrogi } from '../sim/pielgrzymka';
-import { trwaBudowaSchodow } from '../sim/budowa-schodow';
+import { trwaBudowaSchodow, etapOdcinka } from '../sim/budowa-schodow';
 import { naWieszaku } from '../sim/zbroja';
 import { stanBramy } from '../sim/brama';
 import { pomnikRozbity } from '../sim/pomnik';
@@ -45,7 +45,8 @@ export function mozliwosciPostaci(A: Sim, M: Creature[]): Mozliwosc[] {
   const g = (Y: Rola): Creature[] => M.filter((i) => rolaPostaci(i) === Y), B = g("robotnik"), C = g("pobozny"), o = g("rycerz"), E = (Y: Creature[]): number[] => Y.map((i) => i.id), Q: Mozliwosc[] = [], I = (Y: string) => A.pomieszczenia.find((i) => i.gotowe && i.rodzaj === Y);
   if (linaPrzecieta(A) && M.length) {
     const Y = sklejajacy(A);
-    Q.push({ akcja: "naprawa", nazwa: "Napraw lin\u0119 wiadra", opis: "idzie do przeci\u0119tej liny, wspina si\u0119 i j\u0105 skleja \u2014 bez niej nic nie zjedzie", ids: E(M), ok: !Y, powod: "ju\u017C kto\u015B j\u0105 skleja", pilne: !Y });
+    // 29.11: po linie wchodzi tylko robotnik (rycerz i pobożni po linach nie chodzą — sim/droga.ts: tylkoPoSchodach)
+    Q.push({ akcja: "naprawa", nazwa: "Napraw lin\u0119 wiadra", opis: "robotnik idzie do przeci\u0119tej liny, wspina si\u0119 i j\u0105 skleja \u2014 bez niej nic nie zjedzie", ids: E(B), ok: !Y && B.length > 0, powod: Y ? "ju\u017C kto\u015B j\u0105 skleja" : "po linie wchodzi tylko robotnik", pilne: !Y && B.length > 0 });
   }
   if (C.length) {
     const Y = cost("znak", "objawienie");
@@ -60,7 +61,7 @@ export function mozliwosciPostaci(A: Sim, M: Creature[]): Mozliwosc[] {
     const Y = czoloDrogi(A), i = A.rytual.otwarta ? "pomnik ju\u017C otwarty" : A.planDrogi ? "droga wiernych jest ju\u017C wykopana" : "droga jeszcze si\u0119 wyznacza \u2014 chwila";
     // 6.11: szyb wykopany, schody w budowie (sim/budowa-schodow.ts) — ten sam rozkaz posyła do budowy schodów
     const bud = Y < 0 && !A.rytual.otwarta && trwaBudowaSchodow(A);
-    Q.push(bud ? { akcja: "droga", nazwa: "Buduj schody drogi wiernych", opis: "szyb jest wykopany — od dołu osadzają w nim kamienne stopnie: dwóch murarzy na rusztowaniu, jeden kręci kołowrotem, który opuszcza im stopnie", ids: E(B), ok: true }
+    Q.push(bud ? { akcja: "droga", nazwa: "Buduj schody drogi wiernych", opis: "szyb jest wykopany — od dołu osadzają w nim kamienne stopnie: dwóch murarzy na rusztowaniu, jeden kręci kołowrotem, który opuszcza im stopnie; bez schodów rycerz i pobożni nie zejdą — po drabinie chodzą tylko robotnicy", ids: E(B), ok: true }
       : { akcja: "droga", nazwa: "Kop drog\u0119 wiernych", opis: "kopią drogę wiernych: szyb od wnęki przy sali w dół do starej komnaty z kotłem, a z niej drugi szyb w dół, na przedproże lochu; schody stawia się w wykopanym szybie, od dołu", ids: E(B), ok: Y >= 0, powod: i }), I("warsztat") && Q.push({ akcja: "warsztat", nazwa: "Pracuj w warsztacie", opis: "ze z\u0142ota robi\u0105 krzy\u017Ce \u2014 ka\u017Cdy staje si\u0119 wiar\u0105", ids: E(B), ok: A.zloto > 0, powod: "nie ma z\u0142ota" }), I("kuznia") && Q.push({ akcja: "kuznia", nazwa: "Pracuj w ku\u017Ani", opis: "z \u017Celaza wykuwaj\u0105 cz\u0119\u015Bci zbroi rycerza", ids: E(B), ok: A.zelazo > 0, powod: "nie ma \u017Celaza" });
   }
   if (o.length && I("kuznia")) {
@@ -89,7 +90,9 @@ function mozliwosciPoboznych6_11(sim: Sim, pobozni: Creature[]): Mozliwosc[] {
       out.push({
         akcja: 'kociol', nazwa: 'Do kotła — podnieś bramę',
         opis: `idą do kotła w starej komnacie i rzucają zaklęcia; dwóch naraz podnosi stalową bramę lochu (40 s do pełna), a gdy przestaną — brama powoli opada${ile ? ` (teraz otwarta w ${ile}%)` : ''}`,
-        ids: reszta.map((c) => c.id), ok: wykuty, powod: 'droga wiernych nie sięga jeszcze komnaty z kotłem',
+        // 29.11: pobożni schodzą tylko po gotowych schodach — po drabinie nie (sim/droga.ts: bezSchodow)
+        ids: reszta.map((c) => c.id), ok: wykuty && etapOdcinka(sim, 0) === 'gotowe',
+        powod: wykuty ? 'w szybie do komnaty nie ma jeszcze schodów — po drabinie pobożni nie zejdą' : 'droga wiernych nie sięga jeszcze komnaty z kotłem',
         koszt: reszta.length + b.zaklina < BRAMA.potrzeba ? `potrzeba ${BRAMA.potrzeba}` : undefined,
       });
     }

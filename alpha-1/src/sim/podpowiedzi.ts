@@ -6,6 +6,7 @@ import { RYTUAL, PIELGRZYMKA } from '../nastawy/rytual';
 import { REMAKE } from '../nastawy/lud';
 import { linaPrzecieta, sklejajacy } from './lina-wiadra';
 import { BRAMA } from '../nastawy/loch';
+import { etapOdcinka } from './budowa-schodow';
 
 /** Remake v2: podpis siedziby (jedzenie jest w wiadrach, nie w spiżarni). */
 export function podpisSiedziby(_sim: Sim, _k: Sim['clans'][number]): string {
@@ -93,6 +94,20 @@ export function podpowiedz(sim: Sim): Podpowiedz {
         tekst: `Pod stalową bramą lochu czekają twoi. Zaznacz ${BRAMA.potrzeba} pobożnych i wyślij ich „Do kotła” w starej komnacie — ich zaklęcia podniosą bramę (40 s do pełna), a potem krata powoli opadnie.`,
         cel: { x: w.kociol.x + 0.5, y: w.kociol.y, r: 5, tekst: 'kocioł' },
         waga: 88,
+      });
+    }
+  }
+
+  // 29.11: szyb wykopany, a schodów jeszcze nie ma — rycerz i pobożni po drabinie nie zejdą, czekają przy obozie
+  {
+    const w = sim.world;
+    const n = w.odcinkiDrogi.findIndex((_o, k) => etapOdcinka(sim, k) === 'budowa');
+    if (n >= 0 && !sim.rytual.otwarta && sim.creatures.some((c) => !c.dead && !c.straznik && c.race === Race.GOBLIN && c.wyprawa)) {
+      const o = w.odcinkiDrogi[n];
+      kandydaci.push({
+        tekst: 'Szyb drogi wiernych jest wykopany, ale nie ma w nim jeszcze schodów — rycerz i pobożni po drabinie ani po linie nie zejdą. Zaznacz robotników i daj im „Buduj schody drogi wiernych”.',
+        cel: { x: (o.x0 + o.x1 + 1) / 2, y: o.y0 + 3, r: 5, tekst: 'schody' },
+        waga: 86,
       });
     }
   }

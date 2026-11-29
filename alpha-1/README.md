@@ -148,8 +148,9 @@ bloku — to mało realistyczne”. Każdy odcinek szybu drogi wiernych powstaje
   - przy kopaniu taki robotnik staje przy kołowrocie i wyciąga kubłem urobek;
   - rozkaz kopania kończy się z ostatnim wykutym kaflem, jak dawniej.
 - **Przejście:**
-  - szybem chodzi się od razu po wykopaniu: po drabinie, w obie strony, w tym samym tempie co po schodach. Budowa nie
-    wstrzymuje więc pielgrzymki;
+  - robotnicy chodzą szybem od razu po wykopaniu: po drabinie, w obie strony, w tym samym tempie co po schodach.
+    Rycerz i pobożni — dopiero po gotowych schodach (29.11, niżej „Rycerz i pobożni tylko po schodach”), więc budowa
+    wstrzymuje pielgrzymkę;
   - na drabinie postać wisi na rękach i wspina się szczebel po szczeblu, twarzą do ściany;
   - przy pomoście nad najwyższym stopniem płynnie przechodzi z drabiny na stopnie.
 - **Poprawki przy okazji:**
@@ -162,6 +163,44 @@ bloku — to mało realistyczne”. Każdy odcinek szybu drogi wiernych powstaje
 - **Balans** (bot, styl „rozsądny”, 96 partii): z budową 92 wygrane, bez niej 90; partia trwa tyle samo (~15 min).
   W partiach bota schody rosną w tle — pierwszy odcinek zwykle staje cały.
 - **Atlas:** tablica „Schody” opisuje drabinę, kołowrót i budowę od dołu.
+
+## Rycerz i pobożni tylko po schodach — bez drabiny i bez liny (29.11)
+Użytkownik: „Niech rycerz i pobożni mogą wchodzić wyłącznie wtedy, gdy zrobione są już schody. Nie mają mieć możliwości
+schodzenia po linie”.
+- **Reguła** (`tylkoPoSchodach`, `bezSchodow`, `schodyWOdcinku` w `src/sim/droga.ts`):
+  - po drabinie w szybie drogi wiernych i po linach chodzą tylko robotnicy;
+  - rycerz i pobożni wchodzą do odcinka szybu dopiero, gdy stoją w nim całe schody (etap „gotowe” w
+    `src/sim/budowa-schodow.ts`). Pierwszy odcinek prowadzi do komnaty z kotłem, drugi na przedproże lochu;
+  - nie wchodzą też na kafel nad wylotem szybu bez schodów (np. posadzka komnaty nad drugim odcinkiem). Gdyby tam
+    stanęli, zsunęliby się na drabinę;
+  - nie wchodzą ani nie schodzą po linie gracza. Na podłodze pod liną stoi się normalnie;
+  - kto już wisi na drabinie albo linie (stary zapis), może z niej zejść.
+- **Gdzie działa:** szukanie drogi (`szukajDrogi`; parametr `poLinach` wyłącza regułę), każdy krok (`krok` w
+  `src/sim/creatures.ts`), chód na przełaj (`walkToLud`), a przez nie pielgrzymka, warta, rozkazy i droga rycerza na
+  demona.
+- **Pielgrzymka:** wysłani pobożni czekają przy obozie, aż staną schody w całej drodze (`drogaNiegotowa`, `schodyGotowe`).
+  Zamiar: „czeka przy obozie, aż robotnicy postawią schody w szybie drogi wiernych — po drabinie nie zejdzie”. Rycerz
+  staje pod bramą lochu tylko po gotowych schodach.
+- **Rozkazy:** gdy dojść da się tylko po linie albo drabinie, rycerz i pobożny odmawiają: „po linie ani po drabinie nie
+  chodzę — tylko po schodach” (`odmowaBezDrogi` w `src/sim/polecenia.ts`). „Do kotła” jest aktywne dopiero po schodach
+  pierwszego odcinka. Linę wiadra skleja tylko robotnik („po linie nie chodzę — linę sklei robotnik”); bez zaznaczenia
+  idzie najbliższy robotnik.
+- **Murarze jak kopacze:** nosiciel jedzenia karmi też murarzy przy schodach daleko od wiadra, a murarz czeka na dostawę
+  (próg jak u kopacza drogi). Wcześniej z dna szybu szedł jeść aż do sali, a jeden zmarł po drodze z głodu.
+- **Podpowiedź:** gdy szyb jest wykopany, schodów brak, a pobożni czekają — „Zaznacz robotników i daj im »Buduj schody
+  drogi wiernych«”. Kronika przy końcu budowy mówi, że rycerz i pobożni mogą już zejść.
+- **Atlas i samouczek:** tablice „Schody”, „Lina” i „Przecięta lina wiadra”, samouczek „Droga do wolności”.
+- **Bot** (`src/app/bot.ts`):
+  - po wykopaniu daje robotnikom rozkaz budowy schodów;
+  - wiadro nad przedsionek spuszcza dopiero po schodach;
+  - bramę i wymarsz (styl „budowniczy”) zaczyna dopiero po gotowych schodach.
+- **Balans** (bot „rozsądny”, ziarna 3–18, do 40 min):
+  - teraz 13 z 16 wygranych, średnio 24,4 min. Przed zmianą 16 z 16, średnio 15 min: pobożni schodzili po drabinie już
+    w 6. minucie, a schody prawie nigdy nie powstawały;
+  - pierwszy odcinek schodów stoi po ok. 8 min, drugi po 14–18 min;
+  - 3 przegrane: rycerz pada w walce z demonem (raz bez szału krwi, raz wycieńczony, raz po tym, jak dłoń z otchłani
+    zabrała pobożnego), a potem pobożni umierają z głodu;
+  - ani razu rycerz albo pobożny nie stanął na drabinie ani na linie.
 
 ## Droga wiernych z zakrętem, komnata z kotłem, loch za stalową bramą, modlitwa za innych (6.11)
 Użytkownik: droga wiernych „ma być zakręcona” — w dół, w bok przez „stare pomieszczenie z pajęczynami” z kotłem, znowu

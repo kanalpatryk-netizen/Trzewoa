@@ -10,8 +10,10 @@
  *     stopnie (każdy z kawałkiem słupa — tak jak w prawdziwych schodach kręconych), a murarze osadzają je na zaprawie
  *     jeden po drugim, na każdym poprzednim. Rusztowanie i drabina idą w górę razem ze schodami; po ostatnim stopniu
  *     rozbiera się rusztowanie, drabinę i kołowrót.
- * Przez wykopany szyb da się przejść od razu — drabiną — więc budowa nie wstrzymuje pielgrzymki: kto idzie w dół,
- * schodzi po drabinie do miejsca, gdzie zaczynają się schody, a dalej po stopniach.
+ * Przez wykopany szyb robotnicy przechodzą od razu — drabiną: kto idzie w dół, schodzi po drabinie do miejsca, gdzie
+ * zaczynają się schody, a dalej po stopniach. 29.11 (decyzja użytkownika): rycerz i pobożni po drabinie (ani po linie)
+ * nie chodzą — wchodzą do odcinka szybu dopiero, gdy stoją w nim całe schody (droga.ts: `bezSchodow`), więc pielgrzymka
+ * czeka na budowę.
  *
  * Kto buduje: robotnicy z rozkazem „kop drogę wiernych” (gdy nie ma już czego kuć, rozkaz przechodzi w budowę) i wolni
  * robotnicy (po noszeniu jedzenia — sim/creatures.ts: planRobotnika). Przy czole budowy mieści się dwóch murarzy, przy
@@ -225,6 +227,14 @@ export function zadanieBudowy(sim: Sim, c: Creature, zKublem: boolean): { odcine
   return null;
 }
 
+/**
+ * 29.11: czy schody stoją w całej drodze wiernych (we wszystkich odcinkach) — dopiero wtedy schodzą nią rycerz
+ * i pobożni (po drabinie i po linach chodzą tylko robotnicy: droga.ts, `bezSchodow`).
+ */
+export function schodyGotowe(sim: Sim): boolean {
+  return sim.world.odcinkiDrogi.every((_o, n) => etapOdcinka(sim, n) === 'gotowe');
+}
+
 /** Czy w którymś odcinku trwa budowa schodów (jest co robić po wykopie). */
 export function trwaBudowaSchodow(sim: Sim): boolean {
   return stanSchodow(sim).odcinki.some((b) => b.etap === 'budowa');
@@ -272,8 +282,8 @@ export function tikBudowySchodow(sim: Sim): void {
     if (b.stopni >= N) {
       b.stopni = N; b.postep = 0; b.etap = 'gotowe'; b.koniec = sim.tick;
       sim.gdzie(sp.c, sp.ys).log(n === 0
-        ? 'Schody do starej komnaty gotowe — rusztowanie, drabinę i kołowrót rozebrano.'
-        : 'Schody na przedproże lochu gotowe — rusztowanie, drabinę i kołowrót rozebrano. Droga wiernych stoi cała.', 'swiat', `schody-koniec-${n}`);
+        ? 'Schody do starej komnaty gotowe — rusztowanie, drabinę i kołowrót rozebrano. Rycerz i pobożni mogą już zejść do kotła.'
+        : 'Schody na przedproże lochu gotowe — rusztowanie, drabinę i kołowrót rozebrano. Droga wiernych stoi cała: rycerz i pobożni zejdą nią do lochu.', 'swiat', `schody-koniec-${n}`);
       for (const c of sim.creatures) if (c.budowa?.odcinek === n) { c.budowa = undefined; if (c.job === JOB_SCHODY) c.jt = 0; }
     }
   });

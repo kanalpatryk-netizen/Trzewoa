@@ -373,7 +373,7 @@ export const ROZDZIALY: Rozdzial[] = [
     przygotuj: (g, s) => { const d = s.gniazdoGoblinow(); if (d) g.pokazMiejsce(d.x, d.y, 12, true); },
     etapy: [
       {
-        tekst: 'Najpierw robotnicy kopią drogę wiernych — szyb ze schodami od wnęki przy lewej ścianie sali w dół do starej komnaty z kotłem, a z niej drugi szyb w dół, na przedproże lochu. Wysłani pobożni czekają przy obozie, aż będzie gotowa — wtedy schodzą, a rycerz idzie z nimi na wartę.',
+        tekst: 'Najpierw robotnicy kopią drogę wiernych — szyb od wnęki przy lewej ścianie sali w dół do starej komnaty z kotłem, a z niej drugi szyb w dół, na przedproże lochu — i stawiają w nim schody („Buduj schody drogi wiernych”). Po drabinie chodzą tylko robotnicy: wysłani pobożni czekają przy obozie, aż staną schody — wtedy schodzą, a rycerz idzie z nimi na wartę.',
         rozumiem: true,
       },
       {

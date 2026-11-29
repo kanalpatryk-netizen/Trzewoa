@@ -29,6 +29,7 @@ import { linaPrzecieta, sklejajacy } from '../sim/lina-wiadra';
 import { STRAZNICY } from '../nastawy/straznicy';
 import { czoloDrogi, nieWykopane } from '../sim/pielgrzymka';
 import { stoi, szukajDrogi, budzetDrog, nowyTik } from '../sim/droga';
+import { trwaBudowaSchodow, schodyGotowe } from '../sim/budowa-schodow';
 import { probaPlanu, polozPlan, powiesLine, kotwicaLiny, nastepnaCzesc, type Pomieszczenie } from '../sim/pomieszczenia';
 import { POMIESZCZENIA, NAZWA_POMIESZCZENIA, BIERNIK_POMIESZCZENIA } from '../nastawy/pomieszczenia';
 import { naWieszaku } from '../sim/zbroja';
@@ -344,6 +345,8 @@ function robotnicy(sim: Sim, styl: StylBota): void {
   const potrzeby: Zadanie[] = [];
   const kuz = pokoj(sim, 'kuznia'), war = pokoj(sim, 'warsztat');
   if (czoloDrogi(sim) >= 0) potrzeby.push('droga', 'droga');
+  // 29.11: wykopana — schody (ten sam rozkaz): bez nich rycerz i pobożni nie zejdą, a po drabinie chodzą tylko robotnicy
+  else if (sim.planDrogi && !sim.rytual.otwarta && trwaBudowaSchodow(sim)) potrzeby.push('droga', 'droga');
   const sc = scianaGruzu(sim);
   if (sc && walkaZDemonem(sim)) potrzeby.push('gruz');
   const poDrodze = drogaGotowa(sim);
@@ -373,7 +376,8 @@ function robotnicy(sim: Sim, styl: StylBota): void {
     let ok = false;
     if (z === 'droga') {
       ok = wydajPolecenie(sim, c, 'droga', 0, 0) === null;
-      if (ok) mysl(sim, `${imie(c)}: kop drogę wiernych — zostało ${nieWykopane(sim).length} kafli`);
+      if (ok) mysl(sim, czoloDrogi(sim) >= 0 ? `${imie(c)}: kop drogę wiernych — zostało ${nieWykopane(sim).length} kafli`
+        : `${imie(c)}: buduj schody drogi wiernych — bez nich pobożni nie zejdą`);
     } else if (z === 'gruz' && sc) {
       // tylko ten, kto jest blisko — zanim dojdzie z góry, gruz i tak się rozsypie
       const k = sc.kafle.find((i) => w.solid(i % w.w, (i / w.w) | 0));
@@ -416,7 +420,7 @@ function robotnicy(sim: Sim, styl: StylBota): void {
  */
 function brama(sim: Sim): void {
   const w = sim.world, p = pamiec(sim);
-  if (w.brama.x1 < w.brama.x0 || czoloDrogi(sim) >= 0 || sim.rytual.otwarta) return;
+  if (w.brama.x1 < w.brama.x0 || czoloDrogi(sim) >= 0 || !schodyGotowe(sim) || sim.rytual.otwarta) return;
   const st = stanBramy(sim);
   const pobozni = zRola(sim, 'pobozny');
   const zaklinaja = pobozni.filter((c) => c.polecenie?.zaklinaj);
@@ -685,7 +689,8 @@ function rozsadny(sim: Sim, k: number): void {
   const w = sim.world;
   nakarm(sim, 0.6, 70);
   // wiadro nad przedsionkiem, żeby warta pod pomnikiem miała co jeść
-  if (k % 15 === 0 && sim.krew > 60 && sim.jedzeniePrzedsionka < 3 && seed(sim, 'grzyb', w.coreX, w.przedsionekY)) mysl(sim, 'Nakarm — wiadro dla warty pod pomnikiem');
+  // (29.11: dopiero gdy stoją schody — wcześniej rycerz i pobożni nie zejdą, a robotnicy chodzili po to jedzenie na dno)
+  if (k % 15 === 0 && sim.krew > 60 && sim.jedzeniePrzedsionka < 3 && schodyGotowe(sim) && seed(sim, 'grzyb', w.coreX, w.przedsionekY)) mysl(sim, 'Nakarm — wiadro dla warty pod pomnikiem');
   if (k % 20 === 0) cud(sim, 35, 0.7);
   if (k % 10 === 0 && !sim.rytual.otwarta && sim.jedzeniePrzedsionka >= 3) dopomnika(sim, 0.35);
 }
@@ -696,7 +701,7 @@ function budowniczy(sim: Sim, k: number): void {
   if (k % 40 === 0) cud(sim, 70, 0.9);
   // wymarsz pod pomnik, gdy droga gotowa i jest co jeść (albo po 8 minutach)
   if (!p.wymarsz) {
-    const gotowy = jedzenie(sim) >= 12 && sim.krew >= 40 && czoloDrogi(sim) < 0;
+    const gotowy = jedzenie(sim) >= 12 && sim.krew >= 40 && czoloDrogi(sim) < 0 && schodyGotowe(sim);
     if (gotowy || sim.tick > 8 * M) { p.wymarsz = sim.tick; mysl(sim, 'wymarsz — pobożni schodzą pod pomnik'); }
   }
   if (p.wymarsz && k % 10 === 0) dopomnika(sim, 0.5);
@@ -755,6 +760,7 @@ export function myslBota(sim: Sim, styl: StylBota): string {
   if (faza === 'walka' || faza === 'wychodzi' || faza === 'rozpada') return 'walka z demonem — rycerz na demona, reszta z dala';
   if (falaTrwa(sim)) return 'fala Strażników — rycerz broni pobożnych pod pomnikiem';
   if (czoloDrogi(sim) >= 0) return `kopiemy drogę wiernych — zostało ${nieWykopane(sim).length} kafli`;
+  if (!sim.rytual.otwarta && !schodyGotowe(sim)) return 'stawiamy schody w szybie — bez nich pobożni i rycerz nie zejdą';
   if (styl === 'budowniczy' && !p.wymarsz) return 'przygotowania przed wymarszem pod pomnik';
   const kuz = pokoj(sim, 'kuznia');
   const zbroja = `zbroja ${sim.zbroja.length}/${POMIESZCZENIA.kuznia.czesci.length}`;

@@ -1,6 +1,6 @@
 import type { Sim } from './sim';
 import type { Creature } from './creatures';
-import { RACES } from './races';
+import { RACES, Race } from './races';
 import { HARDNESS, PASSABLE, T } from './tiles';
 import { LUD, REMAKE } from '../nastawy/lud';
 import { SWIAT } from '../nastawy/swiat';
@@ -52,6 +52,35 @@ export function uchwyt(sim: Sim, x: number, y: number): boolean {
   return w.solid(x - 1, y) || w.solid(x + 1, y) || w.solid(x - 1, y + 1) || w.solid(x + 1, y + 1);
 }
 
+/**
+ * 29.11 (decyzja użytkownika): „Niech rycerz i pobożni mogą wchodzić wyłącznie wtedy, gdy zrobione są już schody.
+ * Nie mają mieć możliwości schodzenia po linie”. Po linach i po drabinie w szybie drogi wiernych chodzą tylko
+ * robotnicy; rycerz i pobożni wchodzą do odcinka szybu dopiero, gdy stoją w nim całe schody (sim/budowa-schodow.ts).
+ */
+export function tylkoPoSchodach(c: Creature): boolean {
+  return c.race === Race.GOBLIN && !c.straznik && (c.rola ?? 'pobozny') !== 'robotnik';
+}
+
+/** Czy w odcinku szybu drogi wiernych, w którym leży kafel, stoją już całe schody (poza szybem — zawsze tak). */
+export function schodyWOdcinku(sim: Sim, x: number, y: number): boolean {
+  const w = sim.world;
+  const n = w.odcinkiDrogi.findIndex((o) => x >= o.x0 && x <= o.x1 && y >= o.y0 && y <= o.y1);
+  return n < 0 || sim.lud?.schody?.odcinki[n]?.etap === 'gotowe';
+}
+
+/**
+ * Kafel, na którym trzyma tylko lina albo drabina — tam rycerz i pobożni nie wchodzą: lina (bez podłogi pod nią)
+ * albo szyb drogi wiernych bez gotowych schodów — z wnęką u wylotu i z kaflem tuż nad wylotem (posadzka komnaty nad
+ * drugim odcinkiem: kto by tam stanął, zsunąłby się na drabinę). Na podłodze pod liną stoi się normalnie.
+ */
+export function bezSchodow(sim: Sim, x: number, y: number): boolean {
+  const w = sim.world;
+  if (!w.inb(x, y) || !w.inb(x, y + 1) || w.solid(x, y + 1)) return false;
+  if (w.lina[y * w.w + x] === 1 && w.schody[y * w.w + x] !== 1) return true;
+  if (w.szybDrogi.x1 < w.szybDrogi.x0) return false;
+  return (w.wSzybie(x, y) && !schodyWOdcinku(sim, x, y)) || (w.wSzybie(x, y + 1) && !schodyWOdcinku(sim, x, y + 1));
+}
+
 /** Czy tu się stoi: pod spodem lita skała albo woda, na której się unosi — albo na linie (Alpha; w 3d były tu drabiny). */
 export function stoi(sim: Sim, x: number, y: number): boolean {
   const w = sim.world;
@@ -97,7 +126,7 @@ export function nadOgniem(sim: Sim, x: number, y: number): boolean {
  * lub skończył się budżet tiku.
  */
 export function szukajDrogi(
-  sim: Sim, c: Creature, cel: (i: number, x: number, y: number) => boolean, limit = 1400,
+  sim: Sim, c: Creature, cel: (i: number, x: number, y: number) => boolean, limit = 1400, poLinach = false,
 ): number[] | null {
   if (budzet <= 0) return null;
   budzet--;
@@ -108,6 +137,8 @@ export function szukajDrogi(
   const ostrozny = ludRuch(c);
   const sx = Math.floor(c.x), sy = Math.floor(c.y);
   if (!w.inb(sx, sy)) return null;
+  // 29.11: rycerz i pobożni — bez lin i bez drabiny (tylko gotowe schody); kto już na nich wisi, schodzi z nich dowolnie
+  const bezLin = !poLinach && tylkoPoSchodach(c) && !bezSchodow(sim, sx, sy);
   pokolenie++;
   if (pokolenie > 2_000_000_000) { znak.fill(0); pokolenie = 1; }
   const start = sy * W + sx;
@@ -119,6 +150,7 @@ export function szukajDrogi(
   const dodaj = (j: number, od: number): void => {
     if (znak[j] === pokolenie) return;
     znak[j] = pokolenie;
+    if (bezLin && bezSchodow(sim, j % W, (j / W) | 0)) return;
     skad[j] = od;
     kolejka[ogon++] = j;
   };

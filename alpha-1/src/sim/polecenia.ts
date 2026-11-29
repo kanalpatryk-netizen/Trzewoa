@@ -27,7 +27,7 @@ import { BRAMA } from '../nastawy/loch';
 import { POLECENIA as P } from '../nastawy/polecenia';
 import { T } from './tiles';
 import { rolaPostaci } from './lud';
-import { szukajDrogi, szukajKopiac, kosztKuciaLudu, budzetDrog, nowyTik, stoi, podDroga, blokWiadra } from './droga';
+import { szukajDrogi, szukajKopiac, kosztKuciaLudu, budzetDrog, nowyTik, stoi, podDroga, blokWiadra, tylkoPoSchodach } from './droga';
 import { czoloDrogi, nieWykopane } from './pielgrzymka';
 import { zadanieBudowy, trwaBudowaSchodow } from './budowa-schodow';
 import { zapisz, kto } from './dziennik';
@@ -116,6 +116,21 @@ function drogaTeraz(sim: Sim, c: Creature, cel: (x: number, y: number) => boolea
   const d = szukajDrogi(sim, c, (_i, x, y) => cel(x, y), limit);
   nowyTik(zostalo);
   return d;
+}
+
+/**
+ * 29.11: odmowa, gdy nie ma drogi. Rycerz i pobożni nie chodzą po linach ani po drabinie w szybie drogi wiernych, póki
+ * nie stoją w nim schody (droga.ts: bezSchodow) — gdy tylko tamtędy dałoby się dojść, mówią to wprost.
+ */
+function odmowaBezDrogi(sim: Sim, c: Creature, cel: (x: number, y: number) => boolean, tekst: string): string {
+  if (tylkoPoSchodach(c)) {
+    const zostalo = budzetDrog();
+    nowyTik(1);
+    const poLinie = szukajDrogi(sim, c, (_i, x, y) => cel(x, y), P.szukanieDrogi, true);
+    nowyTik(zostalo);
+    if (poLinie) return odmow(sim, c, 'po linie ani po drabinie nie chodzę — tylko po schodach');
+  }
+  return odmow(sim, c, tekst);
 }
 
 /** Czy robotnik da radę się tam dokopać (bez budżetu tiku). */
@@ -216,7 +231,7 @@ export function wydajPolecenie(sim: Sim, c: Creature, typ: 'idz' | 'droga', x: n
   const tam = (xx: number, yy: number) => Math.abs(xx - x) <= 1 && Math.abs(yy - y) <= 1 && stoi(sim, xx, yy);
   if (!drogaTeraz(sim, c, tam, P.szukanieDrogi)) {
     // pobożny i rycerz nie kują sobie drogi — odmawiają; robotnik przekopie się sam
-    if (rola !== 'robotnik') return odmow(sim, c, 'nie dojdę tam — nie ma drogi');
+    if (rola !== 'robotnik') return odmowaBezDrogi(sim, c, tam, 'nie dojdę tam — nie ma drogi');
     if (!dokopieSie(sim, c, (_i, xx, yy) => tam(xx, yy))) return odmow(sim, c, 'tam się nie dokopię');
   }
   przerwij(sim, c);
@@ -400,7 +415,7 @@ function kujPlan(sim: Sim, c: Creature, pom: Pomieszczenie): string | null {
 function doPomieszczenia(sim: Sim, c: Creature, pom: Pomieszczenie, typ: 'praca' | 'sen', n: number): string | null {
   const [mx, my] = miejsceWPom(pom, n);
   const tam = (x: number, y: number) => Math.abs(x - mx) <= 1 && y === my && stoi(sim, x, y);
-  if (!tam(Math.floor(c.x), Math.floor(c.y)) && !drogaTeraz(sim, c, tam, P.szukanieDrogi)) return odmow(sim, c, 'nie dojdę tam — nie ma drogi');
+  if (!tam(Math.floor(c.x), Math.floor(c.y)) && !drogaTeraz(sim, c, tam, P.szukanieDrogi)) return odmowaBezDrogi(sim, c, tam, 'nie dojdę tam — nie ma drogi');
   przerwij(sim, c);
   c.polecenie = { typ, x: mx, y: my, od: sim.tick, pom: pom.id };
   c.odmowa = undefined;
@@ -414,7 +429,7 @@ function poZbroje(sim: Sim, c: Creature, pom: Pomieszczenie): string | null {
   if (!naWieszaku(sim).length) return odmow(sim, c, 'nie ma części na wieszaku');
   const [mx, my] = miejscePodWieszakiem(pom);
   const tam = (x: number, y: number) => Math.abs(x - mx) <= 1 && y === my && stoi(sim, x, y);
-  if (!tam(Math.floor(c.x), Math.floor(c.y)) && !drogaTeraz(sim, c, tam, P.szukanieDrogi)) return odmow(sim, c, 'nie dojdę do kuźni — nie ma drogi');
+  if (!tam(Math.floor(c.x), Math.floor(c.y)) && !drogaTeraz(sim, c, tam, P.szukanieDrogi)) return odmowaBezDrogi(sim, c, tam, 'nie dojdę do kuźni — nie ma drogi');
   przerwij(sim, c);
   c.polecenie = { typ: 'zbroja', x: mx, y: my, od: sim.tick, pom: pom.id };
   c.odmowa = undefined;
@@ -471,11 +486,14 @@ export function wydajNaprawe(sim: Sim, ids: readonly number[]): { kto: Creature 
   const wisi = sklejajacy(sim);
   if (wisi) return { kto: null, odmowy: ['już ktoś na niej wisi i ją skleja'] };
   let lud = ids.map((id) => sim.creatureById(id)).filter((c): c is Creature => !!c && !c.dead && !!rolaPostaci(c));
-  if (!lud.length) {
-    lud = sim.creatures.filter((c) => !c.dead && !!rolaPostaci(c) && !c.straznik)
+  // 29.11: po linie wchodzi tylko robotnik — rycerz i pobożni po linach nie chodzą (droga.ts: tylkoPoSchodach)
+  const odmowy: string[] = [];
+  for (const c of lud) if (tylkoPoSchodach(c)) odmowy.push(odmow(sim, c, 'po linie nie chodzę — linę sklei robotnik'));
+  lud = lud.filter((c) => !tylkoPoSchodach(c));
+  if (!lud.length && !odmowy.length) {
+    lud = sim.creatures.filter((c) => !c.dead && rolaPostaci(c) === 'robotnik' && !c.straznik)
       .sort((a, b) => Math.hypot(a.x - lp.x, a.y - lp.dno) - Math.hypot(b.x - lp.x, b.y - lp.dno));
   }
-  const odmowy: string[] = [];
   const tam = (x: number, y: number) => x === lp.x && y === lp.dno && stoi(sim, x, y);
   for (const c of lud) {
     if (!(Math.floor(c.x) === lp.x && Math.floor(c.y) === lp.dno) && !drogaTeraz(sim, c, tam, P.szukanieDrogi)) {
@@ -490,7 +508,7 @@ export function wydajNaprawe(sim: Sim, ids: readonly number[]): { kto: Creature 
     zapisz(sim, 'praca', `${kto(sim, c)}: rozkaz — napraw linę wiadra`, lp.x, lp.dno);
     return { kto: c, odmowy };
   }
-  if (!odmowy.length) odmowy.push('nikt z ludu nie dojdzie do liny');
+  if (!odmowy.length) odmowy.push('żaden robotnik nie dojdzie do liny');
   return { kto: null, odmowy };
 }
 

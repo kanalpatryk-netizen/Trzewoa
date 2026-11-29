@@ -9,7 +9,7 @@ import { ZABYTKI } from '../nastawy/zabytki';
 import { maZabytek } from './zabytki';
 import { RYTUAL, PIELGRZYMKA as P } from '../nastawy/rytual';
 import { LUDY } from '../nastawy/gora';
-import { szukajDrogi, nastepnyKafel, nadOgniem, budzetDrog, przepasc, stoi, uchwyt, ludRuch, szukajKopiac, kosztKuciaLudu, glebiaPod, podDroga, blokWiadra } from './droga';
+import { szukajDrogi, nastepnyKafel, nadOgniem, budzetDrog, przepasc, stoi, uchwyt, ludRuch, szukajKopiac, kosztKuciaLudu, glebiaPod, podDroga, blokWiadra, tylkoPoSchodach, bezSchodow } from './droga';
 import { zglosWojne } from './wydarzenia';
 import { cechaNacji } from './cechy';
 import { czoloDrogi, nieWykopane, schodyDrogi } from './pielgrzymka';
@@ -27,7 +27,7 @@ import { wiadroDoWspinaczki, wiadroId, krokNaLinie, wiadra } from './wiadro';
 import { WIADRO } from '../nastawy/wiadro';
 import { POLECENIA, ODSTEPY } from '../nastawy/polecenia';
 import { przyKotle, bramaOtwarta, zaKrata, podKrata, podajPrzezKrate } from './brama';
-import { zadanieBudowy, posterunek, naPosterunku as naPosterunkuBudowy, etapOdcinka, trwaBudowaSchodow, ustawJobSchody, type RolaBudowy } from './budowa-schodow';
+import { zadanieBudowy, posterunek, naPosterunku as naPosterunkuBudowy, etapOdcinka, trwaBudowaSchodow, schodyGotowe, ustawJobSchody, type RolaBudowy } from './budowa-schodow';
 import { BUDOWA_SCHODOW } from '../nastawy/loch';
 import { SCHODY } from '../nastawy/loch';
 import { odmow, nastepnyKafelZyly, nastepnyWObszarze, kafleObszaru, pominKafelObszaru, type Polecenie, type Odmowa } from './polecenia';
@@ -880,7 +880,8 @@ function planujLud(sim: Sim, c: Creature): void {
   const Z = LUD.zamiarTikow;
   // z pustymi rękami nikomu nic nie niesie — inaczej „kurier”, który poszedł jeść, blokował dostawę na zawsze
   if (c.carry === 0) { c.dostawaDla = undefined; c.doObozu = undefined; }
-  const kopal = !!c.kopieDroge;
+  // (29.11: murarz przy schodach drogi wiernych — jak kopacz: czeka na dostawę, zamiast iść jeść aż do sali)
+  const kopal = !!c.kopieDroge || (c.job === Job.SCHODY && !!c.budowa);
   c.kopieDroge = false;
   c.modliPrzyObozie = false;
   c.czynnosc = undefined;
@@ -934,7 +935,7 @@ function planujLud(sim: Sim, c: Creature): void {
       }
       if (stanPrzyObozie(sim, c, naDroge, droga)) {
         c.modliPrzyObozie = true;
-        zamiar('czeka przy obozie, aż robotnicy dokopią drogę do krypty', Job.STOI, Z);
+        zamiar(czekaNaDroge(sim), Job.STOI, Z);
         return;
       }
     }
@@ -1033,7 +1034,7 @@ function planujLud(sim: Sim, c: Creature): void {
       // sam, wykuwając szyby w dół, a rycerz i robotnicy z jedzeniem nie mieli jak za nim zejść ani wrócić)
       if (drogaNiegotowa(sim, c) && stanPrzyObozie(sim, c, naDroge, droga)) {
         c.modliPrzyObozie = true;
-        zamiar('czeka przy obozie, aż robotnicy dokopią drogę do krypty', Job.STOI, Z);
+        zamiar(czekaNaDroge(sim), Job.STOI, Z);
         return;
       }
       c.jx = miejsceWSzeregu(sim, c); c.jy = w.przedsionekY; c.dig = 0;
@@ -1072,7 +1073,7 @@ function planujLud(sim: Sim, c: Creature): void {
     }
     // pobożni modlą się pod rdzeniem — rycerze idą z nimi na wartę (jedzenie donoszą robotnicy,
     // a przy warcie powstaje obóz, który zaopatrują)
-    if (wartaPotrzebna(sim) && !rycerzeCzekaja(sim) && w.brama.x1 >= w.brama.x0 && !bramaOtwarta(sim) && !w.wLochu(c.x, c.y) && czoloDrogi(sim) < 0) {
+    if (wartaPotrzebna(sim) && !rycerzeCzekaja(sim) && w.brama.x1 >= w.brama.x0 && !bramaOtwarta(sim) && !w.wLochu(c.x, c.y) && czoloDrogi(sim) < 0 && schodyGotowe(sim)) {
       // 6.11: warta jest w lochu, a brama zamknięta — rycerz czeka pod nią na przedprożu, aż pobożni ją podniosą
       const pp = w.przedproze;
       const d = droga((x, y) => x >= pp.x0 && x <= pp.x1 && y >= pp.y0 && y <= pp.y1 && stoi(sim, x, y), LUD.dostawaLimit);
@@ -1534,6 +1535,8 @@ function krok(sim: Sim, c: Creature, cel: number): void {
     * (w.water[w.idx(cx, cy)] > K.wodaSpowalniaOd ? K.wodaSpowalnia : 1)
     * (w.tile[w.idx(cx, cy)] === T.WEB && c.race !== Race.SPINNER ? K.siecSpowalnia : 1);
   const doSrodka = (v: number) => Math.max(-speed, Math.min(speed, nx + 0.5 - v));
+  // 29.11: rycerz i pobożni nie wchodzą na linę ani na drabinę w szybie bez schodów — stają przed nimi (droga.ts)
+  if (tylkoPoSchodach(c) && bezSchodow(sim, nx, ny) && !bezSchodow(sim, cx, cy)) { c.droga = undefined; return; }
   // 6.11: po schodach kręconych drogi wiernych idzie się po spirali — w pionie wolniej niż szybem (nastawy/loch.ts)
   const naSchodach = w.schody[w.idx(cx, cy)] === 1 || w.schody[cel] === 1;
   if (ny < cy) {
@@ -1622,11 +1625,14 @@ function walkToLud(sim: Sim, c: Creature, tx: number, ty: number, mayDig: boolea
   const daSieKuc = (x: number, y: number) => w.inb(x, y) && w.solid(x, y) && w.hardness(x, y) > 0 && w.get(x, y) !== T.CORE;
   const wisi = (c.wspina ?? -9) >= sim.tick - K.trzymaSieTikow;
   const kier = Math.abs(dx) < 0.5 ? c.face : Math.sign(dx);
+  // 29.11: rycerz i pobożni na przełaj też nie wchodzą na linę ani do szybu bez schodów (kto już tam jest — schodzi)
+  const bezLin = tylkoPoSchodach(c) && !bezSchodow(sim, cx, cy);
+  const wolno = (x: number, y: number) => !bezLin || !bezSchodow(sim, x, y);
 
   if (!stoi(sim, cx, cy)) {
     // w powietrzu albo przy ścianie: dokańcza wejście na stopień — półka tuż obok, na tej wysokości
     for (const k of [kier, -kier]) {
-      if (wisi && free(cx + k, cy) && stoi(sim, cx + k, cy)) { c.wspina = sim.tick; c.face = k; c.x += k * speed; return false; }
+      if (wisi && free(cx + k, cy) && stoi(sim, cx + k, cy) && wolno(cx + k, cy)) { c.wspina = sim.tick; c.face = k; c.x += k * speed; return false; }
     }
     // spada albo zsuwa się; w locie odrobinę skręca ku celowi
     if (Math.abs(dx) > 0.6 && free(cx + Math.sign(dx), cy)) c.x += Math.sign(dx) * speed * 0.5;
@@ -1652,7 +1658,7 @@ function walkToLud(sim: Sim, c: Creature, tx: number, ty: number, mayDig: boolea
   const wGore = dy < -1.5 && kopie;
 
   // krok w bok: wolne i nie przepaść (na schodach — tylko gdy dalej jest na czym stanąć)
-  if (free(nx, cy) && !przepasc(sim, nx, cy)) {
+  if (free(nx, cy) && !przepasc(sim, nx, cy) && wolno(nx, cy)) {
     c.x += dir * speed;
     return false;
   }
@@ -1676,7 +1682,7 @@ function walkToLud(sim: Sim, c: Creature, tx: number, ty: number, mayDig: boolea
   }
   // tędy nie przejdzie — obejście drugą stroną
   const alt = cx - dir;
-  if (!wGore && free(alt, cy) && !przepasc(sim, alt, cy)) { c.x -= dir * speed * K.obejscie; c.face = -dir; return false; }
+  if (!wGore && free(alt, cy) && !przepasc(sim, alt, cy) && wolno(alt, cy)) { c.x -= dir * speed * K.obejscie; c.face = -dir; return false; }
   return false;
 }
 
@@ -1841,9 +1847,16 @@ export function miejsceWSzeregu(sim: Sim, c: Creature): number {
  * Wtedy czeka przy obozie frontowym — wcześniej szedł niegotową drogą i stał przy czole między robotnikami.
  */
 function drogaNiegotowa(sim: Sim, c: Creature): boolean {
-  if (czoloDrogi(sim) < 0) return false;
+  // 29.11: rycerz i pobożni schodzą dopiero po gotowych schodach — po drabinie nie (droga.ts: bezSchodow)
+  if (czoloDrogi(sim) < 0 && (!tylkoPoSchodach(c) || schodyGotowe(sim))) return false;
   const w = sim.world;
   return Math.hypot(c.x - w.coreX, c.y - w.przedsionekY) > LUD.strefaRdzenia;
+}
+
+/** Na co czeka pielgrzym przy obozie: aż robotnicy dokopią drogę albo — gdy wykopana — aż postawią w niej schody. */
+function czekaNaDroge(sim: Sim): string {
+  return czoloDrogi(sim) >= 0 ? 'czeka przy obozie, aż robotnicy dokopią drogę do krypty'
+    : 'czeka przy obozie, aż robotnicy postawią schody w szybie drogi wiernych — po drabinie nie zejdzie';
 }
 
 /** Remake v1: czy któryś pobożny jest w drodze pod rdzeń albo czeka na nią (wtedy rycerze idą z nimi). */
@@ -1868,8 +1881,9 @@ function glodnyDoNakarmienia(sim: Sim, c: Creature): Creature | null {
   for (const o of sim.creatures) if (!o.dead && o.id !== c.id && o.dostawaDla !== undefined) obslugiwani.add(o.dostawaDla);
   let best: Creature | null = null, bd = Infinity;
   for (const o of sim.creatures) {
-    // stacjonujący — i kopacze drogi daleko od spiżarni (wracając po jedzenie, umierali po drodze)
-    const kopaczDaleko = !!o.kopieDroge && (najblizszaSpizarnia(sim, o.x, o.y, false) ? Math.hypot(najblizszaSpizarnia(sim, o.x, o.y, false)!.x - o.x, najblizszaSpizarnia(sim, o.x, o.y, false)!.y - o.y) > LUD.daleko : false);
+    // stacjonujący — i kopacze drogi daleko od spiżarni (wracając po jedzenie, umierali po drodze); 29.11: także murarze
+    // przy schodach drogi wiernych — bez schodów rycerz i pobożni nie zejdą, a murarz z dna szybu szedł jeść aż do sali
+    const kopaczDaleko = (!!o.kopieDroge || (!!o.budowa && o.job === Job.SCHODY)) && (najblizszaSpizarnia(sim, o.x, o.y, false) ? Math.hypot(najblizszaSpizarnia(sim, o.x, o.y, false)!.x - o.x, najblizszaSpizarnia(sim, o.x, o.y, false)!.y - o.y) > LUD.daleko : false);
     if (o.dead || o.clan !== c.clan || !(stacjonuje(o) || kopaczDaleko) || obslugiwani.has(o.id)) continue;
     // 6.11: za zamkniętą kratą — póki w koszu przy kracie leży jedzenie, nikt nie niesie więcej
     if (zaKrata(sim, o) && (sim.lud.brama?.kosz ?? 0) >= 2) continue;
