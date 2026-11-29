@@ -1,0 +1,34 @@
+<Project>
+  <!-- Wspólne dla wszystkich projektów Trzewi w C#. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <!-- Liczby zawsze z kropką (jak toFixed w JS) — polski Windows pisałby „12,5” w liczniku i w zapisie. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Deterministic>true</Deterministic>
+    <Product>Trzewia</Product>
+    <Company>Trzewia</Company>
+    <Copyright>Trzewia</Copyright>
+    <Version>0.1.0</Version>
+    <!--
+      Znacznik budowy (buduj.sh/ps1 podają czas budowania): ten sam we wszystkich bibliotekach jednej paczki. Program przy
+      starcie porównuje znaczniki i gdy w folderze gry leżą pliki z różnych paczek (nowa rozpakowana na starą), mówi to
+      wprost zamiast paść na „Could not load type…” (zgłoszenie użytkownika 15.11).
+    -->
+    <ZnacznikBudowy Condition="'$(ZnacznikBudowy)' == ''">dev</ZnacznikBudowy>
+    <InformationalVersion>$(Version)+$(ZnacznikBudowy)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Warstwy przenośne (Trzewia.Symulacja, Trzewia.Gra, Trzewia.Skia) same ustawiają netstandard2.1 i C# 9 (decyzja
+    użytkownika 10.11: „żeby potem wszystko łatwo można było przenieść pod jakiś silnik, np. Unity albo Godot”);
+    gospodarz i testy — .NET 10 i najnowszy C#. Zasady pisania warstw przenośnych: PLAN.md, punkt 3.0.
+  -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0</TargetFramework>
+    <LangVersion Condition="'$(LangVersion)' == ''">latest</LangVersion>
+    <ImplicitUsings Condition="'$(ImplicitUsings)' == ''">enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
