@@ -211,20 +211,24 @@ namespace Trzewia.Most
             public abstract bool DestroyContext(IntPtr dpy, IntPtr ctx);
         }
 
+        /// <summary>
+        /// ANGLE z Avalonia.Angle.Windows.Natives: jeden plik z EGL i GLES, a funkcje EGL ma pod nazwami „EGL_GetDisplay”,
+        /// „EGL_Initialize”… (nie „eglGetDisplay” jak zwykły libEGL.dll) — stąd EntryPoint przy każdej.
+        /// </summary>
         sealed class EglWindows : Egl
         {
             const string B = "av_libglesv2";
-            [DllImport(B)] static extern IntPtr eglGetDisplay(IntPtr id);
-            [DllImport(B)] static extern uint eglInitialize(IntPtr dpy, out int ma, out int mi);
-            [DllImport(B)] static extern uint eglBindAPI(uint api);
-            [DllImport(B)] static extern uint eglChooseConfig(IntPtr dpy, int[] atr, [Out] IntPtr[] konf, int rozmiar, out int ile);
-            [DllImport(B)] static extern IntPtr eglCreatePbufferSurface(IntPtr dpy, IntPtr konf, int[] atr);
-            [DllImport(B)] static extern IntPtr eglCreateContext(IntPtr dpy, IntPtr konf, IntPtr wspolny, int[] atr);
-            [DllImport(B)] static extern uint eglMakeCurrent(IntPtr dpy, IntPtr rys, IntPtr czyt, IntPtr ctx);
-            [DllImport(B, CharSet = CharSet.Ansi)] static extern IntPtr eglGetProcAddress(string nazwa);
-            [DllImport(B)] static extern int eglGetError();
-            [DllImport(B)] static extern uint eglDestroySurface(IntPtr dpy, IntPtr pow);
-            [DllImport(B)] static extern uint eglDestroyContext(IntPtr dpy, IntPtr ctx);
+            [DllImport(B, EntryPoint = "EGL_GetDisplay")] static extern IntPtr eglGetDisplay(IntPtr id);
+            [DllImport(B, EntryPoint = "EGL_Initialize")] static extern uint eglInitialize(IntPtr dpy, out int ma, out int mi);
+            [DllImport(B, EntryPoint = "EGL_BindAPI")] static extern uint eglBindAPI(uint api);
+            [DllImport(B, EntryPoint = "EGL_ChooseConfig")] static extern uint eglChooseConfig(IntPtr dpy, int[] atr, [Out] IntPtr[] konf, int rozmiar, out int ile);
+            [DllImport(B, EntryPoint = "EGL_CreatePbufferSurface")] static extern IntPtr eglCreatePbufferSurface(IntPtr dpy, IntPtr konf, int[] atr);
+            [DllImport(B, EntryPoint = "EGL_CreateContext")] static extern IntPtr eglCreateContext(IntPtr dpy, IntPtr konf, IntPtr wspolny, int[] atr);
+            [DllImport(B, EntryPoint = "EGL_MakeCurrent")] static extern uint eglMakeCurrent(IntPtr dpy, IntPtr rys, IntPtr czyt, IntPtr ctx);
+            [DllImport(B, EntryPoint = "EGL_GetProcAddress", CharSet = CharSet.Ansi)] static extern IntPtr eglGetProcAddress(string nazwa);
+            [DllImport(B, EntryPoint = "EGL_GetError")] static extern int eglGetError();
+            [DllImport(B, EntryPoint = "EGL_DestroySurface")] static extern uint eglDestroySurface(IntPtr dpy, IntPtr pow);
+            [DllImport(B, EntryPoint = "EGL_DestroyContext")] static extern uint eglDestroyContext(IntPtr dpy, IntPtr ctx);
             public override IntPtr GetDisplay(IntPtr id) => eglGetDisplay(id);
             public override bool Initialize(IntPtr dpy, out int ma, out int mi) => eglInitialize(dpy, out ma, out mi) != 0;
             public override bool BindAPI(uint api) => eglBindAPI(api) != 0;

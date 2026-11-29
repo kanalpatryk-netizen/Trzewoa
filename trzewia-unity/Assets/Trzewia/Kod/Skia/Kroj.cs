@@ -160,7 +160,29 @@ public static class Kroje
             return t;
         }
         sztucznaKursywa = kursywa; sztucznePogrubienie = false;
-        return SKTypeface.Default;
+        return Zapasowy();
+    }
+
+    static SKTypeface? zapasowy;
+
+    /// <summary>
+    /// Krój, gdy żadnej rodziny z listy nie ma: domyślny krój systemu (jak przeglądarka). Gdy system nie da pliku tego
+    /// kroju (Wine bez czcionek Windows, Linux bez fontconfigowych krojów) — HarfBuzz nie ma czego składać, więc bierzemy
+    /// pierwszy własny krój gry z dane/czcionki.
+    /// </summary>
+    static SKTypeface Zapasowy()
+    {
+        if (zapasowy != null) return zapasowy;
+        var t = SKTypeface.Default;
+        using (var plik = t.OpenStream())
+        {
+            if (plik == null && Wlasne.Count > 0)
+            {
+                Dziennik.Pisz($"krój domyślny systemu bez pliku — zamiast niego {Wlasne[0].Rodzina}");
+                t = Wlasne[0].Kroj;
+            }
+        }
+        return zapasowy = t;
     }
 
 
