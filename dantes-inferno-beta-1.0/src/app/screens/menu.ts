@@ -176,11 +176,21 @@ export class EkranMenu implements Ekran {
       ctx.globalAlpha = 1;
     }
 
+    // ---- tytuł tej wersji pod logo: „Dante's Inferno · beta 1.0”
+    const pt = Math.max(12, lh * M.podtytulWys);
+    ctx.save();
+    ctx.globalAlpha = wygladz(odWejscia / M.wejscieMs);
+    ctx.font = `italic ${pt}px ${SERIF}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = M.podtytulBarwa;
+    ctx.fillText(M.podtytul, w / 2, ly + lh + pt * 0.95);
+    ctx.restore();
+
     // ---- spis: pod logo, pośrodku; na niskim ekranie gęstnieje, potem pismo maleje
     const n = this.pozycje.length;
     let r = Math.max(M.spisRozmiarMin, Math.min(M.spisRozmiarMax, h * M.spisRozmiar));
     let odstep = r * M.spisOdstep;
-    const podLogo = ly + lh;
+    const podLogo = ly + lh + pt * 1.25;
     const start = () => podLogo + r * M.spisPodLogo + r * 0.55;
     for (let k = 0; k < 16 && start() + (n - 1) * odstep + r * 0.5 > h - m; k++) {
       if (odstep > r * 1.35) odstep = Math.max(r * 1.35, (h - m - r * 0.5 - start()) / (n - 1));

@@ -1,5 +1,15 @@
 # Zmiany
 
+## Dante's Inferno beta 1.0 — na `main` — 29.11
+Prośba użytkownika: „daj tę wersję gry na main pt. Dante's Inferno beta 1.0”. Krąg Trzeci (beta) — ze wszystkimi
+pięcioma podejściami i trzema paskami życia Cerbera — trafia na `main` jako **Dante's Inferno beta 1.0**:
+- folder `krag-3-beta/` → `dantes-inferno-beta-1.0/` (wcześniejsze wpisy niżej mówią jeszcze o starej nazwie);
+- tytuł wersji w grze: pod logo w menu i w rogu („Dante's Inferno · beta 1.0”), w tytule okna, na planszy tytułowej
+  na końcu filmu i w programie na Windows (`electron/`: `Trzewia-dantes-inferno-beta-1.0.exe`);
+- automat (`.github/workflows/gra.yml`) buduje ją przy każdej zmianie na `main` i wystawia w wydaniu jako
+  `dantes-inferno-beta-1.0.html`; w README jest teraz na górze jako najnowsza;
+- klucze zapisów bez zmian (`trzewia-krag-3-beta:`) — partie i ustawienia z bety zostają.
+
 ## TRZEWIA — Krąg Trzeci (beta): trzy paski życia Cerbera — 16.11
 Po prośbie użytkownika („niech Cerber ma trzy paski życia, każdy pasek to jedna głowa, wygrywa się, odcinając każdą
 z głów”):

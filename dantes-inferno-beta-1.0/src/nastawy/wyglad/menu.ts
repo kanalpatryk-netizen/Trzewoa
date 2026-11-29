@@ -12,7 +12,9 @@
 export const MENU = {
   // ------------------------------------------------------------------ napisy
   /** Wersja gry — małym drukiem w prawym dolnym rogu. */
-  wersja: 'Krąg Trzeci · beta',
+  wersja: "Dante's Inferno · beta 1.0",
+  /** Tytuł wersji pod logo „Trzewia” (kursywą, w barwie krwi) i jego wysokość (× wysokość logo). */
+  podtytul: "Dante's Inferno · beta 1.0", podtytulBarwa: '#b9473a', podtytulWys: 0.13,
   /** Pozycje spisu. Kolejność = kolejność na ekranie. */
   pozycje: {
     wroc: { etykieta: 'Graj dalej' },

@@ -1,5 +1,5 @@
-// Trzewia — Alpha 1 jako program na Windows (Electron): jedno okno z grą (gra/trzewia.html z `npm run pack`).
-// Budowa: npm run exe (budowa.mjs) → dist/Trzewia-alpha-1.exe — jeden plik, bez instalacji.
+// Trzewia — Dante's Inferno beta 1.0 jako program na Windows (Electron): jedno okno z grą (gra/trzewia.html z `npm run pack`).
+// Budowa: npm run exe (budowa.mjs) → dist/Trzewia-dantes-inferno-beta-1.0.exe — jeden plik, bez instalacji.
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
@@ -9,7 +9,7 @@ Menu.setApplicationMenu(null);
 
 function okno() {
   const w = new BrowserWindow({
-    title: 'Trzewia',
+    title: "Trzewia · Dante's Inferno beta 1.0",
     width: 1280, height: 800, minWidth: 640, minHeight: 400,
     show: false, backgroundColor: '#000000',
     webPreferences: { contextIsolation: true, sandbox: true },

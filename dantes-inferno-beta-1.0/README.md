@@ -1,10 +1,16 @@
-# TRZEWIA — Krąg Trzeci (beta, komputer)
+# TRZEWIA — Dante's Inferno beta 1.0 (komputer)
 
-Wersja próbna na bazie **Alphy 1**: gra przeniesiona do **trzeciego kręgu piekła Dantego** — kręgu żarłoków
-(Piekło, pieśń VI). Zrobiona szybko, „bez przykładania gigantycznej wagi do szczegółów” (polecenie użytkownika
-15.11). `alpha-1/` zostaje bez zmian. Zapisy, ustawienia, atlas i osiągnięcia są tu osobne (klucze `trzewia-krag-3-beta:`).
+**Dante's Inferno beta 1.0** to dawny „Krąg Trzeci (beta)” — gra na bazie **Alphy 1** przeniesiona do **trzeciego kręgu
+piekła Dantego**, kręgu żarłoków (Piekło, pieśń VI): film na początek, lej piekła w burzy, setki potępionych, Cerber
+z trzema paskami życia (po jednym na głowę — wygrywa się, ścinając wszystkie trzy). Pod tą nazwą trafiła na `main`
+(29.11, prośba użytkownika: „daj tę wersję gry na main pt. Dante's Inferno beta 1.0”); folder `krag-3-beta/` nazywa się
+teraz `dantes-inferno-beta-1.0/`. `alpha-1/` zostaje bez zmian. Zapisy, ustawienia, atlas i osiągnięcia są tu osobne —
+klucze zostały te same co w becie (`trzewia-krag-3-beta:`), żeby zapisane partie i ustawienia się nie zgubiły.
 
-Uruchomienie: `npm ci`, potem `npm run dev` (podgląd) albo `npm run pack` (jeden plik `trzewia.html`).
+Do pobrania (jeden plik, bez instalacji): [**dantes-inferno-beta-1.0.html**](https://github.com/kanalpatryk-netizen/Trzewoa/releases/latest/download/dantes-inferno-beta-1.0.html)
+— buduje go automat przy każdej zmianie na `main` (`.github/workflows/gra.yml`).
+
+Uruchomienie ze źródeł: `npm ci`, potem `npm run dev` (podgląd) albo `npm run pack` (jeden plik `trzewia.html`).
 
 ## Fabuła (2. podejście, po uwagach użytkownika 15.11)
 Piekło to lej wbity w ziemię aż po jej środek. Trzeci krąg należy do żarłoków: leżą tysiącami w błocie, pod wiecznym
