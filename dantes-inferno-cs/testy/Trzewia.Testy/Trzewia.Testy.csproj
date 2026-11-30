@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testy: zgodność z JavaScriptem, nastawy, klawisze, skala ekranu (etap 1); świat, pomnik, testy złote, bot (etap 2). -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- Skia na procesorze w testach (Linux) -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.155.0" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Trzewia.Symulacja\Trzewia.Symulacja.csproj" />
+    <ProjectReference Include="..\..\src\Trzewia.Gra\Trzewia.Gra.csproj" />
+    <ProjectReference Include="..\..\src\Trzewia.Skia\Trzewia.Skia.csproj" />
+  </ItemGroup>
+</Project>
