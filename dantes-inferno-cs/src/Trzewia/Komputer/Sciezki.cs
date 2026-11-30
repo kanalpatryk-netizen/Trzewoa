@@ -135,6 +135,8 @@ public static class Uruchomienie
     public static bool PodgladWstepu;
     /// <summary>Film całej partii (menu, wstęp, budowa w przyspieszeniu, walka, kronika) — katalog na klatki.</summary>
     public static string? FilmPelnejGry;
+    /// <summary>Film całej partii bez przyspieszenia: budowa też w zwykłym tempie (1×), klatka co 1/30 s — nic nie pominięte.</summary>
+    public static bool ZwykleTempo;
     /// <summary>Oprawa, etap 7d: katalog na tablice podglądu nowych ludzi (Komputer/PodgladLudzi.cs); null — zwykła gra.</summary>
     public static string? PodgladLudzi;
     /// <summary>Oprawa, etap 7d: katalog na upieczone arkusze nowych ludzi (Komputer/PiekarniaLudzi.cs); null — zwykła gra.</summary>
@@ -195,6 +197,8 @@ public static class Uruchomienie
                            bez okna: cała partia Dante's Inferno od menu — „Nowa gra”, wstęp (film i
                            scena wejścia), budowa w przyspieszeniu aż do pęknięcia pieczęci, walka z Cerberem w
                            zwykłym tempie (obie cutscenki), kronika; klatki JPEG + klatki.json (--ziarno, --rozmiar)
+          --zwykle-tempo   film pełnej gry bez przyspieszenia: budowa też w zwykłym tempie (1×), od menu do kroniki
+                           każda sekunda gry to sekunda filmu (30 klatek)
         """;
 
     public static void Ustaw(string[] args)
@@ -241,6 +245,7 @@ public static class Uruchomienie
                     if (Uderzenie == null) Console.Error.WriteLine($"--uderzenie: nie rozumiem „{nast}” (wl albo wyl)");
                     i++; break;
                 case "--film-pelny": FilmPelnejGry = nast; i++; break;
+                case "--zwykle-tempo": ZwykleTempo = true; break;
                 case "--podglad-ludzi": PodgladLudzi = nast; i++; break;
                 case "--wypiecz-ludzi": WypieczLudzi = nast; i++; break;
                 case "--tylko": TylkoArkusz = nast; i++; break;

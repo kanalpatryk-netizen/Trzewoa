@@ -7,6 +7,9 @@
 // Dźwięk (20.11, prośba użytkownika: „gameplay z dźwiękiem”): ten sam mikser co w grze (Dzwieki.Silnik, muzyka, rezonans
 // świata, gesty), ale bez urządzenia — na każdą zapisaną klatkę filmu dokładnie 1/30 s dźwięku do dzwiek.wav (48 kHz,
 // stereo), więc obraz i dźwięk zgadzają się co do klatki także w przyspieszonej budowie (tam muzyka gra w swoim tempie).
+// --zwykle-tempo (30.11, prośba użytkownika: „pełny film … bez pomijania ani przyspieszania żadnej czynności”): budowa też
+// w zwykłym tempie (bot z tempem 1, klatka co 1/30 s sceny, jak walka), a menu — klawisz co 0,4 s, klatka co 1/30 s;
+// od menu do kroniki sekunda gry to sekunda filmu.
 using System.Reflection;
 using System.Text.Json;
 using Trzewia.Aplikacja;
@@ -143,7 +146,11 @@ static class FilmPelnejGry
         // ---- 1) menu: parę klatek, potem „Nowa gra”
         app.idz("menu");
         for (int i = 0; i < 150; i++) { Krok(DT); if (i % 2 == 0) Zapisz("menu"); }
-        NawigujMenu("nowa", Klawisz, () => { Krok(DT); Zapisz("menu"); }, app);
+        bool zwykle = Uruchomienie.ZwykleTempo;
+        // zwykłe tempo: między klawiszami 0,4 s (24 kroki po 1/60 s), klatka co drugi krok — 30 klatek na sekundę jak wszędzie
+        void PoKlawiszu() { if (!zwykle) { Krok(DT); Zapisz("menu"); return; } for (int i = 0; i < 24; i++) { Krok(DT); if (i % 2 == 1) Zapisz("menu"); } }
+        NawigujMenu("nowa", Klawisz, PoKlawiszu, app, zwykle);
+        if (zwykle) PoKlawiszu();
         Klawisz("Enter"); Krok(DT);
         // menu woła app.idz("gra","nowa") z losowym ziarnem — od razu zastępujemy tym samym ziarnem co pomiar
         gra.nowaGra(ziarno);
@@ -170,7 +177,9 @@ static class FilmPelnejGry
         Obserwowany.przygotujObserwowana();
         double budowaS = Math.Max(0, tikPekniecia / 120.0 - DOBIEG_S);
         double gspfBudowy = budowaS > 0 ? budowaS / (BUDOWA_WYJSCIE_S * 30) : 1.0 / 30;
-        double tikDobiegu = Math.Max(0, tikPekniecia - DOBIEG_S * 120);
+        // zwykłe tempo: „dobieg” od tiku 0 — cała budowa w tempie 1 i z klatką co 1/30 s sceny
+        double tikDobiegu = zwykle ? 0 : Math.Max(0, tikPekniecia - DOBIEG_S * 120);
+        if (zwykle) Console.WriteLine($"  zwykłe tempo: budowa bez przyspieszenia (ok. {tikPekniecia / 120 / 60:F1} min gry do pęknięcia pieczęci)");
         Obserwowany.BOT.tempo = 14;
         {
             // budowa: tempo (bot) w przyspieszeniu, krok co S s GRY (sim.tick) — czas mierzy się na tiku, bo o to chodzi
@@ -181,6 +190,7 @@ static class FilmPelnejGry
             bool wZwyklym = false, bylaWalka = false;
             double koniecOd = -1, endingOd = -1;
             bool cutscenaWidziana = false;
+            int ostatniPostep = -1;
             var puls = System.Diagnostics.Stopwatch.StartNew();
             while (true)
             {
@@ -214,6 +224,12 @@ static class FilmPelnejGry
                     }
                 }
                 if (sim.tick >= BEZPIECZNIK_TIKOW) { Console.Error.WriteLine("  bezpiecznik: partia trwa za długo, przerywam"); break; }
+                // postęp co ~30 s filmu (długie nagranie w zwykłym tempie trwa godzinami)
+                if (zwykle && f > 0 && f % 900 == 0 && f != ostatniPostep)
+                {
+                    ostatniPostep = f;
+                    Console.WriteLine($"    postęp: {f} klatek ({f / 30.0 / 60:F1} min filmu), tik {sim.tick} ({sim.tick / 120.0 / 60:F1} min gry), faza {faza(sim)} — {zegar.Elapsed.TotalMinutes:F1} min");
+                }
             }
         }
         Console.WriteLine($"  koniec partii: {f} klatek — {zegar.Elapsed.TotalSeconds:F1} s");
@@ -274,19 +290,23 @@ static class FilmPelnejGry
         }
     }
 
-    /// <summary>Strzałka w dół, aż wybrana pozycja menu ma `id == docelowy` (pomija nieaktywne — jak w grze), Enter nie wciska.</summary>
-    static void NawigujMenu(string docelowy, Action<string> klawisz, Action poKroku, Kontekst app)
+    /// <summary>Strzałka w dół, aż wybrana pozycja menu ma `id == docelowy` (pomija nieaktywne — jak w grze), Enter nie wciska.
+    /// `krotko`: strzałka w górę, gdy cel leży wyżej (jak gracz — bez okrążania całego spisu).</summary>
+    static void NawigujMenu(string docelowy, Action<string> klawisz, Action poKroku, Kontekst app, bool krotko = false)
     {
         var menu = app.ekran("menu")!;
         var poleWybrana = typeof(EkranMenu).GetField("wybrana", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var polePozycje = typeof(EkranMenu).GetField("pozycje", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var lista = (System.Collections.IList)polePozycje.GetValue(menu)!;
         string? Id(int i) => (string?)lista[i]!.GetType().GetField("id")!.GetValue(lista[i]);
+        int cel = -1;
+        for (int i = 0; i < lista.Count; i++) if (Id(i) == docelowy) cel = i;
+        var strzalka = krotko && cel >= 0 && cel < (int)poleWybrana.GetValue(menu)! ? "ArrowUp" : "ArrowDown";
         for (int i = 0; i < lista.Count + 2; i++)
         {
             var wyb = (int)poleWybrana.GetValue(menu)!;
             if (Id(wyb) == docelowy) return;
-            klawisz("ArrowDown");
+            klawisz(strzalka);
             poKroku();
         }
         throw new InvalidOperationException($"nie znalazłem pozycji menu „{docelowy}”");
