@@ -59,18 +59,22 @@ namespace Trzewia.Aplikacja
 
         // ------------------------------------------------------------------ obraz
 
+        /// <summary>Scena wejścia (Krąg Trzeci) idzie naprzód przy rysunku klatki: szóstka i kamera według czasu sceny.
+        /// Narzędzia, które liczą klatki bez rysunku (film pełnej gry w odcinkach), wołają to samo tutaj.</summary>
+        public void krokWstepu(double teraz)
+        {
+            recznaKamera = true;
+            if (wstep.krok(sim, cam, teraz)) { recznaKamera = false; camTarget.x = cam.x; camTarget.y = cam.y; }
+            dirty = true;
+        }
+
         public override void rysuj(IPlotno ctx, double w, double h, double teraz)
         {
             // Krąg Trzeci: film zamiast gry; potem scena wejścia (kamera i szóstka w rękach sceny)
             if (wstep.plansze()) { wstep.rysujPlansze(ctx, sim, w, h, teraz); return; }
             // oprawa (etap 7b): przerywnik ścięcia głowy — film na całym ekranie, gra stoi
             if (Visual.PrzerywnikGlowy.Trwa) { FilmKregu.rysujPrzerywnikGlowy(ctx, w, h, teraz); return; }
-            if (wstep.trwa())
-            {
-                recznaKamera = true;
-                if (wstep.krok(sim, cam, teraz)) { recznaKamera = false; camTarget.x = cam.x; camTarget.y = cam.y; }
-                dirty = true;
-            }
+            if (wstep.trwa()) krokWstepu(teraz);
             // licznik wydajności (F3): kolejne odcinki klatki doliczane do swoich części
             var L = Wydajnosc.licznik;
             var t = Wydajnosc.Teraz();

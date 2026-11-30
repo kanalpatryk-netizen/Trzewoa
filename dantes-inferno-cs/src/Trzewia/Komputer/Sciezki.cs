@@ -137,6 +137,10 @@ public static class Uruchomienie
     public static string? FilmPelnejGry;
     /// <summary>Film całej partii bez przyspieszenia: budowa też w zwykłym tempie (1×), klatka co 1/30 s — nic nie pominięte.</summary>
     public static bool ZwykleTempo;
+    /// <summary>Film pełnej gry, odcinek: zapisz tylko klatki [KlatkiOd, KlatkiDo) — kilka odcinków naraz na kilku rdzeniach.</summary>
+    public static long KlatkiOd, KlatkiDo = long.MaxValue;
+    /// <summary>Odcinek: tyle klatek przed KlatkiOd rysuje się bez zapisu (cząsteczki, kamera, rycina dochodzą do stanu).</summary>
+    public static long Rozgrzewka = 300;
     /// <summary>Oprawa, etap 7d: katalog na tablice podglądu nowych ludzi (Komputer/PodgladLudzi.cs); null — zwykła gra.</summary>
     public static string? PodgladLudzi;
     /// <summary>Oprawa, etap 7d: katalog na upieczone arkusze nowych ludzi (Komputer/PiekarniaLudzi.cs); null — zwykła gra.</summary>
@@ -199,6 +203,9 @@ public static class Uruchomienie
                            zwykłym tempie (obie cutscenki), kronika; klatki JPEG + klatki.json (--ziarno, --rozmiar)
           --zwykle-tempo   film pełnej gry bez przyspieszenia: budowa też w zwykłym tempie (1×), od menu do kroniki
                            każda sekunda gry to sekunda filmu (30 klatek)
+          --klatki OD:DO   film pełnej gry: zapisz tylko klatki od OD do DO (bez DO), wcześniejsze licz bez rysunku —
+                           kilka odcinków naraz na kilku rdzeniach (OD powyżej końca: tylko policz klatki)
+          --rozgrzewka N   odcinek: N klatek przed OD rysuje się bez zapisu (domyślnie 300)
         """;
 
     public static void Ustaw(string[] args)
@@ -246,6 +253,12 @@ public static class Uruchomienie
                     i++; break;
                 case "--film-pelny": FilmPelnejGry = nast; i++; break;
                 case "--zwykle-tempo": ZwykleTempo = true; break;
+                case "--klatki":
+                    var kl = nast.Split(':');
+                    KlatkiOd = long.Parse(kl[0]);
+                    KlatkiDo = kl.Length > 1 && kl[1] != "" ? long.Parse(kl[1]) : long.MaxValue;
+                    i++; break;
+                case "--rozgrzewka": Rozgrzewka = long.Parse(nast); i++; break;
                 case "--podglad-ludzi": PodgladLudzi = nast; i++; break;
                 case "--wypiecz-ludzi": WypieczLudzi = nast; i++; break;
                 case "--tylko": TylkoArkusz = nast; i++; break;

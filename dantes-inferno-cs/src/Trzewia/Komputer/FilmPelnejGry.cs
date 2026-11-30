@@ -117,7 +117,10 @@ static class FilmPelnejGry
         int f = 0;
         // zegar sceny startuje od zegara komputera: menu liczy wejście od Wydajnosc.Teraz() (rozjaśnia się od niego) —
         // przy zegarze od 1000 ms różnica wychodziła ujemna i menu zostawało czarne przez cały film
-        double teraz = Wydajnosc.Teraz();
+        // (30.11) stały początek i zegar gry podpięty pod zegar sceny: dawniej start od zegara komputera zmieniał zaokrąglenia
+        // i koniec wstępu wypadał raz klatkę wcześniej, raz później — odcinki liczone osobno (--klatki) by się rozjechały
+        double teraz = 1e6;
+        Wydajnosc.Zegar = () => teraz;
         var klatki = new List<object>();
         // dźwięk: mikser gry bez urządzenia — budzi się jak w App.obudzDzwiek (gesty, rezonans świata, muzyka)
         using var wav = new ZapisWav(Path.Combine(katalog, "dzwiek.wav"));
@@ -130,19 +133,46 @@ static class FilmPelnejGry
         Mikser.wznow();
         // muzyka planuje akordy i dzwony co klatkę ekranu (App.Klatka)
         void Krok(double dt) { teraz += dt; app.muzyka.krok(); app.aktywny!.krok(dt, teraz); }
+        // odcinek (--klatki OD:DO): klatki przed OD-rozgrzewka liczą się bez rysunku (symulacja, krok ekranu i mikser idą
+        // jak zawsze), rozgrzewka rysuje się bez zapisu (cząsteczki, kamera i rycina dochodzą do stanu z pełnego nagrania),
+        // od OD do DO — zapis; po DO koniec procesu. Kilka odcinków naraz na kilku rdzeniach składa się w jeden film.
+        long od = Uruchomienie.KlatkiOd, doK = Uruchomienie.KlatkiDo;
+        long rysujOd = Math.Max(0, od - Uruchomienie.Rozgrzewka);
+        // film wstępu liczy swój początek od pierwszego rysunku (WstepKregu.rysujPlansze) i tam też się kończy — bez
+        // rysunku stałby w miejscu; w liczeniu bez rysunku: pierwsza klatka filmu rysuje się naprawdę, a po 75 s rysujPlansze
+        // woła się samo (wtedy tylko przechodzi do sceny wejścia, nic nie maluje)
+        double filmWstepuOd = -1;
         void Zapisz(string etykieta)
         {
-            p.setTransform(1, 0, 0, 1, 0, 0);
-            app.aktywny!.rysuj(p, W, H, teraz);
+            bool zapis = f >= od && f < doK;
+            bool rysuj = zapis || (f >= rysujOd && f < doK);
+            bool filmWstepu = app.aktywny == gra && gra.wstep.plansze();
+            if (filmWstepu && filmWstepuOd < 0) { filmWstepuOd = teraz; rysuj = true; }
+            if (rysuj)
+            {
+                p.setTransform(1, 0, 0, 1, 0, 0);
+                app.aktywny!.rysuj(p, W, H, teraz);
+            }
+            else if (filmWstepu)
+            {
+                if ((teraz - filmWstepuOd) / 1000 >= FilmKregu.DLUGOSC_FILMU) gra.wstep.rysujPlansze(p, gra.sim, W, H, teraz);
+            }
+            // scena wejścia też idzie naprzód w rysunku (EkranGry.rysuj → krokWstepu)
+            else if (app.aktywny == gra && gra.wstep.trwa() && !Visual.PrzerywnikGlowy.Trwa) gra.krokWstepu(teraz);
             var nazwa = $"klatka-{f:D6}.jpg";
-            if (!p.ZapiszJpg(Path.Combine(katalog, nazwa))) { Console.Error.WriteLine($"nie zapisałem {nazwa}"); return; }
-            klatki.Add(new { plik = nazwa, klatka = f, czasS = Math.Round(teraz / 1000.0, 3), etykieta });
+            if (zapis)
+            {
+                if (!p.ZapiszJpg(Path.Combine(katalog, nazwa))) { Console.Error.WriteLine($"nie zapisałem {nazwa}"); return; }
+                klatki.Add(new { plik = nazwa, klatka = f, czasS = Math.Round(teraz / 1000.0, 3), etykieta });
+            }
             f++;
             Silnik.Ten.Mieszaj(buforDzwieku, RAMEK_NA_KLATKE);
-            wav.Dopisz(buforDzwieku);
+            if (zapis) wav.Dopisz(buforDzwieku);
+            if (f >= doK) throw new KoniecOdcinka();
         }
         void Klawisz(string k) => app.aktywny!.klawisz(Rdzen.Keybinds.akcjaDlaKlawisza(k), new Klawisz { key = k });
 
+        try {
         // ---- 1) menu: parę klatek, potem „Nowa gra”
         app.idz("menu");
         for (int i = 0; i < 150; i++) { Krok(DT); if (i % 2 == 0) Zapisz("menu"); }
@@ -228,7 +258,7 @@ static class FilmPelnejGry
                 if (zwykle && f > 0 && f % 900 == 0 && f != ostatniPostep)
                 {
                     ostatniPostep = f;
-                    Console.WriteLine($"    postęp: {f} klatek ({f / 30.0 / 60:F1} min filmu), tik {sim.tick} ({sim.tick / 120.0 / 60:F1} min gry), faza {faza(sim)} — {zegar.Elapsed.TotalMinutes:F1} min");
+                    Console.WriteLine($"    postęp: {f} klatek ({f / 30.0 / 60:F1} min filmu), tik {sim.tick} ({sim.tick / 120.0 / 60:F1} min gry), faza {faza(sim)}, stan {Odcisk(sim)} — {zegar.Elapsed.TotalMinutes:F1} min");
                 }
             }
         }
@@ -257,12 +287,24 @@ static class FilmPelnejGry
             while (teraz < doS) { Krok(DT); if (teraz >= nastTeraz - 1e-6) { Zapisz("kronika"); nastTeraz += 1000.0 / 30; } }
         }
         Console.WriteLine($"  kronika: {f} klatek — {zegar.Elapsed.TotalSeconds:F1} s");
+        }
+        catch (KoniecOdcinka) { Console.WriteLine($"  koniec odcinka: klatka {f}, tik {gra.sim.tick}, stan {Odcisk(gra.sim)} — {zegar.Elapsed.TotalSeconds:F1} s"); }
 
         Silnik.Ten.wlaczony = false;
         File.WriteAllText(Path.Combine(katalog, "klatki.json"),
             JsonSerializer.Serialize(new { ziarno, szerokosc = W, wysokosc = H, tikPekniecia, klatki }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine($"zapisano {f} klatek w {zegar.Elapsed.TotalSeconds:F1} s → {Path.Combine(katalog, "klatki.json")}");
         return 0;
+    }
+
+    sealed class KoniecOdcinka : Exception { }
+
+    /// <summary>Odcisk stanu symulacji (położenia i życie postaci) — odcinki liczone osobno muszą mieć ten sam.</summary>
+    static string Odcisk(Sim sim)
+    {
+        double h = sim.tick;
+        foreach (var c in sim.creatures) h = h * 1.000003 + c.x * 7.1 + c.y * 3.3 + c.hp + (c.dead ? 11 : 0);
+        return h.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>Dźwięk filmu: WAV 16 bit, stereo, Mp3.SR — pisany po kawałku, nagłówek domykany przy zamknięciu.</summary>
