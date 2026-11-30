@@ -1,0 +1,96 @@
+# Dante's Inferno w C# do pobrania (Windows i Linux).
+#
+# Buduje grę z folderu dantes-inferno-cs/ (.NET 10, SkiaSharp, SDL3), puszcza testy, a na main — gdy testy przejdą —
+# wystawia gotowe paczki w wydaniu „Dante's Inferno w C#”:
+#   https://github.com/<właściciel>/<repozytorium>/releases/download/dantes-inferno-cs/Trzewia-Dantes-Inferno-win-x64.zip
+#   https://github.com/<właściciel>/<repozytorium>/releases/download/dantes-inferno-cs/Trzewia-Dantes-Inferno-linux-x64.tar.gz
+# Wydanie jest oznaczone jako wstępne (prerelease), więc nie zabiera wydaniu „gra” miejsca „najnowszego” — linki
+# …/releases/latest/download/… z README dalej prowadzą do gier w przeglądarce.
+# Rusza po każdej zmianie w dantes-inferno-cs/ (na main i na gałęziach claude/… — tam tylko testy i budowa paczek)
+# albo ręcznie z zakładki Actions.
+name: Dante's Inferno w C#
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'dantes-inferno-cs/**'
+      - '.github/workflows/dantes-inferno-cs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dantes-inferno-cs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: dantes-inferno-cs
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Testy
+        working-directory: dantes-inferno-cs
+        run: dotnet test testy/Trzewia.Testy/Trzewia.Testy.csproj --logger "console;verbosity=normal"
+
+  paczki:
+    needs: testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: dantes-inferno-cs
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Paczka na Windows
+        working-directory: dantes-inferno-cs
+        run: ./buduj.sh win-x64
+
+      - name: Paczka na Linuksa
+        working-directory: dantes-inferno-cs
+        run: ./buduj.sh linux-x64
+
+      - name: Wydanie „Dante's Inferno w C#”
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          WIN=dantes-inferno-cs/publikacja/Trzewia-Dantes-Inferno-win-x64.zip
+          LINUX=dantes-inferno-cs/publikacja/Trzewia-Dantes-Inferno-linux-x64.tar.gz
+          ls -la "$WIN" "$LINUX"
+          cat > notatki.md <<NOTATKI
+          **Dante's Inferno w C#** — najnowsza wersja gry (folder \`dantes-inferno-cs/\`): Alpha 1 w trzecim kręgu piekła
+          Dantego, z całą oprawą walki z Cerberem, nowymi ludźmi, siłą i dźwignią.
+
+          - **Windows:** pobierz \`Trzewia-Dantes-Inferno-win-x64.zip\` (niżej, w sekcji *Assets*), rozpakuj do pustego
+            folderu i uruchom \`Trzewia-Dantes-Inferno\\Trzewia.exe\`.
+          - **Linux:** \`Trzewia-Dantes-Inferno-linux-x64.tar.gz\` — \`tar -xzf Trzewia-Dantes-Inferno-linux-x64.tar.gz\`,
+            potem \`./Trzewia-Dantes-Inferno/Trzewia\`.
+
+          Zapis i ustawienia: \`Dokumenty\\My Games\\Trzewia\` (Linux: \`~/.local/share/Trzewia\`).
+          Zbudowane automatem z commita ${GITHUB_SHA::7} (testy przeszły).
+          NOTATKI
+          # Pliki podmieniamy w istniejącym wydaniu — gdy coś się nie uda, stare paczki i linki zostają.
+          if gh release view dantes-inferno-cs >/dev/null 2>&1; then
+            gh release upload dantes-inferno-cs "$WIN" "$LINUX" --clobber
+            gh release edit dantes-inferno-cs --notes-file notatki.md
+          else
+            gh release create dantes-inferno-cs "$WIN" "$LINUX" \
+              --target "$GITHUB_SHA" \
+              --title "Dante's Inferno w C#" \
+              --notes-file notatki.md \
+              --prerelease
+          fi

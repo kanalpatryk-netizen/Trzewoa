@@ -165,11 +165,18 @@ namespace Trzewia.Aplikacja
             return gra?.sim != null && gra.sim.tick > 0 && gra.sim.ending == null && gra.partiaKregu == Krag.Wlaczony;
         }
 
-        /// <summary>Napis pozycji trybu: dokąd przełącza.</summary>
-        static string etykietaTrybu() => Krag.Wlaczony ? "Alpha 1" : "Krąg Trzeci";
+        /// <summary>Napis pozycji trybu: dokąd przełącza (tryb kręgu nazywa się od 29.11 „Dante's Inferno”, jak wersja TS).</summary>
+        static string etykietaTrybu() => Krag.Wlaczony ? "Alpha 1" : "Dante's Inferno";
 
         /// <summary>
-        /// Przełącza tryb gry: Alpha 1 ⇄ Krąg Trzeci. Nastawy, nazwy i teksty zmieniają się od razu (Krag.Ustaw),
+        /// Tytuł wersji pod logo w trybie Dante's Inferno — jak w dantes-inferno-beta-1.0 (MENU.podtytul): kursywą,
+        /// w barwie krwi, wysokość × wysokość logo. Tekst to MENU.wersja trybu kręgu (KragNadpisy). Alpha 1 go nie ma.
+        /// </summary>
+        const string PODTYTUL_BARWA = "#b9473a";
+        const double PODTYTUL_WYS = 0.13;
+
+        /// <summary>
+        /// Przełącza tryb gry: Alpha 1 ⇄ Dante's Inferno (Krąg Trzeci). Nastawy, nazwy i teksty zmieniają się od razu (Krag.Ustaw),
         /// wybór zostaje w ustawieniach na następne uruchomienie. Bieżąca partia drugiego trybu nie znika z jego zapisu.
         /// </summary>
         void przelaczTryb()
@@ -181,7 +188,7 @@ namespace Trzewia.Aplikacja
             Krag.Ustaw(!Krag.Wlaczony);
             ustaw(ref ustawienia.krag, Krag.Wlaczony);
             foreach (var p in pozycje) if (p.id == "tryb") p.etykieta = etykietaTrybu();
-            komunikat = Krag.Wlaczony ? "Krąg Trzeci — Cerber, żarłocy, wieczny deszcz." : "Alpha 1 — Wielki Pomnik i demon.";
+            komunikat = Krag.Wlaczony ? "Dante's Inferno — Cerber, żarłocy, wieczny deszcz." : "Alpha 1 — Wielki Pomnik i demon.";
             komunikatOd = Wydajnosc.Teraz();
         }
 
@@ -245,11 +252,25 @@ namespace Trzewia.Aplikacja
                 ctx.globalAlpha = 1;
             }
 
+            // ---- tryb Dante's Inferno: tytuł wersji pod logo (dantes-inferno-beta-1.0/src/app/screens/menu.ts)
+            double pt = 0;
+            if (Krag.Wlaczony)
+            {
+                pt = Math.Max(12, lh * PODTYTUL_WYS);
+                ctx.save();
+                ctx.globalAlpha = wygladz(odWejscia / M.wejscieMs);
+                ctx.font = $"italic {JS.S(pt)}px {Ink.SERIF}";
+                ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+                ctx.fillStyle = PODTYTUL_BARWA;
+                ctx.fillText(M.wersja, w / 2, ly + lh + pt * 0.95);
+                ctx.restore();
+            }
+
             // ---- spis: pod logo, pośrodku; na niskim ekranie gęstnieje, potem pismo maleje
             var n = pozycje.Count;
             var r = Math.Max(M.spisRozmiarMin, Math.Min(M.spisRozmiarMax, h * M.spisRozmiar));
             var odstep = r * M.spisOdstep;
-            var podLogo = ly + lh;
+            var podLogo = ly + lh + pt * 1.25;
             double start() => podLogo + r * M.spisPodLogo + r * 0.55;
             for (var k = 0; k < 16 && start() + (n - 1) * odstep + r * 0.5 > h - m; k++)
             {

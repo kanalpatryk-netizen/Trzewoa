@@ -109,7 +109,8 @@ public sealed unsafe class OknoGry : IOknoGry, IDisposable
         bool ustalony = Uruchomienie.RozmiarW > 0 && Uruchomienie.RozmiarH > 0;
         var flagi = SDL_WindowFlags.SDL_WINDOW_OPENGL | SDL_WindowFlags.SDL_WINDOW_RESIZABLE
                   | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WindowFlags.SDL_WINDOW_HIDDEN;
-        okno = SDL_CreateWindow("Trzewia", ustalony ? Uruchomienie.RozmiarW : 1280, ustalony ? Uruchomienie.RozmiarH : 800, flagi);
+        // tytuł okna jak w wersji TS (dantes-inferno-beta-1.0/electron/main.js)
+        okno = SDL_CreateWindow("Trzewia · Dante's Inferno", ustalony ? Uruchomienie.RozmiarW : 1280, ustalony ? Uruchomienie.RozmiarH : 800, flagi);
         if (okno == null) { var b = "okno: " + SDL_GetError(); SDL_QuitSubSystem(SDL_InitFlags.SDL_INIT_VIDEO); return b; }
         gl = SDL_GL_CreateContext(okno);
         if (gl == null) { var b = "kontekst GL: " + SDL_GetError(); Zamknij(); return b; }

@@ -1,41 +1,77 @@
-# Trzewia w C# (.NET 10 + SkiaSharp)
+# TRZEWIA — Dante's Inferno w C# (najnowsza wersja)
 
-Przeniesienie gry z [`alpha-1/`](../alpha-1/) (TypeScript, Canvas 2D, Electron) na C# — szybki program na Windows
-w folderze jak gry ze Steama. Plan, etapy, decyzje i ryzyka: [`PLAN.md`](PLAN.md). `alpha-1/` zostaje bez zmian jako wzorzec.
+**Dante's Inferno** to Alpha 1 w trzecim kręgu piekła Dantego, kręgu żarłoków: film na początek, lej piekła w burzy,
+setki potępionych w błocie, Cerber z trzema paskami życia (po jednym na głowę — wygrywa się, ścinając wszystkie trzy).
+W tym folderze jest ta gra przeniesiona na C# (.NET 10, SkiaSharp, SDL3) jako program na Windows i Linuksa — razem ze
+wszystkim, co zrobiono w niej po przeniesieniu (etapy 1–8, 16–26.11). To najnowsza wersja Dante's Inferno.
+Wersja w przeglądarce (TypeScript), od której wszystko się zaczęło: [`../dantes-inferno-beta-1.0/`](../dantes-inferno-beta-1.0/).
 
-**Stan (15.11):** przeniesione wszystko, z dźwiękiem — cały dźwięk to pliki MP3 w `dane/dzwieki/` (spis: `SPIS.md`),
-nagrane kodem gry TS, a gra C# je odtwarza (`src/Trzewia.Gra/Dzwiek/`, `src/Trzewia.Gra/Aplikacja/Dzwiek.cs`):
-film intro, ekran ładowania, menu, gra (świat, lud, księga, okno postaci, budowa, ołtarz, karty wydarzeń, alarmy,
-zapiski, atlas, panel dewelopera), samouczek (15 rozdziałów), ustawienia, osiągnięcia, atlas z menu, kronika końca,
-zapis do plików gracza i kursor-rękawica. Symulacja jest bit w bit taka sama jak w TS (testy złote), a ekrany —
-w końcowym porównaniu z grą TS (`narzedzia/ekrany`, test `PorownanieEkranow`) różnią się o najwyżej 1,3% pikseli.
-Postacie to duszki (sprite'y) z arkuszy PNG (`dane/grafika/duszki/`), a dłonie (z otchłani, demona, anielska) —
-model 3D (`dane/grafika/modele/*.glb`). Świadome różnice względem TS: `PLAN.md`, część 5.
+Skąd: gałąź `oprawa/cerber` (commit `d8f70cd`, 26.11), folder `trzewia-cs/` — przeniesiony tu 30.11 (prośba
+użytkownika: „stwórz nowy folder i odnośnik na głównej stronie z najnowszą wersją dantes inferno w c#”). Folder
+[`../trzewia-cs/`](../trzewia-cs/) (sama Alpha 1 w C#) zostaje bez zmian.
 
-**Unity:** gotowy projekt z całą grą to [`../trzewia-unity/`](../trzewia-unity/README.md) (te same pliki gry, dane i zapis;
-Unity daje okno, wejście, dźwięk i budowanie). Duszki i model dłoni do pracy w samym Unity: `trzewia-unity/Assets/Trzewia/Duszki/`.
+## Do pobrania
 
-## Warstwy (żeby dało się potem przenieść grę do Unity albo Godota)
+| | |
+|---|---|
+| Windows | [**Trzewia-Dantes-Inferno-win-x64.zip**](https://github.com/kanalpatryk-netizen/Trzewoa/releases/download/dantes-inferno-cs/Trzewia-Dantes-Inferno-win-x64.zip) — rozpakuj i uruchom `Trzewia-Dantes-Inferno\Trzewia.exe` |
+| Linux | [**Trzewia-Dantes-Inferno-linux-x64.tar.gz**](https://github.com/kanalpatryk-netizen/Trzewoa/releases/download/dantes-inferno-cs/Trzewia-Dantes-Inferno-linux-x64.tar.gz) — `tar -xzf Trzewia-Dantes-Inferno-linux-x64.tar.gz`, potem `./Trzewia-Dantes-Inferno/Trzewia` |
 
-| Projekt | Co | Cel |
-|---|---|---|
-| `src/Trzewia.Symulacja` | symulacja, nastawy, bot | netstandard2.1, C# 9, bez bibliotek |
-| `src/Trzewia.Gra` | rysunek, ekrany, interfejs, dźwięk, ustawienia — rysuje tylko przez `IPlotno` (Canvas 2D) | netstandard2.1, C# 9 |
-| `src/Trzewia.Skia` | `IPlotno` na SkiaSharp, kroje, shadery | netstandard2.1, C# 9 |
-| `src/Trzewia` | Trzewia.exe: okno SDL3, karta, dźwięk, pliki | .NET 10 |
+Paczki buduje automat (`.github/workflows/dantes-inferno-cs.yml`) po każdej zmianie w tym folderze na `main` i podmienia
+je w wydaniu [„Dante's Inferno w C#”](https://github.com/kanalpatryk-netizen/Trzewoa/releases/tag/dantes-inferno-cs).
+Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy starcie, czy wszystkie pliki są z jednej paczki.
 
-Szczegóły i zasady pisania warstw przenośnych: `PLAN.md`, punkt 3.0. Kod przeniesiony z TS ma te same nazwy co w TS
-(pola, nastawy, polecenia płótna `ctx.fillStyle`, `ctx.arc`…), żeby porównanie z wzorcem było linijka w linijkę;
-nowy kod C# (okno, gospodarz) ma zwykłe nazwy C#.
+## Co jest w tej wersji
 
-## Budowa
+Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
+
+- **Dwie gry w jednej:** gra startuje od Dante's Inferno; ostatnia pozycja menu przełącza na Alphę 1 i z powrotem
+  (wybór zostaje na następne uruchomienie).
+- **Światło** (etap 1): mapa świateł, błyski zdarzeń, jasna krawędź postaci od ognia; w ustawieniach „Mniej błysków”.
+- **Czytelność walki** (etap 2): etykiety nad postaciami nie nachodzą na siebie, kamera bliżej w walce z Cerberem,
+  postać za Cerberem prześwituje przez niego na szaro, czytelniejsza minimapa, bez systemowych emoji w napisach.
+- **„Uderzenie”** (etap 3): krótkie zatrzymanie przy mocnych trafieniach i ścięciach, wstrząs kamery (suwak siły
+  w ustawieniach), iskry, krew, pył, lot ściętej głowy, jedzenie, wiara i krew lecą do licznika w księdze.
+- **Przerywniki** (etapy 4 i 7b): wejście Cerbera z pieczęci, osobny film przy każdym ścięciu głowy, konanie Cerbera
+  bez znikania trupa w jednej klatce, miejsce na napisy końcowe po wygranej.
+- **Styl „rycina”** (etap 5, ryciny Doré): Cerber i ludzie przez narzędzie `tools/ink-pipeline`; zlecenie dla grafika
+  w `docs/art-brief-cerber.md`.
+- **Walka** (etapy 6a–7b): obrażenia według wzorów użytkownika (`docs/walka/wzory.md`), bez Cieni Żarłoków — walczy się
+  tylko z Cerberem, każda głowa ma swój atak (pitbull gryzie, wilk wyje, doberman zieje ogniem), Cerber ma 2,9 × tyle
+  życia, rycerz i Cerber walczą naprzeciw siebie (bez kręcenia się), naprawione błędy znalezione w partiach bota.
+- **Nowi ludzie** (etap 7d): grabarze, mnisi, rycerz, żarłoki, Dante i Wergiliusz rysowani od nowa kodem, z nowymi
+  animacjami; poprawiony film na początek i scena wejścia (etap 7c).
+- **Siła i dźwignia** (etap 8): każdy ma poziom siły (rośnie od chodzenia, kopania i walki); zamiast kotła w starej
+  komnacie stoi dźwignia, która podnosi bramę lochu — ciągnąć może tylko ktoś z siłą co najmniej 4 (dwaj — szybko,
+  jeden — dużo wolniej).
+
+Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, nowi ludzie) włącza i wyłącza naraz klawisz **F9**
+(na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
+przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
+
+### Zmiany przy przenosinach do tego folderu (30.11)
+
+- Nazwa jak w wersji TS z 29.11: „Krąg Trzeci” → „Dante's Inferno” — pozycja trybu w menu, podtytuł pod logo, napis
+  w rogu menu („Dante's Inferno · beta 1.0”), plansza tytułowa filmu, napisy końcowe i tytuł okna.
+- Gra startuje od Dante's Inferno (wcześniej od Alphy 1).
+- Krój zapasowy z `dane/czcionki`, gdy system nie ma pliku domyślnego kroju (poprawka z `trzewia-cs/` na `main`, 29.11).
+- Paczka, zip i folder gry nazywają się `Trzewia-Dantes-Inferno`, żeby nie mieszały się z Alphą 1 w C#.
+- Plan oprawy leży w `docs/plan-oprawy-cerber.md` (na gałęzi był w `docs/` na górze repozytorium).
+
+## Zapis
+
+Rzeczy gracza trafiają do `Dokumenty\My Games\Trzewia\` (Windows) albo `~/.local/share/Trzewia/` (Linux) — to ten sam
+folder co w Alphie 1 w C#. Ustawienia i klawisze są wspólne, a partia, osiągnięcia i atlas Dante's Inferno mają własne
+pliki (`zapis-krag.json`, `osiagniecia-krag.json`, `atlas-krag.json`).
+
+## Budowa (dla twórców)
 
 Potrzebny .NET 10 SDK.
 
 ```bash
-./buduj.sh                      # publikacja/win-x64/Trzewia/ i publikacja/Trzewia-win-x64.zip
+./buduj.sh                      # publikacja/win-x64/Trzewia-Dantes-Inferno/ i publikacja/Trzewia-Dantes-Inferno-win-x64.zip
+./buduj.sh linux-x64            # wersja na Linuksa: publikacja/Trzewia-Dantes-Inferno-linux-x64.tar.gz
 ./buduj.sh win-x64 jeden-plik   # jeden Trzewia.exe na testy
-./buduj.sh linux-x64            # wersja na Linuksa: publikacja/Trzewia-linux-x64.tar.gz
 dotnet test                     # testy
 ```
 
@@ -44,57 +80,30 @@ Na Windows: `.\buduj.ps1` (albo `.\buduj.ps1 -JedenPlik`).
 Folder gry:
 
 ```
-Trzewia/
+Trzewia-Dantes-Inferno/
 ├── Trzewia.exe
 ├── *.dll          (gra, .NET, SkiaSharp, SDL3, ANGLE, HarfBuzz)
 └── dane/
     ├── czcionki/  (kroje pisma, TTF)
     ├── dzwieki/   (cały dźwięk gry w MP3 i spis — SPIS.md)
-    ├── grafika/   (duszki, freski, tekstury, ikony, modele dłoni, menu, kursor)
+    ├── grafika/   (duszki, nowi ludzie, Cerber i żarłok z wypieku modelu 3D, rycina, freski, menu, kursor)
     └── filmy/     (intro.klatki — film intro jako klatki WebP)
 ```
 
-Zapis, ustawienia, klawisze i dziennik (`dziennik.txt` — karta graficzna i błędy) trafiają do
-`Dokumenty\My Games\Trzewia\` (Windows) albo `~/.local/share/Trzewia/` (Linux).
-
-Na Linuksie (np. Mint): `tar -xzf Trzewia-linux-x64.tar.gz`, potem `./Trzewia/Trzewia` (albo dwuklik na pliku
-`Trzewia` w folderze). Grafika idzie przez OpenGL — sterownik karty jak do innych gier.
-
 ## Przełączniki (dla twórców i testów)
 
-`Trzewia.exe --pomoc` wypisuje wszystkie. Najważniejsze: `--dev` (tryb deweloperski), `--opengl` / `--angle` (droga do
-karty), `--okno`, `--rozmiar 1920x1080`, `--licznik` (F3 od startu), `--po 10 --pomiar` (po 10 s wypisz wynik licznika),
-`--zrzut plik.png`, `--ekran gra` (bez intro, po ładowaniu od razu nowa partia; też `samouczek`, `ustawienia`…).
+`Trzewia.exe --pomoc` wypisuje wszystkie. Najważniejsze: `--dev` (tryb deweloperski), `--okno`, `--rozmiar 1920x1080`,
+`--licznik` (F3 od startu), `--oprawa wl|wyl`, `--krag-zmiany wl|wyl`, `--walka stara|wzory`, `--ludzie wl|wyl`,
+`--rycina wl|wyl`. Bez okna: `--zrzuty-walki KATALOG --krag` (bot gra do walki z Cerberem i zapisuje klatki),
+`--film-pelny KATALOG` (cała partia od menu do kroniki, z dźwiękiem), `--podglad-ludzi KATALOG`.
 
-Oprawa walki z bossem (plan: [`../docs/plan-oprawy-cerber.md`](../docs/plan-oprawy-cerber.md)): wszystkie nowe efekty
-mają flagi w `src/Trzewia.Gra/Visual/VisualConfig.cs`, a **F9** w grze włącza i wyłącza je naraz (`--oprawa wl|wyl`
-ustawia stan na starcie). Porównania przed/po bez okna:
+## Pliki
 
-```bash
-Trzewia --zrzuty-walki zrzuty/przed --ziarno 3 --oprawa wyl   # bot gra do walki z bossem, PNG + klatki.json
-Trzewia --zrzuty-walki zrzuty/po    --ziarno 3 --oprawa wl
-python3 narzedzia/oprawa/jasnosc.py zrzuty/przed zrzuty/po    # jasność pola gry, pasa akcji i tła, różnica
-```
-
-## Porównanie z grą TS
-
-Narzędzia w `narzedzia/` rysują to samo oryginalnym kodem TS w Chromium (esbuild + Playwright), a testy C# kładą obrazy
-obok siebie (`testy/wyniki/*.png`: TS | C# | różnica ×4):
-
-```bash
-node narzedzia/ekrany/porownaj.mjs             # ekrany 1366×820 → testy/zlote/ekrany/
-node narzedzia/ekrany/porownaj.mjs 1920x1080   # to samo w Full HD (skala ≈ 1,32)
-node narzedzia/plyta/porownaj.mjs              # sama płyta świata, 6 scen
-dotnet test --filter PorownanieEkranow         # C#: miary różnicy i obrazy porównania
-```
-
-Film intro: `node narzedzia/intro/spakuj.mjs` (ffmpeg) składa `alpha-1/filmy/intro.mp4` w `dane/filmy/intro.klatki`.
-
-Dźwięk: `node narzedzia/dzwieki/nagraj.mjs` (ffmpeg z LAME) nagrywa od nowa cały dźwięk gry TS do `dane/dzwieki/` —
-nadpisuje pliki, więc podmienione ręcznie dźwięki trzeba potem włożyć jeszcze raz. Podmiana jednego dźwięku: wystarczy
-położyć nowy MP3 (48 kHz, stereo) pod tą samą nazwą; nowe warianty (`-5`, `-6`…) trzeba też dopisać do `spis.json`.
-
-## Kroje pisma
-
-`dane/czcionki/*.ttf` to te same kroje co w `alpha-1/src/render/fonts.ts` (tam WOFF2 w base64), rozpakowane do TTF:
-`python3 narzedzia/kroje.py` (potrzebuje `pip install fonttools brotli`); skrypt sprawdza polskie znaki.
+- `src/` — gra w warstwach jak w `trzewia-cs/` (`Trzewia.Symulacja`, `Trzewia.Gra`, `Trzewia.Skia`, `Trzewia` — program).
+  Dante's Inferno: `src/Trzewia.Symulacja/Symulacja/Krag.cs`, `ZmianyKregu.cs`, `WalkaWzor.cs`, `GlowyCerbera.cs`,
+  `Sila.cs`, `Dzwignia.cs`; film i wstęp: `src/Trzewia.Gra/Aplikacja/FilmKregu.cs`, `WstepKregu.cs`; oprawa walki:
+  `src/Trzewia.Gra/Visual/` (flagi w `VisualConfig.cs`).
+- `testy/` — testy xUnit; wzorce z gry TS w `testy/zlote/` (Dante's Inferno: `testy/zlote/krag/`, `ekrany-krag/`).
+- `docs/` — plan oprawy, zlecenie dla grafika, wzory i warianty walki.
+- `tools/` — narzędzia oprawy (rycina, balans walki); `narzedzia/` — narzędzia portu (porównania z TS, wypieki, nastawy).
+- `PLAN.md` — plan przeniesienia Alphy 1 na C# (historia portu, zasady warstw).

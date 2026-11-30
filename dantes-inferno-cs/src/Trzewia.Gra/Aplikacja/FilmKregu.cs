@@ -978,7 +978,7 @@ namespace Trzewia.Aplikacja
                     ctx.font = $"{Js.Js.S(r * 4.2)}px {KROJ}"; ctx.fillStyle = "rgb(200,40,30)";
                     ctx.fillText("TRZEWIA", R.x + R.w / 2, R.y + R.h * 0.44);
                     ctx.font = $"italic {Js.Js.S(r * 1.6)}px {KROJ}"; ctx.fillStyle = "rgb(220,210,180)";
-                    ctx.fillText("Krąg Trzeci", R.x + R.w / 2, R.y + R.h * 0.6);
+                    ctx.fillText("Dante's Inferno · beta 1.0", R.x + R.w / 2, R.y + R.h * 0.6);
                     ctx.globalAlpha = 1;
                 }
             } },

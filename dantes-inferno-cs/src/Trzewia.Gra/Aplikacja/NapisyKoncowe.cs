@@ -11,7 +11,7 @@ namespace Trzewia.Aplikacja
         public static readonly (Rodzaj rodzaj, string tekst)[] TEKST =
         {
             (Rodzaj.Tytul, "TRZEWIA"),
-            (Rodzaj.Podtytul, "Krąg Trzeci"),
+            (Rodzaj.Podtytul, "Dante's Inferno"),
             (Rodzaj.Odstep, ""),
             (Rodzaj.Dzial, "POMYSŁ I PROJEKT"),
             (Rodzaj.Linijka, "[do uzupełnienia]"),
