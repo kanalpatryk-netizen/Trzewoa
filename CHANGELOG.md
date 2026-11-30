@@ -1,5 +1,24 @@
 # Zmiany
 
+## Dante's Inferno w C# — nowy folder `dantes-inferno-cs/` na `main` — 30.11
+Prośba użytkownika: „stwórz nowy folder i odnośnik na głównej stronie z najnowszą wersją dantes inferno w c#; jeśli
+trzeba dodać jakiś kod lub coś zmienić, zrób to”.
+- **`dantes-inferno-cs/`** — najnowsza wersja Dante's Inferno, w C# (.NET 10, SkiaSharp, SDL3): folder `trzewia-cs/`
+  z gałęzi `oprawa/cerber` (`d8f70cd`, 26.11) — tryb Kręgu Trzeciego obok Alphy 1 i cała praca po przeniesieniu,
+  etapy 1–8: światło, czytelność walki, „uderzenie”, przerywniki (też przy każdym ścięciu głowy), styl ryciny, walka
+  według wzorów, bez Cieni Żarłoków, ataki trzech głów, poprawki po filmie, nowi ludzie rysowani kodem, siła i dźwignia
+  zamiast kotła. Plan i decyzje: `dantes-inferno-cs/docs/plan-oprawy-cerber.md`. `trzewia-cs/` (Alpha 1 w C#) bez zmian.
+- Zmiany przy przenosinach: nazwa „Dante's Inferno” zamiast „Krąg Trzeci” jak w wersji TS z 29.11 (pozycja trybu
+  w menu, podtytuł pod logo, napis w rogu menu, plansza tytułowa filmu, napisy końcowe, tytuł okna); gra startuje od
+  Dante's Inferno, Alpha 1 jest w ostatniej pozycji menu; krój zapasowy z `dane/czcionki` (poprawka z `trzewia-cs/`
+  z 29.11); paczka, zip i folder gry „Trzewia-Dantes-Inferno”. Testy: 237/237.
+- **Automat** `.github/workflows/dantes-inferno-cs.yml`: przy zmianach w `dantes-inferno-cs/` testy i paczki na Windows
+  (`Trzewia-Dantes-Inferno-win-x64.zip`) i Linuksa (`…-linux-x64.tar.gz`); na `main`, gdy testy przejdą, podmienia je
+  w wydaniu „Dante's Inferno w C#” (`releases/download/dantes-inferno-cs/…`). Wydanie jest wstępne (prerelease), więc
+  linki `releases/latest/download/…` do gier w przeglądarce działają jak dotąd.
+- README: Dante's Inferno w C# na górze jako najnowsza, z linkami do paczek; Dante's Inferno beta 1.0 opisana jako
+  wersja w przeglądarce.
+
 ## TRZEWIA Alpha 1 w C# i projekt Unity — na `main` — 29.11
 Prośba użytkownika: „scal to na main”. Z gałęzi `claude/friendly-mayer-7sx7tn` (10–29.11):
 - **`trzewia-cs/`** — Alpha 1 przeniesiona na C# (.NET 10, SkiaSharp, SDL3; warstwy przenośne w .NET Standard 2.1):
