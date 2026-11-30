@@ -72,8 +72,8 @@ jobs:
           LINUX=dantes-inferno-cs/publikacja/Trzewia-Dantes-Inferno-linux-x64.tar.gz
           ls -la "$WIN" "$LINUX"
           cat > notatki.md <<NOTATKI
-          **Dante's Inferno w C#** — najnowsza wersja gry (folder \`dantes-inferno-cs/\`): Alpha 1 w trzecim kręgu piekła
-          Dantego, z całą oprawą walki z Cerberem, nowymi ludźmi, siłą i dźwignią.
+          **Dante's Inferno w C#** — najnowsza wersja gry (folder \`dantes-inferno-cs/\`): trzeci krąg piekła Dantego,
+          z całą oprawą walki z Cerberem, nowymi ludźmi, siłą i dźwignią. W grze jest tylko Dante's Inferno (bez Alphy 1).
 
           - **Windows:** pobierz \`Trzewia-Dantes-Inferno-win-x64.zip\` (niżej, w sekcji *Assets*), rozpakuj do pustego
             folderu i uruchom \`Trzewia-Dantes-Inferno\\Trzewia.exe\`.

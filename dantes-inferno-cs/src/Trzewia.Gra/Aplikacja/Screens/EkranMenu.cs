@@ -3,6 +3,8 @@
 // zamiast napisów pismem z ozdobnikami rysowanymi kodem; gdy pliku brak — dawny napis.
 // Obrazki z alpha-1/obrazy/menu są w dane/grafika/menu (te same pliki). Znaki zespołu mają w nastawach pusty link —
 // kliknięcie nic nie robi; wpisany adres otwiera gospodarz (Gospodarz.OtworzAdres — w Trzewia.exe przeglądarka systemu).
+// Dante's Inferno (30.11, prośba użytkownika: „usuń z gry alphę, zostaw tylko wersję Dante's Inferno”): w spisie nie ma
+// już ostatniej pozycji, która przełączała grę na Alphę 1 — gra jest tylko Dante's Inferno (tryb kręgu włącza Start).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -142,8 +144,6 @@ namespace Trzewia.Aplikacja
                 new Pozycja { id = "bestiariusz", etykieta = M.pozycje.bestiariusz.etykieta, plik = "atlas" },
                 new Pozycja { id = "osiagniecia", etykieta = M.pozycje.osiagniecia.etykieta, plik = "osiagniecia" },
                 new Pozycja { id = "ustawienia", etykieta = M.pozycje.ustawienia.etykieta, plik = "ustawienia" },
-                // Krąg Trzeci (Cerber) obok Alphy 1 — osobny tryb: własne nastawy, zapis, atlas i osiągnięcia
-                new Pozycja { id = "tryb", etykieta = etykietaTrybu(), plik = "" },
             };
         }
 
@@ -161,12 +161,9 @@ namespace Trzewia.Aplikacja
         bool trwaGra()
         {
             var gra = app.ekran("gra") as EkranGry;
-            // partia z drugiego trybu nie wraca — po zmianie trybu zostaje tylko w swoim zapisie
+            // wraca tylko partia tego samego trybu (w grze zawsze Dante's Inferno; Alpha 1 bywa już tylko w testach)
             return gra?.sim != null && gra.sim.tick > 0 && gra.sim.ending == null && gra.partiaKregu == Krag.Wlaczony;
         }
-
-        /// <summary>Napis pozycji trybu: dokąd przełącza (tryb kręgu nazywa się od 29.11 „Dante's Inferno”, jak wersja TS).</summary>
-        static string etykietaTrybu() => Krag.Wlaczony ? "Alpha 1" : "Dante's Inferno";
 
         /// <summary>
         /// Tytuł wersji pod logo w trybie Dante's Inferno — jak w dantes-inferno-beta-1.0 (MENU.podtytul): kursywą,
@@ -174,23 +171,6 @@ namespace Trzewia.Aplikacja
         /// </summary>
         const string PODTYTUL_BARWA = "#b9473a";
         const double PODTYTUL_WYS = 0.13;
-
-        /// <summary>
-        /// Przełącza tryb gry: Alpha 1 ⇄ Dante's Inferno (Krąg Trzeci). Nastawy, nazwy i teksty zmieniają się od razu (Krag.Ustaw),
-        /// wybór zostaje w ustawieniach na następne uruchomienie. Bieżąca partia drugiego trybu nie znika z jego zapisu.
-        /// </summary>
-        void przelaczTryb()
-        {
-            var gra = app.ekran("gra") as EkranGry;
-            // trwająca partia trafia do zapisu swojego trybu, zanim tryb się zmieni
-            if (gra?.sim != null && gra.sim.tick > 0 && gra.sim.ending == null && gra.partiaKregu == Krag.Wlaczony && ustawienia.autozapis)
-                Zapisy.saveToStorage(gra.sim);
-            Krag.Ustaw(!Krag.Wlaczony);
-            ustaw(ref ustawienia.krag, Krag.Wlaczony);
-            foreach (var p in pozycje) if (p.id == "tryb") p.etykieta = etykietaTrybu();
-            komunikat = Krag.Wlaczony ? "Dante's Inferno — Cerber, żarłocy, wieczny deszcz." : "Alpha 1 — Wielki Pomnik i demon.";
-            komunikatOd = Wydajnosc.Teraz();
-        }
 
         /// <summary>Dane wejścia: komunikat (np. po końcu gry) — w TS `{ komunikat }`.</summary>
         public sealed class Dane { public string? komunikat; }
@@ -415,7 +395,6 @@ namespace Trzewia.Aplikacja
             else if (p.id == "nowa") app.idz("gra", "nowa");
             else if (p.id == "osiagniecia") app.idz("osiagniecia");
             else if (p.id == "wczytaj") app.idz("gra", "wczytaj");
-            else if (p.id == "tryb") przelaczTryb();
             else if (p.id == "samouczek") app.idz("samouczek");
             else if (p.id == "bestiariusz") app.idz("bestiariusz");
             else if (p.id == "ustawienia") app.idz("ustawienia");

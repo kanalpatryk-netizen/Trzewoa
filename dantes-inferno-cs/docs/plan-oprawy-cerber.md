@@ -45,7 +45,8 @@ Plan od użytkownika (16.11), zapisany na gałęzi pracy i odhaczany etapami. Ra
 
 ## Decyzje użytkownika (17.11, po raporcie etapu P)
 
-1. Przełącznik trybu jako ostatnia pozycja menu — zostaje.
+1. Przełącznik trybu jako ostatnia pozycja menu — zostaje. **Zmienione 30.11** (użytkownik: „usuń z gry alphę,
+   zostaw tylko wersję Dante's Inferno”): w `dantes-inferno-cs/` przełącznika już nie ma — gra jest tylko Dante's Inferno.
 2. Ustawienia i klawisze — wspólne dla Alphy 1 i Kręgu Trzeciego.
 3. **Zawsze pracujemy na najnowszej wersji gry.** Najnowsza to Krąg Trzeci (Cerber), więc etapy 2–5 robimy na nim
    (w trybie kręgu); Alpha 1 zostaje, jaka jest.

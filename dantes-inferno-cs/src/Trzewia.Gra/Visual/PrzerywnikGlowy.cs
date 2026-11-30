@@ -81,7 +81,7 @@ namespace Trzewia.Visual
 
         /// <summary>
         /// Film od razu, bez gry: głowa `glowa`, która to `ktora`, zbroja rycerza `zbroja`, ścięte już głowy `odciete`.
-        /// (PoKroku i podgląd filmów: Trzewia --zrzuty-walki KATALOG --krag --podglad-przerywnikow.)
+        /// (PoKroku i podgląd filmów: Trzewia --zrzuty-walki KATALOG --podglad-przerywnikow.)
         /// </summary>
         public static void Pokaz(int glowa, int ktora, string zbroja, int[] odciete, double teraz)
         {

@@ -1,6 +1,7 @@
 # TRZEWIA — Dante's Inferno w C# (najnowsza wersja)
 
-**Dante's Inferno** to Alpha 1 w trzecim kręgu piekła Dantego, kręgu żarłoków: film na początek, lej piekła w burzy,
+**Dante's Inferno** to gra w trzecim kręgu piekła Dantego, kręgu żarłoków (zbudowana na Alphie 1, ale samej Alphy 1
+w niej nie ma): film na początek, lej piekła w burzy,
 setki potępionych w błocie, Cerber z trzema paskami życia (po jednym na głowę — wygrywa się, ścinając wszystkie trzy).
 W tym folderze jest ta gra przeniesiona na C# (.NET 10, SkiaSharp, SDL3) jako program na Windows i Linuksa — razem ze
 wszystkim, co zrobiono w niej po przeniesieniu (etapy 1–8, 16–26.11). To najnowsza wersja Dante's Inferno.
@@ -25,8 +26,8 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
-- **Dwie gry w jednej:** gra startuje od Dante's Inferno; ostatnia pozycja menu przełącza na Alphę 1 i z powrotem
-  (wybór zostaje na następne uruchomienie).
+- **Tylko Dante's Inferno** (od 30.11): w menu nie ma przełącznika na Alphę 1 — gra zawsze jest Dante's Inferno.
+  Alpha 1 w C# to osobna gra w [`../trzewia-cs/`](../trzewia-cs/).
 - **Światło** (etap 1): mapa świateł, błyski zdarzeń, jasna krawędź postaci od ognia; w ustawieniach „Mniej błysków”.
 - **Czytelność walki** (etap 2): etykiety nad postaciami nie nachodzą na siebie, kamera bliżej w walce z Cerberem,
   postać za Cerberem prześwituje przez niego na szaro, czytelniejsza minimapa, bez systemowych emoji w napisach.
@@ -51,12 +52,25 @@ przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
 
 ### Zmiany przy przenosinach do tego folderu (30.11)
 
-- Nazwa jak w wersji TS z 29.11: „Krąg Trzeci” → „Dante's Inferno” — pozycja trybu w menu, podtytuł pod logo, napis
-  w rogu menu („Dante's Inferno · beta 1.0”), plansza tytułowa filmu, napisy końcowe i tytuł okna.
+- Nazwa jak w wersji TS z 29.11: „Krąg Trzeci” → „Dante's Inferno” — podtytuł pod logo, napis w rogu menu
+  („Dante's Inferno · beta 1.0”), plansza tytułowa filmu, napisy końcowe i tytuł okna.
 - Gra startuje od Dante's Inferno (wcześniej od Alphy 1).
 - Krój zapasowy z `dane/czcionki`, gdy system nie ma pliku domyślnego kroju (poprawka z `trzewia-cs/` na `main`, 29.11).
 - Paczka, zip i folder gry nazywają się `Trzewia-Dantes-Inferno`, żeby nie mieszały się z Alphą 1 w C#.
 - Plan oprawy leży w `docs/plan-oprawy-cerber.md` (na gałęzi był w `docs/` na górze repozytorium).
+
+### Bez Alphy 1 (30.11)
+
+Prośba użytkownika: „usuń z gry alphę, zostaw tylko wersję Dante's Inferno”.
+
+- Z menu zniknęła ostatnia pozycja, która przełączała grę na Alphę 1. Spis jest taki jak w Dante's Inferno beta 1.0:
+  Graj dalej, Nowa gra, Wczytaj grę, Samouczek, Atlas, Osiągnięcia, Ustawienia.
+- Gra włącza Dante's Inferno przy każdym starcie — nie pamięta już trybu w ustawieniach (pole `krag` zniknęło;
+  stare `ustawienia.json` wczytują się dalej). To samo w grze bota i w narzędziach bez okna: `--zrzuty-walki` jest
+  zawsze na Cerberze (`--krag` niczego już nie zmienia), `--film-pelny` zaczyna od menu Dante's Inferno.
+- `--wypisz-nastawy` zapisuje liczby Dante's Inferno, a liczby z `dane/nastawy/*.json` nakładają się na nie.
+- W kodzie Alpha 1 została jako podstawa, na której stoi Dante's Inferno — testy zgodności z grą TS liczą ją dalej,
+  ale gracz do niej nie dojdzie.
 
 ## Zapis
 
@@ -94,7 +108,7 @@ Trzewia-Dantes-Inferno/
 
 `Trzewia.exe --pomoc` wypisuje wszystkie. Najważniejsze: `--dev` (tryb deweloperski), `--okno`, `--rozmiar 1920x1080`,
 `--licznik` (F3 od startu), `--oprawa wl|wyl`, `--krag-zmiany wl|wyl`, `--walka stara|wzory`, `--ludzie wl|wyl`,
-`--rycina wl|wyl`. Bez okna: `--zrzuty-walki KATALOG --krag` (bot gra do walki z Cerberem i zapisuje klatki),
+`--rycina wl|wyl`. Bez okna: `--zrzuty-walki KATALOG` (bot gra do walki z Cerberem i zapisuje klatki),
 `--film-pelny KATALOG` (cała partia od menu do kroniki, z dźwiękiem), `--podglad-ludzi KATALOG`.
 
 ## Pliki

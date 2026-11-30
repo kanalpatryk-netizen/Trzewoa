@@ -1,5 +1,23 @@
 # Zmiany
 
+## Dante's Inferno w C# bez Alphy 1 — na `main` — 30.11
+Prośba użytkownika: „usuń z gry alphę 01, zostaw tylko wersję dantes inferno, i scal to od razu z najnowszymi wersjami
+i tymi z menu głównego tego repozytorium”. Najnowszej wersji Dante's Inferno w C# nie było nigdzie poza `main`
+(`dantes-inferno-cs/` ma już wszystko z gałęzi `oprawa/cerber`), więc zmiana idzie prosto na `main`.
+- **Menu** (`dantes-inferno-cs/src/Trzewia.Gra/Aplikacja/Screens/EkranMenu.cs`): bez ostatniej pozycji, która
+  przełączała grę na Alphę 1 — spis jak w Dante's Inferno beta 1.0 (Graj dalej, Nowa gra, Wczytaj grę, Samouczek,
+  Atlas, Osiągnięcia, Ustawienia).
+- **Start**: gra włącza Dante's Inferno zawsze (`Program.Main`, `Start.Zbuduj`), także w grze bota; ustawienia nie
+  pamiętają już trybu (pole `krag` usunięte, stare `ustawienia.json` wczytują się dalej). `--wypisz-nastawy` zapisuje
+  liczby Dante's Inferno, a liczby z `dane/nastawy/*.json` nakładają się na nie.
+- **Narzędzia bez okna**: `--zrzuty-walki` zawsze na Cerberze (`--krag` przyjmowany, ale niczego nie zmienia),
+  `--film-pelny` od menu Dante's Inferno, bez zmiany trybu.
+- Alpha 1 została w kodzie tylko jako podstawa, na której stoi Dante's Inferno (testy zgodności z TS liczą ją dalej);
+  gracz do niej nie dojdzie. Nowy test `KragEkranyTesty.MenuTylkoDantesInferno`. Foldery `alpha-1/` i `trzewia-cs/`
+  (Alpha 1 w przeglądarce i w C#) bez zmian.
+- Opisy: README folderu i wiersz na stronie głównej, notatki wydania „Dante's Inferno w C#”, pomoc `--pomoc`,
+  decyzja 1 w `dantes-inferno-cs/docs/plan-oprawy-cerber.md`.
+
 ## Dante's Inferno w C# — nowy folder `dantes-inferno-cs/` na `main` — 30.11
 Prośba użytkownika: „stwórz nowy folder i odnośnik na głównej stronie z najnowszą wersją dantes inferno w c#; jeśli
 trzeba dodać jakiś kod lub coś zmienić, zrób to”.

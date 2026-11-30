@@ -73,6 +73,10 @@ static class Program
             $"Trzewia {typeof(Program).Assembly.GetName().Version} — {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
             $"system: {System.Runtime.InteropServices.RuntimeInformation.OSDescription}, .NET {Environment.Version}, " +
             $"procesor: {Environment.ProcessorCount} wątków, argumenty: {string.Join(' ', args)}");
+        // gra to tylko Dante's Inferno (30.11: bez Alphy 1 w menu) — tryb Kręgu Trzeciego od razu, przed nastawami:
+        // --wypisz-nastawy zapisuje liczby Dante's Inferno, a liczby z dane/nastawy nakładają się na nie (wcześniej krąg
+        // włączał się dopiero w Start.Zbuduj i nadpisywał te z jego różnic)
+        Trzewia.Symulacja.Krag.Ustaw(true);
         if (Uruchomienie.WypiszNastawy) return WypiszNastawy();
         // liczby gry z dane/nastawy/*.json (jeśli są) — zastępują te z kodu (decyzja użytkownika 9.11)
         foreach (var o in NastawyJson.WczytajWszystkie(p => { using var s = sciezki.Otworz(p); return s == null ? null : new StreamReader(s).ReadToEnd(); }))

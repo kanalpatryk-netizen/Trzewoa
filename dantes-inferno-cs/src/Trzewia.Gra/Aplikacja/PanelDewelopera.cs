@@ -215,7 +215,7 @@ namespace Trzewia.Aplikacja
         {
             var s = sim();
             var linie = DZIENNIK.wpisy.Select(w => $"[{czas(w.tick)}] [{w.kat}] {w.tekst}{(w.x != null ? $" ({JS.S(w.x.Value)}, {JS.S(w.y ?? double.NaN)})" : "")}");
-            var tekst = $"Trzewia Alpha 0.2 — dziennik dewelopera\nziarno {JS.S(s.seed)}, tik {JS.S(s.tick)}\n\n{stanSwiata}\n\n{string.Join("\n", linie)}\n";
+            var tekst = $"Trzewia · Dante's Inferno — dziennik dewelopera\nziarno {JS.S(s.seed)}, tik {JS.S(s.tick)}\n\n{stanSwiata}\n\n{string.Join("\n", linie)}\n";
             var nazwa = $"trzewia-dziennik-{JS.S(s.seed)}-{JS.S(s.tick)}.txt";
             var ok = Gospodarz.Pliki.Zapisz(nazwa, tekst);
             pokazWynik(ok ? $"Zapisane: {(Gospodarz.Pliki.Folder != "" ? System.IO.Path.Combine(Gospodarz.Pliki.Folder, nazwa) : nazwa)}" : "Nie udało się zapisać pliku.");

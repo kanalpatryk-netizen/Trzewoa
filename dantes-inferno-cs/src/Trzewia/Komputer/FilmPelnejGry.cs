@@ -1,5 +1,5 @@
-// Film całej partii Kręgu Trzeciego (--film-pelny KATALOG), do pokazania oprawy w jednym nagraniu: menu i zmiana
-// trybu na Krąg Trzeci, „Nowa gra”, wstęp (film + scena wejścia — WstepKregu/FilmKregu), budowa aż do pęknięcia
+// Film całej partii Dante's Inferno (--film-pelny KATALOG), do pokazania oprawy w jednym nagraniu: menu (od 30.11 bez
+// zmiany trybu — w grze nie ma już Alphy 1), „Nowa gra”, wstęp (film + scena wejścia — WstepKregu/FilmKregu), budowa aż do pęknięcia
 // pieczęci (w dużym przyspieszeniu — to najdłuższa, najmniej ciekawa część), walka z Cerberem w zwykłym tempie
 // (obie cutscenki etapu 4: wejście i śmierć bossa), po wygranej napisy końcowe (etap 7b), kronika skończonej partii.
 // Bot „rozsadny” gra sam; menu prowadzą prawdziwe klawisze (strzałki, Enter), jak w grze. Klatki JPEG + klatki.json (czas, etykieta fazy) —
@@ -96,10 +96,10 @@ static class FilmPelnejGry
         Plotno.Fabryka = new FabrykaSkia();
         Fonts.zaladujKroje();
 
-        // pomiar: ile gry (tików) do pęknięcia pieczęci — na surowej symulacji, bez rysunku (Krąg Trzeci na chwilę)
+        // gra to tylko Dante's Inferno (tryb Kręgu Trzeciego) — od pomiaru do kroniki
         Krag.Ustaw(true);
+        // pomiar: ile gry (tików) do pęknięcia pieczęci — na surowej symulacji, bez rysunku
         var tikPekniecia = ZmierzTikPekniecia(ziarno);
-        Krag.Ustaw(false);   // menu ma wystartować z Alphy 1 — gracz na ekranie przełącza na Krąg Trzeci
         Console.WriteLine($"film pełnej gry: ziarno {ziarno}, {W}×{H}, katalog {katalog}");
         Console.WriteLine($"  pomiar: pieczęć pęka w tiku {tikPekniecia} ({tikPekniecia / 120 / 60:F1} min gry) — {zegar.Elapsed.TotalSeconds:F1} s");
 
@@ -140,12 +140,9 @@ static class FilmPelnejGry
         }
         void Klawisz(string k) => app.aktywny!.klawisz(Rdzen.Keybinds.akcjaDlaKlawisza(k), new Klawisz { key = k });
 
-        // ---- 1) menu: parę klatek, potem zmiana trybu na Krąg Trzeci, potem „Nowa gra”
+        // ---- 1) menu: parę klatek, potem „Nowa gra”
         app.idz("menu");
         for (int i = 0; i < 150; i++) { Krok(DT); if (i % 2 == 0) Zapisz("menu"); }
-        NawigujMenu("tryb", Klawisz, () => { Krok(DT); Zapisz("menu"); }, app);
-        Klawisz("Enter"); Krok(DT); Zapisz("menu-tryb");
-        for (int i = 0; i < 120; i++) { Krok(DT); if (i % 2 == 0) Zapisz("menu-tryb"); }
         NawigujMenu("nowa", Klawisz, () => { Krok(DT); Zapisz("menu"); }, app);
         Klawisz("Enter"); Krok(DT);
         // menu woła app.idz("gra","nowa") z losowym ziarnem — od razu zastępujemy tym samym ziarnem co pomiar

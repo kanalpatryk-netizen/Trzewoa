@@ -1,5 +1,6 @@
 // Oprawa walki z bossem, etap 0 (docs/plan-oprawy-cerber.md): zrzuty walki z bossem bez okna, do porównań przed/po.
-// Bossem jest demon z Wielkiego Pomnika (Alpha 1), a z --krag — Cerber (tryb Kręgu Trzeciego). Fazy te same:
+// Bossem jest Cerber: gra jest od 30.11 tylko Dante's Inferno (tryb Kręgu Trzeciego, dawniej z --krag; bez niego —
+// demon z Wielkiego Pomnika Alphy 1, której już nie ma). Fazy te same:
 // stoi → rozpada (pieczęć/pomnik pęka) → wychodzi → walka → kona → koniec.
 //
 //   Trzewia --zrzuty-walki KATALOG [--ziarno 3] [--rozmiar 1920x1080] [--oprawa wl|wyl] [--co-ile 0.5]
@@ -89,8 +90,8 @@ static class ZrzutyWalki
         if (Uruchomienie.Uderzenie is bool ud) Trzewia.Visual.VisualConfig.Uderzenie = ud;
         if (Uruchomienie.Przerywniki is bool prz) Trzewia.Visual.VisualConfig.Przerywniki = prz;
         if (Uruchomienie.Rycina is bool ryc) Trzewia.Visual.VisualConfig.Rycina = ryc;
-        // Krąg Trzeci: boss to Cerber (nastawy, symulacja i rysunek trybu kręgu)
-        if (Uruchomienie.Krag) Symulacja.Krag.Ustaw(true);
+        // Dante's Inferno (Krąg Trzeci): boss to Cerber (nastawy, symulacja i rysunek trybu kręgu) — zawsze, bez Alphy 1
+        Symulacja.Krag.Ustaw(true);
         // okno zapisu (s od początku zapisu): --od, --najdluzej — do szybkich prób strojenia
         double odS = Math.Max(0, Uruchomienie.OdS), najdluzejS = Uruchomienie.NajdluzejS > 0 ? Uruchomienie.NajdluzejS : NAJDLUZEJ_S;
 
@@ -111,7 +112,7 @@ static class ZrzutyWalki
         if (Uruchomienie.PodgladPrzerywnikow) return PodgladPrzerywnikow(katalog, W, H, Uruchomienie.CoIleS > 0 ? Uruchomienie.CoIleS : 0.1);
         if (Uruchomienie.PodgladWstepu) return PodgladWstepu(katalog, W, H, ziarno, Uruchomienie.CoIleS > 0 ? Uruchomienie.CoIleS : 0.5,
                                                             odS, Uruchomienie.NajdluzejS > 0 ? Uruchomienie.NajdluzejS : FilmKregu.DLUGOSC_FILMU);
-        Console.WriteLine($"zrzuty walki{(Uruchomienie.Krag ? " (Krąg Trzeci)" : "")}: ziarno {ziarno.ToString(CultureInfo.InvariantCulture)}, {W}×{H}, oprawa {(VisualConfig.Wlaczone ? "włączona" : "wyłączona")}, katalog {katalog}");
+        Console.WriteLine($"zrzuty walki (Dante's Inferno): ziarno {ziarno.ToString(CultureInfo.InvariantCulture)}, {W}×{H}, oprawa {(VisualConfig.Wlaczone ? "włączona" : "wyłączona")}, katalog {katalog}");
         var zegar = System.Diagnostics.Stopwatch.StartNew();
 
         // przejście 1: kiedy pomnik pęka (bez rysunku)
@@ -191,7 +192,7 @@ static class ZrzutyWalki
 
         var json = JsonSerializer.Serialize(new
         {
-            ziarno, szerokosc = W, wysokosc = H, oprawa = VisualConfig.Wlaczone, krag = Uruchomienie.Krag, tikPekniecia,
+            ziarno, szerokosc = W, wysokosc = H, oprawa = VisualConfig.Wlaczone, krag = true, tikPekniecia,
             pas = new { opis = $"cała szerokość pola gry, od {PAS_GORA} kafli nad stopami bossa (albo pomnika) do {PAS_DOL} kafla pod nimi" },
             akcja = new { opis = $"ten sam pas, tylko {AKCJA_BOK} kafli w lewo i w prawo od bossa (albo pomnika)" },
             klatki,
@@ -247,7 +248,6 @@ static class ZrzutyWalki
     /// </summary>
     static int PodgladWstepu(string katalog, int W, int H, double ziarno, double coIle, double odS, double ileS)
     {
-        if (!Symulacja.Krag.Wlaczony) { Console.Error.WriteLine("--podglad-wstepu: tylko z --krag"); return 2; }
         using var p = new PlotnoSkia(W, H);
         int zapisane = 0;
         bool zapisz(string nazwa)

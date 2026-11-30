@@ -11,7 +11,8 @@ namespace Trzewia.Testy;
 /// <summary>
 /// Tryb Kręgu Trzeciego na ekranie: film na początek partii (Aplikacja/FilmKregu.cs) rysuje się bez wyjątków i nie jest
 /// pusty w żadnym ujęciu; nowa partia kręgu zaczyna się filmem i sceną wejścia, w której symulacja stoi, a po scenie
-/// szóstka stoi tam, gdzie zaczyna się gra; menu przełącza tryb i wraca. Arkusz klatek filmu: testy/wyniki/krag-film.png.
+/// szóstka stoi tam, gdzie zaczyna się gra; menu ma tylko Dante's Inferno (bez Alphy 1). Arkusz klatek filmu:
+/// testy/wyniki/krag-film.png.
 /// </summary>
 public class KragEkranyTesty
 {
@@ -154,6 +155,36 @@ public class KragEkranyTesty
             }
             for (int i = 0; i < 30; i++) klatka(false);
             Assert.True(gra.sim.tick > tik0, "po scenie wejścia czas gry rusza");
+        }
+        finally { Krag.Ustaw(false); }
+    }
+
+    /// <summary>
+    /// 30.11 (prośba użytkownika: „usuń z gry alphę, zostaw tylko wersję Dante's Inferno”): w menu nie ma już ostatniej
+    /// pozycji, która przełączała grę na Alphę 1 — spis jak w dantes-inferno-beta-1.0 — a ustawienia nie pamiętają trybu.
+    /// </summary>
+    [Fact]
+    public void MenuTylkoDantesInferno()
+    {
+        przygotuj();
+        Krag.Ustaw(true);
+        try
+        {
+            using var p = new PlotnoSkia(640, 360);
+            var app = new Kontekst { ctx = p, w = 640, h = 360 };
+            var menu = new EkranMenu(app);
+            var pole = typeof(EkranMenu).GetField("pozycje", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var lista = (System.Collections.IList)pole.GetValue(menu)!;
+            var id = new List<string>();
+            var etykiety = new List<string>();
+            foreach (var poz in lista)
+            {
+                id.Add((string)poz!.GetType().GetField("id")!.GetValue(poz)!);
+                etykiety.Add((string)poz.GetType().GetField("etykieta")!.GetValue(poz)!);
+            }
+            Assert.Equal(new[] { "wroc", "nowa", "wczytaj", "samouczek", "bestiariusz", "osiagniecia", "ustawienia" }, id);
+            Assert.DoesNotContain(etykiety, e => e.Contains("Alpha"));
+            Assert.Null(typeof(Settings).GetField("krag"));
         }
         finally { Krag.Ustaw(false); }
     }

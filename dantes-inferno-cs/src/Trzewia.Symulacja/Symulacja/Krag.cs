@@ -6,6 +6,10 @@
 // Krag.Ustaw(true/false): nastawy różniące się od Alphy (nazwa bossa, nazwy ruchów walki, kamera nad tarasem…)
 // nakłada się z KragNadpisy, a powrót do Alphy przywraca zapamiętane wartości. Kod symulacji pyta o tryb przez
 // Krag.Wlaczony — w Alphie 1 każda zmiana kręgu jest wyłączona i symulacja liczy się bit w bit jak dotąd.
+//
+// dantes-inferno-cs (30.11, prośba użytkownika: „usuń z gry alphę, zostaw tylko wersję Dante's Inferno”): gra włącza
+// tryb na stałe przy starcie (Program.Main, Start.Zbuduj, narzędzia bez okna), a menu nie ma już przełącznika na Alphę 1.
+// Alpha 1 (Krag.Wlaczony == false) została tylko jako podstawa, na której stoi krąg — testy zgodności z TS liczą ją dalej.
 using System;
 using System.Collections.Generic;
 using Trzewia.Js;

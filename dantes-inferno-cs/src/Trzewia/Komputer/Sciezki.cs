@@ -129,13 +129,11 @@ public static class Uruchomienie
     public static double? PrzedS;
     /// <summary>Zrzuty walki jako film: tylko klatki co --co-ile (bez serii przy zdarzeniach) — równy odstęp do wideo.</summary>
     public static bool Film;
-    /// <summary>Tryb Kręgu Trzeciego (Cerber) zamiast Alphy 1 — na razie tylko dla zrzutów walki (--krag).</summary>
-    public static bool Krag;
     /// <summary>Oprawa, etap 7b: zamiast walki same trzy przerywniki ścięcia głów, klatka co --co-ile (domyślnie 0,1 s).</summary>
     public static bool PodgladPrzerywnikow;
     /// <summary>Oprawa, etap 7c: zamiast walki wstęp Kręgu — film (okno --od/--najdluzej) i scena wejścia, klatka co --co-ile.</summary>
     public static bool PodgladWstepu;
-    /// <summary>Film całej partii (menu, zmiana trybu, wstęp, budowa w przyspieszeniu, walka, kronika) — katalog na klatki.</summary>
+    /// <summary>Film całej partii (menu, wstęp, budowa w przyspieszeniu, walka, kronika) — katalog na klatki.</summary>
     public static string? FilmPelnejGry;
     /// <summary>Oprawa, etap 7d: katalog na tablice podglądu nowych ludzi (Komputer/PodgladLudzi.cs); null — zwykła gra.</summary>
     public static string? PodgladLudzi;
@@ -178,7 +176,6 @@ public static class Uruchomienie
                            bez okna: bot gra partię do walki z bossem i zapisuje klatki PNG i klatki.json (porównania
                            oprawy przed/po; rozmiar z --rozmiar, domyślnie 1920x1080); z nim:
           --ziarno N       ziarno partii (domyślnie 3)
-          --krag           tryb Kręgu Trzeciego (Cerber) zamiast Alphy 1
           --co-ile S       zwykłe zrzuty co S sekund gry (domyślnie 0.5); przy zdarzeniach — seria klatka po klatce
           --od S, --najdluzej S
                            zapisuj dopiero od S sekund zapisu / kończ po S sekundach (szybkie próby strojenia)
@@ -195,7 +192,7 @@ public static class Uruchomienie
                            dane/grafika/duszki-ludzie) — te same animacje i poziomy co stare arkusze; --tylko NAZWA
                            piecze jeden arkusz (np. rycerz-6-z5)
           --film-pelny KATALOG
-                           bez okna: cała partia Kręgu Trzeciego od menu — zmiana trybu, „Nowa gra”, wstęp (film i
+                           bez okna: cała partia Dante's Inferno od menu — „Nowa gra”, wstęp (film i
                            scena wejścia), budowa w przyspieszeniu aż do pęknięcia pieczęci, walka z Cerberem w
                            zwykłym tempie (obie cutscenki), kronika; klatki JPEG + klatki.json (--ziarno, --rozmiar)
         """;
@@ -223,7 +220,9 @@ public static class Uruchomienie
                     i++; break;
                 case "--wypisz-nastawy": WypiszNastawy = true; break;
                 case "--zrzuty-walki": ZrzutyWalki = nast; i++; break;
-                case "--krag": Krag = true; break;
+                // dawniej tryb Kręgu Trzeciego zamiast Alphy 1; od 30.11 gra jest tylko Dante's Inferno — przyjmowany
+                // dalej (stare polecenia z docs/plan-oprawy-cerber.md), niczego nie zmienia
+                case "--krag": break;
                 case "--ziarno": Ziarno = double.Parse(nast, System.Globalization.CultureInfo.InvariantCulture); i++; break;
                 case "--co-ile": CoIleS = double.Parse(nast, System.Globalization.CultureInfo.InvariantCulture); i++; break;
                 case "--od": OdS = double.Parse(nast, System.Globalization.CultureInfo.InvariantCulture); i++; break;
