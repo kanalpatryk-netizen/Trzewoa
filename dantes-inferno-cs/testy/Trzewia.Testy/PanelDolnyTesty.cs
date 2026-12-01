@@ -151,11 +151,11 @@ public class PanelDolnyTesty
         var z = gra.zakladkaKsiegi!.Value;
         var m = gra.poleBudowy("buduj")!.Value;
         var o = gra.poleBudowy("odwolaj")!.Value;
-        // młotek tuż obok medalionu z księgą, „odwołaj” — mniejszy, tuż obok młotka; wszystkie na jednej wysokości
+        // młotek tuż obok medalionu z księgą po prawej, „odwołaj” — mniejszy, tuż obok po lewej; wszystkie na jednej wysokości
         Assert.Equal(z.w, m.w, 1);
         Assert.True(o.w < m.w);
         Assert.InRange(m.x - (z.x + z.w), 4, 14);
-        Assert.InRange(o.x - (m.x + m.w), 4, 14);
+        Assert.InRange(z.x - (o.x + o.w), 4, 14);
         Assert.Equal(z.y + z.h / 2, m.y + m.h / 2, 1);
         Assert.Equal(z.y + z.h / 2, o.y + o.h / 2, 1);
         // młotek otwiera menu budowy (kafle pomieszczeń nad nim) i je zamyka

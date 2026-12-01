@@ -1,5 +1,10 @@
 # Zmiany
 
+## Dante's Inferno w C#: „odwołaj rozkaz” po lewej od medalionu z księgą — 2.12
+Prośba użytkownika: „ikona usunięcia rozkazu ma być po lewo od książki”. Mały medalion „odwołaj rozkaz” stoi teraz
+po lewej od medalionu z księgą, młotek (menu budowy) zostaje po prawej (`EkranGry.PanelDolny.cs`; test
+`PanelDolnyTesty.MlotekToMenuBudowyAObokOdwolajRozkaz`).
+
 ## Dante's Inferno w C#: młotek — menu budowy, mały „odwołaj rozkaz” obok medalionu z księgą — 2.12
 Prośba użytkownika (z obrazkiem młotka): „daj tę ikonę obok tej ikony książki i ma to być menu budowy, i usuń ten
 przycisk buduj. I dodaj jeszcze obok ikonkę małą z odwołaniem rozkazu i usuń ten przycisk też po prawej — odwołaj rozkaz”.

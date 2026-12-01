@@ -10,8 +10,8 @@
 //    jeszcze obok ikonkę małą z odwołaniem rozkazu i usuń ten przycisk też po prawej — odwołaj rozkaz”.
 // Płyta sięga więc zawsze do samego dołu ekranu (Plyta.computePlate), a w pasie u dołu (Plyta.pasDolu) leży na niej tylko
 // księga — bez atlasu, rzędu okrągłych przycisków i płyt „Budowa” / „odwołaj rozkaz” (atlas i reszta pod klawiszami:
-// C, K, Z, T, L). Na górnej krawędzi księgi stoją medaliony: z księgą (nad jej środkiem), obok z młotkiem (menu budowy;
-// też klawisz B) i mały „odwołaj rozkaz” (też klawisz V). Medalion z księgą chowa księgę razem z młotkiem i „odwołaj”
+// C, K, Z, T, L). Na górnej krawędzi księgi stoją medaliony: z księgą (nad jej środkiem), po prawej z młotkiem (menu
+// budowy; też klawisz B), po lewej mały „odwołaj rozkaz” (też klawisz V). Medalion z księgą chowa księgę razem z młotkiem i „odwołaj”
 // w dół ekranu (ok. 0,4 s) i sam zostaje na środku tuż nad dolną krawędzią; drugi klik wysuwa je z powrotem. W czasie
 // jazdy i po schowaniu nic z nich się nie klika.
 using System;
@@ -108,8 +108,9 @@ namespace Trzewia.Aplikacja
             var k = Przyciski.ukladDolu(plate, h).ksiega;
             double R = ZakladkaKsiegi.R, r = ZakladkaKsiegi.R_MALY;
             double cx = k.x + k.w / 2, yGora = gornaPasa + 6;
-            // młotek tuż obok księgi, „odwołaj rozkaz” tuż obok młotka
-            double xMlotka = cx + R + 8 + R, xOdwolaj = xMlotka + R + 8 + r;
+            // młotek tuż obok księgi po prawej, „odwołaj rozkaz” tuż obok niej po lewej (prośba użytkownika: „ikona usunięcia
+            // rozkazu ma być po lewo od książki”)
+            double xMlotka = cx + R + 8 + R, xOdwolaj = cx - R - 8 - r;
             if (zjazd < 1)
             {
                 var dy = zjazd * (h - gornaPasa);

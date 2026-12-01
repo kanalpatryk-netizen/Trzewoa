@@ -27,9 +27,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
 - **Dół ekranu** (od 2.12): płyta sięga do samego dołu ekranu, księga leży na niej — bez pustych miejsc po bokach
-  i bez przycisków pod płytą (atlas pod klawiszem T). Na górnej krawędzi księgi trzy okrągłe medaliony: z księgą
-  (chowa ją w dół ekranu i wysuwa — po schowaniu na dole jest tylko on), z młotkiem (menu budowy) i mały „odwołaj
-  rozkaz”. Szczegóły niżej, w „Dół ekranu”.
+  i bez przycisków pod płytą (atlas pod klawiszem T). Na górnej krawędzi księgi trzy okrągłe medaliony: mały „odwołaj
+  rozkaz” po lewej, z księgą pośrodku (chowa ją w dół ekranu i wysuwa — po schowaniu na dole jest tylko on) i z młotkiem
+  po prawej (menu budowy). Szczegóły niżej, w „Dół ekranu”.
 - **Sterowanie postacią** (od 1.12): kliknięta postać jest od razu pod twoim sterowaniem — WASD albo strzałki ją
   prowadzą (grabarz w skałę kuje), cyfry 1–9 wybierają jej możliwości z paska sterowania; **Q** przełącza na okno
   postaci i z powrotem (bez napisów pomocniczych na ekranie — od 2.12). Szczegóły niżej, w „Sterowanie postacią”.
@@ -113,7 +113,8 @@ Jak jest teraz:
 - **Medalion z młotkiem** tuż obok (po prawej): ten sam okrągły medalion, a w nim młotek z obrazka od użytkownika
   (`dane/grafika/ikony/mlotek.png`). Klik otwiera menu budowy — kafle pomieszczeń nad młotkiem (sypialnia, warsztat,
   kuźnia, korytarz, szyb, lina) — i zamyka je; przy otwartym menu medalion świeci.
-- **Mały medalion „odwołaj rozkaz”** tuż obok młotka: chorągiewka rozkazu z czerwonym krzyżykiem. Klik — zaznaczeni
+- **Mały medalion „odwołaj rozkaz”** po lewej od medalionu z księgą (prośba użytkownika: „ikona usunięcia rozkazu ma być
+  po lewo od książki”): chorągiewka rozkazu z czerwonym krzyżykiem. Klik — zaznaczeni
   wracają do swoich zajęć; gdy nikt z zaznaczonych nie ma rozkazu, jest przygaszony.
 - **Klik w medalion z księgą:** księga z młotkiem i „odwołaj” zjeżdżają w dół ekranu (ok. 0,4 s), medalion z księgą
   jedzie razem z nimi i zostaje sam
