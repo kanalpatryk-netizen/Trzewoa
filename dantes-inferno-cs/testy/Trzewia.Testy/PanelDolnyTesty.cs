@@ -40,8 +40,9 @@ public class PanelDolnyTesty
             Assert.NotNull(nakarm);
             Assert.NotNull(gra.miejscePrzycisku("zapiski"));
             var z = gra.zakladkaKsiegi!.Value;
-            // zakładka na dolnej krawędzi płyty, nad środkiem księgi
+            // okrągła zakładka na dolnej krawędzi płyty, nad środkiem księgi
             var k = Przyciski.ukladDolu(gra.plate, H).ksiega;
+            Assert.Equal(z.w, z.h);
             Assert.InRange(z.x + z.w / 2, k.x + k.w / 2 - 1, k.x + k.w / 2 + 1);
             Assert.InRange(z.y + z.h / 2, gra.plate.y + gra.plate.h - 2, k.y + 2);
             wyj.WriteLine($"zakładka ({z.x:F0}, {z.y:F0}) {z.w}×{z.h}, płyta do {gra.plate.y + gra.plate.h:F0}, księga od {k.y:F0}");
@@ -62,14 +63,15 @@ public class PanelDolnyTesty
             Assert.Null(gra.miejscePolaKsiegi("nakarm"));
             Assert.Null(gra.miejscePrzycisku("zapiski"));
             Assert.Equal(h0, gra.plate.h);
-            // po jeździe: płyta prawie do dołu ekranu, górna krawędź widoku w miejscu, zakładka na dole
+            // po jeździe: płyta do samego dołu ekranu (bez pasa pod nią), górna krawędź widoku w miejscu, medalion na dole
             t.klatki(30, true);
-            Assert.Equal(H - Przyciski.DOL_SCHOWANEGO, gra.plate.y + gra.plate.h, 3);
+            Assert.Equal(H, gra.plate.y + gra.plate.h, 3);
             Assert.True(gra.plate.h > h0 + 100, $"płyta nie urosła ({h0} → {gra.plate.h})");
             Assert.Equal(gornaKrawedz, gra.cam.toWorldY(0), 1);
             Assert.Null(gra.miejscePolaKsiegi("nakarm"));
             var zs = gra.zakladkaKsiegi!.Value;
-            Assert.True(zs.y + zs.h <= H && zs.y > gra.plate.y + gra.plate.h, "zakładka nie leży na dole ekranu");
+            Assert.True(zs.y + zs.h <= H && zs.y + zs.h >= H - 20, $"medalion nie leży na dole ekranu ({zs.y + zs.h:F0} z {H})");
+            Assert.InRange(zs.x + zs.w / 2, z.x + z.w / 2 - 1, z.x + z.w / 2 + 1);
             var katalog = Path.Combine(Sciezka.Testy, "wyniki");
             Directory.CreateDirectory(katalog);
             // najechana zakładka (z podpisem)

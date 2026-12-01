@@ -45,7 +45,7 @@ namespace Trzewia.Rysunek
             var bottom = Math.Max(EKRAN.dolMin, Math.Min(EKRAN.dolMax, vh * EKRAN.dolCzesc));
             // oprawa (etap 2, za flagą): księga zwinięta w walce z bossem — niski pas, wyższa płyta
             if (Przyciski.KsiegaZwinieta) bottom = Przyciski.DOL_ZWINIETEJ;
-            // 2.12: dolny panel schowany — pod płytą zostaje tylko pas na zakładkę z małą książką
+            // 2.12: dolny panel schowany — płyta do samego dołu ekranu (medalion z księgą leży na niej)
             if (schowany ?? Przyciski.PanelSchowany) bottom = Przyciski.DOL_SCHOWANEGO;
             return new Plate { x = left, y = top, w = Math.Max(80, vw - left - right), h = Math.Max(80, vh - top - bottom), left = left, right = right, top = top, bottom = bottom, waski = false, niski = false };
         }

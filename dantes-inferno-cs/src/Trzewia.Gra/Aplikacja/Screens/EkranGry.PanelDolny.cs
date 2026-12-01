@@ -2,9 +2,10 @@
 // książki, po jej kliknięciu wszystko, co jest w tym czerwonym obrębie, ma się schować w dół ekranu i zostać tylko ta
 // mała ikonka książki, która może znowu cały ten panel przesunąć do góry”): dolny panel — księga, atlas, „Budowa”,
 // „odwołaj rozkaz” i rząd okrągłych przycisków — chowa się w dół ekranu po kliknięciu zakładki z małą książką
-// (Rysunek/Interfejs/ZakladkaKsiegi.cs) i wraca po drugim. Panel zjeżdża, a gdy zniknie, płyta wydłuża się w dół
-// w wolne miejsce (górna krawędź widoku stoi); przy wysuwaniu płyta najpierw wraca do swojej wysokości, a panel wjeżdża.
-// Zakładka jedzie razem z panelem i zostaje na dole ekranu. W czasie jazdy panelu nie da się w nim nic kliknąć.
+// (Rysunek/Interfejs/ZakladkaKsiegi.cs) i wraca po drugim. Panel zjeżdża, a gdy zniknie, płyta wydłuża się do samego
+// dołu ekranu (bez żadnego pasa pod nią — „na dole nie widać żadnego panelu nawet milimetra”, górna krawędź widoku
+// stoi); przy wysuwaniu płyta najpierw wraca do swojej wysokości, a panel wjeżdża. Okrągły medalion z księgą jedzie
+// razem z panelem i zostaje sam na dole, na płycie. W czasie jazdy panelu nie da się w nim nic kliknąć.
 using System;
 using System.Collections.Generic;
 using Trzewia.Atlas;
@@ -127,12 +128,12 @@ namespace Trzewia.Aplikacja
             // do dołu ekranu, tak jak panel
             var zPanelem = Plyta.computePlate(szerEkranu > 0 ? szerEkranu : plate.x + plate.w + plate.right, h, schowany: false);
             var k = Przyciski.ukladDolu(zPanelem, h).ksiega;
-            double cx = k.x + k.w / 2, yGora = zPanelem.y + zPanelem.h + 12, yDol = h - ZakladkaKsiegi.WYS / 2 - 5;
+            // (przy schowanym panelu płyta sięga do samego dołu ekranu — medalion leży na niej, tuż nad dolną krawędzią)
+            double cx = k.x + k.w / 2, yGora = zPanelem.y + zPanelem.h + 6, yDol = h - ZakladkaKsiegi.R - 10;
             var cy = yGora + (yDol - yGora) * (Przyciski.PanelSchowany ? 1 : zjazd);
-            var pole = ZakladkaKsiegi.pole(cx, cy);
-            var nad = ui.pointer.x >= pole.x && ui.pointer.x <= pole.x + pole.w && ui.pointer.y >= pole.y && ui.pointer.y <= pole.y + pole.h;
+            var nad = ZakladkaKsiegi.trafia(cx, cy, ui.pointer.x, ui.pointer.y);
             ZakladkaKsiegi.rysuj(ctx, cx, cy, panelSchowany, nad, teraz);
-            poleZakladki = pole;
+            poleZakladki = ZakladkaKsiegi.pole(cx, cy);
         }
 
         /// <summary>Kamienne panele pod przyciskami i same przyciski (atlas osobno, reszta w rzędzie z przegródkami).</summary>
@@ -163,7 +164,7 @@ namespace Trzewia.Aplikacja
         bool dotykZakladki(Wskaznik e)
         {
             if (e.button == 2 || poleZakladki is not { } p) return false;
-            if (e.clientX < p.x || e.clientX > p.x + p.w || e.clientY < p.y || e.clientY > p.y + p.h) return false;
+            if (!ZakladkaKsiegi.trafia(p.x + p.w / 2, p.y + p.h / 2, e.clientX, e.clientY)) return false;
             przelaczPanelDolny();
             app.gesty.klik();
             return true;

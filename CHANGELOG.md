@@ -1,5 +1,17 @@
 # Zmiany
 
+## Dante's Inferno w C#: schowany panel bez śladu na dole, okrągły medalion z księgą — 2.12
+Prośba użytkownika (ze zrzutem z obrysowanym pasem pod płytą): „ten panel też ma być niewidoczny, a ikonka książki ma
+być okrągła i rzeczywiście wyglądać jak książka. Czyli gdy panel jest zwinięty, to na dole nie widać żadnego panelu
+nawet milimetra, tylko na środku, tam prawie gdzie jest teraz, ta ikonka książki”.
+- Przy schowanym panelu płyta sięga do samego dołu ekranu (`Przyciski.DOL_SCHOWANEGO` = 0): jej dolna rama i pas ściany
+  pod nią wychodzą poza ekran.
+- Zakładka to teraz okrągły medalion z otwartą księgą (`ZakladkaKsiegi.cs`): karty z pismem i czerwonym inicjałem,
+  czerwona okładka i wstążka jak w dużej księdze; leży na środku tuż nad dolną krawędzią ekranu, na płycie. Podpis
+  („schowaj księgę” / „pokaż księgę”) stoi obok medalionu, nie nad nim — nad kursorem wisi komunikat gry.
+- Testy: `PanelDolnyTesty` (medalion okrągły, płyta do dołu ekranu). Zrzuty: `testy/wyniki/panel-widoczny.png`,
+  `panel-schowany.png`.
+
 ## Dante's Inferno w C#: chowany dolny panel — zakładka z małą książką — 2.12
 Prośba użytkownika (ze zrzutem z obrysowanym na czerwono dołem ekranu): „na wysokości krańca czerwonej linii i na
 szerokości środka książki dodaj ikonkę malutkiej książki, po jej kliknięciu wszystko, co jest w tym czerwonym obrębie,

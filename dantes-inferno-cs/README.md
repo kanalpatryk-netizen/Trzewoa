@@ -26,9 +26,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
-- **Chowany dolny panel** (od 2.12): zakładka z małą książką na dolnej krawędzi płyty, nad środkiem księgi, chowa
-  w dół ekranu księgę, atlas, „Budowę”, „odwołaj rozkaz” i rząd przycisków — płyta sięga wtedy prawie do dołu ekranu
-  i zostaje tylko zakładka, która wysuwa panel z powrotem. Szczegóły niżej, w „Chowany dolny panel”.
+- **Chowany dolny panel** (od 2.12): okrągły medalion z otwartą księgą na dolnej krawędzi płyty, nad środkiem księgi,
+  chowa w dół ekranu księgę, atlas, „Budowę”, „odwołaj rozkaz” i rząd przycisków — płyta sięga wtedy do samego dołu
+  ekranu (bez żadnego pasa pod nią) i zostaje tylko medalion, który wysuwa panel z powrotem. Szczegóły niżej, w „Chowany dolny panel”.
 - **Sterowanie postacią** (od 1.12): kliknięta postać jest od razu pod twoim sterowaniem — WASD albo strzałki ją
   prowadzą (grabarz w skałę kuje), cyfry 1–9 wybierają jej możliwości z paska sterowania; **Q** przełącza na okno
   postaci i z powrotem. Szczegóły niżej, w „Sterowanie postacią”.
@@ -89,11 +89,15 @@ Prośba użytkownika (ze zrzutem z obrysowanym na czerwono dołem ekranu): „na
 szerokości środka książki dodaj ikonkę malutkiej książki, po jej kliknięciu wszystko, co jest w tym czerwonym obrębie,
 ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, która może znowu cały ten panel przesunąć do góry”.
 
-- **Zakładka z małą książką** (skórzana jak okładka księgi, złota książeczka i strzałka) leży na dolnej krawędzi płyty,
-  nad środkiem księgi. Najechana mówi „schowaj księgę” albo „pokaż księgę”.
+- **Medalion z księgą** (druga prośba: „ikonka książki ma być okrągła i rzeczywiście wyglądać jak książka”): okrągły,
+  ze złotym brzegiem, a w nim otwarta księga — karty z pismem i czerwonym inicjałem, czerwona okładka i czerwona wstążka
+  jak w dużej księdze. Leży na dolnej krawędzi płyty, nad środkiem księgi; najechany świeci, księga lekko się unosi,
+  obok podpis „schowaj księgę” albo „pokaż księgę”.
 - **Klik:** cały dolny panel — księga, okrągły przycisk atlasu, „Budowa”, „odwołaj rozkaz” i rząd przycisków — zjeżdża
-  w dół ekranu (ok. 0,4 s, zakładka jedzie razem z nim i zostaje na dole). Gdy panel zniknie, płyta wydłuża się w dół
-  w wolne miejsce; górna krawędź widoku stoi, świata przybywa u dołu. Kolumna z minimapą po prawej rośnie razem z płytą.
+  w dół ekranu (ok. 0,4 s, medalion jedzie razem z nim). Gdy panel zniknie, płyta wydłuża się do samego dołu ekranu —
+  pod nią nie zostaje żaden pas (druga prośba: „na dole nie widać żadnego panelu nawet milimetra”), a medalion leży
+  sam na płycie, na środku przy dolnej krawędzi. Górna krawędź widoku stoi, świata przybywa u dołu; kolumna z minimapą
+  po prawej rośnie razem z płytą.
 - **Drugi klik:** płyta wraca do swojej wysokości, a panel wjeżdża z powrotem. Klik w czasie jazdy zawraca ją z miejsca,
   w którym jest. W czasie jazdy i przy schowanym panelu nic z niego się nie klika; klawisze (spacja, Z, K, C…) działają
   jak zawsze. Klik w zakładkę nie jest kliknięciem w mapę — nie odznacza postaci i nie kończy sterowania.
