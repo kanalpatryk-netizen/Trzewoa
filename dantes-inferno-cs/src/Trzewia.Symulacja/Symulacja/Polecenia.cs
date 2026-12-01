@@ -50,6 +50,11 @@ namespace Trzewia.Symulacja
         public bool? budowa;
         /// <summary>Alpha, etap 3c: pomieszczenie (sim/pomieszczenia.ts).</summary>
         public double? pom;
+        /// <summary>
+        /// 1.12 (tylko C#, sterowanie postacią — Aplikacja/Screens/EkranGry.Sterowanie.cs): „idź” dokładnie na ten kafel,
+        /// a nie gdzieś obok — krok o jeden kafel (pod ścianę, pod linę) też dochodzi. Bez flagi (null) jak w TS.
+        /// </summary>
+        public bool? dokladnie;
     }
 
     /// <summary>Odmowa wykonania rozkazu — dymek nad głową i kręcenie głową.</summary>
@@ -136,8 +141,11 @@ namespace Trzewia.Symulacja
             c.jt = 0; c.zamiarDo = sim.tick;
         }
 
-        /// <summary>Rozkaz dla jednej postaci: „idź tam” / „kop tam” albo „kop drogę wiernych”. Powód odmowy albo null.</summary>
-        public static string? wydajPolecenie(Sim sim, Creature c, string typ, double x, double y)
+        /// <summary>
+        /// Rozkaz dla jednej postaci: „idź tam” / „kop tam” albo „kop drogę wiernych”. Powód odmowy albo null.
+        /// `dokladnie` (1.12, sterowanie postacią): „idź” dokładnie na wskazany kafel (Polecenie.dokladnie).
+        /// </summary>
+        public static string? wydajPolecenie(Sim sim, Creature c, string typ, double x, double y, bool dokladnie = false)
         {
             var w = sim.world;
             var rola = rolaPostaci(c);
@@ -212,7 +220,7 @@ namespace Trzewia.Symulacja
                 x = p.Value.x; y = p.Value.y;
             }
             var tx = x; var ty = y;
-            bool tam(double xx, double yy) => Math.Abs(xx - tx) <= 1 && Math.Abs(yy - ty) <= 1 && stoi(sim, xx, yy);
+            bool tam(double xx, double yy) => (dokladnie ? xx == tx && yy == ty : Math.Abs(xx - tx) <= 1 && Math.Abs(yy - ty) <= 1) && stoi(sim, xx, yy);
             if (drogaTeraz(sim, c, tam, P.szukanieDrogi) == null)
             {
                 // pobożny i rycerz nie kują sobie drogi — odmawiają; robotnik przekopie się sam
@@ -220,7 +228,7 @@ namespace Trzewia.Symulacja
                 if (!dokopieSie(sim, c, (_i, xx, yy) => tam(xx, yy))) return odmow(sim, c, "tam się nie dokopię");
             }
             przerwij(sim, c);
-            c.polecenie = new Polecenie { typ = "idz", x = x, y = y, od = sim.tick };
+            c.polecenie = new Polecenie { typ = "idz", x = x, y = y, od = sim.tick, dokladnie = dokladnie ? true : (bool?)null };
             c.odmowa = null;
             zapisz(sim, "praca", $"{kto(sim, c)}: rozkaz — idź do ({JS.S(x)}, {JS.S(y)})", x, y);
             return null;

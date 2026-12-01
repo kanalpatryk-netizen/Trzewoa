@@ -68,7 +68,9 @@ public class EkranGryDym
             gra.rysuj(p, W, H, teraz);
         }
         var zegar = System.Diagnostics.Stopwatch.StartNew();
-        string[] klawisze = { " ", "Escape", "b", "B", "q", "w", "e", "s", "r", "d", "x", "Tab", "l", "z", "c", "+", "-", "1", "2", "3", "4", "Enter", "F5", "F9", "a", "f", "g", "h", "j", "k", "p", "m", "t", "y", "u", "i", "o", "n", "v" };
+        // (1.12: strzałki i cyfry 5–9 — sterowanie postacią: ruch i jej możliwości; klawisze puszcza się losowo później)
+        string[] klawisze = { " ", "Escape", "b", "B", "q", "w", "e", "s", "r", "d", "x", "Tab", "l", "z", "c", "+", "-", "1", "2", "3", "4", "Enter", "F5", "F9", "a", "f", "g", "h", "j", "k", "p", "m", "t", "y", "u", "i", "o", "n", "v",
+            "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "5", "6", "7", "8", "9", "q", "Q" };
         int zdarzen = 0;
         foreach (var dev in new[] { false, true })
         {
@@ -99,6 +101,7 @@ public class EkranGryDym
                     var e = new Klawisz { key = k, shiftKey = shift };
                     gra.klawisz(Keybinds.akcjaDlaKlawisza(k), e);
                     if (k == "Tab") gra.klawiszPuszczony("Tab");
+                    else if (los.NextDouble() < 0.6) gra.klawiszPuszczony(new Klawisz { key = k });
                 }
                 zdarzen++;
                 klatka(n % 8 == 0);

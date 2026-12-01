@@ -113,6 +113,41 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
+        /// <summary>
+        /// 1.12: postać pod twoim sterowaniem — złota strzałka nad głową (kołysze się) i krótka strzałka u stóp w stronę,
+        /// w którą ją prowadzisz. Rysowane po postaciach (nad nimi).
+        /// </summary>
+        public static void rysujSterowanego(IPlotno ctx, Sim sim, Camera cam, double czas, double id, (int dx, int dy) kier)
+        {
+            var c = sim.creatureById(id);
+            if (c == null || c.dead) return;
+            double sx = cam.toScreenX(c.x + Rozstep.przesuniecieX(c)), sy = cam.toScreenY(c.y + 1);
+            if (sx < -60 || sy < -60 || sx > cam.vw + 60 || sy > cam.vh + 120) return;
+            var h = Figury.wysokoscPostaci(c, cam.zoom);
+            var ruch = Nastroj.wolnoRuszac();
+            double bob = ruch ? JsM.Sin(czas * 0.006) * Math.Max(1.5, h * 0.05) : 0;
+            double ty = sy - h * 1.48 + bob, t = Math.Max(5, h * 0.13);
+            ctx.save();
+            ctx.shadowColor = "rgba(255,206,120,0.95)"; ctx.shadowBlur = 8;
+            ctx.fillStyle = "rgba(252,222,150,0.98)";
+            ctx.beginPath(); ctx.moveTo(sx, ty + t); ctx.lineTo(sx + t * 0.9, ty - t * 0.35); ctx.lineTo(sx + t * 0.32, ty - t * 0.35); ctx.lineTo(sx + t * 0.32, ty - t * 1.05);
+            ctx.lineTo(sx - t * 0.32, ty - t * 1.05); ctx.lineTo(sx - t * 0.32, ty - t * 0.35); ctx.lineTo(sx - t * 0.9, ty - t * 0.35); ctx.closePath(); ctx.fill();
+            ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(60,30,8,0.9)"; ctx.lineWidth = Math.Max(1, t * 0.14); ctx.stroke();
+            if (kier.dx != 0 || kier.dy != 0)
+            {
+                // strzałka kierunku u stóp: od środka postaci w stronę ruchu
+                double dl = Math.Max(10, h * 0.5), kx = sx + kier.dx * h * 0.45, ky = sy - h * 0.45 + kier.dy * h * 0.55;
+                double nx = kier.dx, ny = kier.dy, n = Math.Sqrt(nx * nx + ny * ny); nx /= n; ny /= n;
+                double ex = kx + nx * dl * 0.6, ey = ky + ny * dl * 0.6, gr = Math.Max(4, h * 0.12);
+                var a = ruch ? 0.65 + 0.35 * JsM.Sin(czas * 0.015) : 0.9;
+                ctx.strokeStyle = Barwa.Rgba(252, 222, 150, a); ctx.lineWidth = Math.Max(2, h * 0.06); ctx.lineCap = "round"; ctx.lineJoin = "round";
+                ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(ex, ey);
+                ctx.moveTo(ex - nx * gr - ny * gr * 0.8, ey - ny * gr + nx * gr * 0.8); ctx.lineTo(ex, ey); ctx.lineTo(ex - nx * gr + ny * gr * 0.8, ey - ny * gr - nx * gr * 0.8);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
         /// <summary>Proporczyk na kiju — cel „idź tam”, wbity w podłogę.</summary>
         static void proporczyk(IPlotno ctx, double x, double y, double z, Styl barwa, double a, double czas, bool stoi)
         {

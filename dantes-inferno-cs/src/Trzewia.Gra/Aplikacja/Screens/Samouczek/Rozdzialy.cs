@@ -183,7 +183,8 @@ namespace Trzewia.Aplikacja
                         rozumiem = true,
                     },
                 },
-                koniec = T("Każda postać ma swój zamiar — dotknij jej, a jej okno powie, co robi i co może."),
+                // 1.12: klik w postać to sterowanie nią (EkranGry.Sterowanie.cs), Q — jej okno
+                koniec = T("Każda postać ma swój zamiar. Dotknij jej — przejmiesz ją: WASD albo strzałki ją prowadzą, cyfry wybierają jej możliwości, a Q pokaże jej okno — co robi i co może."),
             },
             new Rozdzial
             {
@@ -305,7 +306,7 @@ namespace Trzewia.Aplikacja
                     },
                     new EtapSamouczka
                     {
-                        tekst = T("W jego oknie wybierz „Cud”."), klawisz = T("znak"), tylko = "komputer",
+                        tekst = T("Wybierz „Cud” — w jego oknie albo na pasku sterowania."), klawisz = T("znak"), tylko = "komputer",
                         wskaz = s => { var p = s.gra.poleOkna("cud"); return p != null ? Wskazanie.Punkt(p.x + p.h * 0.5, p.y + p.h / 2, p.h * 0.75) : null; },
                         gotowe = (_g, z, _s) => z?.typ == "moc" && z.czasownik == "znak",
                     },
@@ -341,7 +342,7 @@ namespace Trzewia.Aplikacja
                     },
                     new EtapSamouczka
                     {
-                        tekst = T("W jego oknie wybierz „Módl się”."), klawisz = T("szept"), tylko = "komputer",
+                        tekst = T("Wybierz „Módl się” — w jego oknie albo na pasku sterowania."), klawisz = T("szept"), tylko = "komputer",
                         wskaz = s => { var p = s.gra.poleOkna("modl"); return p != null ? Wskazanie.Punkt(p.x + p.h * 0.5, p.y + p.h / 2, p.h * 0.75) : null; },
                         gotowe = (_g, z, _s) => z?.typ == "szept" && z.narzedzie == "modl",
                     },

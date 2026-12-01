@@ -215,10 +215,12 @@ namespace Trzewia.Symulacja
             }
 
             // na miejscu (albo wykuł wskazany kafel) — trzyma posterunek, aż rozkaz odwołasz
-            var naMiejscu = Math.Abs(cx - p.x) <= 1 && Math.Abs(cy - p.y) <= 1 && (p.typ == "kop" || stoi(sim, cx, cy));
+            // (1.12, tylko C#: rozkaz ze sterowania postacią — dokładnie na ten kafel; bez flagi jak w TS)
+            var naMiejscu = (p.dokladnie == true ? cx == p.x && cy == p.y : Math.Abs(cx - p.x) <= 1 && Math.Abs(cy - p.y) <= 1) && (p.typ == "kop" || stoi(sim, cx, cy));
             if (naMiejscu || (p.na == true && Math.Abs(cx - p.x) <= 2 && Math.Abs(cy - p.y) <= 2))
             {
-                if (p.na != true) { p.na = true; sim.efekt(c.x, c.y, "mysl", "na miejscu"); }
+                // (1.12: kroki sterowania — co kilka kafli — bez dymka „na miejscu”)
+                if (p.na != true) { p.na = true; if (p.dokladnie != true) sim.efekt(c.x, c.y, "mysl", "na miejscu"); }
                 p.prob = 0;
                 c.jx = naMiejscu ? cx : p.x; c.jy = naMiejscu ? cy : p.y; c.droga = null;
                 // 6.11: przy kotle rzuca zaklęcia (to nie modlitwa — nie błogosławi); „za innych” modli się zawsze
@@ -243,7 +245,7 @@ namespace Trzewia.Symulacja
             }
             // w drodze — drogą, a robotnik, gdy jej nie ma, przekopuje się
             {
-                bool tam(double x, double y) => Math.Abs(x - p.x) <= 1 && Math.Abs(y - p.y) <= 1 && stoi(sim, x, y);
+                bool tam(double x, double y) => (p.dokladnie == true ? x == p.x && y == p.y : Math.Abs(x - p.x) <= 1 && Math.Abs(y - p.y) <= 1) && stoi(sim, x, y);
                 if (budzetDrog() <= 0) return brakCzasu();
                 var d = droga(tam, POLECENIA.szukanieDrogi);
                 if (d != null) { naDroge(d, p.x, p.y); zamiar("idzie tam, gdzie kazałeś", Job.WANDER, podroz(d) + 120); p.prob = 0; return true; }

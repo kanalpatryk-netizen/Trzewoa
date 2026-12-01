@@ -1,5 +1,26 @@
 # Zmiany
 
+## Dante's Inferno w C#: sterowanie postacią i jej możliwości, Q — okno postaci — 1.12
+Prośba użytkownika: „po kliknięciu w jakąś postać domyślnie ma być włączony tryb kontrolowania jej i używania wtedy
+każdej z perek danej postaci. Można przełączać widok okna postaci i samodzielnego kontrolowania klikając Q”. Zrobione
+w najnowszej wersji, `dantes-inferno-cs/` (wersje w przeglądarce bez zmian).
+- **Klik w postać = sterowanie** (`src/Trzewia.Gra/Aplikacja/Screens/EkranGry.Sterowanie.cs`): kliknięta postać jest
+  od razu pod twoim sterowaniem, kamera idzie za nią. WASD albo strzałki — idzie (podłoga, stopnie, liny i schody),
+  grabarz trzymany na skałę ją kuje (z ukosem w górę — schodki, w dół — pod sobą); puszczony klawisz — staje.
+  Ramka, medalion roli i Shift+klik zaznaczają jak dawniej — z oknem postaci.
+- **Pasek sterowania** (`src/Trzewia.Gra/Rysunek/Interfejs/PasekSterowania.cs`) zamiast okna postaci: portret, życie,
+  sytość, zamiar i możliwości postaci („perki” z okna postaci) jako pola z cyframi 1–9 — klawisz albo klik je wybiera,
+  najechanie mówi, co robią albo czemu teraz nie. Nad głową sterowanej postaci złota strzałka, u stóp — kierunek ruchu.
+- **Q** (nowy klawisz `sterowanie` w `Rdzen/Keybinds.cs`) przełącza pasek sterowania ↔ okno postaci; w oknie przycisk
+  „Q · steruj”, na pasku „Q · okno postaci”. Przy grupie Q przejmuje pierwszą zaznaczoną postać, z rytem w ręku bierze
+  pierwsze narzędzie (dawne „Narzędzie I”, które było pod Q, jest teraz bez klawisza).
+- Symulacja: rozkaz „idź” może iść dokładnie na wskazany kafel (`Polecenie.dokladnie`, tylko ze sterowania — inaczej
+  krok o jeden kafel nie dochodził; bez dymka „na miejscu” co kilka kafli); zwykłe rozkazy i zgodność z TS bez zmian.
+  Postać potwierdza głosem tylko pierwszy krok po wciśnięciu kierunku, nie każdy następny. Puszczone klawisze trafiają
+  teraz do ekranu wszystkie (`App.NaKlawiszPuszczony`), nie tylko Tab.
+- Samouczek: teksty o oknie postaci mówią też o pasku sterowania. Testy: `SterowanieTesty` (5 nowych), test dymny ekranu
+  gry ze strzałkami, cyframi i puszczaniem klawiszy. Opis: `dantes-inferno-cs/README.md`, „Sterowanie postacią”.
+
 ## Dante's Inferno w C# bez Alphy 1 — na `main` — 30.11
 Prośba użytkownika: „usuń z gry alphę 01, zostaw tylko wersję dantes inferno, i scal to od razu z najnowszymi wersjami
 i tymi z menu głównego tego repozytorium”. Najnowszej wersji Dante's Inferno w C# nie było nigdzie poza `main`

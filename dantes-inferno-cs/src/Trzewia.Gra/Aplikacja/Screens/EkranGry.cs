@@ -188,6 +188,8 @@ namespace Trzewia.Aplikacja
         public override void wyjdz()
         {
             panelDev?.ustaw(false);
+            // (1.12: klawisze ruchu puszczone poza ekranem gry nie mogą zostać „wciśnięte” na powrót)
+            trzymaneKierunki.Clear();
             // (oprawa, etap 2: zwinięta księga to stan tej walki — inne ekrany liczą płytę po staremu)
             Przyciski.KsiegaZwinieta = false;
         }
@@ -213,7 +215,7 @@ namespace Trzewia.Aplikacja
                 var s = Zapisy.loadFromStorage();
                 if (s != null)
                 {
-                    sim = s; partiaKregu = Krag.Wlaczony; wstep.przerwij(); doSerca(true);
+                    sim = s; partiaKregu = Krag.Wlaczony; wstep.przerwij(); wylaczSterowanie(); doSerca(true);
                     // zapis skończonej gry nie może otwierać zamrożonej płyty bez wyjścia
                     if (s.ending != null) { app.idz("kronika", s); return; }
                 }
@@ -254,6 +256,8 @@ namespace Trzewia.Aplikacja
             // (oprawa, etap 7b: bez przerywnika ścięcia głowy z poprzedniej)
             Visual.PrzerywnikGlowy.Nowa();
             endingObsluzone = false;
+            // (1.12: postać spod sterowania należała do starej góry)
+            wylaczSterowanie(); trzymaneKierunki.Clear();
             zapasTrybu();
             partiaKregu = Krag.Wlaczony;
             var klucz = ziarno ?? -1;

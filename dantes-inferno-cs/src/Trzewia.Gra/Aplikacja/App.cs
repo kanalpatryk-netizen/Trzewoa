@@ -144,7 +144,8 @@ public sealed class App : IKontekst
 
     public void NaKlawiszPuszczony(Klawisz e)
     {
-        if (e.key == "Tab") aktywny?.klawiszPuszczony(e.key);
+        // (1.12: każdy puszczony klawisz — ekran gry puszcza nim kierunek sterowania postacią; dawniej tylko Tab)
+        aktywny?.klawiszPuszczony(e);
     }
 
     bool dzwiekRuszyl;

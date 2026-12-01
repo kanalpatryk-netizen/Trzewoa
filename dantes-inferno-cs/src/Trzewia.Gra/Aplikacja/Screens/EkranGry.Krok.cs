@@ -106,7 +106,8 @@ namespace Trzewia.Aplikacja
                 if (c.polecenie != s.polecenie)
                 {
                     s.polecenie = c.polecenie;
-                    if (c.polecenie != null && sim.tick - c.polecenie.od <= POLECENIA.odmowaTikow) g.glosLudu(rola, "potwierdzenie", pan);
+                    // (1.12: dalsze kroki sterowania postacią — bez potwierdzenia głosem; mówi tylko przy wciśnięciu kierunku)
+                    if (c.polecenie != null && sim.tick - c.polecenie.od <= POLECENIA.odmowaTikow && c.polecenie != cichyRozkaz) g.glosLudu(rola, "potwierdzenie", pan);
                 }
                 var celW = c.job == Job.FIGHT ? sim.creatureById(sim.target.getOr(c.id, -1)) : null;
                 var wrog = celW != null && !celW.dead && celW.straznik == true ? celW : null;
@@ -268,9 +269,13 @@ namespace Trzewia.Aplikacja
                 case "okrzyk": app.gesty.glosLudu("rycerz", "atak", 0, true); break;
                 case "ciecie": app.gesty.sciecieGlowy(); break;
             }
+            // 1.12: w filmie i przerywnikach nikt nie steruje — trzymane wtedy klawisze nie prowadzą postaci po nich
+            if (wstep.trwa() || Visual.Cutscena.Trwa || Visual.PrzerywnikGlowy.Trwa) trzymaneKierunki.Clear();
             // (Krąg Trzeci: w filmie i scenie wejścia symulacja stoi; w przerywniku ścięcia głowy też)
             if (!zamrozone() && !wstep.trwa() && !Visual.PrzerywnikGlowy.Trwa)
             {
+                // 1.12: postać pod twoim sterowaniem — trzymany kierunek to jej rozkaz ruchu (przed tikami tej klatki)
+                if (sim.ending == null) krokSterowania(teraz);
                 // zwykły czas: tyle tików na sekundę, niezależnie od tego, ile klatek pokazuje ekran
                 double kroki;
                 // oprawa (etap 3): zatrzymanie trafienia — świat stoi kilkadziesiąt ms, rysunek, kamera i cząsteczki idą
@@ -322,7 +327,8 @@ namespace Trzewia.Aplikacja
                 // kiedy gracz trzyma czasownik albo maluje, kamera musi stać: inaczej tunel ucieka spod kursora
                 var wRobocie = painting || ui.verb != null || pointers.Count > 0;
                 // krok kamery liczony z czasu klatki; `podazanie` i `dopasowanie` to ułamki na 1/30 s
-                if (ustawienia.kameraZaZyciem && !recznaKamera && !wRobocie && dt > 0)
+                // (1.12: za postacią pod twoim sterowaniem kamera idzie zawsze — także bez „kamery za życiem”)
+                if ((ustawienia.kameraZaZyciem || sterowany != null) && !recznaKamera && !wRobocie && dt > 0)
                 {
                     var serce = ogniskoKamery();
                     if (serce is { } s)

@@ -35,7 +35,14 @@ namespace Trzewia.Aplikacja
             if (okno != null)
             {
                 if (okno.akcja == "zamknij") { odznacz(); app.gesty.klik(); }
-                else if (okno.akcja != "tlo") wykonajMozliwosc(okno.akcja);
+                // 1.12: pasek sterowania ↔ okno postaci (to samo, co klawisz Q)
+                else if (okno.akcja == "okno" || okno.akcja == "steruj") przelaczSterowanie();
+                else if (okno.akcja != "tlo")
+                {
+                    // możliwość z paska sterowania: marsz trzymanym klawiszem jej nie nadpisze
+                    if (sterowany != null) { trzymaneKierunki.Clear(); ruchTrwal = false; rozkazSterowania = null; }
+                    wykonajMozliwosc(okno.akcja);
+                }
                 dirty = true;
                 return true;
             }
@@ -247,6 +254,8 @@ namespace Trzewia.Aplikacja
         /// <summary>Zaznacza postacie (z Shiftem dokłada albo zdejmuje jedną); ryt w ręku i karta mieszkańca się odkładają.</summary>
         void zaznacz(IReadOnlyList<double> ids, bool dokladaj = false)
         {
+            // 1.12: nowe zaznaczenie (ramka, medalion, Shift) to okno postaci — sterowanie włącza dopiero klik w postać
+            wylaczSterowanie();
             if (!dokladaj) { zaznaczeni.Clear(); kolejnoscZaznaczenia.Clear(); }
             foreach (var id in ids)
             {
@@ -259,7 +268,7 @@ namespace Trzewia.Aplikacja
             dirty = true;
         }
 
-        void odznacz() { zaznaczeni.Clear(); kolejnoscZaznaczenia.Clear(); dirty = true; }
+        void odznacz() { wylaczSterowanie(); zaznaczeni.Clear(); kolejnoscZaznaczenia.Clear(); dirty = true; }
 
         /// <summary>
         /// Medalion roli zaznacza wszystkich z tej roli; drugie dotknięcie, gdy już są zaznaczeni, wiezie do nich kamerę.
@@ -542,6 +551,13 @@ namespace Trzewia.Aplikacja
             if (kto != null)
             {
                 zaznacz(new List<double> { kto.id }, dokladaj);
+                // 1.12: kliknięta postać jest od razu pod twoim sterowaniem (Q — jej okno); Shift dokłada do grupy jak dawniej
+                if (!dokladaj && zaznaczeni.Count == 1 && zaznaczeni.Contains(kto.id))
+                {
+                    wlaczSterowanie(kto);
+                    ui.say(napisSterowania(kto), sim.tick);
+                    return;
+                }
                 ui.say($"{SLud.NAZWA_ROLI[SLud.rolaPostaci(kto)!]}: {kto.zamiar ?? "czeka"}. Dotknij mapy, dokąd ma iść.", sim.tick);
                 return;
             }
@@ -1019,6 +1035,8 @@ namespace Trzewia.Aplikacja
             if (atlas.otwarte && e != null) { atlas.klawisz(e.key); return; }
             // Enter przy karcie sytuacji: „planuj” — karta znika, czas dalej stoi
             if (alarm != null && e?.key == "Enter") { alarm = null; return; }
+            // 1.12: sterujesz postacią — WASD i strzałki to jej ruch, cyfry to jej możliwości (przed przypisaniami)
+            if (e != null && klawiszSterowania(e)) return;
             switch (akcja)
             {
                 case Akcja.menu:
@@ -1037,6 +1055,8 @@ namespace Trzewia.Aplikacja
                 case Akcja.rycerz: zaznaczRole("rycerz"); break;
                 case Akcja.kopDroge: kopDroge(); break;
                 case Akcja.odwolaj: odwolajRozkazy(); break;
+                // 1.12: Q — sterowanie postacią ↔ jej okno (z rytem w ręku — pierwsze narzędzie, jak dawniej)
+                case Akcja.sterowanie: if (ui.verb != null) wybierzNarzedzie(0); else przelaczSterowanie(); break;
                 case Akcja.planuj: if (sim.ending == null) przelaczSzablon(); break;
                 case Akcja.pauza: ustawPauze(!pauza); break;
                 // tempo czasu tylko w trybie deweloperskim — w grze czas jest jeden
@@ -1050,7 +1070,7 @@ namespace Trzewia.Aplikacja
                     var s = Zapisy.loadFromStorage();
                     if (s != null)
                     {
-                        sim = s; doSerca(true); dirty = true;
+                        sim = s; wylaczSterowanie(); doSerca(true); dirty = true;
                         if (s.ending != null) { app.idz("kronika", s); break; }
                         ui.say("Wróciłeś tam, gdzie byłeś.", s.tick);
                     }

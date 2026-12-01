@@ -15,6 +15,8 @@ public enum Akcja
     narzedzie1, narzedzie2, narzedzie3, narzedzie4,
     kamera, przyblizenie, oddalenie, odNowa, legenda, zapiski,
     robotnicy, pobozni, rycerz, kopDroge, odwolaj, planuj,
+    /// <summary>1.12: samodzielne sterowanie zaznaczoną postacią albo jej okno (EkranGry.Sterowanie.cs).</summary>
+    sterowanie,
 }
 
 public sealed class OpisAkcji
@@ -42,8 +44,9 @@ public static class Keybinds
         new(Akcja.rycerz, "Rycerz", "zaznacza rycerza (drugi raz: kamera do niego)"),
         new(Akcja.kopDroge, "Kop drogę wiernych", "zaznaczeni robotnicy kopią szyb drogi wiernych do krypty", "zaznaczeni grabarze kopią szyb drogi wiernych do krypty"),
         new(Akcja.odwolaj, "Odwołaj rozkaz", "zaznaczeni wracają do swoich zajęć"),
+        new(Akcja.sterowanie, "Sterowanie / okno postaci", "kliknięta postać jest od razu pod twoim sterowaniem: WASD albo strzałki — idzie (robotnik w skałę — kuje), cyfry 1–9 — jej możliwości; ten klawisz przełącza na jej okno i z powrotem", "kliknięta postać jest od razu pod twoim sterowaniem: WASD albo strzałki — idzie (grabarz w skałę — kuje), cyfry 1–9 — jej możliwości; ten klawisz przełącza na jej okno i z powrotem"),
         new(Akcja.planuj, "Wyznacz pomieszczenie", "plan pod kursorem: sypialnia, warsztat, kuźnia, korytarz, szyb (drugi raz — następny szablon)"),
-        new(Akcja.narzedzie1, "Narzędzie I", "pierwsze narzędzie wybranego czasownika"),
+        new(Akcja.narzedzie1, "Narzędzie I", "pierwsze narzędzie wybranego czasownika (Q z rytem w ręku też je bierze)"),
         new(Akcja.narzedzie2, "Narzędzie II", "drugie narzędzie"),
         new(Akcja.narzedzie3, "Narzędzie III", "trzecie narzędzie"),
         new(Akcja.narzedzie4, "Narzędzie IV", "czwarte narzędzie"),
@@ -65,7 +68,9 @@ public static class Keybinds
     {
         (Akcja.menu, "Escape"), (Akcja.pauza, " "), (Akcja.szybciej, "+"), (Akcja.wolniej, "-"),
         (Akcja.zasiej, "1"), (Akcja.szept, "2"), (Akcja.znak, "3"),
-        (Akcja.narzedzie1, "q"), (Akcja.narzedzie2, "w"), (Akcja.narzedzie3, "e"), (Akcja.narzedzie4, "r"),
+        // 1.12: Q — sterowanie postacią i jej okno (z rytem w ręku Q dalej bierze pierwsze narzędzie — EkranGry.klawisz)
+        (Akcja.sterowanie, "q"),
+        (Akcja.narzedzie1, ""), (Akcja.narzedzie2, "w"), (Akcja.narzedzie3, "e"), (Akcja.narzedzie4, "r"),
         (Akcja.kamera, "c"), (Akcja.przyblizenie, "]"), (Akcja.oddalenie, "["),
         (Akcja.zapis, "z"), (Akcja.wczytaj, "x"), (Akcja.odNowa, "n"), (Akcja.legenda, "l"), (Akcja.zapiski, "k"),
         (Akcja.robotnicy, "a"), (Akcja.pobozni, "s"), (Akcja.rycerz, "d"), (Akcja.kopDroge, "g"), (Akcja.odwolaj, "v"), (Akcja.planuj, "b"),

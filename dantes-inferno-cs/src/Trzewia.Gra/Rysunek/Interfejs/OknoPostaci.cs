@@ -174,7 +174,7 @@ namespace Trzewia.Rysunek
 
         /// <summary>Kopie postaci do portretu (stoją, patrzą w bok, bez ładunku) — żeby nie ruszać tych na mapie.</summary>
         static readonly Dictionary<double, Creature> kopie = new Dictionary<double, Creature>();
-        static Creature kopiaDoOkna(Creature A, double M)
+        internal static Creature kopiaDoOkna(Creature A, double M)
         {
             if (!kopie.TryGetValue(A.id, out var g)) { g = A.Kopia(); kopie[A.id] = g; }
             Druzyna.przepisz(g, A);
@@ -184,7 +184,7 @@ namespace Trzewia.Rysunek
             return g;
         }
 
-        static void pasek(IPlotno ctx, double M, double g, double B, double C, Styl o, string E, double Q)
+        internal static void pasek(IPlotno ctx, double M, double g, double B, double C, Styl o, string E, double Q)
         {
             ctx.save(); ctx.font = $"italic {Js.Js.S(Q)}px {Ink.SERIF}"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "rgba(214,196,160,0.85)"; ctx.fillText(E, M, g);
             double I = g + Q * 0.4, Y = Math.Max(5, Q * 0.45);
@@ -194,7 +194,7 @@ namespace Trzewia.Rysunek
         }
 
         static readonly Regex OSTATNIE_SLOWO = new Regex(@"\s*\S*$");
-        static List<string> lamLinie(IPlotno ctx, string M, double g, int B)
+        internal static List<string> lamLinie(IPlotno ctx, string M, double g, int B)
         {
             var C = new List<string>();
             var o = "";
@@ -259,10 +259,10 @@ namespace Trzewia.Rysunek
             }
         }
 
-        static Styl barwaRoli(string r, double a) { var b = Druzyna.BARWA_ROLI[r]; return Barwa.Rgba(b.r, b.g, b.b, a); }
+        internal static Styl barwaRoli(string r, double a) { var b = Druzyna.BARWA_ROLI[r]; return Barwa.Rgba(b.r, b.g, b.b, a); }
 
         /// <summary>Etap 8: siła za nazwą roli — po kropce, w barwie złota.</summary>
-        static void napisSily(IPlotno ctx, string tekst, double x, double y)
+        internal static void napisSily(IPlotno ctx, string tekst, double x, double y)
         {
             ctx.fillStyle = "rgba(204,160,92,0.7)"; ctx.fillText("  ·  ", x, y); x += ctx.measureText("  ·  ").width;
             ctx.fillStyle = "rgba(244,214,150,0.95)"; ctx.fillText(tekst, x, y);
@@ -303,6 +303,8 @@ namespace Trzewia.Rysunek
             double q = K + I - Y - 12, F = S + Y + 4; var yy = Math.Sqrt(Math.Pow(kursor.x - q, 2) + Math.Pow(kursor.y - F, 2)) < 12;
             ctx.strokeStyle = yy ? "rgba(255,220,160,1)" : "rgba(204,170,120,0.7)"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(q - 5, F - 5); ctx.lineTo(q + 5, F + 5); ctx.moveTo(q + 5, F - 5); ctx.lineTo(q - 5, F + 5); ctx.stroke();
             o.Add(new PoleOkna { akcja = "zamknij", x = q - 12, y = F - 12, w = 24, h = 24 }); ctx.restore();
+            // 1.12: „Q · steruj” — przejmij tę postać (z grupy: pierwszą zaznaczoną); to samo, co klawisz Q
+            o.Add(PasekSterowania.przyciskPrzelacz(ctx, q - 18, F, i, "steruj", "steruj", kursor));
             var Z = S + Y + w;
             if (E != null)
             {
@@ -381,7 +383,7 @@ namespace Trzewia.Rysunek
             }
             var T = j + Math.Max(1, D) * (a + k) + i * 0.4;
             ctx.save(); ctx.textAlign = "left"; ctx.font = $"italic {Js.Js.S(i * 0.82)}px {Ink.SERIF}";
-            var x = n; var L = x != null ? x.ok ? x.opis : $"teraz nie: {x.powod ?? ""}" : "dotknij mapy — idą tam (w skałę: kopią) · prawy przycisk — odznacz";
+            var x = n; var L = x != null ? x.ok ? x.opis : $"teraz nie: {x.powod ?? ""}" : $"dotknij mapy — {(E == null ? "idą tam (w skałę: kopią)" : SLud.rolaPostaci(E) == "robotnik" ? "idzie tam (w skałę: kopie)" : "idzie tam")} · prawy przycisk — odznacz · {PasekSterowania.klawiszQ()} — steruj";
             ctx.fillStyle = x != null && !x.ok ? "rgba(236,128,100,0.95)" : x != null ? "rgba(240,222,180,0.95)" : "rgba(190,172,140,0.75)";
             var ll = lamLinie(ctx, L, I - Y * 2, 2);
             for (int z = 0; z < ll.Count; z++) ctx.fillText(ll[z], K + Y, T + i * 0.9 + z * i * 1.1);

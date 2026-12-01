@@ -23,6 +23,8 @@ public abstract class Ekran
     public virtual void dotyk(Wskaznik e, Faza faza) { }
     public virtual void klawisz(Akcja? akcja, Klawisz e) { }
     public virtual void klawiszPuszczony(string k) { }
+    /// <summary>1.12: puszczony klawisz z pełnym opisem (kod fizyczny — sterowanie postacią WASD); domyślnie jak wyżej.</summary>
+    public virtual void klawiszPuszczony(Klawisz e) => klawiszPuszczony(e.key);
     public virtual void kolko(Kolko e) { }
     public virtual void rozmiar(double w, double h) { }
 }

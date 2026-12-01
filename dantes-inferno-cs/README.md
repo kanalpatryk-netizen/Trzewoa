@@ -26,6 +26,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Sterowanie postacią** (od 1.12): kliknięta postać jest od razu pod twoim sterowaniem — WASD albo strzałki ją
+  prowadzą (grabarz w skałę kuje), cyfry 1–9 wybierają jej możliwości z paska sterowania; **Q** przełącza na okno
+  postaci i z powrotem. Szczegóły niżej, w „Sterowanie postacią”.
 - **Tylko Dante's Inferno** (od 30.11): w menu nie ma przełącznika na Alphę 1 — gra zawsze jest Dante's Inferno.
   Alpha 1 w C# to osobna gra w [`../trzewia-cs/`](../trzewia-cs/).
 - **Światło** (etap 1): mapa świateł, błyski zdarzeń, jasna krawędź postaci od ognia; w ustawieniach „Mniej błysków”.
@@ -49,6 +52,33 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, nowi ludzie) włącza i wyłącza naraz klawisz **F9**
 (na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
 przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
+
+### Sterowanie postacią (1.12)
+
+Prośba użytkownika: „po kliknięciu w jakąś postać domyślnie ma być włączony tryb kontrolowania jej i używania wtedy
+każdej z perek danej postaci; można przełączać widok okna postaci i samodzielnego kontrolowania klikając Q”.
+
+- **Klik w postać na mapie** zaznacza ją i od razu oddaje ci ją w ręce. Zamiast okna postaci w lewym dolnym rogu płyty
+  stoi **pasek sterowania**: portret, imię, rola i siła, życie i sytość, zamiar, a pod spodem jej **możliwości** („perki”
+  z okna postaci: Cud, Módl się, Do ołtarza, Za innych, Kop drogę wiernych, Do dźwigni, warsztat, kuźnia, zbroja, sen,
+  naprawa liny — każda postać ma swoje) jako pola z cyframi. Najechanie na pole mówi, co robi albo czemu teraz nie;
+  nad głową postaci świeci złota strzałka, a u stóp — strona, w którą ją prowadzisz. Kamera idzie za nią.
+- **Klawisze w czasie sterowania:** WASD albo strzałki — idzie (po podłodze, stopień w górę i do dwóch w dół, po linie
+  i schodach w górę i w dół); grabarz trzymany na skałę ją kuje (z ukosem w górę — wykuwa schodki, w dół — kuje pod
+  sobą). Puszczony klawisz — staje i czeka. **1–9** — możliwość z paska (to samo, co klik w pole). **Q** — okno postaci
+  (dawne: rozkazy myszą, pełne opisy możliwości) i z powrotem; w oknie jest też przycisk „Q · steruj”, a na pasku
+  „Q · okno postaci”. Klik na mapie dalej daje rozkaz „idź tam”, prawy przycisk i Esc odznaczają (koniec sterowania).
+- W czasie sterowania WASD to ruch, a cyfry to możliwości postaci — medaliony ról (A/S/D) i „Nakarm” (1) działają, gdy
+  nikim nie sterujesz (Q albo Esc). Ramka, medalion roli w księdze i Shift+klik zaznaczają jak dawniej — z oknem
+  postaci; Q przy grupie przejmuje pierwszą zaznaczoną postać. Z rytem w ręku Q dalej bierze pierwsze narzędzie.
+- Sterowanie nie zmienia zasad gry: ruch to zwykłe rozkazy „idź tam” / „kop tam” wydawane co kilka kafli w stronę,
+  którą trzymasz, więc postać chodzi tymi samymi drogami co na rozkaz myszą, sama je, gdy jest głodna, i sama walczy
+  z Cerberem. Jedyna zmiana w symulacji: rozkaz ze sterowania może iść „dokładnie na ten kafel” (`Polecenie.dokladnie`)
+  — inaczej krok o jeden kafel (pod ścianę, pod linę) by nie doszedł; zwykłe rozkazy bez zmian, zgodność z TS też.
+- Kod: `src/Trzewia.Gra/Aplikacja/Screens/EkranGry.Sterowanie.cs` (tryb, klawisze, ruch),
+  `src/Trzewia.Gra/Rysunek/Interfejs/PasekSterowania.cs` (pasek), `Druzyna.rysujSterowanego` (strzałka nad głową),
+  klawisz `sterowanie` w `src/Trzewia.Gra/Rdzen/Keybinds.cs` (Q; dawne „Narzędzie I” bez klawisza). Testy:
+  `testy/Trzewia.Testy/SterowanieTesty.cs` (zrzut paska: `testy/wyniki/sterowanie.png`).
 
 ### Zmiany przy przenosinach do tego folderu (30.11)
 

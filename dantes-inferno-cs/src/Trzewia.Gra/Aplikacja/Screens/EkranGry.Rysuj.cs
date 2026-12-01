@@ -38,6 +38,8 @@ namespace Trzewia.Aplikacja
         void IWarstwySterowania.polecenia(IPlotno ctx, Camera c, double teraz)
         {
             Druzyna.rysujPoleceniaNaMapie(ctx, sim, c, teraz, zaznaczeni, falaRozkazu);
+            // 1.12: postać pod twoim sterowaniem — strzałka nad głową i kierunek ruchu
+            if (sterowanaPostac() is { } st) Druzyna.rysujSterowanego(ctx, sim, c, teraz, st.id, kierunekRuchu());
             if (ramka != null) Druzyna.rysujRamke(ctx, c, ramka, teraz, sim.world.w, sim.world.h, podgladRamki());
             if (panelDev != null && ustawienia.trybDeweloperski && nasluch == null) RysDev.rysujDev(ctx, sim, c, teraz);
         }
@@ -158,7 +160,10 @@ namespace Trzewia.Aplikacja
             if (!ukryjHud)
             {
                 polaKsiegi = Ksiega.rysujKsiege(ctx, sim, plate, h, zaznaczeni, ui.pointer, teraz, urobki);
-                polaOkna = sim.ending == null && !zapiski && !atlas.otwarte
+                // 1.12: sterujesz postacią — pasek sterowania z jej możliwościami zamiast okna postaci (Q przełącza)
+                var sterowana = sim.ending == null && !zapiski && !atlas.otwarte ? sterowanaPostac() : null;
+                polaOkna = sterowana != null ? PasekSterowania.rysujPasekSterowania(ctx, sim, plate, sterowana, ui.pointer, teraz, kierunekRuchu())
+                    : sim.ending == null && !zapiski && !atlas.otwarte
                     ? OknoPostaci.rysujOknoPostaci(ctx, sim, plate, zaznaczeniZywi(), ui.pointer, teraz) : new List<PoleOkna>();
                 if (sim.ending != null) menuBudowy = false;
                 ui.draw(ctx, sim, teraz);
