@@ -18,7 +18,8 @@ w najnowszej wersji, `dantes-inferno-cs/` (wersje w przeglądarce bez zmian).
   krok o jeden kafel nie dochodził; bez dymka „na miejscu” co kilka kafli); zwykłe rozkazy i zgodność z TS bez zmian.
   Postać potwierdza głosem tylko pierwszy krok po wciśnięciu kierunku, nie każdy następny. Puszczone klawisze trafiają
   teraz do ekranu wszystkie (`App.NaKlawiszPuszczony`), nie tylko Tab.
-- Samouczek: teksty o oknie postaci mówią też o pasku sterowania. Testy: `SterowanieTesty` (5 nowych), test dymny ekranu
+- Samouczek: teksty o oknie postaci mówią też o pasku sterowania. Testy (243/243): `SterowanieTesty` (5 nowych),
+  `Etap1Testy` — Q to teraz sterowanie, nie „Narzędzie I”; test dymny ekranu
   gry ze strzałkami, cyframi i puszczaniem klawiszy. Opis: `dantes-inferno-cs/README.md`, „Sterowanie postacią”.
 
 ## Dante's Inferno w C# bez Alphy 1 — na `main` — 30.11

@@ -11,8 +11,11 @@ public class Etap1Testy
     [InlineData("Escape", Akcja.menu)]
     [InlineData(" ", Akcja.pauza)]
     [InlineData("+", Akcja.szybciej)]
-    [InlineData("q", Akcja.narzedzie1)]
-    [InlineData("Q", Akcja.narzedzie1)]      // Shift+q — przeglądarka podaje „Q”, akcja ta sama
+    // 1.12 (prośba użytkownika): Q przełącza sterowanie postacią ↔ okno postaci — dawne „Narzędzie I” (w TS pod Q)
+    // jest bez klawisza; z rytem w ręku Q dalej bierze pierwsze narzędzie (EkranGry.klawisz)
+    [InlineData("q", Akcja.sterowanie)]
+    [InlineData("Q", Akcja.sterowanie)]      // Shift+q — przeglądarka podaje „Q”, akcja ta sama
+    [InlineData("w", Akcja.narzedzie2)]
     [InlineData("]", Akcja.przyblizenie)]
     [InlineData("p", Akcja.menu)]            // klawisz zapasowy
     [InlineData("g", Akcja.kopDroge)]
