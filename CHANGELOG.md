@@ -11,8 +11,10 @@ ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, któr
   (górna krawędź widoku stoi). Drugi klik — płyta wraca, panel wjeżdża; klik w czasie jazdy zawraca ją. W czasie jazdy
   i przy schowanym panelu nic z niego się nie klika, klawisze działają jak zawsze; klik w zakładkę nie odznacza postaci.
 - Pas pod płytą przy schowanym panelu: `Przyciski.PanelSchowany`, `DOL_SCHOWANEGO`, `Plyta.computePlate(…, schowany)`.
-- Testy: `PanelDolnyTesty` (2 nowe; zrzuty `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`). Opis:
-  `dantes-inferno-cs/README.md`, „Chowany dolny panel”.
+- W samouczku zakładki nie ma — panel zostaje, bo samouczek wskazuje pola księgi.
+- Testy: `PanelDolnyTesty` (2 nowe; zrzuty `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`). Test dymny ekranu
+  gry sprząta po sobie tryb deweloperski i pauzę dewelopera — zostawione, zamrażały czas w następnym teście ekranu
+  (`KragEkranyTesty`). Opis: `dantes-inferno-cs/README.md`, „Chowany dolny panel”.
 
 ## Dante's Inferno w C#: sterowanie postacią i jej możliwości, Q — okno postaci — 1.12
 Prośba użytkownika: „po kliknięciu w jakąś postać domyślnie ma być włączony tryb kontrolowania jej i używania wtedy

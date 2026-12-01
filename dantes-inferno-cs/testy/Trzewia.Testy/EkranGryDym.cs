@@ -110,6 +110,12 @@ public class EkranGryDym
             }
         }
         for (int t = 0; t < 10; t++) klatka();
+        // sprzątanie: losowe klawisze i kliknięcia zostawiały tryb deweloperski z pauzą dewelopera (i tempem ×N) —
+        // następne testy ekranu dostawały zamrożony świat (KragEkranyTesty: „po scenie wejścia czas gry rusza”)
+        var DEV = Trzewia.Symulacja.Dziennik.DEV;
+        gra.wyjdz();
+        SettingsStore.ustawienia.trybDeweloperski = false;
+        DEV.pauza = false; DEV.krokow = 0; DEV.mnoznik = 1;
         var katalog = Path.Combine(Sciezka.Testy, "wyniki");
         Directory.CreateDirectory(katalog);
         Assert.True(p.ZapiszPng(Path.Combine(katalog, "ekran-gry-dym.png")));

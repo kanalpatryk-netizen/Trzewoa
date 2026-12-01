@@ -97,7 +97,8 @@ ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, któr
 - **Drugi klik:** płyta wraca do swojej wysokości, a panel wjeżdża z powrotem. Klik w czasie jazdy zawraca ją z miejsca,
   w którym jest. W czasie jazdy i przy schowanym panelu nic z niego się nie klika; klawisze (spacja, Z, K, C…) działają
   jak zawsze. Klik w zakładkę nie jest kliknięciem w mapę — nie odznacza postaci i nie kończy sterowania.
-- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie), w samouczku panel jest zawsze widoczny.
+- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie). W samouczku zakładki nie ma — panel
+  jest zawsze widoczny, bo samouczek wskazuje pola księgi.
 - Kod: `src/Trzewia.Gra/Aplikacja/Screens/EkranGry.PanelDolny.cs` (jazda, płyta, klik),
   `src/Trzewia.Gra/Rysunek/Interfejs/ZakladkaKsiegi.cs` (zakładka), `Przyciski.PanelSchowany` i
   `Plyta.computePlate(…, schowany)` (pas pod płytą). Testy: `testy/Trzewia.Testy/PanelDolnyTesty.cs` (zrzuty:
