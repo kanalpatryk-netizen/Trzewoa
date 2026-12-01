@@ -106,22 +106,12 @@ namespace Trzewia.Rysunek
         public static bool KsiegaZwinieta;
         /// <summary>Wysokość pasa pod płytą przy zwiniętej księdze (px).</summary>
         public const double DOL_ZWINIETEJ = 104;
-        /// <summary>
-        /// 2.12 (prośba użytkownika): cały dolny panel — księga, atlas, „Budowa”, „odwołaj” i rząd przycisków — schowany
-        /// w dół ekranu; zostaje tylko okrągły medalion z księgą (ZakladkaKsiegi), płyta sięga do dołu. Ustawia ekran
-        /// gry (Aplikacja/Screens/EkranGry.PanelDolny.cs), gdy panel już zjechał.
-        /// </summary>
-        public static bool PanelSchowany;
-        /// <summary>
-        /// Wysokość pasa pod płytą przy schowanym panelu (px): zero — płyta sięga do samego dołu ekranu, jej dolna rama
-        /// wychodzi poza ekran, a medalion z księgą leży na płycie.
-        /// </summary>
-        public const double DOL_SCHOWANEGO = 0;
 
         public static UkladDolu ukladDolu(Plate p, double vh, int ilePrzyciskow = 3)
         {
             var zw = KsiegaZwinieta;
-            double prawa = p.x + p.w + p.right, dolPlyty = p.y + p.h, oprawa = 12;
+            // (2.12: płyta sięga do dołu ekranu — księga leży w pasie u dołu, tam gdzie dawniej był pas pod płytą)
+            double prawa = p.x + p.w + p.right, dolPlyty = vh - Plyta.pasDolu(vh), oprawa = 12;
             double gora = dolPlyty + 14 + oprawa, wys = Math.Max(zw ? 44 : 90, vh - 10 - oprawa - gora);
             double r = zw ? Math.Max(16, Math.Min(21, wys * 0.36)) : Math.Max(19, Math.Min(25, wys * 0.13)), odstep = r * 2.35, margR = Math.Max(8, r * 0.4);
             double szerRzedu = (ilePrzyciskow - 1) * odstep + r * 2 + margR * 2, xRzedu = prawa - 14 - szerRzedu, srodek = gora + wys / 2;

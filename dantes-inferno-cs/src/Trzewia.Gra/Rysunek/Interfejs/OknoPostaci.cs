@@ -268,13 +268,25 @@ namespace Trzewia.Rysunek
             ctx.fillStyle = "rgba(244,214,150,0.95)"; ctx.fillText(tekst, x, y);
         }
 
-        public static List<PoleOkna> rysujOknoPostaci(IPlotno ctx, Sim M, Plate g, List<Creature> B, (double x, double y) kursor, double czas)
+        /// <param name="miejsce">
+        /// 2.12: płyta sięga do dołu ekranu, a obok leży księga — okno kończy się przed nią (`prawa`, w razie potrzeby
+        /// węższe), a gdy się tam nie zmieści — stoi nad pasem z księgą (`gora`).
+        /// </param>
+        public static List<PoleOkna> rysujOknoPostaci(IPlotno ctx, Sim M, Plate g, List<Creature> B, (double x, double y) kursor, double czas, (double prawa, double gora)? miejsce = null)
         {
             if (B.Count == 0) return new List<PoleOkna>();
             var o = new List<PoleOkna>(); var E = B.Count == 1 ? B[0] : null; var Q = mozliwosciPostaci(M, B);
-            double I = Math.Floor((E != null ? Math.Max(300, Math.Min(360, g.w * 0.3)) : Math.Max(360, Math.Min(440, g.w * 0.36))) + 0.5), Y = 14, i = Math.Max(12, Math.Min(15, I * 0.042)), w = i * 3.1;
+            double I = Math.Floor((E != null ? Math.Max(300, Math.Min(360, g.w * 0.3)) : Math.Max(360, Math.Min(440, g.w * 0.36))) + 0.5);
+            var nadPasem = false;
+            if (miejsce is { } mi && g.x + 12 + I > mi.prawa)
+            {
+                var wz = Math.Floor(mi.prawa - g.x - 12);
+                if (wz >= (E != null ? 280 : 330)) I = wz; else nadPasem = true;
+            }
+            double Y = 14, i = Math.Max(12, Math.Min(15, I * 0.042)), w = i * 3.1;
             double G = E != null ? Math.Min(150, g.h * 0.26) : Math.Min(150, g.h * 0.27), h = 2, a = Math.Max(32, i * 2.5), k = 6, D = Math.Ceiling(Q.Count / h), l = i * 2.7;
-            double U = Math.Floor(Y + w + G + 10 + i * 1.6 + Math.Max(1, D) * (a + k) + l + Y * 0.4 + 0.5), K = g.x + 12, S = Math.Max(g.y + 12, g.y + g.h - U - 12);
+            double U = Math.Floor(Y + w + G + 10 + i * 1.6 + Math.Max(1, D) * (a + k) + l + Y * 0.4 + 0.5), K = g.x + 12;
+            double S = nadPasem ? Math.Max(g.y + 12, miejsce!.Value.gora - U) : Math.Max(g.y + 12, g.y + g.h - U - 12);
             bool J(Obszar N) => kursor.x >= N.x && kursor.x <= N.x + N.w && kursor.y >= N.y && kursor.y <= N.y + N.h;
             Panele.panelKamien(ctx, K, S, I, U, 10); o.Add(new PoleOkna { akcja = "tlo", x = K, y = S, w = I, h = U }); ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
             var m = E != null ? SLud.rolaPostaci(E) : null; var s = new HashSet<string?>(B.Select(N => SLud.rolaPostaci(N)));
@@ -383,7 +395,7 @@ namespace Trzewia.Rysunek
             }
             var T = j + Math.Max(1, D) * (a + k) + i * 0.4;
             ctx.save(); ctx.textAlign = "left"; ctx.font = $"italic {Js.Js.S(i * 0.82)}px {Ink.SERIF}";
-            var x = n; var L = x != null ? x.ok ? x.opis : $"teraz nie: {x.powod ?? ""}" : $"dotknij mapy — {(E == null ? "idą tam (w skałę: kopią)" : SLud.rolaPostaci(E) == "robotnik" ? "idzie tam (w skałę: kopie)" : "idzie tam")} · prawy przycisk — odznacz · {PasekSterowania.klawiszQ()} — steruj";
+            var x = n; var L = x != null ? x.ok ? x.opis : $"teraz nie: {x.powod ?? ""}" : "dotknij mapy — idą tam (w skałę: kopią) · prawy przycisk — odznacz";
             ctx.fillStyle = x != null && !x.ok ? "rgba(236,128,100,0.95)" : x != null ? "rgba(240,222,180,0.95)" : "rgba(190,172,140,0.75)";
             var ll = lamLinie(ctx, L, I - Y * 2, 2);
             for (int z = 0; z < ll.Count; z++) ctx.fillText(ll[z], K + Y, T + i * 0.9 + z * i * 1.1);

@@ -26,12 +26,12 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
-- **Chowany dolny panel** (od 2.12): okrągły medalion z otwartą księgą na dolnej krawędzi płyty, nad środkiem księgi,
-  chowa w dół ekranu księgę, atlas, „Budowę”, „odwołaj rozkaz” i rząd przycisków — płyta sięga wtedy do samego dołu
-  ekranu (bez żadnego pasa pod nią) i zostaje tylko medalion, który wysuwa panel z powrotem. Szczegóły niżej, w „Chowany dolny panel”.
+- **Dół ekranu** (od 2.12): płyta sięga do samego dołu ekranu, księga i „Budowa” leżą na niej — bez pustych miejsc
+  po bokach i bez przycisków pod płytą (atlas pod klawiszem T). Okrągły medalion z otwartą księgą chowa je w dół
+  ekranu i wysuwa z powrotem — po schowaniu na dole jest tylko on. Szczegóły niżej, w „Dół ekranu”.
 - **Sterowanie postacią** (od 1.12): kliknięta postać jest od razu pod twoim sterowaniem — WASD albo strzałki ją
   prowadzą (grabarz w skałę kuje), cyfry 1–9 wybierają jej możliwości z paska sterowania; **Q** przełącza na okno
-  postaci i z powrotem. Szczegóły niżej, w „Sterowanie postacią”.
+  postaci i z powrotem (bez napisów pomocniczych na ekranie — od 2.12). Szczegóły niżej, w „Sterowanie postacią”.
 - **Tylko Dante's Inferno** (od 30.11): w menu nie ma przełącznika na Alphę 1 — gra zawsze jest Dante's Inferno.
   Alpha 1 w C# to osobna gra w [`../trzewia-cs/`](../trzewia-cs/).
 - **Światło** (etap 1): mapa świateł, błyski zdarzeń, jasna krawędź postaci od ognia; w ustawieniach „Mniej błysków”.
@@ -83,30 +83,42 @@ każdej z perek danej postaci; można przełączać widok okna postaci i samodzi
   klawisz `sterowanie` w `src/Trzewia.Gra/Rdzen/Keybinds.cs` (Q; dawne „Narzędzie I” bez klawisza). Testy:
   `testy/Trzewia.Testy/SterowanieTesty.cs` (zrzut paska: `testy/wyniki/sterowanie.png`).
 
-### Chowany dolny panel (2.12)
+### Dół ekranu: księga na płycie, chowany panel (2.12)
 
-Prośba użytkownika (ze zrzutem z obrysowanym na czerwono dołem ekranu): „na wysokości krańca czerwonej linii i na
-szerokości środka książki dodaj ikonkę malutkiej książki, po jej kliknięciu wszystko, co jest w tym czerwonym obrębie,
-ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, która może znowu cały ten panel przesunąć do góry”.
+Prośby użytkownika (ze zrzutami z obrysowanymi na czerwono miejscami), po kolei:
+1. „Na wysokości krańca czerwonej linii i na szerokości środka książki dodaj ikonkę malutkiej książki, po jej kliknięciu
+   wszystko, co jest w tym czerwonym obrębie, ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, która
+   może znowu cały ten panel przesunąć do góry.”
+2. „Gdy panel jest zwinięty, to na dole nie widać żadnego panelu nawet milimetra, tylko na środku ta ikonka książki”
+   — okrągła i „rzeczywiście wyglądająca jak książka”.
+3. „Przy otwartej księdze usuń te przestrzenie, budowę zostaw na razie, potem ją gdzieś upchniemy. Usuń każdy przycisk
+   tam za wyjątkiem budowy i odwołania rozkazu.”
+4. „Usuń te napisy pomocowe — »WASD/strzałki« i tak dalej.”
 
-- **Medalion z księgą** (druga prośba: „ikonka książki ma być okrągła i rzeczywiście wyglądać jak książka”): okrągły,
-  ze złotym brzegiem, a w nim otwarta księga — karty z pismem i czerwonym inicjałem, czerwona okładka i czerwona wstążka
-  jak w dużej księdze. Leży na dolnej krawędzi płyty, nad środkiem księgi; najechany świeci, księga lekko się unosi,
-  obok podpis „schowaj księgę” albo „pokaż księgę”.
-- **Klik:** cały dolny panel — księga, okrągły przycisk atlasu, „Budowa”, „odwołaj rozkaz” i rząd przycisków — zjeżdża
-  w dół ekranu (ok. 0,4 s, medalion jedzie razem z nim). Gdy panel zniknie, płyta wydłuża się do samego dołu ekranu —
-  pod nią nie zostaje żaden pas (druga prośba: „na dole nie widać żadnego panelu nawet milimetra”), a medalion leży
-  sam na płycie, na środku przy dolnej krawędzi. Górna krawędź widoku stoi, świata przybywa u dołu; kolumna z minimapą
-  po prawej rośnie razem z płytą.
-- **Drugi klik:** płyta wraca do swojej wysokości, a panel wjeżdża z powrotem. Klik w czasie jazdy zawraca ją z miejsca,
-  w którym jest. W czasie jazdy i przy schowanym panelu nic z niego się nie klika; klawisze (spacja, Z, K, C…) działają
-  jak zawsze. Klik w zakładkę nie jest kliknięciem w mapę — nie odznacza postaci i nie kończy sterowania.
-- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie). W samouczku zakładki nie ma — panel
-  jest zawsze widoczny, bo samouczek wskazuje pola księgi.
-- Kod: `src/Trzewia.Gra/Aplikacja/Screens/EkranGry.PanelDolny.cs` (jazda, płyta, klik),
-  `src/Trzewia.Gra/Rysunek/Interfejs/ZakladkaKsiegi.cs` (zakładka), `Przyciski.PanelSchowany` i
-  `Plyta.computePlate(…, schowany)` (pas pod płytą). Testy: `testy/Trzewia.Testy/PanelDolnyTesty.cs` (zrzuty:
-  `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`).
+Jak jest teraz:
+- **Płyta sięga zawsze do samego dołu ekranu.** Księga i „Budowa” z „odwołaj rozkaz” leżą na niej w pasie u dołu,
+  w tym samym miejscu co dawniej — pustej ściany po bokach księgi już nie ma. Okno postaci i pasek sterowania w lewym
+  dolnym rogu płyty kończą się przed księgą (w razie potrzeby są trochę węższe), a gdy się tam nie mieszczą (wąski
+  ekran) — stoją nad pasem z księgą.
+- **Bez przycisków pod płytą** poza „Budową” i „odwołaj rozkaz”: okrągły przycisk atlasu i rząd przycisków (wróć do
+  swoich, zapiski, zapis) zniknęły. Ich czynności są pod klawiszami: **C** — wróć do swoich, **K** — zapiski,
+  **Z** — zapisz, **L** — klucz do ryciny i nowy **T** — atlas. „Budowa” zostaje na razie tam, gdzie była.
+- **Medalion z księgą** na górnej krawędzi księgi, nad jej środkiem: okrągły, ze złotym brzegiem, a w nim otwarta księga
+  — karty z pismem i czerwonym inicjałem, czerwona okładka i czerwona wstążka jak w dużej księdze. Najechany świeci,
+  a księga lekko się unosi (bez podpisu).
+- **Klik w medalion:** księga i „Budowa” zjeżdżają w dół ekranu (ok. 0,4 s), medalion jedzie razem z nimi i zostaje sam
+  na środku, tuż nad dolną krawędzią — poza nim na dole nie ma nic. Drugi klik wysuwa je z powrotem; klik w czasie
+  jazdy zawraca ją z miejsca, w którym jest. W czasie jazdy i po schowaniu nic z nich się nie klika, klawisze działają
+  jak zawsze. Klik w medalion nie jest kliknięciem w mapę — nie odznacza postaci i nie kończy sterowania.
+- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie). W samouczku medalionu nie ma — panel
+  jest zawsze widoczny, bo samouczek wskazuje pola księgi (krok z „okiem pod płytą” mówi teraz o klawiszu C).
+- **Bez napisów pomocniczych sterowania:** klik w postać i Q nie wypisują już „Sterujesz… WASD albo strzałki…”,
+  na pasku sterowania nie ma wiersza z klawiszami, w oknie postaci — dopisku „Q — steruj” (przycisk „Q · steruj”
+  został). Komunikaty gry (np. czemu postać tam nie przejdzie) zostały.
+- Kod: `src/Trzewia.Gra/Aplikacja/Screens/EkranGry.PanelDolny.cs` (panel, jazda, medalion, miejsce na okno),
+  `src/Trzewia.Gra/Rysunek/Interfejs/ZakladkaKsiegi.cs` (medalion), `Plyta.computePlate` (płyta do dołu) i
+  `Plyta.pasDolu` (pas z księgą). Testy: `testy/Trzewia.Testy/PanelDolnyTesty.cs` (zrzuty:
+  `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`, `panel-okno-grupy.png`).
 
 ### Zmiany przy przenosinach do tego folderu (30.11)
 

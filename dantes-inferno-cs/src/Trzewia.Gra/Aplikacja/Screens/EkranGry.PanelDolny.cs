@@ -1,19 +1,22 @@
-// 2.12 (prośba użytkownika: „na wysokości krańca czerwonej linii i na szerokości środka książki dodaj ikonkę malutkiej
-// książki, po jej kliknięciu wszystko, co jest w tym czerwonym obrębie, ma się schować w dół ekranu i zostać tylko ta
-// mała ikonka książki, która może znowu cały ten panel przesunąć do góry”): dolny panel — księga, atlas, „Budowa”,
-// „odwołaj rozkaz” i rząd okrągłych przycisków — chowa się w dół ekranu po kliknięciu zakładki z małą książką
-// (Rysunek/Interfejs/ZakladkaKsiegi.cs) i wraca po drugim. Panel zjeżdża, a gdy zniknie, płyta wydłuża się do samego
-// dołu ekranu (bez żadnego pasa pod nią — „na dole nie widać żadnego panelu nawet milimetra”, górna krawędź widoku
-// stoi); przy wysuwaniu płyta najpierw wraca do swojej wysokości, a panel wjeżdża. Okrągły medalion z księgą jedzie
-// razem z panelem i zostaje sam na dole, na płycie. W czasie jazdy panelu nie da się w nim nic kliknąć.
+// 2.12 — dolny panel. Prośby użytkownika po kolei:
+// 1. „na wysokości krańca czerwonej linii i na szerokości środka książki dodaj ikonkę malutkiej książki, po jej kliknięciu
+//    wszystko, co jest w tym czerwonym obrębie, ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, która
+//    może znowu cały ten panel przesunąć do góry”;
+// 2. „gdy panel jest zwinięty, to na dole nie widać żadnego panelu nawet milimetra, tylko na środku ikonka książki”
+//    (okrągła, „rzeczywiście wyglądająca jak książka” — Rysunek/Interfejs/ZakladkaKsiegi.cs);
+// 3. „przy otwartej księdze usuń te przestrzenie, budowę zostaw na razie, potem ją gdzieś upchniemy; usuń każdy przycisk
+//    tam za wyjątkiem budowy i odwołania rozkazu”.
+// Płyta sięga więc zawsze do samego dołu ekranu (Plyta.computePlate), a w pasie u dołu (Plyta.pasDolu) leżą na niej tylko
+// księga i „Budowa” z „odwołaj rozkaz” — bez atlasu i rzędu okrągłych przycisków (ich czynności zostały pod klawiszami:
+// C, K, Z, T, L). Medalion z księgą na górnej krawędzi księgi chowa ją razem z „Budową” w dół ekranu (ok. 0,4 s) i sam
+// zostaje na środku tuż nad dolną krawędzią; drugi klik wysuwa je z powrotem. W czasie jazdy i po schowaniu nic z nich
+// się nie klika. W samouczku medalionu nie ma — samouczek wskazuje pola księgi.
 using System;
 using System.Collections.Generic;
-using Trzewia.Atlas;
 using Trzewia.Plotna;
 using Trzewia.Rysunek;
 using Trzewia.Symulacja;
 using static Trzewia.Nastawy.NastawyPomieszczenia;
-using static Trzewia.Rdzen.SettingsStore;
 
 namespace Trzewia.Aplikacja
 {
@@ -25,15 +28,15 @@ namespace Trzewia.Aplikacja
         double panelOd = -1e9;
         /// <summary>Ostatni czas ekranu z kroku albo rysunku — od niego liczy się jazda po kliknięciu.</summary>
         double terazEkranu;
-        /// <summary>Pole zakładki z ostatniej klatki (null — nie rysowana, np. w przerywniku).</summary>
+        /// <summary>Pole medalionu z ostatniej klatki (null — nie rysowany: przerywnik, samouczek).</summary>
         Obszar? poleZakladki;
         /// <summary>Jak długo panel jedzie w dół albo w górę (ms).</summary>
         const double CZAS_PANELU = 420;
 
-        /// <summary>Czy dolny panel jest schowany (albo właśnie się chowa) — dla testów i samouczka.</summary>
+        /// <summary>Czy dolny panel jest schowany (albo właśnie się chowa) — dla testów.</summary>
         public bool panelDolnySchowany => panelSchowany;
 
-        /// <summary>Pole zakładki z małą książką (dla testów).</summary>
+        /// <summary>Pole medalionu z księgą (dla testów).</summary>
         public Obszar? zakladkaKsiegi => poleZakladki;
 
         /// <summary>Jak daleko zjechał panel: 0 — na miejscu, 1 — cały pod ekranem (z łagodnym ruszaniem i hamowaniem).</summary>
@@ -44,19 +47,14 @@ namespace Trzewia.Aplikacja
             return panelSchowany ? e : 1 - e;
         }
 
-        /// <summary>Panel stoi na miejscu i przyjmuje kliknięcia.</summary>
-        bool panelNaMiejscu(double teraz) => !Przyciski.PanelSchowany && zjazdPanelu(teraz) <= 0;
-
-        /// <summary>Klik w zakładkę: panel zjeżdża w dół albo wraca (płyta najpierw wraca do swojej wysokości).</summary>
+        /// <summary>Klik w medalion: panel zjeżdża w dół albo wraca; klik w czasie jazdy zawraca ją z miejsca, w którym jest.</summary>
         public void przelaczPanelDolny()
         {
             var teraz = terazEkranu;
-            // w połowie jazdy — zawraca z tego miejsca, w którym jest
             var z = zjazdPanelu(teraz);
             panelSchowany = !panelSchowany;
             var t = panelSchowany ? z : 1 - z;   // ułamek drogi już przebytej w nowym kierunku
             panelOd = teraz - CZAS_PANELU * odwrotnoscWygladzenia(t);
-            if (!panelSchowany && Przyciski.PanelSchowany) zmienPlytePanelu(false);
             // menu „Budowy” jedzie razem z panelem — zamyka się (wybrany szablon zostaje)
             if (panelSchowany) menuBudowy = false;
             nasluch?.Invoke(new ZdarzenieGry { typ = "panel", stoi = panelSchowany });
@@ -71,37 +69,34 @@ namespace Trzewia.Aplikacja
             return (a + b) / 2;
         }
 
-        /// <summary>Co klatkę: panel zjechał do końca — płyta wydłuża się w dół.</summary>
-        void krokPanelu(double teraz)
-        {
-            terazEkranu = teraz;
-            if (panelSchowany && !Przyciski.PanelSchowany && zjazdPanelu(teraz) >= 1) zmienPlytePanelu(true);
-        }
+        /// <summary>Co klatkę: zegar ekranu dla kliknięć w medalion.</summary>
+        void krokPanelu(double teraz) => terazEkranu = teraz;
 
-        /// <summary>Płyta z panelem albo bez — górna krawędź widoku zostaje w miejscu, przybywa (ubywa) świata u dołu.</summary>
-        void zmienPlytePanelu(bool schowany)
+        /// <summary>
+        /// Miejsce na okno postaci albo pasek sterowania w lewym dolnym rogu płyty: do lewej krawędzi okładki księgi
+        /// (`prawa`) — a gdy się tam nie zmieszczą, nad pasem z księgą (`gora` — ich dolna krawędź).
+        /// </summary>
+        (double prawa, double gora) miejsceOkna(double h)
         {
-            Przyciski.PanelSchowany = schowany;
-            if (szerEkranu <= 0) return;
-            var bylo = cam.vh;
-            rozmiar(szerEkranu, wysEkranu);
-            var d = (cam.vh - bylo) / 2 / cam.zoom;
-            cam.y += d; camTarget.y += d;
-            cam.clamp(sim.world.w, sim.world.h);
+            var u = Przyciski.ukladDolu(plate, h);
+            return (u.ksiega.x - u.oprawa - 12, u.ksiega.y - u.oprawa - 10);
         }
 
         /// <summary>
-        /// Dolny panel (księga, Budowa, przyciski) — zjechany o tyle, ile każe animacja; w czasie jazdy bez pól do klikania.
-        /// Zakładka z małą książką — nad środkiem księgi, na dolnej krawędzi płyty; jedzie z panelem na dół ekranu.
+        /// Księga i „Budowa” (z „odwołaj rozkaz”) w pasie u dołu, zjechane o tyle, ile każe animacja; w czasie jazdy bez
+        /// pól do klikania. Medalion z księgą — na górnej krawędzi księgi, nad jej środkiem; jedzie z panelem na dół ekranu.
         /// </summary>
         void rysujPanelDolny(IPlotno ctx, double h, double teraz)
         {
             terazEkranu = teraz;
             var zjazd = zjazdPanelu(teraz);
-            var naMiejscu = zjazd <= 0 && !Przyciski.PanelSchowany;
-            if (!Przyciski.PanelSchowany)
+            var naMiejscu = zjazd <= 0;
+            var gornaPasa = h - Plyta.pasDolu(h);
+            // przyciski pod płytą (atlas, wróć do swoich, zapiski, zapis) usunięte na prośbę użytkownika — zostały klawisze
+            przyciski = new List<Przycisk>();
+            if (zjazd < 1)
             {
-                var dy = zjazd * (h - (plate.y + plate.h));
+                var dy = zjazd * (h - gornaPasa);
                 var kursor = naMiejscu ? ui.pointer : (-1e9, -1e9);
                 ctx.save();
                 if (dy != 0) ctx.translate(0, dy);
@@ -113,54 +108,24 @@ namespace Trzewia.Aplikacja
                     maRozkaz = zaznaczeniZywi().Exists(c => c.polecenie != null),
                     liny = (Pomieszczenia.darmoweLiny(sim), cena != 0 ? cena : POMIESZCZENIA.linaKrew),
                 });
-                var prz = Przyciski.rozmiescPrzyciski(plate, h, pauza, zapiski, legenda, tempoTeraz(), ustawienia.trybDeweloperski, Odkrycia.odkrycia.niezobaczone);
-                rysujRzadPrzyciskow(ctx, prz, kursor, teraz);
                 ctx.restore();
                 polaKsiegi = naMiejscu ? ksiega : new List<PoleKsiegi>();
                 polaBudowy = naMiejscu ? budowa : new List<PoleBudowy>();
-                przyciski = naMiejscu ? prz : new List<Przycisk>();
             }
-            else { polaKsiegi = new List<PoleKsiegi>(); polaBudowy = new List<PoleBudowy>(); przyciski = new List<Przycisk>(); }
+            else { polaKsiegi = new List<PoleKsiegi>(); polaBudowy = new List<PoleBudowy>(); }
 
             // w samouczku (gra na własnej górze, bez zapisu) panel zostaje — samouczek wskazuje pola księgi
             if (!zapisujAuto) { poleZakladki = null; return; }
-            // zakładka: x — środek księgi (układ z płytą z panelem, żeby nie skakała), y — od krawędzi płyty z panelem
-            // do dołu ekranu, tak jak panel
-            var zPanelem = Plyta.computePlate(szerEkranu > 0 ? szerEkranu : plate.x + plate.w + plate.right, h, schowany: false);
-            var k = Przyciski.ukladDolu(zPanelem, h).ksiega;
-            // (przy schowanym panelu płyta sięga do samego dołu ekranu — medalion leży na niej, tuż nad dolną krawędzią)
-            double cx = k.x + k.w / 2, yGora = zPanelem.y + zPanelem.h + 6, yDol = h - ZakladkaKsiegi.R - 10;
-            var cy = yGora + (yDol - yGora) * (Przyciski.PanelSchowany ? 1 : zjazd);
+            // medalion: x — środek księgi, y — od górnej krawędzi księgi do dołu ekranu, tak jak panel
+            var k = Przyciski.ukladDolu(plate, h).ksiega;
+            double cx = k.x + k.w / 2, yGora = gornaPasa + 6, yDol = h - ZakladkaKsiegi.R - 10;
+            var cy = yGora + (yDol - yGora) * zjazd;
             var nad = ZakladkaKsiegi.trafia(cx, cy, ui.pointer.x, ui.pointer.y);
-            ZakladkaKsiegi.rysuj(ctx, cx, cy, panelSchowany, nad, teraz);
+            ZakladkaKsiegi.rysuj(ctx, cx, cy, nad, teraz);
             poleZakladki = ZakladkaKsiegi.pole(cx, cy);
         }
 
-        /// <summary>Kamienne panele pod przyciskami i same przyciski (atlas osobno, reszta w rzędzie z przegródkami).</summary>
-        static void rysujRzadPrzyciskow(IPlotno ctx, List<Przycisk> prz, (double x, double y) kursor, double teraz)
-        {
-            foreach (var b in prz)
-            {
-                if (!b.osobno) continue;
-                var pad = Math.Max(6, b.r * 0.3);
-                Panele.panelKamien(ctx, b.x - b.r - pad, b.y - b.r - pad, (b.r + pad) * 2, (b.r + pad) * 2, b.r + pad);
-            }
-            var rzad = prz.FindAll(q => !q.osobno);
-            if (rzad.Count > 0)
-            {
-                double x0 = double.PositiveInfinity, x1 = double.NegativeInfinity, y0 = double.PositiveInfinity, y1 = double.NegativeInfinity;
-                foreach (var b in rzad) { x0 = Math.Min(x0, b.x - b.r); x1 = Math.Max(x1, b.x + b.r); y0 = Math.Min(y0, b.y - b.r); y1 = Math.Max(y1, b.y + b.r); }
-                var pad = Math.Max(6, rzad[0].r * 0.35);
-                Panele.panelKamien(ctx, x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2);
-                var wneki = new List<(double x, double y, double r)>();
-                foreach (var b in rzad) wneki.Add((b.x, b.y, b.r));
-                Panele.przegrodki(ctx, wneki);
-            }
-            var pod = Przyciski.przyciskPod(prz, kursor.x, kursor.y);
-            Przyciski.rysujPrzyciski(ctx, prz, pod?.akcja, teraz);
-        }
-
-        /// <summary>Klik w zakładkę z małą książką — przełącza panel (true, gdy trafiono).</summary>
+        /// <summary>Klik w medalion z księgą — przełącza panel (true, gdy trafiono).</summary>
         bool dotykZakladki(Wskaznik e)
         {
             if (e.button == 2 || poleZakladki is not { } p) return false;

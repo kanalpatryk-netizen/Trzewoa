@@ -1,8 +1,9 @@
 // 1.12: pasek sterowania — to, co widać zamiast okna postaci, gdy gracz steruje postacią bezpośrednio (Aplikacja/Screens/
 // EkranGry.Sterowanie.cs). W lewym dolnym rogu płyty kamienna tablica: portret w złotej niszy, imię, rola i siła, życie
 // i sytość, zamiar, a pod spodem jej możliwości („perki” z okna postaci) jako pola z cyframi 1–9 — klik albo cyfra je
-// wybiera, najechanie mówi, co robią (albo czemu teraz nie). Na dole róża kierunków (świeci ta strona, w którą idzie)
-// i klawisze. Zwraca pola do kliknięcia jak okno postaci (te same nazwy możliwości, plus 'okno' i 'zamknij').
+// wybiera, najechanie mówi, co robią (albo czemu teraz nie). (2.12: bez wiersza z klawiszami „WASD / strzałki…” —
+// napisy pomocnicze usunięte na prośbę użytkownika.) Zwraca pola do kliknięcia jak okno postaci (te same nazwy
+// możliwości, plus 'okno' i 'zamknij').
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -49,43 +50,34 @@ namespace Trzewia.Rysunek
             return new PoleOkna { akcja = akcja, x = x, y = y, w = bw, h = h };
         }
 
-        /// <summary>Róża kierunków: cztery trójkąty, świecą te, w które trzymasz klawisz.</summary>
-        static void roza(IPlotno ctx, double x, double y, double r, (int dx, int dy) kier, double czas)
-        {
-            ctx.save();
-            ctx.strokeStyle = "rgba(204,160,92,0.45)"; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-            var puls = Nastroj.wolnoRuszac() ? 0.75 + 0.25 * JsM.Sin(czas * 0.012) : 1;
-            foreach (var (ax, ay) in new[] { (0, -1), (1, 0), (0, 1), (-1, 0) })
-            {
-                var swieci = (ax != 0 && ax == kier.dx) || (ay != 0 && ay == kier.dy);
-                double cx = x + ax * r * 0.55, cy = y + ay * r * 0.55, t = r * 0.34;
-                ctx.beginPath();
-                // trójkąt wskazujący (ax, ay)
-                ctx.moveTo(cx + ax * t, cy + ay * t);
-                ctx.lineTo(cx - ax * t * 0.6 + ay * t * 0.8, cy - ay * t * 0.6 + ax * t * 0.8);
-                ctx.lineTo(cx - ax * t * 0.6 - ay * t * 0.8, cy - ay * t * 0.6 - ax * t * 0.8);
-                ctx.closePath();
-                if (swieci) { ctx.shadowColor = "rgba(255,200,110,0.9)"; ctx.shadowBlur = 6; }
-                ctx.fillStyle = swieci ? Barwa.Rgba(255, 222, 150, puls) : "rgba(150,124,90,0.45)";
-                ctx.fill(); ctx.shadowBlur = 0;
-            }
-            ctx.restore();
-        }
-
-        /// <summary>Pasek sterowania postacią `c` — w lewym dolnym rogu płyty, tam gdzie okno postaci.</summary>
-        public static List<PoleOkna> rysujPasekSterowania(IPlotno ctx, Sim sim, Plate g, Creature c, (double x, double y) kursor, double czas, (int dx, int dy) kierunek)
+        /// <summary>
+        /// Pasek sterowania postacią `c` — w lewym dolnym rogu płyty, tam gdzie okno postaci. `miejsce` (2.12): płyta sięga
+        /// do dołu ekranu, a obok leży księga — pasek kończy się przed nią (`prawa`, w razie potrzeby węższy, z mniejszymi
+        /// polami), a gdy się tam nie zmieści — stoi nad pasem z księgą (`gora`).
+        /// </summary>
+        public static List<PoleOkna> rysujPasekSterowania(IPlotno ctx, Sim sim, Plate g, Creature c, (double x, double y) kursor, double czas, (double prawa, double gora)? miejsce = null)
         {
             var pola = new List<PoleOkna>();
             var lista = OknoPostaci.mozliwosciPostaci(sim, new List<Creature> { c }).Take(9).ToList();
             var rola = SLud.rolaPostaci(c) ?? "robotnik";
-            double i = Math.Max(12, Math.Min(15, g.w * 0.0115)), Y = 12, s = Math.Max(46, Math.Min(60, g.h * 0.08)), odstep = 6;
-            double szerPol = lista.Count * s + Math.Max(0, lista.Count - 1) * odstep;
+            double i = Math.Max(12, Math.Min(15, g.w * 0.0115)), Y = 12, s = Math.Max(46, Math.Min(58, g.h * 0.07)), odstep = 6;
             double wysInfo = i * 6.3, nW = Math.Floor(wysInfo * 0.7), info = Math.Max(s * 4.4, i * 17);
+            double szerPol = lista.Count * s + Math.Max(0, lista.Count - 1) * odstep;
             double W = Math.Floor(Y * 2 + Math.Max(nW + 12 + info, Math.Max(szerPol, i * 24)) + 0.5);
+            double K = g.x + 12;
+            var nadPasem = false;
+            if (miejsce is { } mo && K + W > mo.prawa)
+            {
+                // węższy: pola możliwości mniejsze, kolumna opisu krótsza — byle dało się je czytać
+                var wz = Math.Floor(mo.prawa - K);
+                var s2 = Math.Min(s, (wz - Y * 2 - Math.Max(0, lista.Count - 1) * odstep) / Math.Max(1, lista.Count));
+                var info2 = wz - Y * 2 - nW - 12;
+                if (s2 >= 42 && info2 >= i * 13) { W = wz; s = Math.Floor(s2); info = info2; szerPol = lista.Count * s + Math.Max(0, lista.Count - 1) * odstep; }
+                else nadPasem = true;
+            }
             double wysPol = lista.Count > 0 ? s : i * 1.6;
-            double H = Math.Floor(Y + wysInfo + i * 1.5 + wysPol + i * 2.2 + Y * 0.5 + 0.5);
-            double K = g.x + 12, S = Math.Max(g.y + 12, g.y + g.h - H - 12);
+            double H = Math.Floor(Y + wysInfo + i * 1.5 + wysPol + Y * 0.9 + 0.5);
+            double S = nadPasem ? Math.Max(g.y + 12, miejsce!.Value.gora - H) : Math.Max(g.y + 12, g.y + g.h - H - 12);
             Panele.panelKamien(ctx, K, S, W, H, 10);
             pola.Add(new PoleOkna { akcja = "tlo", x = K, y = S, w = W, h = H });
 
@@ -142,7 +134,7 @@ namespace Trzewia.Rysunek
             if (lista.Count == 0)
             {
                 ctx.save(); ctx.font = $"italic {Js.Js.S(i * 0.88)}px {Ink.SERIF}"; ctx.fillStyle = "rgba(200,184,150,0.8)"; ctx.textAlign = "center";
-                ctx.fillText("teraz nic szczególnego — prowadź go, dokąd trzeba", K + W / 2, py + i * 1.05); ctx.restore();
+                ctx.fillText("teraz nic szczególnego", K + W / 2, py + i * 1.05); ctx.restore();
             }
             for (int n = 0; n < lista.Count; n++)
             {
@@ -181,15 +173,6 @@ namespace Trzewia.Rysunek
                 ctx.restore();
                 pola.Add(new PoleOkna { akcja = m.akcja, x = d.x, y = d.y, w = d.w, h = d.h });
             }
-
-            // --- róża kierunków i klawisze
-            double hy = py + wysPol + i * 1.25, rr = i * 0.75;
-            roza(ctx, K + Y + rr, hy - i * 0.3, rr, kierunek, czas);
-            ctx.save(); ctx.font = $"italic {Js.Js.S(i * 0.8)}px {Ink.SERIF}"; ctx.textAlign = "left"; ctx.fillStyle = "rgba(200,182,150,0.85)";
-            var ruch = rola == "robotnik" ? "WASD / strzałki — idzie, w skałę kuje" : "WASD / strzałki — idzie";
-            var cyfry = lista.Count > 0 ? $" · 1–{Js.Js.S(lista.Count)} — możliwości" : "";
-            ctx.fillText($"{ruch}{cyfry} · {klawiszQ()} — okno postaci", K + Y + rr * 2 + 8, hy, W - Y * 2 - rr * 2 - 8);
-            ctx.restore();
 
             // --- dymek nad paskiem: co robi możliwość pod kursorem (albo czemu teraz nie)
             if (podKursorem is { } pm && polePod is { } pp) dymek(ctx, g, pm, pp, S, i);

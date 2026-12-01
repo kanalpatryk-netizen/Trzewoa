@@ -136,8 +136,8 @@ namespace Trzewia.Aplikacja
                     },
                     new EtapSamouczka
                     {
-                        tekst = T("Dotknij oka pod płytą — kamera wróci do mieszkańców."), klawisz = T("kamera"),
-                        wskaz = s => s.przycisk("kamera"),
+                        // (2.12: przycisk z okiem pod płytą usunięty — kamera wraca klawiszem)
+                        tekst = T("Naciśnij C — kamera wróci do mieszkańców."), klawisz = T("kamera"),
                         gotowe = (_g, z, _s) => z?.typ == "kamera" && z.rodzaj == "powrot",
                     },
                 },

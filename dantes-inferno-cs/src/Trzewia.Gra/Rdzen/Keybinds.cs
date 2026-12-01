@@ -17,6 +17,8 @@ public enum Akcja
     robotnicy, pobozni, rycerz, kopDroge, odwolaj, planuj,
     /// <summary>1.12: samodzielne sterowanie zaznaczoną postacią albo jej okno (EkranGry.Sterowanie.cs).</summary>
     sterowanie,
+    /// <summary>2.12: atlas tablic — przycisk atlasu przy księdze usunięty (EkranGry.PanelDolny.cs), został klawisz.</summary>
+    atlas,
 }
 
 public sealed class OpisAkcji
@@ -57,6 +59,7 @@ public static class Keybinds
         new(Akcja.wczytaj, "Wczytaj", "wraca do ostatniego zapisu"),
         new(Akcja.odNowa, "Od nowa", "nowa góra — dopiero po zakończeniu"),
         new(Akcja.legenda, "Klucz do ryciny", "pokazuje, co znaczy każdy znak na płycie"),
+        new(Akcja.atlas, "Atlas", "atlas tablic — wszystko, co już odkryłeś"),
         new(Akcja.zapiski, "Zapiski", "cała kronika; kliknięcie we wpis przenosi tam wzrok"),
     };
 
@@ -72,7 +75,7 @@ public static class Keybinds
         (Akcja.sterowanie, "q"),
         (Akcja.narzedzie1, ""), (Akcja.narzedzie2, "w"), (Akcja.narzedzie3, "e"), (Akcja.narzedzie4, "r"),
         (Akcja.kamera, "c"), (Akcja.przyblizenie, "]"), (Akcja.oddalenie, "["),
-        (Akcja.zapis, "z"), (Akcja.wczytaj, "x"), (Akcja.odNowa, "n"), (Akcja.legenda, "l"), (Akcja.zapiski, "k"),
+        (Akcja.zapis, "z"), (Akcja.wczytaj, "x"), (Akcja.odNowa, "n"), (Akcja.legenda, "l"), (Akcja.zapiski, "k"), (Akcja.atlas, "t"),
         (Akcja.robotnicy, "a"), (Akcja.pobozni, "s"), (Akcja.rycerz, "d"), (Akcja.kopDroge, "g"), (Akcja.odwolaj, "v"), (Akcja.planuj, "b"),
     };
 

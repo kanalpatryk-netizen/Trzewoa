@@ -552,10 +552,10 @@ namespace Trzewia.Aplikacja
             {
                 zaznacz(new List<double> { kto.id }, dokladaj);
                 // 1.12: kliknięta postać jest od razu pod twoim sterowaniem (Q — jej okno); Shift dokłada do grupy jak dawniej
+                // (2.12: bez napisu pomocniczego o klawiszach)
                 if (!dokladaj && zaznaczeni.Count == 1 && zaznaczeni.Contains(kto.id))
                 {
                     wlaczSterowanie(kto);
-                    ui.say(napisSterowania(kto), sim.tick);
                     return;
                 }
                 ui.say($"{SLud.NAZWA_ROLI[SLud.rolaPostaci(kto)!]}: {kto.zamiar ?? "czeka"}. Dotknij mapy, dokąd ma iść.", sim.tick);
@@ -1082,6 +1082,8 @@ namespace Trzewia.Aplikacja
                 case Akcja.odNowa: if (sim.ending != null) nowaGra(); break;
                 case Akcja.legenda: legenda = !legenda; break;
                 case Akcja.zapiski: zapiski = !zapiski; przewinZapiskow = 0; break;
+                // 2.12: przycisk atlasu przy księdze usunięty — atlas pod klawiszem
+                case Akcja.atlas: atlas.otworzAtlas(); break;
                 case Akcja.kamera: doMieszkancow(); break;
                 case Akcja.przyblizenie: cam.zoom = Math.Min(cam.maxZoom, cam.zoom * KAMERA.krokKlawisza); cam.clamp(sim.world.w, sim.world.h); nasluch?.Invoke(new ZdarzenieGry { typ = "kamera", rodzaj = "zoom" }); dirty = true; break;
                 case Akcja.oddalenie: cam.zoom = Math.Max(cam.minZoom, cam.zoom / KAMERA.krokKlawisza); cam.clamp(sim.world.w, sim.world.h); nasluch?.Invoke(new ZdarzenieGry { typ = "kamera", rodzaj = "zoom" }); dirty = true; break;

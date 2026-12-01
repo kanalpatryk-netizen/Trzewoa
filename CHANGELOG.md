@@ -1,5 +1,22 @@
 # Zmiany
 
+## Dante's Inferno w C#: płyta do dołu ekranu, bez przycisków pod płytą, bez napisów pomocniczych — 2.12
+Prośby użytkownika (ze zrzutami): „przy otwartej księdze usuń te przestrzenie, budowę zostaw na razie, potem ją gdzieś
+upchniemy. Usuń każdy przycisk tam za wyjątkiem budowy i odwołania rozkazu” oraz „usuń te napisy pomocowe —
+»WASD/strzałki« i tak dalej”.
+- **Płyta zawsze do samego dołu ekranu** (`Plyta.computePlate`); księga i „Budowa” z „odwołaj rozkaz” leżą na niej
+  w pasie u dołu (`Plyta.pasDolu`), w tym samym miejscu co dawniej — pustej ściany po bokach księgi już nie ma. Okno
+  postaci i pasek sterowania kończą się przed księgą (w razie potrzeby węższe), a gdy się nie mieszczą — stoją nad
+  jej pasem. Chowanie medalionem już nie zmienia płyty — zjeżdżają tylko księga i „Budowa”.
+- **Bez przycisków pod płytą** poza „Budową” i „odwołaj rozkaz”: znikły okrągły przycisk atlasu i rząd (wróć do swoich,
+  zapiski, zapis). Klawisze: C, K, Z, L jak dawniej i nowy **T** — atlas (`Akcja.atlas`). Samouczek: krok „dotknij oka
+  pod płytą” mówi teraz „naciśnij C”.
+- **Bez napisów pomocniczych sterowania:** klik w postać i Q bez komunikatu „Sterujesz… WASD albo strzałki…”, pasek
+  sterowania bez wiersza z klawiszami i róży kierunków, medalion bez podpisu, okno postaci ze stopką jak przed
+  sterowaniem (bez „Q — steruj”; przyciski „Q · steruj” / „Q · okno postaci” zostały). Komunikaty gry zostały.
+- Testy: `PanelDolnyTesty` (3: bez przycisków i pustych miejsc, okno obok księgi, atlas pod T; chowanie i wysuwanie;
+  zawracanie). Opis: `dantes-inferno-cs/README.md`, „Dół ekranu”.
+
 ## Dante's Inferno w C#: schowany panel bez śladu na dole, okrągły medalion z księgą — 2.12
 Prośba użytkownika (ze zrzutem z obrysowanym pasem pod płytą): „ten panel też ma być niewidoczny, a ikonka książki ma
 być okrągła i rzeczywiście wyglądać jak książka. Czyli gdy panel jest zwinięty, to na dole nie widać żadnego panelu
@@ -26,7 +43,7 @@ ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, któr
 - W samouczku zakładki nie ma — panel zostaje, bo samouczek wskazuje pola księgi.
 - Testy: `PanelDolnyTesty` (2 nowe; zrzuty `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`). Test dymny ekranu
   gry sprząta po sobie tryb deweloperski i pauzę dewelopera — zostawione, zamrażały czas w następnym teście ekranu
-  (`KragEkranyTesty`). Opis: `dantes-inferno-cs/README.md`, „Chowany dolny panel”.
+  (`KragEkranyTesty`). Opis: `dantes-inferno-cs/README.md`, „Dół ekranu”.
 
 ## Dante's Inferno w C#: sterowanie postacią i jej możliwości, Q — okno postaci — 1.12
 Prośba użytkownika: „po kliknięciu w jakąś postać domyślnie ma być włączony tryb kontrolowania jej i używania wtedy

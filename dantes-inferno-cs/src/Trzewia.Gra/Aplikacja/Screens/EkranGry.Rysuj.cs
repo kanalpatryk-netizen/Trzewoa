@@ -161,9 +161,11 @@ namespace Trzewia.Aplikacja
             {
                 // 1.12: sterujesz postacią — pasek sterowania z jej możliwościami zamiast okna postaci (Q przełącza)
                 var sterowana = sim.ending == null && !zapiski && !atlas.otwarte ? sterowanaPostac() : null;
-                polaOkna = sterowana != null ? PasekSterowania.rysujPasekSterowania(ctx, sim, plate, sterowana, ui.pointer, teraz, kierunekRuchu())
+                // (2.12: płyta sięga do dołu ekranu — okno i pasek kończą się przed księgą albo stoją nad jej pasem)
+                var miejsce = miejsceOkna(h);
+                polaOkna = sterowana != null ? PasekSterowania.rysujPasekSterowania(ctx, sim, plate, sterowana, ui.pointer, teraz, miejsce)
                     : sim.ending == null && !zapiski && !atlas.otwarte
-                    ? OknoPostaci.rysujOknoPostaci(ctx, sim, plate, zaznaczeniZywi(), ui.pointer, teraz) : new List<PoleOkna>();
+                    ? OknoPostaci.rysujOknoPostaci(ctx, sim, plate, zaznaczeniZywi(), ui.pointer, teraz, miejsce) : new List<PoleOkna>();
                 if (sim.ending != null) menuBudowy = false;
                 // księga, „Budowa” (z „odwołaj”), atlas i rząd przycisków — a nad środkiem księgi zakładka z małą książką,
                 // która chowa to wszystko w dół ekranu (2.12, EkranGry.PanelDolny.cs). Atlas stoi osobno, przy księdze;

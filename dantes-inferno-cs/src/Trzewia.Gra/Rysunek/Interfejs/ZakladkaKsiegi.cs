@@ -3,7 +3,7 @@
 // mała ikonka książki, która może znowu cały ten panel przesunąć do góry”; potem: „ikonka książki ma być okrągła
 // i rzeczywiście wyglądać jak książka”): okrągły medalion z otwartą księgą — karty z pismem i czerwonym inicjałem,
 // czerwona okładka, grzbiet i czerwona wstążka jak w dużej księdze pod płytą. Na dolnej krawędzi płyty, nad środkiem
-// księgi; przy schowanym panelu — sam na dole ekranu, nad płytą. Rysuje go ekran gry (EkranGry.PanelDolny.cs).
+// księgi; przy schowanym panelu — sam na dole ekranu, na płycie. Rysuje go ekran gry (EkranGry.PanelDolny.cs).
 using System;
 using Trzewia.Plotna;
 using JsM = Trzewia.Js.JsMath;
@@ -22,10 +22,10 @@ namespace Trzewia.Rysunek
         public static bool trafia(double cx, double cy, double x, double y) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= (R + 2) * (R + 2);
 
         /// <summary>
-        /// Medalion o środku (cx, cy). `schowany` — panel schowany (podpis „pokaż księgę”); `nad` — kursor nad nim
-        /// (jaśniejszy brzeg, księga lekko się unosi, podpis obok).
+        /// Medalion o środku (cx, cy). `nad` — kursor nad nim: brzeg świeci, księga lekko się unosi (bez podpisu — napisy
+        /// pomocnicze usunięte na prośbę użytkownika).
         /// </summary>
-        public static void rysuj(IPlotno ctx, double cx, double cy, bool schowany, bool nad, double czas)
+        public static void rysuj(IPlotno ctx, double cx, double cy, bool nad, double czas)
         {
             ctx.save();
             ctx.translate(cx, cy);
@@ -90,17 +90,6 @@ namespace Trzewia.Rysunek
             ctx.quadraticCurveTo(u * 0.03, u * 0.25, u * 0.01, -u * 0.12); ctx.closePath();
             ctx.fillStyle = "rgba(176,26,20,1)"; ctx.fill();
             ctx.restore();
-
-            if (nad)
-            {
-                // podpis obok medalionu (nad nim stoi komunikat przy kursorze)
-                var t = schowany ? "pokaż księgę" : "schowaj księgę";
-                ctx.save();
-                ctx.font = $"italic 15px {Ink.SERIF}"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-                ctx.lineWidth = 3; ctx.strokeStyle = "rgba(10,7,6,0.85)"; ctx.strokeText(t, cx + R + 9, cy);
-                ctx.fillStyle = "rgba(240,226,198,0.97)"; ctx.fillText(t, cx + R + 9, cy);
-                ctx.restore();
-            }
         }
     }
 }

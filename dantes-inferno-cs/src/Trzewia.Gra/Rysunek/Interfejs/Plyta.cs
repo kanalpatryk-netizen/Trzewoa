@@ -34,21 +34,24 @@ namespace Trzewia.Rysunek
         static Styl ink(double a) => Barwa.Rgba(206, 192, 166, a);
 
         /// <summary>
-        /// Płyta i marginesy (komputer): rama płyty z lewej i u góry, kolumna z prawej, pas na księgę u dołu.
-        /// `schowany` (2.12): dolny panel schowany pod ekran — płyta sięga prawie do dołu (domyślnie: stan z ekranu gry).
+        /// Płyta i marginesy (komputer): rama płyty z lewej i u góry, kolumna z prawej. 2.12 (prośba użytkownika: „przy
+        /// otwartej księdze usuń te przestrzenie”): płyta sięga do samego dołu ekranu, a księga z „Budową” leżą na niej
+        /// w pasie u dołu (Plyta.pasDolu) — pustej ściany po bokach księgi już nie ma, jej dolna rama wychodzi poza ekran.
         /// </summary>
-        public static Plate computePlate(double vw, double vh, bool? schowany = null)
+        public static Plate computePlate(double vw, double vh)
         {
             var left = EKRAN.ramaPlyty;
             var right = Math.Max(58, Math.Min(104, vw * 0.075));
             var top = EKRAN.ramaPlyty;
-            var bottom = Math.Max(EKRAN.dolMin, Math.Min(EKRAN.dolMax, vh * EKRAN.dolCzesc));
-            // oprawa (etap 2, za flagą): księga zwinięta w walce z bossem — niski pas, wyższa płyta
-            if (Przyciski.KsiegaZwinieta) bottom = Przyciski.DOL_ZWINIETEJ;
-            // 2.12: dolny panel schowany — płyta do samego dołu ekranu (medalion z księgą leży na niej)
-            if (schowany ?? Przyciski.PanelSchowany) bottom = Przyciski.DOL_SCHOWANEGO;
+            const double bottom = 0;
             return new Plate { x = left, y = top, w = Math.Max(80, vw - left - right), h = Math.Max(80, vh - top - bottom), left = left, right = right, top = top, bottom = bottom, waski = false, niski = false };
         }
+
+        /// <summary>
+        /// Wysokość pasa u dołu ekranu, w którym leżą księga i „Budowa” (dawniej: pas pod płytą). Oprawa (etap 2, za flagą):
+        /// księga zwinięta w walce z bossem — niski pas.
+        /// </summary>
+        public static double pasDolu(double vh) => Przyciski.KsiegaZwinieta ? Przyciski.DOL_ZWINIETEJ : Math.Max(EKRAN.dolMin, Math.Min(EKRAN.dolMax, vh * EKRAN.dolCzesc));
 
         /// <summary>Złożone dłonie oddania w księdze (prawa karta).</summary>
         public static Obszar obszarOddania(Plate p, double vh)

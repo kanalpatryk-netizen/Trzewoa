@@ -82,32 +82,24 @@ namespace Trzewia.Aplikacja
             dirty = true;
         }
 
-        /// <summary>Napis przy przejęciu postaci: kogo i jak.</summary>
-        string napisSterowania(Creature c)
-        {
-            var ile = OknoPostaci.mozliwosciPostaci(sim, new List<Creature> { c }).Count;
-            var q = Keybinds.nazwaKlawisza(Keybinds.klawisze[Akcja.sterowanie]);
-            var kopie = SLud.rolaPostaci(c) == "robotnik" ? " (w skałę — kuje)" : "";
-            return $"Sterujesz: {Overlay.creatureName(c)}. WASD albo strzałki — idzie{kopie}{(ile > 0 ? $", 1–{Js.Js.S(Math.Min(9, ile))} — możliwości" : "")}, {q} — okno postaci.";
-        }
-
-        /// <summary>Q: sterowanie ↔ okno postaci. Bez zaznaczenia podpowiada, a z grupą przejmuje pierwszą zaznaczoną postać.</summary>
+        /// <summary>
+        /// Q: sterowanie ↔ okno postaci; z grupą przejmuje pierwszą zaznaczoną postać, bez zaznaczenia — tylko dźwięk odmowy.
+        /// (2.12: bez napisów pomocniczych „WASD albo strzałki…” — usunięte na prośbę użytkownika.)
+        /// </summary>
         public void przelaczSterowanie()
         {
             if (sim.ending != null) return;
             if (sterowanaPostac() is { } c)
             {
                 wylaczSterowanie();
-                ui.say($"Okno postaci — {Keybinds.nazwaKlawisza(Keybinds.klawisze[Akcja.sterowanie])}: znów sterujesz.", sim.tick);
                 app.gesty.klik();
                 return;
             }
             var lud = zaznaczeniZywi();
-            if (lud.Count == 0) { ui.say("Kliknij postać — przejmiesz ją od razu.", sim.tick); app.gesty.odmowa(); return; }
+            if (lud.Count == 0) { app.gesty.odmowa(); return; }
             var kto = lud[0];
             if (lud.Count > 1) zaznacz(new List<double> { kto.id });
             wlaczSterowanie(kto);
-            ui.say(napisSterowania(kto), sim.tick);
             app.gesty.klik();
         }
 
@@ -148,8 +140,6 @@ namespace Trzewia.Aplikacja
                 trzymaneKierunki.Add(k);
                 // ruch wraca kamerę do postaci, nawet jeśli ją przesunąłeś
                 recznaKamera = false;
-                if (zamrozone() && !e.repeat && pauza)
-                    ui.say("Czas stoi — puść go spacją, a postać ruszy.", sim.tick);
                 return true;
             }
             if (e.key.Length == 1 && e.key[0] >= '1' && e.key[0] <= '9')
