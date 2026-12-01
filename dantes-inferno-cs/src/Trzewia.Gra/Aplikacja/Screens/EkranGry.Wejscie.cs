@@ -822,6 +822,8 @@ namespace Trzewia.Aplikacja
                 return;
             }
 
+            // 2.12: zakładka z małą książką — chowa dolny panel w dół ekranu i wysuwa go z powrotem
+            if (faza == Faza.dol && dotykZakladki(e)) return;
             // Alpha 1: okno postaci, „Budowa” i księga mają pierwszeństwo przed mapą
             if (faza == Faza.dol && dotykDolu(e)) return;
             if (faza == Faza.dol)

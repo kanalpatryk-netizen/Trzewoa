@@ -106,6 +106,14 @@ namespace Trzewia.Rysunek
         public static bool KsiegaZwinieta;
         /// <summary>Wysokość pasa pod płytą przy zwiniętej księdze (px).</summary>
         public const double DOL_ZWINIETEJ = 104;
+        /// <summary>
+        /// 2.12 (prośba użytkownika): cały dolny panel — księga, atlas, „Budowa”, „odwołaj” i rząd przycisków — schowany
+        /// w dół ekranu; zostaje tylko zakładka z małą książką (ZakladkaKsiegi), płyta sięga prawie do dołu. Ustawia ekran
+        /// gry (Aplikacja/Screens/EkranGry.PanelDolny.cs), gdy panel już zjechał.
+        /// </summary>
+        public static bool PanelSchowany;
+        /// <summary>Wysokość pasa pod płytą przy schowanym panelu — rama płyty i zakładka (px).</summary>
+        public const double DOL_SCHOWANEGO = 46;
 
         public static UkladDolu ukladDolu(Plate p, double vh, int ilePrzyciskow = 3)
         {

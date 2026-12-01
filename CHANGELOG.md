@@ -1,5 +1,19 @@
 # Zmiany
 
+## Dante's Inferno w C#: chowany dolny panel — zakładka z małą książką — 2.12
+Prośba użytkownika (ze zrzutem z obrysowanym na czerwono dołem ekranu): „na wysokości krańca czerwonej linii i na
+szerokości środka książki dodaj ikonkę malutkiej książki, po jej kliknięciu wszystko, co jest w tym czerwonym obrębie,
+ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, która może znowu cały ten panel przesunąć do góry”.
+- **Zakładka z małą książką** (`src/Trzewia.Gra/Rysunek/Interfejs/ZakladkaKsiegi.cs`) na dolnej krawędzi płyty, nad
+  środkiem księgi; najechana mówi „schowaj księgę” / „pokaż księgę”.
+- **Klik** (`src/Trzewia.Gra/Aplikacja/Screens/EkranGry.PanelDolny.cs`): księga, atlas, „Budowa”, „odwołaj rozkaz”
+  i rząd przycisków zjeżdżają w dół ekranu (ok. 0,4 s), zakładka zostaje na dole, a płyta wydłuża się w wolne miejsce
+  (górna krawędź widoku stoi). Drugi klik — płyta wraca, panel wjeżdża; klik w czasie jazdy zawraca ją. W czasie jazdy
+  i przy schowanym panelu nic z niego się nie klika, klawisze działają jak zawsze; klik w zakładkę nie odznacza postaci.
+- Pas pod płytą przy schowanym panelu: `Przyciski.PanelSchowany`, `DOL_SCHOWANEGO`, `Plyta.computePlate(…, schowany)`.
+- Testy: `PanelDolnyTesty` (2 nowe; zrzuty `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`). Opis:
+  `dantes-inferno-cs/README.md`, „Chowany dolny panel”.
+
 ## Dante's Inferno w C#: sterowanie postacią i jej możliwości, Q — okno postaci — 1.12
 Prośba użytkownika: „po kliknięciu w jakąś postać domyślnie ma być włączony tryb kontrolowania jej i używania wtedy
 każdej z perek danej postaci. Można przełączać widok okna postaci i samodzielnego kontrolowania klikając Q”. Zrobione

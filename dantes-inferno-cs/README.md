@@ -26,6 +26,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Chowany dolny panel** (od 2.12): zakładka z małą książką na dolnej krawędzi płyty, nad środkiem księgi, chowa
+  w dół ekranu księgę, atlas, „Budowę”, „odwołaj rozkaz” i rząd przycisków — płyta sięga wtedy prawie do dołu ekranu
+  i zostaje tylko zakładka, która wysuwa panel z powrotem. Szczegóły niżej, w „Chowany dolny panel”.
 - **Sterowanie postacią** (od 1.12): kliknięta postać jest od razu pod twoim sterowaniem — WASD albo strzałki ją
   prowadzą (grabarz w skałę kuje), cyfry 1–9 wybierają jej możliwości z paska sterowania; **Q** przełącza na okno
   postaci i z powrotem. Szczegóły niżej, w „Sterowanie postacią”.
@@ -79,6 +82,26 @@ każdej z perek danej postaci; można przełączać widok okna postaci i samodzi
   `src/Trzewia.Gra/Rysunek/Interfejs/PasekSterowania.cs` (pasek), `Druzyna.rysujSterowanego` (strzałka nad głową),
   klawisz `sterowanie` w `src/Trzewia.Gra/Rdzen/Keybinds.cs` (Q; dawne „Narzędzie I” bez klawisza). Testy:
   `testy/Trzewia.Testy/SterowanieTesty.cs` (zrzut paska: `testy/wyniki/sterowanie.png`).
+
+### Chowany dolny panel (2.12)
+
+Prośba użytkownika (ze zrzutem z obrysowanym na czerwono dołem ekranu): „na wysokości krańca czerwonej linii i na
+szerokości środka książki dodaj ikonkę malutkiej książki, po jej kliknięciu wszystko, co jest w tym czerwonym obrębie,
+ma się schować w dół ekranu i zostać tylko ta mała ikonka książki, która może znowu cały ten panel przesunąć do góry”.
+
+- **Zakładka z małą książką** (skórzana jak okładka księgi, złota książeczka i strzałka) leży na dolnej krawędzi płyty,
+  nad środkiem księgi. Najechana mówi „schowaj księgę” albo „pokaż księgę”.
+- **Klik:** cały dolny panel — księga, okrągły przycisk atlasu, „Budowa”, „odwołaj rozkaz” i rząd przycisków — zjeżdża
+  w dół ekranu (ok. 0,4 s, zakładka jedzie razem z nim i zostaje na dole). Gdy panel zniknie, płyta wydłuża się w dół
+  w wolne miejsce; górna krawędź widoku stoi, świata przybywa u dołu. Kolumna z minimapą po prawej rośnie razem z płytą.
+- **Drugi klik:** płyta wraca do swojej wysokości, a panel wjeżdża z powrotem. Klik w czasie jazdy zawraca ją z miejsca,
+  w którym jest. W czasie jazdy i przy schowanym panelu nic z niego się nie klika; klawisze (spacja, Z, K, C…) działają
+  jak zawsze. Klik w zakładkę nie jest kliknięciem w mapę — nie odznacza postaci i nie kończy sterowania.
+- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie), w samouczku panel jest zawsze widoczny.
+- Kod: `src/Trzewia.Gra/Aplikacja/Screens/EkranGry.PanelDolny.cs` (jazda, płyta, klik),
+  `src/Trzewia.Gra/Rysunek/Interfejs/ZakladkaKsiegi.cs` (zakładka), `Przyciski.PanelSchowany` i
+  `Plyta.computePlate(…, schowany)` (pas pod płytą). Testy: `testy/Trzewia.Testy/PanelDolnyTesty.cs` (zrzuty:
+  `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`).
 
 ### Zmiany przy przenosinach do tego folderu (30.11)
 

@@ -192,6 +192,8 @@ namespace Trzewia.Aplikacja
             trzymaneKierunki.Clear();
             // (oprawa, etap 2: zwinięta księga to stan tej walki — inne ekrany liczą płytę po staremu)
             Przyciski.KsiegaZwinieta = false;
+            // (2.12: schowany dolny panel też — wróci przy wejściu do gry, bez jazdy)
+            Przyciski.PanelSchowany = false;
         }
 
         // ------------------------------------------------------------------ życie ekranu
@@ -200,6 +202,8 @@ namespace Trzewia.Aplikacja
         public override void wejdz(object? dane)
         {
             pauza = false;
+            // 2.12: dolny panel tak, jak go zostawiono (schowany albo nie), od razu na miejscu
+            Przyciski.PanelSchowany = panelSchowany; panelOd = -1e9;
             straz.zeruj();
             slad = null;
             var tryb = dane as string;

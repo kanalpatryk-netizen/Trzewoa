@@ -47,8 +47,8 @@ public class SterowanieTesty
 
     const int W = 1366, H = 820;
 
-    /// <summary>Partia Dante's Inferno bez filmu; samouczkowy podsłuch wyłącza auto-pauzę i karty sytuacji.</summary>
-    sealed class Partia : IDisposable
+    /// <summary>Partia Dante's Inferno bez filmu; samouczkowy podsłuch wyłącza auto-pauzę i karty sytuacji (także dla PanelDolnyTesty).</summary>
+    internal sealed class Partia : IDisposable
     {
         public readonly PlotnoSkia p = new PlotnoSkia(W, H);
         public readonly EkranGry gra;

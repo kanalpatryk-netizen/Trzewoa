@@ -159,43 +159,19 @@ namespace Trzewia.Aplikacja
             polaDruzyny.Clear();
             if (!ukryjHud)
             {
-                polaKsiegi = Ksiega.rysujKsiege(ctx, sim, plate, h, zaznaczeni, ui.pointer, teraz, urobki);
                 // 1.12: sterujesz postacią — pasek sterowania z jej możliwościami zamiast okna postaci (Q przełącza)
                 var sterowana = sim.ending == null && !zapiski && !atlas.otwarte ? sterowanaPostac() : null;
                 polaOkna = sterowana != null ? PasekSterowania.rysujPasekSterowania(ctx, sim, plate, sterowana, ui.pointer, teraz, kierunekRuchu())
                     : sim.ending == null && !zapiski && !atlas.otwarte
                     ? OknoPostaci.rysujOknoPostaci(ctx, sim, plate, zaznaczeniZywi(), ui.pointer, teraz) : new List<PoleOkna>();
                 if (sim.ending != null) menuBudowy = false;
+                // księga, „Budowa” (z „odwołaj”), atlas i rząd przycisków — a nad środkiem księgi zakładka z małą książką,
+                // która chowa to wszystko w dół ekranu (2.12, EkranGry.PanelDolny.cs). Atlas stoi osobno, przy księdze;
+                // panel przycisków z przegródkami (rysunek Pawła). (Alpha 1: kroniki na dole już nie ma — wszystko w zapiskach.)
+                rysujPanelDolny(ctx, h, teraz);
                 ui.draw(ctx, sim, teraz);
-                var cena = Pomieszczenia.cenaLiny(sim);
-                polaBudowy = Budowa.rysujBudowe(ctx, plate, h, new StanBudowy
-                {
-                    kursor = ui.pointer, czas = teraz, menu = menuBudowy, szablon = szablon,
-                    maRozkaz = zaznaczeniZywi().Any(c => c.polecenie != null),
-                    liny = (Pomieszczenia.darmoweLiny(sim), cena != 0 ? cena : POMIESZCZENIA.linaKrew),
-                });
-                // (Alpha 1: kroniki na dole już nie ma — wszystkie wpisy są w zapiskach)
-                przyciski = Przyciski.rozmiescPrzyciski(plate, h, pauza, zapiski, legenda, tempoTeraz(), ustawienia.trybDeweloperski, Odkrycia.odkrycia.niezobaczone);
-                // atlas stoi osobno, przy księdze — własna okrągła tablica
-                foreach (var b in przyciski.Where(q => q.osobno))
-                {
-                    var pad = Math.Max(6, b.r * 0.3);
-                    Panele.panelKamien(ctx, b.x - b.r - pad, b.y - b.r - pad, (b.r + pad) * 2, (b.r + pad) * 2, b.r + pad);
-                }
-                // panel przycisków z przegródkami (rysunek Pawła: prostokąt z przegródkami pod rzędem przycisków)
-                var prz = przyciski.Where(q => !q.osobno).ToList();
-                if (prz.Count > 0)
-                {
-                    double x0 = prz.Min(b => b.x - b.r), x1 = prz.Max(b => b.x + b.r);
-                    double y0 = prz.Min(b => b.y - b.r), y1 = prz.Max(b => b.y + b.r);
-                    var pad = Math.Max(6, prz[0].r * 0.35);
-                    Panele.panelKamien(ctx, x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2);
-                    Panele.przegrodki(ctx, prz.Select(b => (b.x, b.y, b.r)));
-                }
-                var podPrzyciskiem = Przyciski.przyciskPod(przyciski, ui.pointer.x, ui.pointer.y);
-                Przyciski.rysujPrzyciski(ctx, przyciski, podPrzyciskiem?.akcja, teraz);
             }
-            else { polaKsiegi = new List<PoleKsiegi>(); polaOkna = new List<PoleOkna>(); polaBudowy = new List<PoleBudowy>(); przyciski = new List<Przycisk>(); }
+            else { polaKsiegi = new List<PoleKsiegi>(); polaOkna = new List<PoleOkna>(); polaBudowy = new List<PoleBudowy>(); przyciski = new List<Przycisk>(); poleZakladki = null; }
             ui.plan = pauza ? rozkazy : null;
             const double nadPrzyciskami = 0;
             var wyd = sim.wydarzenia.biezace;

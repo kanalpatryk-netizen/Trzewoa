@@ -33,8 +33,11 @@ namespace Trzewia.Rysunek
         const string INK = "rgba(206,192,166,";
         static Styl ink(double a) => Barwa.Rgba(206, 192, 166, a);
 
-        /// <summary>Płyta i marginesy (komputer): rama płyty z lewej i u góry, kolumna z prawej, pas na księgę u dołu.</summary>
-        public static Plate computePlate(double vw, double vh)
+        /// <summary>
+        /// Płyta i marginesy (komputer): rama płyty z lewej i u góry, kolumna z prawej, pas na księgę u dołu.
+        /// `schowany` (2.12): dolny panel schowany pod ekran — płyta sięga prawie do dołu (domyślnie: stan z ekranu gry).
+        /// </summary>
+        public static Plate computePlate(double vw, double vh, bool? schowany = null)
         {
             var left = EKRAN.ramaPlyty;
             var right = Math.Max(58, Math.Min(104, vw * 0.075));
@@ -42,6 +45,8 @@ namespace Trzewia.Rysunek
             var bottom = Math.Max(EKRAN.dolMin, Math.Min(EKRAN.dolMax, vh * EKRAN.dolCzesc));
             // oprawa (etap 2, za flagą): księga zwinięta w walce z bossem — niski pas, wyższa płyta
             if (Przyciski.KsiegaZwinieta) bottom = Przyciski.DOL_ZWINIETEJ;
+            // 2.12: dolny panel schowany — pod płytą zostaje tylko pas na zakładkę z małą książką
+            if (schowany ?? Przyciski.PanelSchowany) bottom = Przyciski.DOL_SCHOWANEGO;
             return new Plate { x = left, y = top, w = Math.Max(80, vw - left - right), h = Math.Max(80, vh - top - bottom), left = left, right = right, top = top, bottom = bottom, waski = false, niski = false };
         }
 
