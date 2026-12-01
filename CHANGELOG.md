@@ -1,5 +1,18 @@
 # Zmiany
 
+## Dante's Inferno w C#: młotek — menu budowy, mały „odwołaj rozkaz” obok medalionu z księgą — 2.12
+Prośba użytkownika (z obrazkiem młotka): „daj tę ikonę obok tej ikony książki i ma to być menu budowy, i usuń ten
+przycisk buduj. I dodaj jeszcze obok ikonkę małą z odwołaniem rozkazu i usuń ten przycisk też po prawej — odwołaj rozkaz”.
+- **Medalion z młotkiem** tuż obok medalionu z księgą (`ZakladkaKsiegi.rysujMlotek`; obrazek użytkownika w
+  `dane/grafika/ikony/mlotek.png`): klik otwiera i zamyka menu budowy — te same kafle pomieszczeń, teraz nad młotkiem
+  (`Budowa.rysujMenuNad`); przy otwartym menu medalion świeci. Klawisz B jak dawniej.
+- **Mały medalion „odwołaj rozkaz”** tuż obok młotka (`ZakladkaKsiegi.rysujOdwolaj`): chorągiewka rozkazu z czerwonym
+  krzyżykiem, przygaszona, gdy nikt z zaznaczonych nie ma rozkazu. Klawisz V jak dawniej.
+- Płyty „Budowa” i „odwołaj rozkaz” z prawej strony księgi usunięte. Młotek i „odwołaj” chowają się w dół razem
+  z księgą — po schowaniu na dole zostaje sam medalion z księgą. Medaliony są też w samouczku (krok „Budowa” mówi
+  o młotku nad księgą).
+- Testy: `PanelDolnyTesty.MlotekToMenuBudowyAObokOdwolajRozkaz` (zrzut `testy/wyniki/panel-menu-budowy.png`).
+
 ## Dante's Inferno w C#: płyta do dołu ekranu, bez przycisków pod płytą, bez napisów pomocniczych — 2.12
 Prośby użytkownika (ze zrzutami): „przy otwartej księdze usuń te przestrzenie, budowę zostaw na razie, potem ją gdzieś
 upchniemy. Usuń każdy przycisk tam za wyjątkiem budowy i odwołania rozkazu” oraz „usuń te napisy pomocowe —

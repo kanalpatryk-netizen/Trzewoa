@@ -18,8 +18,103 @@ namespace Trzewia.Rysunek
         /// <summary>Kwadrat opisany na medalionie o środku (cx, cy).</summary>
         public static Obszar pole(double cx, double cy) => new Obszar(cx - R, cy - R, R * 2, R * 2);
 
-        /// <summary>Czy punkt (x, y) leży na medalionie o środku (cx, cy).</summary>
-        public static bool trafia(double cx, double cy, double x, double y) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= (R + 2) * (R + 2);
+        /// <summary>Promień małego medalionu „odwołaj rozkaz” (px logiczne).</summary>
+        public const double R_MALY = 16;
+
+        /// <summary>Kwadrat opisany na medalionie o środku (cx, cy) i promieniu r.</summary>
+        public static Obszar pole(double cx, double cy, double r) => new Obszar(cx - r, cy - r, r * 2, r * 2);
+
+        /// <summary>Czy punkt (x, y) leży na medalionie o środku (cx, cy) (i promieniu r — domyślnie medalion księgi).</summary>
+        public static bool trafia(double cx, double cy, double x, double y, double r = R) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= (r + 2) * (r + 2);
+
+        /// <summary>
+        /// Tarcza medalionu w (0, 0) po przesunięciu: ciemny brąz, złoty brzeg. `nad` — pod kursorem brzeg świeci;
+        /// `wybrany` — stale złoty blask (otwarte menu budowy).
+        /// </summary>
+        static void tarcza(IPlotno ctx, double r, bool nad, bool wybrany = false)
+        {
+            var swieci = nad || wybrany;
+            ctx.shadowColor = swieci ? "rgba(255,200,110,0.75)" : "rgba(0,0,0,0.75)"; ctx.shadowBlur = swieci ? 12 : 7; ctx.shadowOffsetY = swieci ? 0 : 2;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+            var tlo = ctx.createRadialGradient(-r * 0.3, -r * 0.35, 1, 0, 0, r);
+            tlo.addColorStop(0, swieci ? "rgba(92,48,26,1)" : "rgba(72,36,20,1)"); tlo.addColorStop(1, "rgba(22,10,5,1)");
+            ctx.fillStyle = tlo; ctx.fill();
+            ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+            ctx.lineWidth = r > 20 ? 2 : 1.6; ctx.strokeStyle = swieci ? "rgba(255,222,150,1)" : "rgba(214,170,98,0.9)"; ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r - (r > 20 ? 4 : 3), 0, Math.PI * 2);
+            ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(214,170,98,0.35)"; ctx.stroke();
+        }
+
+        /// <summary>Jasna poświata pod ikoną — płaskie ikony z ciemnym obrysem nie toną w ciemnym brązie tarczy.</summary>
+        static void poswiata(IPlotno ctx, double r, double moc)
+        {
+            var g = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 0.85);
+            g.addColorStop(0, Barwa.Rgba(255, 236, 200, 0.34 * moc)); g.addColorStop(1, "rgba(255,236,200,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.fill();
+        }
+
+        static IObraz? mlotek;
+
+        /// <summary>
+        /// 2.12 (prośba użytkownika, z obrazkiem młotka: „daj tę ikonę obok tej ikony książki i ma to być menu budowy”):
+        /// medalion z młotkiem — obrazek użytkownika z dane/grafika/ikony/mlotek.png (gdy go nie ma, młotek z kreski).
+        /// `otwarte` — menu budowy otwarte (stały blask).
+        /// </summary>
+        public static void rysujMlotek(IPlotno ctx, double cx, double cy, bool nad, bool otwarte, double czas)
+        {
+            ctx.save();
+            ctx.translate(cx, cy);
+            tarcza(ctx, R, nad, otwarte);
+            poswiata(ctx, R, nad || otwarte ? 1 : 0.7);
+            var unies = nad ? (Nastroj.wolnoRuszac() ? -1.5 - 0.6 * JsM.Sin(czas * 0.008) : -1.5) : 0;
+            if (mlotek == null && Rdzen.Zasoby.Istnieje("grafika/ikony/mlotek.png")) mlotek = Plotno.Wczytaj("grafika/ikony/mlotek.png");
+            if (mlotek != null && mlotek.complete)
+            {
+                var b = R * 1.5;
+                ctx.imageSmoothingEnabled = true;
+                ctx.drawImage(mlotek, -b / 2, -b / 2 + unies, b, b);
+            }
+            else
+            {
+                // zapas: trzonek i obuch z kreski
+                ctx.translate(0, unies);
+                ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.lineWidth = 2; ctx.strokeStyle = "rgba(43,45,54,1)";
+                ctx.fillStyle = "rgba(225,150,109,1)"; ctx.beginPath(); ctx.roundRect(-R * 0.1, -R * 0.2, R * 0.2, R * 0.75, R * 0.08); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "rgba(234,234,250,1)"; ctx.beginPath(); ctx.roundRect(-R * 0.45, -R * 0.55, R * 0.8, R * 0.35, R * 0.08); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /// <summary>
+        /// 2.12 (prośba użytkownika: „dodaj jeszcze obok ikonkę małą z odwołaniem rozkazu”): mały medalion — chorągiewka
+        /// rozkazu „idź tam” na kiju z czerwonym krzyżykiem w kółku, płaska jak młotek obok. `czynny` — ktoś z zaznaczonych
+        /// ma rozkaz (inaczej przygaszony).
+        /// </summary>
+        public static void rysujOdwolaj(IPlotno ctx, double cx, double cy, bool nad, bool czynny)
+        {
+            var r = R_MALY;
+            ctx.save();
+            ctx.translate(cx, cy);
+            tarcza(ctx, r, nad && czynny);
+            if (czynny) poswiata(ctx, r, nad ? 1 : 0.7);
+            ctx.globalAlpha = czynny ? 1 : 0.35;
+            ctx.lineJoin = "round"; ctx.lineCap = "round";
+            var obrys = "rgba(43,45,54,1)";
+            double k = Math.Max(1.4, r * 0.09);
+            // kij i chorągiewka
+            ctx.lineWidth = k; ctx.strokeStyle = obrys;
+            ctx.beginPath(); ctx.roundRect(-r * 0.42, -r * 0.6, r * 0.14, r * 1.2, r * 0.07);
+            ctx.fillStyle = "rgba(225,150,109,1)"; ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-r * 0.28, -r * 0.58); ctx.lineTo(r * 0.42, -r * 0.33); ctx.lineTo(-r * 0.28, -r * 0.08); ctx.closePath();
+            ctx.fillStyle = "rgba(216,81,62,1)"; ctx.fill(); ctx.stroke();
+            // kółko z krzyżykiem — „odwołaj”
+            ctx.beginPath(); ctx.arc(r * 0.24, r * 0.28, r * 0.33, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(246,239,226,1)"; ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "rgba(200,64,46,1)"; ctx.lineWidth = k * 1.1;
+            double x = r * 0.24, y = r * 0.28, d = r * 0.15;
+            ctx.beginPath(); ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d); ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d); ctx.stroke();
+            ctx.restore();
+        }
 
         /// <summary>
         /// Medalion o środku (cx, cy). `nad` — kursor nad nim: brzeg świeci, księga lekko się unosi (bez podpisu — napisy
@@ -30,15 +125,7 @@ namespace Trzewia.Rysunek
             ctx.save();
             ctx.translate(cx, cy);
             // --- medalion: ciemny brąz, złoty brzeg (pod kursorem świeci)
-            ctx.shadowColor = nad ? "rgba(255,200,110,0.75)" : "rgba(0,0,0,0.75)"; ctx.shadowBlur = nad ? 12 : 7; ctx.shadowOffsetY = nad ? 0 : 2;
-            ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2);
-            var tlo = ctx.createRadialGradient(-R * 0.3, -R * 0.35, 1, 0, 0, R);
-            tlo.addColorStop(0, nad ? "rgba(92,48,26,1)" : "rgba(72,36,20,1)"); tlo.addColorStop(1, "rgba(22,10,5,1)");
-            ctx.fillStyle = tlo; ctx.fill();
-            ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-            ctx.lineWidth = 2; ctx.strokeStyle = nad ? "rgba(255,222,150,1)" : "rgba(214,170,98,0.9)"; ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, 0, R - 4, 0, Math.PI * 2);
-            ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(214,170,98,0.35)"; ctx.stroke();
+            tarcza(ctx, R, nad);
 
             // --- otwarta księga (lekko z góry), pod kursorem uniesiona
             var u = R;

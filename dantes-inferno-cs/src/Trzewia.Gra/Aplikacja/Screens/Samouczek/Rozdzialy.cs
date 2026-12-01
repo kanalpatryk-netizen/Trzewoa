@@ -195,7 +195,7 @@ namespace Trzewia.Aplikacja
                 {
                     new EtapSamouczka
                     {
-                        tekst = s => s.gra.plate.waski || s.gra.plate.niski ? "Dotknij „wyznacz pomieszczenie” pod płytą." : "Dotknij płyty „Budowa” obok księgi.", klawisz = T("planuj"),
+                        tekst = s => s.gra.plate.waski || s.gra.plate.niski ? "Dotknij „wyznacz pomieszczenie” pod płytą." : "Dotknij młotka nad księgą — otworzy się menu budowy.", klawisz = T("planuj"),
                         wskaz = s => polePunkt(s.gra.miejscePolaDruzyny("pomieszczenia")),
                         gotowe = (g, _z, _s) => g.szablon != null || g.menuBudowy,
                     },

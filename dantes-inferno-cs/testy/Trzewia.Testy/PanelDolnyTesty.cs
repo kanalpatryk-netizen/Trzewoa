@@ -141,4 +141,51 @@ public class PanelDolnyTesty
         Assert.Equal(z.y, gra.zakladkaKsiegi!.Value.y, 1);
         Assert.NotNull(gra.miejscePolaKsiegi("nakarm"));
     }
+
+    [Fact]
+    public void MlotekToMenuBudowyAObokOdwolajRozkaz()
+    {
+        using var t = new SterowanieTesty.Partia();
+        var gra = t.gra;
+        t.klatka(true);
+        var z = gra.zakladkaKsiegi!.Value;
+        var m = gra.poleBudowy("buduj")!.Value;
+        var o = gra.poleBudowy("odwolaj")!.Value;
+        // młotek tuż obok medalionu z księgą, „odwołaj” — mniejszy, tuż obok młotka; wszystkie na jednej wysokości
+        Assert.Equal(z.w, m.w, 1);
+        Assert.True(o.w < m.w);
+        Assert.InRange(m.x - (z.x + z.w), 4, 14);
+        Assert.InRange(o.x - (m.x + m.w), 4, 14);
+        Assert.Equal(z.y + z.h / 2, m.y + m.h / 2, 1);
+        Assert.Equal(z.y + z.h / 2, o.y + o.h / 2, 1);
+        // młotek otwiera menu budowy (kafle pomieszczeń nad nim) i je zamyka
+        kliknij(t, m);
+        Assert.True(gra.menuBudowy);
+        t.klatka(true);
+        var warsztat = gra.poleBudowy("szablon", "warsztat");
+        Assert.NotNull(warsztat);
+        Assert.True(warsztat!.Value.y + warsztat.Value.h < m.y, "menu budowy nie stoi nad młotkiem");
+        var katalog = Path.Combine(Sciezka.Testy, "wyniki");
+        Directory.CreateDirectory(katalog);
+        Assert.True(t.p.ZapiszPng(Path.Combine(katalog, "panel-menu-budowy.png")));
+        kliknij(t, warsztat.Value);
+        Assert.Equal("warsztat", gra.szablon);
+        t.wcisnij("Escape");
+        Assert.Null(gra.szablon);
+        Assert.False(gra.menuBudowy);
+        // „odwołaj rozkaz”: zaznaczony (sterowany) ma rozkaz — klik go odwołuje
+        var c = gra.sim.creatures.First(q => !q.dead && Lud.rolaPostaci(q) == "rycerz");
+        t.kliknij(c);
+        Assert.Null(Polecenia.wydajPolecenie(gra.sim, c, "idz", Math.Floor(c.x) - 3, Math.Floor(c.y)));
+        Assert.NotNull(c.polecenie);
+        t.klatka(true);
+        kliknij(t, gra.poleBudowy("odwolaj")!.Value);
+        Assert.Null(c.polecenie);
+        Assert.True(gra.sterujesz);
+        // schowany panel: młotek i „odwołaj” jadą w dół razem z księgą — na dole zostaje sam medalion z księgą
+        kliknij(t, gra.zakladkaKsiegi!.Value);
+        t.klatki(40, true);
+        Assert.Null(gra.poleBudowy("buduj"));
+        Assert.Null(gra.poleBudowy("odwolaj"));
+    }
 }

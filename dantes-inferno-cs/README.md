@@ -26,9 +26,10 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
-- **Dół ekranu** (od 2.12): płyta sięga do samego dołu ekranu, księga i „Budowa” leżą na niej — bez pustych miejsc
-  po bokach i bez przycisków pod płytą (atlas pod klawiszem T). Okrągły medalion z otwartą księgą chowa je w dół
-  ekranu i wysuwa z powrotem — po schowaniu na dole jest tylko on. Szczegóły niżej, w „Dół ekranu”.
+- **Dół ekranu** (od 2.12): płyta sięga do samego dołu ekranu, księga leży na niej — bez pustych miejsc po bokach
+  i bez przycisków pod płytą (atlas pod klawiszem T). Na górnej krawędzi księgi trzy okrągłe medaliony: z księgą
+  (chowa ją w dół ekranu i wysuwa — po schowaniu na dole jest tylko on), z młotkiem (menu budowy) i mały „odwołaj
+  rozkaz”. Szczegóły niżej, w „Dół ekranu”.
 - **Sterowanie postacią** (od 1.12): kliknięta postać jest od razu pod twoim sterowaniem — WASD albo strzałki ją
   prowadzą (grabarz w skałę kuje), cyfry 1–9 wybierają jej możliwości z paska sterowania; **Q** przełącza na okno
   postaci i z powrotem (bez napisów pomocniczych na ekranie — od 2.12). Szczegóły niżej, w „Sterowanie postacią”.
@@ -94,31 +95,41 @@ Prośby użytkownika (ze zrzutami z obrysowanymi na czerwono miejscami), po kole
 3. „Przy otwartej księdze usuń te przestrzenie, budowę zostaw na razie, potem ją gdzieś upchniemy. Usuń każdy przycisk
    tam za wyjątkiem budowy i odwołania rozkazu.”
 4. „Usuń te napisy pomocowe — »WASD/strzałki« i tak dalej.”
+5. (z obrazkiem młotka) „Daj tę ikonę obok tej ikony książki i ma to być menu budowy, i usuń ten przycisk buduj. I dodaj
+   jeszcze obok ikonkę małą z odwołaniem rozkazu i usuń ten przycisk też po prawej — odwołaj rozkaz.”
 
 Jak jest teraz:
-- **Płyta sięga zawsze do samego dołu ekranu.** Księga i „Budowa” z „odwołaj rozkaz” leżą na niej w pasie u dołu,
-  w tym samym miejscu co dawniej — pustej ściany po bokach księgi już nie ma. Okno postaci i pasek sterowania w lewym
+- **Płyta sięga zawsze do samego dołu ekranu.** Księga leży na niej w pasie u dołu, w tym samym miejscu co dawniej —
+  pustej ściany po bokach księgi już nie ma. Okno postaci i pasek sterowania w lewym
   dolnym rogu płyty kończą się przed księgą (w razie potrzeby są trochę węższe), a gdy się tam nie mieszczą (wąski
   ekran) — stoją nad pasem z księgą.
-- **Bez przycisków pod płytą** poza „Budową” i „odwołaj rozkaz”: okrągły przycisk atlasu i rząd przycisków (wróć do
-  swoich, zapiski, zapis) zniknęły. Ich czynności są pod klawiszami: **C** — wróć do swoich, **K** — zapiski,
-  **Z** — zapisz, **L** — klucz do ryciny i nowy **T** — atlas. „Budowa” zostaje na razie tam, gdzie była.
+- **Bez przycisków pod płytą:** okrągły przycisk atlasu, rząd przycisków (wróć do swoich, zapiski, zapis) i płyty
+  „Budowa” i „odwołaj rozkaz” zniknęły. Atlas i reszta są pod klawiszami: **C** — wróć do swoich, **K** — zapiski,
+  **Z** — zapisz, **L** — klucz do ryciny i nowy **T** — atlas; budowa i odwołanie rozkazu — w medalionach (niżej)
+  i jak dawniej pod **B** i **V**.
 - **Medalion z księgą** na górnej krawędzi księgi, nad jej środkiem: okrągły, ze złotym brzegiem, a w nim otwarta księga
   — karty z pismem i czerwonym inicjałem, czerwona okładka i czerwona wstążka jak w dużej księdze. Najechany świeci,
   a księga lekko się unosi (bez podpisu).
-- **Klik w medalion:** księga i „Budowa” zjeżdżają w dół ekranu (ok. 0,4 s), medalion jedzie razem z nimi i zostaje sam
+- **Medalion z młotkiem** tuż obok (po prawej): ten sam okrągły medalion, a w nim młotek z obrazka od użytkownika
+  (`dane/grafika/ikony/mlotek.png`). Klik otwiera menu budowy — kafle pomieszczeń nad młotkiem (sypialnia, warsztat,
+  kuźnia, korytarz, szyb, lina) — i zamyka je; przy otwartym menu medalion świeci.
+- **Mały medalion „odwołaj rozkaz”** tuż obok młotka: chorągiewka rozkazu z czerwonym krzyżykiem. Klik — zaznaczeni
+  wracają do swoich zajęć; gdy nikt z zaznaczonych nie ma rozkazu, jest przygaszony.
+- **Klik w medalion z księgą:** księga z młotkiem i „odwołaj” zjeżdżają w dół ekranu (ok. 0,4 s), medalion z księgą
+  jedzie razem z nimi i zostaje sam
   na środku, tuż nad dolną krawędzią — poza nim na dole nie ma nic. Drugi klik wysuwa je z powrotem; klik w czasie
   jazdy zawraca ją z miejsca, w którym jest. W czasie jazdy i po schowaniu nic z nich się nie klika, klawisze działają
   jak zawsze. Klik w medalion nie jest kliknięciem w mapę — nie odznacza postaci i nie kończy sterowania.
-- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie). W samouczku medalionu nie ma — panel
-  jest zawsze widoczny, bo samouczek wskazuje pola księgi (krok z „okiem pod płytą” mówi teraz o klawiszu C).
+- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie). Samouczek: krok z „okiem pod płytą”
+  mówi o klawiszu C, krok z „Budową” — o młotku nad księgą.
 - **Bez napisów pomocniczych sterowania:** klik w postać i Q nie wypisują już „Sterujesz… WASD albo strzałki…”,
   na pasku sterowania nie ma wiersza z klawiszami, w oknie postaci — dopisku „Q — steruj” (przycisk „Q · steruj”
   został). Komunikaty gry (np. czemu postać tam nie przejdzie) zostały.
 - Kod: `src/Trzewia.Gra/Aplikacja/Screens/EkranGry.PanelDolny.cs` (panel, jazda, medalion, miejsce na okno),
-  `src/Trzewia.Gra/Rysunek/Interfejs/ZakladkaKsiegi.cs` (medalion), `Plyta.computePlate` (płyta do dołu) i
-  `Plyta.pasDolu` (pas z księgą). Testy: `testy/Trzewia.Testy/PanelDolnyTesty.cs` (zrzuty:
-  `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`, `panel-okno-grupy.png`).
+  `src/Trzewia.Gra/Rysunek/Interfejs/ZakladkaKsiegi.cs` (medaliony: księga, młotek, „odwołaj”), `Budowa.rysujMenuNad`
+  (menu budowy nad młotkiem), `Plyta.computePlate` (płyta do dołu) i `Plyta.pasDolu` (pas z księgą). Testy:
+  `testy/Trzewia.Testy/PanelDolnyTesty.cs` (zrzuty: `testy/wyniki/panel-widoczny.png`, `panel-schowany.png`,
+  `panel-okno-grupy.png`, `panel-menu-budowy.png`).
 
 ### Zmiany przy przenosinach do tego folderu (30.11)
 

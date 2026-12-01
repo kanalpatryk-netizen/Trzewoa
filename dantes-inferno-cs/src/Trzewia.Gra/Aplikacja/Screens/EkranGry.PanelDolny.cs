@@ -6,11 +6,14 @@
 //    (okrągła, „rzeczywiście wyglądająca jak książka” — Rysunek/Interfejs/ZakladkaKsiegi.cs);
 // 3. „przy otwartej księdze usuń te przestrzenie, budowę zostaw na razie, potem ją gdzieś upchniemy; usuń każdy przycisk
 //    tam za wyjątkiem budowy i odwołania rozkazu”.
-// Płyta sięga więc zawsze do samego dołu ekranu (Plyta.computePlate), a w pasie u dołu (Plyta.pasDolu) leżą na niej tylko
-// księga i „Budowa” z „odwołaj rozkaz” — bez atlasu i rzędu okrągłych przycisków (ich czynności zostały pod klawiszami:
-// C, K, Z, T, L). Medalion z księgą na górnej krawędzi księgi chowa ją razem z „Budową” w dół ekranu (ok. 0,4 s) i sam
-// zostaje na środku tuż nad dolną krawędzią; drugi klik wysuwa je z powrotem. W czasie jazdy i po schowaniu nic z nich
-// się nie klika. W samouczku medalionu nie ma — samouczek wskazuje pola księgi.
+// 4. (z obrazkiem młotka) „daj tę ikonę obok tej ikony książki i ma to być menu budowy, i usuń ten przycisk buduj. I dodaj
+//    jeszcze obok ikonkę małą z odwołaniem rozkazu i usuń ten przycisk też po prawej — odwołaj rozkaz”.
+// Płyta sięga więc zawsze do samego dołu ekranu (Plyta.computePlate), a w pasie u dołu (Plyta.pasDolu) leży na niej tylko
+// księga — bez atlasu, rzędu okrągłych przycisków i płyt „Budowa” / „odwołaj rozkaz” (atlas i reszta pod klawiszami:
+// C, K, Z, T, L). Na górnej krawędzi księgi stoją medaliony: z księgą (nad jej środkiem), obok z młotkiem (menu budowy;
+// też klawisz B) i mały „odwołaj rozkaz” (też klawisz V). Medalion z księgą chowa księgę razem z młotkiem i „odwołaj”
+// w dół ekranu (ok. 0,4 s) i sam zostaje na środku tuż nad dolną krawędzią; drugi klik wysuwa je z powrotem. W czasie
+// jazdy i po schowaniu nic z nich się nie klika.
 using System;
 using System.Collections.Generic;
 using Trzewia.Plotna;
@@ -38,6 +41,13 @@ namespace Trzewia.Aplikacja
 
         /// <summary>Pole medalionu z księgą (dla testów).</summary>
         public Obszar? zakladkaKsiegi => poleZakladki;
+
+        /// <summary>Pole z panelu budowy z ostatniej klatki: 'buduj' (młotek), 'odwolaj', 'szablon', 'menu' — dla testów.</summary>
+        public Obszar? poleBudowy(string akcja, string? szablon = null)
+        {
+            var p = polaBudowy.Find(q => q.akcja == akcja && (szablon == null || q.szablon == szablon));
+            return p != null ? new Obszar(p.x, p.y, p.w, p.h) : (Obszar?)null;
+        }
 
         /// <summary>Jak daleko zjechał panel: 0 — na miejscu, 1 — cały pod ekranem (z łagodnym ruszaniem i hamowaniem).</summary>
         double zjazdPanelu(double teraz)
@@ -83,8 +93,9 @@ namespace Trzewia.Aplikacja
         }
 
         /// <summary>
-        /// Księga i „Budowa” (z „odwołaj rozkaz”) w pasie u dołu, zjechane o tyle, ile każe animacja; w czasie jazdy bez
-        /// pól do klikania. Medalion z księgą — na górnej krawędzi księgi, nad jej środkiem; jedzie z panelem na dół ekranu.
+        /// Księga w pasie u dołu i medaliony na jej górnej krawędzi: z księgą (nad środkiem — chowa panel), obok z młotkiem
+        /// (menu budowy, nad nim kafle pomieszczeń) i mały „odwołaj rozkaz”. Młotek i „odwołaj” jadą z księgą w dół
+        /// i znikają; medalion z księgą jedzie na dół ekranu i zostaje. W czasie jazdy nic z panelu się nie klika.
         /// </summary>
         void rysujPanelDolny(IPlotno ctx, double h, double teraz)
         {
@@ -94,32 +105,45 @@ namespace Trzewia.Aplikacja
             var gornaPasa = h - Plyta.pasDolu(h);
             // przyciski pod płytą (atlas, wróć do swoich, zapiski, zapis) usunięte na prośbę użytkownika — zostały klawisze
             przyciski = new List<Przycisk>();
+            var k = Przyciski.ukladDolu(plate, h).ksiega;
+            double R = ZakladkaKsiegi.R, r = ZakladkaKsiegi.R_MALY;
+            double cx = k.x + k.w / 2, yGora = gornaPasa + 6;
+            // młotek tuż obok księgi, „odwołaj rozkaz” tuż obok młotka
+            double xMlotka = cx + R + 8 + R, xOdwolaj = xMlotka + R + 8 + r;
             if (zjazd < 1)
             {
                 var dy = zjazd * (h - gornaPasa);
-                var kursor = naMiejscu ? ui.pointer : (-1e9, -1e9);
+                (double x, double y) kursor = naMiejscu ? ui.pointer : (-1e9, -1e9);
                 ctx.save();
                 if (dy != 0) ctx.translate(0, dy);
                 var ksiega = Ksiega.rysujKsiege(ctx, sim, plate, h, zaznaczeni, kursor, teraz, urobki);
-                var cena = Pomieszczenia.cenaLiny(sim);
-                var budowa = Budowa.rysujBudowe(ctx, plate, h, new StanBudowy
+                var maRozkaz = zaznaczeniZywi().Exists(c => c.polecenie != null);
+                ZakladkaKsiegi.rysujMlotek(ctx, xMlotka, yGora, ZakladkaKsiegi.trafia(xMlotka, yGora, kursor.x, kursor.y), menuBudowy && naMiejscu, teraz);
+                ZakladkaKsiegi.rysujOdwolaj(ctx, xOdwolaj, yGora, ZakladkaKsiegi.trafia(xOdwolaj, yGora, kursor.x, kursor.y, r), maRozkaz);
+                var poleMlotka = ZakladkaKsiegi.pole(xMlotka, yGora, R);
+                var budowa = new List<PoleBudowy>
                 {
-                    kursor = kursor, czas = teraz, menu = menuBudowy && naMiejscu, szablon = szablon,
-                    maRozkaz = zaznaczeniZywi().Exists(c => c.polecenie != null),
-                    liny = (Pomieszczenia.darmoweLiny(sim), cena != 0 ? cena : POMIESZCZENIA.linaKrew),
-                });
+                    new PoleBudowy { akcja = "buduj", x = poleMlotka.x, y = poleMlotka.y, w = poleMlotka.w, h = poleMlotka.h },
+                };
+                var poleOdwolaj = ZakladkaKsiegi.pole(xOdwolaj, yGora, r);
+                budowa.Add(new PoleBudowy { akcja = "odwolaj", x = poleOdwolaj.x, y = poleOdwolaj.y, w = poleOdwolaj.w, h = poleOdwolaj.h });
+                if (naMiejscu)
+                {
+                    var cena = Pomieszczenia.cenaLiny(sim);
+                    budowa.AddRange(Budowa.rysujMenuNad(ctx, plate, poleMlotka, new StanBudowy
+                    {
+                        kursor = kursor, czas = teraz, menu = menuBudowy, szablon = szablon, maRozkaz = maRozkaz,
+                        liny = (Pomieszczenia.darmoweLiny(sim), cena != 0 ? cena : POMIESZCZENIA.linaKrew),
+                    }));
+                }
                 ctx.restore();
                 polaKsiegi = naMiejscu ? ksiega : new List<PoleKsiegi>();
                 polaBudowy = naMiejscu ? budowa : new List<PoleBudowy>();
             }
             else { polaKsiegi = new List<PoleKsiegi>(); polaBudowy = new List<PoleBudowy>(); }
 
-            // w samouczku (gra na własnej górze, bez zapisu) panel zostaje — samouczek wskazuje pola księgi
-            if (!zapisujAuto) { poleZakladki = null; return; }
-            // medalion: x — środek księgi, y — od górnej krawędzi księgi do dołu ekranu, tak jak panel
-            var k = Przyciski.ukladDolu(plate, h).ksiega;
-            double cx = k.x + k.w / 2, yGora = gornaPasa + 6, yDol = h - ZakladkaKsiegi.R - 10;
-            var cy = yGora + (yDol - yGora) * zjazd;
+            // medalion z księgą: od górnej krawędzi księgi do dołu ekranu, tak jak panel — i tam zostaje
+            var cy = yGora + (h - R - 10 - yGora) * zjazd;
             var nad = ZakladkaKsiegi.trafia(cx, cy, ui.pointer.x, ui.pointer.y);
             ZakladkaKsiegi.rysuj(ctx, cx, cy, nad, teraz);
             poleZakladki = ZakladkaKsiegi.pole(cx, cy);

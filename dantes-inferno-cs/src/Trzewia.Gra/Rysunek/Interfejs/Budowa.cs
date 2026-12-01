@@ -131,6 +131,14 @@ namespace Trzewia.Rysunek
             return o;
         }
 
+        /// <summary>
+        /// 2.12 (prośba użytkownika): płyta „Budowa” i „odwołaj rozkaz” usunięte — menu budowy otwiera medalion z młotkiem
+        /// obok medalionu z księgą (EkranGry.PanelDolny.cs). To samo menu kafli, nad wskazanym miejscem (`kotwica` — pole
+        /// młotka). Pusta lista, gdy menu zamknięte.
+        /// </summary>
+        public static List<PoleBudowy> rysujMenuNad(IPlotno ctx, Plate M, Obszar kotwica, StanBudowy B) =>
+            B.menu ? menuBudowy(ctx, M, kotwica, B) : new List<PoleBudowy>();
+
         static Path2D lukKafla(double A, double M, double g, double B)
         {
             var C = g / 2; var o = new Path2D();
