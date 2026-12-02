@@ -1,0 +1,13 @@
+# scena|tekst lektora (jedna linia = jedno zdanie napisów)
+pilka|Szkoła wybiera kapitana drużyny.
+pilka|Kasia trenuje od pięciu lat i strzela najwięcej goli.
+pilka|Ale kapitanem zostaje syn trenera, Bartek, który myli piłkę z arbuzem.
+definicja|To właśnie nepotyzm.
+definicja|Ktoś, kto ma władzę, daje pracę albo stanowisko swojej rodzinie.
+definicja|Nie dlatego, że ta osoba jest najlepsza, tylko dlatego, że jest swoja.
+historia|Nazwa pochodzi od łacińskiego słowa nepos, czyli bratanek albo wnuk.
+historia|Kilkaset lat temu niektórzy papieże robili swoich bratanków kardynałami.
+dzis|Dziś to na przykład prezes, który robi szwagra dyrektorem, choć ten nie umie wysłać maila.
+dzis|Albo burmistrz, który zatrudnia w urzędzie całą rodzinę, od cioci po kuzyna.
+skutki|Przez to zdolni tracą szansę, a ważne sprawy prowadzą ci, którzy nie mają pojęcia.
+koniec|Zapamiętaj: nepotyzm to stołek za nazwisko, a nie za umiejętności.

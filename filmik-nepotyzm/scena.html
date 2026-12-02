@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Nepotyzm – filmik</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; }
+  .scena { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; }
+  svg text { font-family: Inter, sans-serif; }
+  .emo { font-family: "Noto Color Emoji"; }
+  .disp { font-family: "Inter Display", Inter, sans-serif; }
+  .serif { font-family: "DejaVu Serif", "Liberation Serif", serif; }
+  #napisy { position: absolute; left: 0; right: 0; bottom: 42px; text-align: center; }
+  #napisy span { display: inline-block; max-width: 1560px; padding: 14px 36px 16px; border-radius: 20px;
+    background: rgba(14, 14, 32, .82); color: #fff; font: 600 44px/1.28 Inter, sans-serif; letter-spacing: .2px; }
+  #napisy b { color: #FFD23F; font-weight: 800; }
+  #zaslona { position: absolute; top: -20px; height: 1120px; width: 2700px; transform: skewX(-14deg); display: none;
+    background: linear-gradient(90deg, #FF6B6B 0 18%, #FFD23F 18% 36%, #1E1B2E 36% 100%); }
+  #czern { position: absolute; inset: 0; background: #000; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="s-pilka" class="scena" viewBox="0 0 1920 1080"></svg>
+  <svg id="s-definicja" class="scena" viewBox="0 0 1920 1080"></svg>
+  <svg id="s-historia" class="scena" viewBox="0 0 1920 1080"></svg>
+  <svg id="s-dzis" class="scena" viewBox="0 0 1920 1080"></svg>
+  <svg id="s-skutki" class="scena" viewBox="0 0 1920 1080"></svg>
+  <svg id="s-koniec" class="scena" viewBox="0 0 1920 1080"></svg>
+  <div id="napisy"><span id="napis"></span></div>
+  <div id="zaslona"></div>
+  <div id="czern"></div>
+</div>
+<script>
+// ======================= dane i narzędzia =======================
+const D = window.OS_CZASU || { dlugosc: 50, zdania: [] };
+const Z = D.zdania;
+const INK = '#1E1B2E';
+
+// moment, w którym lektor mówi dane słowo (w przybliżeniu – proporcja liter w zdaniu)
+function at(i, slowo, k = 0) {
+  const z = Z[i], idx = z.tekst.indexOf(slowo);
+  if (idx < 0) throw new Error('brak słowa: ' + slowo);
+  return z.start + (idx / z.tekst.length) * (z.koniec - z.start) + k;
+}
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, d) => cl((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c1 = 2.0, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const pop = (t, a, d = .38) => t < a ? 0 : back(pr(t, a, d));
+const lerp = (a, b, x) => a + (b - a) * x;
+const $ = (() => { const c = {}; return id => c[id] || (c[id] = document.getElementById(id)); })();
+function T(id, x = 0, y = 0, s = 1, r = 0, o) {
+  const e = $(id);
+  e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) scale(${Math.max(0.0001, s).toFixed(4)})`);
+  if (o !== undefined) e.setAttribute('opacity', cl(o).toFixed(3));
+}
+const R = (id, r) => $(id).setAttribute('transform', `rotate(${r.toFixed(2)})`);
+const O = (id, o) => $(id).setAttribute('opacity', cl(o).toFixed(3));
+let ziarno = 11;
+const los = () => (ziarno = (ziarno * 16807) % 2147483647) / 2147483647;
+
+// efekty dźwiękowe zbierane przez skrypt renderujący
+const EFEKTY = [];
+const fx = (t, rodzaj, glosnosc = 1) => EFEKTY.push({ t: +t.toFixed(3), rodzaj, glosnosc });
+window.EFEKTY = EFEKTY;
+
+// ======================= klocki rysunku =======================
+function emo(ch, x, y, size, id = '') {
+  return `<text ${id ? `id="${id}"` : ''} class="emo" x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central">${ch}</text>`;
+}
+// etykieta: środek na (0,0); prostokąt dopasowany po zmierzeniu tekstu
+function tag(id, tekst, bg = '#FFD23F', fg = INK, size = 40, extra = '') {
+  return `<g id="${id}" opacity="0"><g class="tag" data-pad="${Math.round(size * .55)}">
+    <rect rx="${size * .45}" fill="${bg}" stroke="${INK}" stroke-width="5"/>
+    <text x="0" y="0" font-size="${size}" font-weight="800" fill="${fg}" text-anchor="middle" dominant-baseline="central" ${extra}>${tekst}</text>
+  </g></g>`;
+}
+function dopasujEtykiety() {
+  // getBBox działa tylko na widocznych scenach
+  document.querySelectorAll('.scena').forEach(e => e.style.display = 'block');
+  document.querySelectorAll('.tag').forEach(g => {
+    const t = g.querySelector('text'), r = g.querySelector('rect'), pad = +g.dataset.pad;
+    const b = t.getBBox();
+    r.setAttribute('x', b.x - pad); r.setAttribute('y', b.y - pad * .45);
+    r.setAttribute('width', b.width + 2 * pad); r.setAttribute('height', b.height + pad * .9);
+  });
+  document.querySelectorAll('.scena').forEach(e => e.style.display = 'none');
+}
+
+// postać: (0,0) to środek między stopami; wysokość ok. 415 przy skali 1
+function osoba(id, o = {}) {
+  const sk = o.skora || '#F6C9A4', sh = o.koszula || '#E74C3C', sp = o.spodnie || '#2C3E50';
+  const wl = o.wlosy || '#5B3A1E', W = o.szer || 112, hw = W / 2, sw = 6;
+  const rekaw = o.rekaw || sh;
+  let s = `<g id="${id}"><g id="${id}-c">`;
+  s += o.pod || '';
+  if (!o.szata) {
+    [['nl', -24], ['np', 24]].forEach(([n, x]) => {
+      s += `<g transform="translate(${x} -140)"><g id="${id}-${n}">
+        <rect x="-16" y="0" width="32" height="132" rx="14" fill="${o.krotkie ? sk : sp}" stroke="${INK}" stroke-width="${sw}"/>
+        ${o.skarpety ? `<rect x="-16" y="70" width="32" height="50" rx="8" fill="${o.skarpety}" stroke="${INK}" stroke-width="${sw}"/>` : ''}
+        <ellipse cx="${x < 0 ? -8 : 8}" cy="134" rx="27" ry="13" fill="${o.buty || '#2A2A3A'}" stroke="${INK}" stroke-width="5"/>
+      </g></g>`;
+    });
+  } else {
+    s += `<path d="M ${-hw + 4} -260 L ${-hw - 42} 0 L ${hw + 42} 0 L ${hw - 4} -260 Z" fill="${o.szata}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  }
+  s += `<rect x="${-hw}" y="-292" width="${W}" height="170" rx="38" fill="${sh}" stroke="${INK}" stroke-width="${sw}"/>`;
+  if (o.krotkie) s += `<rect x="${-hw + 4}" y="-160" width="${W - 8}" height="64" rx="16" fill="${sp}" stroke="${INK}" stroke-width="${sw}"/>`;
+  s += o.tors || '';
+  s += o.przod || '';
+  [['rl', -1, o.rl ?? 10], ['rp', 1, o.rp ?? -10]].forEach(([n, k, r]) => {
+    s += `<g transform="translate(${k * (hw - 10)} -270)"><g id="${id}-${n}" transform="rotate(${r})">
+      <rect x="-15" y="-8" width="30" height="122" rx="15" fill="${rekaw}" stroke="${INK}" stroke-width="${sw}"/>
+      <circle cx="0" cy="120" r="18" fill="${sk}" stroke="${INK}" stroke-width="5"/>
+      ${n === 'rp' ? (o.dlonP || '') : (o.dlonL || '')}
+    </g></g>`;
+  });
+  // głowa
+  s += `<rect x="-15" y="-306" width="30" height="24" fill="${sk}" stroke="${INK}" stroke-width="5"/>`;
+  s += o.zaGlowa || '';
+  s += `<circle cx="-62" cy="-350" r="13" fill="${sk}" stroke="${INK}" stroke-width="5"/><circle cx="62" cy="-350" r="13" fill="${sk}" stroke="${INK}" stroke-width="5"/>`;
+  s += `<circle cx="0" cy="-352" r="62" fill="${sk}" stroke="${INK}" stroke-width="${sw}"/>`;
+  const fr = o.fryzura || 'krotkie';
+  const czub = `M -66 -346 C -70 -430 70 -436 66 -346 C 52 -384 22 -394 0 -390 C -24 -394 -52 -384 -66 -346 Z`;
+  if (fr === 'krotkie' || fr === 'kucyk' || fr === 'kok') s += `<path d="${czub}" fill="${wl}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  if (fr === 'kok') s += `<circle cx="0" cy="-424" r="30" fill="${wl}" stroke="${INK}" stroke-width="5"/>`;
+  if (fr === 'lysy') s += `<ellipse cx="-58" cy="-366" rx="11" ry="24" fill="${wl}" stroke="${INK}" stroke-width="4"/><ellipse cx="58" cy="-366" rx="11" ry="24" fill="${wl}" stroke="${INK}" stroke-width="4"/>`;
+  if (fr === 'burza') { for (let a = 195; a <= 345; a += 25) { const r = a * Math.PI / 180; s += `<circle cx="${(Math.cos(r) * 54).toFixed(1)}" cy="${(-352 + Math.sin(r) * 54).toFixed(1)}" r="24" fill="${wl}" stroke="${INK}" stroke-width="4"/>`; } s += `<path d="M -52 -372 Q 0 -420 52 -372 Z" fill="${wl}"/>`; }
+  // twarz
+  s += `<circle cx="-21" cy="-356" r="8" fill="${INK}"/><circle cx="21" cy="-356" r="8" fill="${INK}"/>`;
+  s += `<circle cx="-18" cy="-359" r="2.6" fill="#fff"/><circle cx="24" cy="-359" r="2.6" fill="#fff"/>`;
+  s += `<circle cx="-38" cy="-330" r="10" fill="#FF7B7B" opacity=".35"/><circle cx="38" cy="-330" r="10" fill="#FF7B7B" opacity=".35"/>`;
+  s += `<path d="M -3 -346 q 7 8 0 13" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<path id="${id}-u" d="M -20 -322 Q 0 -302 20 -322" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<ellipse id="${id}-o" cx="0" cy="-314" rx="10" ry="13" fill="${INK}" display="none"/>`;
+  s += `<path id="${id}-s" d="M -18 -308 Q 0 -324 18 -308" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" display="none"/>`;
+  if (o.wasy) s += `<path d="M -30 -330 q 15 -14 30 -3 q 15 -11 30 3 q -15 12 -30 3 q -15 9 -30 -3 z" fill="${o.wasy}" stroke="${INK}" stroke-width="3"/>`;
+  if (o.okulary) s += `<g fill="#fff" fill-opacity=".25" stroke="${INK}" stroke-width="5"><circle cx="-22" cy="-356" r="18"/><circle cx="22" cy="-356" r="18"/></g><path d="M -4 -358 h 8" stroke="${INK}" stroke-width="5"/>`;
+  s += o.nad || '';
+  s += `</g></g>`;
+  return s;
+}
+function usta(id, ktore) { ['u', 'o', 's'].forEach(k => $(`${id}-${k}`).setAttribute('display', k === ktore ? 'inline' : 'none')); }
+
+// chód: kołysanie i podskok
+function chod(id, x, y, s, t, szybko = 14, idzie = true) {
+  const k = idzie ? 1 : 0;
+  T(id, x, y - Math.abs(Math.sin(t * szybko)) * 14 * k * s, s, Math.sin(t * szybko) * 4 * k);
+  R(`${id}-nl`, Math.sin(t * szybko) * 22 * k); R(`${id}-np`, -Math.sin(t * szybko) * 22 * k);
+}
+function chmurka(x, y, s, kolor = '#fff') {
+  return `<g transform="translate(${x} ${y}) scale(${s})" fill="${kolor}"><ellipse cx="0" cy="0" rx="90" ry="38"/><circle cx="-38" cy="-22" r="40"/><circle cx="22" cy="-36" r="52"/><circle cx="66" cy="-8" r="34"/></g>`;
+}
+
+// ======================= SCENA 1: boisko =======================
+const sc = {};
+sc.pilka = {
+  init(svg) {
+    let s = `<defs>
+      <linearGradient id="p-niebo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6EC6FF"/><stop offset="1" stop-color="#D4F1FF"/></linearGradient>
+      <radialGradient id="p-blask"><stop offset="0" stop-color="#FFF6B0"/><stop offset="1" stop-color="#FFF6B0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1920" height="600" fill="url(#p-niebo)"/>
+    <g id="p-chmury">${chmurka(260, 120, 1)}${chmurka(1500, 90, .8)}${chmurka(1880, 200, .6)}</g>
+    <rect x="0" y="400" width="1920" height="170" fill="#6C7A93"/>
+    <rect x="0" y="392" width="1920" height="16" fill="#4B5770"/>
+    <g id="p-tlum">`;
+    const kol = ['#FF6B6B', '#FFD23F', '#4ECDC4', '#FFFFFF', '#A78BFA', '#FF9F1C', '#2EC4B6'];
+    for (let r = 0; r < 3; r++) for (let x = 20 + r * 18; x < 1920; x += 42) {
+      s += `<circle cx="${x}" cy="${430 + r * 42}" r="15" fill="${kol[Math.floor(los() * kol.length)]}" opacity=".9"/>`;
+    }
+    s += `</g>
+    <rect x="0" y="560" width="1920" height="520" fill="#43A047"/>`;
+    for (let x = 0; x < 1920; x += 192) s += `<rect x="${x}" y="560" width="96" height="520" fill="#4CAF50"/>`;
+    s += `<rect x="0" y="592" width="1920" height="8" fill="#fff" opacity=".85"/>
+    <!-- bramka -->
+    <g transform="translate(40 560)">
+      <g stroke="#fff" stroke-width="3" opacity=".55">${[...Array(9)].map((_, i) => `<line x1="${i * 30}" y1="0" x2="${i * 30 + 40}" y2="210"/>`).join('')}${[...Array(7)].map((_, i) => `<line x1="0" y1="${i * 32}" x2="270" y2="${i * 32}"/>`).join('')}</g>
+      <path d="M 0 210 V 0 H 250 V 210" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>
+    </g>
+    <!-- baner i opaska -->
+    <g id="p-baner" opacity="0"><g transform="translate(0 0)">
+      <rect x="-420" y="-58" width="840" height="116" rx="26" fill="#FFD23F" stroke="${INK}" stroke-width="7"/>
+      <text x="0" y="4" class="disp" font-size="64" font-weight="900" fill="${INK}" text-anchor="middle" dominant-baseline="central">WYBORY KAPITANA</text>
+    </g></g>
+    <g id="p-blaskg" opacity="0"><circle r="110" fill="url(#p-blask)"/></g>
+    <text id="p-gol" x="0" y="0" class="disp" font-size="90" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke" text-anchor="middle" opacity="0">GOL!</text>
+    ${tag('p-lata', '💪 5 LAT TRENINGÓW', '#fff', INK, 40)}
+    ${tag('p-gole', '⚽ GOLE: 124', '#fff', INK, 40, 'id="p-gole-t" style="font-variant-numeric: tabular-nums"')}
+    `;
+    // trener
+    s += osoba('trener', {
+      koszula: '#2B3A8F', spodnie: '#2B3A8F', rekaw: '#2B3A8F', wasy: '#4A2E16', fryzura: 'lysy', wlosy: '#4A2E16', szer: 124,
+      tors: `<rect x="-6" y="-292" width="12" height="170" fill="#fff" opacity=".9"/><path d="M -34 -296 Q 0 -230 34 -296" fill="none" stroke="#ddd" stroke-width="4"/><circle cx="0" cy="-232" r="14" fill="#C9D1D9" stroke="${INK}" stroke-width="4"/>`,
+      nad: `<path d="M -66 -372 C -66 -440 66 -440 66 -372 Z" fill="#E63946" stroke="${INK}" stroke-width="5"/><path d="M 20 -376 Q 80 -384 108 -366 Q 70 -360 20 -366 Z" fill="#B71C2C" stroke="${INK}" stroke-width="5"/>`,
+    });
+    // Kasia
+    s += osoba('kasia', {
+      koszula: '#E63946', spodnie: '#fff', krotkie: true, skarpety: '#E63946', fryzura: 'kucyk', wlosy: '#7B3F1D',
+      pod: `<path d="M 40 -398 C 120 -410 132 -320 104 -262 C 92 -306 84 -352 40 -372 Z" fill="#7B3F1D" stroke="${INK}" stroke-width="5"/>`,
+      tors: `<text x="0" y="-198" class="disp" font-size="76" font-weight="900" fill="#fff" text-anchor="middle" dominant-baseline="central">10</text>`,
+      nad: `<g id="kasia-pot" fill="#7FD3FF" stroke="${INK}" stroke-width="3"><path d="M 80 -400 q 10 18 0 26 q -10 -8 0 -26 z"/><path d="M -86 -380 q 10 18 0 26 q -10 -8 0 -26 z"/></g>`,
+    });
+    // Bartek
+    s += osoba('bartek', {
+      koszula: '#FFC93C', spodnie: '#3D5A80', krotkie: true, skarpety: '#FFC93C', fryzura: 'burza', wlosy: '#F4D06F', szer: 156, rl: -40, rp: 40,
+      tors: `<text x="0" y="-205" class="disp" font-size="64" font-weight="900" fill="${INK}" opacity=".55" text-anchor="middle" dominant-baseline="central">99</text>`,
+      nad: `<text id="bartek-pyt" x="0" y="-470" class="disp" font-size="90" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke" text-anchor="middle" opacity="0">?</text>`,
+    });
+    s += `<g id="p-arbuz"><ellipse rx="62" ry="46" fill="#3FA34D" stroke="${INK}" stroke-width="6"/>
+      <path d="M -40 -34 Q -52 0 -40 34 M -14 -45 Q -22 0 -14 45 M 14 -45 Q 22 0 14 45 M 40 -34 Q 52 0 40 34" fill="none" stroke="#1F6E2D" stroke-width="8"/></g>`;
+    // rozbryzg arbuza
+    s += `<g id="p-plama" opacity="0"><ellipse id="p-kaluza" rx="150" ry="30" fill="#E5383B" opacity=".85"/>`;
+    this.kawalki = [];
+    for (let i = 0; i < 16; i++) {
+      const a = -Math.PI * (0.08 + 0.84 * los()), v = 500 + 600 * los();
+      const czerw = i % 3 !== 0;
+      this.kawalki.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 360 * los() });
+      s += `<g id="p-k${i}">${czerw
+        ? `<path d="M -22 -14 L 24 -8 L 2 22 Z" fill="#F0444A" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="2" cy="0" r="3.5" fill="${INK}"/>`
+        : `<path d="M -26 0 Q 0 -18 26 0 Q 0 -6 -26 0 Z" fill="#2E8B3E" stroke="${INK}" stroke-width="4"/>`}</g>`;
+    }
+    s += `</g>
+<g id="p-opaska" opacity="0">
+      <rect x="-62" y="-36" width="124" height="72" rx="14" fill="#FFD400" stroke="${INK}" stroke-width="6"/>
+      <text x="0" y="3" class="disp" font-size="56" font-weight="900" fill="${INK}" text-anchor="middle" dominant-baseline="central">C</text>
+    </g>
+    <g id="p-serce" opacity="0">${emo('❤️', 0, 0, 90)}</g>
+    ${tag('p-syn', 'SYN TRENERA', '#FF6B6B', '#fff', 42)}
+    ${emo('⚽', 0, 0, 64, 'p-pilka')}`;
+    svg.innerHTML = s;
+    this.tKap = at(2, 'kapitanem', .1);
+    this.tSyn = at(2, 'syn');
+    this.tMyli = at(2, 'myli');
+    this.tPlask = at(2, 'arbuzem', .15);
+    this.tStrzal = at(1, 'strzela', -.05);
+    fx(.2, 'swist', .9);
+    fx(at(0, 'kapitana', -.5), 'pop'); fx(at(0, 'kapitana', -.1), 'pop', .7);
+    fx(Z[1].start, 'whoosh', .6);
+    fx(at(1, 'od pięciu'), 'pop', .7); fx(this.tStrzal, 'kop'); fx(this.tStrzal + .55, 'ding', .8);
+    fx(Z[2].start, 'pop', .5);
+    fx(this.tKap, 'whoosh', .7); fx(this.tKap + .5, 'tlum', .9);
+    fx(this.tSyn, 'pop', .8);
+    fx(this.tPlask - .08, 'kop'); fx(this.tPlask, 'plask');
+  },
+  seek(t) {
+    T('p-chmury', -t * 12, 0);
+    T('p-tlum', 0, Math.sin(t * 9) * 3);
+    // baner + opaska
+    const tb = at(0, 'kapitana', -.5);
+    T('p-baner', 960, 110, pop(t, tb), 0, pr(t, tb, .1));
+    const to = at(0, 'kapitana', -.1);
+    const lot = pr(t, this.tKap, .6), lotE = eio(lot);
+    // pozycja Bartka
+    const bx = lerp(2150, 1480, eo(pr(t, Z[2].start, 1.0)));
+    const bIdzie = t > Z[2].start && t < Z[2].start + 1.0;
+    // opaska leci z baneru na ramię Bartka
+    const puszcza = pr(t, this.tMyli, .3);
+    const thB = lerp(40, -12, puszcza), rad = thB * Math.PI / 180;
+    const cel = { x: bx + 68 - Math.sin(rad) * 48, y: 610 + Math.cos(rad) * 48 };
+    const ox = lerp(960, cel.x, lotE), oy = lerp(270, cel.y, lotE) - Math.sin(lot * Math.PI) * 180;
+    T('p-opaska', ox, oy, pop(t, to) * lerp(1, .48, lotE), lerp(0, thB + 360, lotE), pr(t, to, .1));
+    T('p-blaskg', 960, 270, 1 + .08 * Math.sin(t * 6), 0, pr(t, to, .2) * (1 - lot));
+    // trener
+    T('trener', 1170, 880, 1);
+    R('trener-rp', t < 1.1 ? -165 + Math.sin(t * 30) * 4 : lerp(-10, -62, eo(pr(t, this.tSyn - .2, .4))));
+    R('trener-rl', 10);
+    // Kasia wbiega
+    const kx = lerp(-200, 560, eo(pr(t, Z[1].start - .25, .8)));
+    const kBiegnie = t > Z[1].start - .25 && t < Z[1].start + .55;
+    chod('kasia', kx, 880, 1, t, 20, kBiegnie);
+    if (!kBiegnie) T('kasia', kx, 880, 1, t > this.tKap + .4 ? Math.sin(t * 40) * 1.5 * (1 - pr(t, this.tKap + .4, .5)) : 0);
+    const kop = pr(t, this.tStrzal - .2, .2) - pr(t, this.tStrzal + .05, .3);
+    if (!kBiegnie) { R('kasia-nl', kop * 40); R('kasia-np', 0); }
+    R('kasia-rl', 10 + kop * 25); R('kasia-rp', -10 - kop * 15);
+    usta('kasia', t > this.tKap + .35 ? 'o' : 'u');
+    T('kasia-pot', 0, Math.sin(t * 5) * 6);
+    // piłka Kasi
+    const lp = pr(t, this.tStrzal, .55);
+    const px = lerp(530, 175, lp), py = lerp(865, 680, lp) - Math.sin(lp * Math.PI) * 260;
+    T('p-pilka', px, py, t < this.tStrzal ? 1 : 1, lp * 720, t > this.tStrzal - .25 && lp < 1 ? 1 : 0);
+    const tg = this.tStrzal + .55;
+    T('p-gol', 185, 520, pop(t, tg), -8, pr(t, tg, .05) * (1 - pr(t, tg + 1.1, .3)));
+    // etykiety Kasi
+    T('p-lata', 560, 405, pop(t, at(1, 'od pięciu')), 0, pr(t, at(1, 'od pięciu'), .05));
+    T('p-gole', 560, 320, pop(t, this.tStrzal + .5), 0, pr(t, this.tStrzal + .5, .05));
+    $('p-gole-t').textContent = '⚽ GOLE: ' + Math.round(124 * eo(pr(t, this.tStrzal + .5, 1.4)));
+    // Bartek
+    chod('bartek', bx, 880, 1, t, 9, bIdzie);
+    if (!bIdzie) T('bartek', bx, 880, 1, 0);
+    R('bartek-rl', lerp(-40, 12, puszcza)); R('bartek-rp', thB);
+    const kopB = pr(t, this.tPlask - .25, .17) - pr(t, this.tPlask + .1, .3);
+    if (!bIdzie) { R('bartek-np', -kopB * 35); R('bartek-nl', 0); }
+    usta('bartek', t > this.tPlask + .05 ? 'o' : 'u');
+    T('bartek-pyt', 0, Math.sin(t * 6) * 8, 1, 0, pr(t, this.tPlask + .2, .2));
+    // arbuz: w rękach -> na ziemię -> pęka
+    const ay = lerp(880 - 205, 880 - 46, eo(puszcza) );
+    const axx = bx + lerp(0, 52, puszcza);
+    T('p-arbuz', axx, ay, 1, 0, t < this.tPlask ? 1 : 0);
+    const tp = t - this.tPlask;
+    O('p-plama', t >= this.tPlask ? 1 - pr(t, this.tPlask + 2.2, .5) : 0);
+    T('p-plama', axx + 10, 880 - 10, 1, 0);
+    T('p-kaluza', 0, 4, eo(pr(t, this.tPlask, .25)), 0);
+    this.kawalki.forEach((k, i) => {
+      const u = cl(tp, 0, .9);
+      T(`p-k${i}`, k.vx * u * .9, k.vy * u + 1300 * u * u, 1, k.r * u * 2, 1 - pr(tp, .6, .3));
+    });
+    // serce i podpis
+    T('p-serce', 1325, 540, pop(t, this.tSyn) * (1 + .06 * Math.sin(t * 10)), 0, pr(t, this.tSyn, .05));
+    T('p-syn', 1480, 410, pop(t, this.tSyn + .15), -3, pr(t, this.tSyn + .15, .05));
+  },
+};
+
+// ======================= SCENA 2: definicja =======================
+sc.definicja = {
+  init(svg) {
+    let s = `<defs><radialGradient id="d-tlo" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#5B4BE0"/><stop offset="1" stop-color="#2A1F86"/></radialGradient>
+      <pattern id="d-krop" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="24" cy="24" r="3" fill="#fff" opacity=".07"/></pattern></defs>
+      <rect width="1920" height="1080" fill="url(#d-tlo)"/><rect width="1920" height="1080" fill="url(#d-krop)"/>
+      <g id="d-tytul" opacity="0">
+        <text x="9" y="11" class="disp" font-size="230" font-weight="900" fill="#FFD23F" text-anchor="middle" dominant-baseline="central" letter-spacing="6">NEPOTYZM</text>
+        <text x="0" y="0" class="disp" font-size="230" font-weight="900" fill="#fff" text-anchor="middle" dominant-baseline="central" letter-spacing="6">NEPOTYZM</text>
+      </g>
+      <path id="d-strzalka" d="M 650 560 C 800 480 1000 480 1140 560" fill="none" stroke="#FFD23F" stroke-width="16" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"/>
+      <path id="d-grot" d="M 0 0 L -44 -26 L -36 12 Z" fill="#FFD23F" stroke="#FFD23F" stroke-width="8" stroke-linejoin="round" opacity="0"/>
+      ${tag('d-praca', '💼 PRACĘ', '#fff', INK, 40)}
+      ${tag('d-stan', '🪑 STANOWISKO', '#fff', INK, 40)}
+      ${tag('d-wladza', '👑 MA WŁADZĘ', '#FFD23F', INK, 42)}
+      ${tag('d-rodz', '❤️ RODZINA', '#FF6B6B', '#fff', 42)}
+      ${tag('d-najl', 'NAJLEPSZY KANDYDAT', '#fff', INK, 44)}
+      ${tag('d-swoj', 'KTOŚ „SWÓJ”', '#7BE495', INK, 44)}
+      <g id="d-x" opacity="0"><path d="M -60 -60 L 60 60 M 60 -60 L -60 60" stroke="#E63946" stroke-width="22" stroke-linecap="round"/></g>
+      <g id="d-ok" opacity="0"><circle r="46" fill="#2BB673" stroke="${INK}" stroke-width="5"/><path d="M -22 2 L -6 18 L 24 -16" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+    `;
+    s += osoba('szef', {
+      koszula: '#34495E', spodnie: '#2C3E50', fryzura: 'krotkie', wlosy: '#2B2B2B', szer: 126,
+      tors: `<path d="M -26 -292 L 0 -250 L 26 -292 Z" fill="#fff"/><path d="M -9 -280 L 9 -280 L 14 -190 L 0 -172 L -14 -190 Z" fill="#E63946" stroke="${INK}" stroke-width="3"/>`,
+      nad: `<path d="M -50 -404 L -50 -462 L -26 -432 L 0 -476 L 26 -432 L 50 -462 L 50 -404 Z" fill="#FFD23F" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><circle cx="0" cy="-424" r="7" fill="#E63946"/>`,
+    });
+    s += osoba('ciocia', { koszula: '#FF8FB1', spodnie: '#7A4E8C', fryzura: 'kok', wlosy: '#B5651D', szer: 118 });
+    s += osoba('brat', { koszula: '#4ECDC4', spodnie: '#34495E', fryzura: 'krotkie', wlosy: '#3B2A1A' });
+    s += osoba('syn', { koszula: '#FFB703', spodnie: '#3D5A80', fryzura: 'burza', wlosy: '#2B2B2B' });
+    svg.innerHTML = s;
+    fx(Z[3].start - .05, 'pieczatka', .9);
+    fx(at(4, 'władzę'), 'pop', .7); fx(at(4, 'daje'), 'whoosh', .5);
+    fx(at(4, 'pracę'), 'pop', .7); fx(at(4, 'stanowisko'), 'pop', .7); fx(at(4, 'rodzinie'), 'ding', .7);
+    fx(at(5, 'najlepsza', .25), 'bzz', .8); fx(at(5, 'swoja'), 'ding', .8);
+  },
+  seek(t) {
+    const t0 = Z[3].start - .05;
+    const slam = pr(t, t0, .32);
+    const wGore = eio(pr(t, Z[4].start - .2, .55));
+    const drz = t > t0 + .32 && t < t0 + .62 ? Math.sin(t * 90) * 10 * (1 - pr(t, t0 + .32, .3)) : 0;
+    T('d-tytul', 960 + drz, lerp(500, 140, wGore), lerp(lerp(2.4, 1, eo(slam)), .5, wGore), 0, slam * 3);
+    // ludzie
+    const wej = eo(pr(t, Z[4].start - .1, .5));
+    T('szef', lerp(-200, 430, wej), 790, .85);
+    usta('szef', 'u');
+    R('szef-rp', lerp(-10, -70, eo(pr(t, at(4, 'daje') - .1, .3))));
+    const wejR = eo(pr(t, at(4, 'rodzinie', -.6), .5));
+    T('ciocia', lerp(2100, 1290, wejR), 790, .8);
+    T('brat', lerp(2300, 1480, wejR), 790, .86);
+    T('syn', lerp(2500, 1660, wejR), 790, .64);
+    ['ciocia', 'brat', 'syn'].forEach((p, i) => R(`${p}-rl`, 10 + 6 * Math.sin(t * 4 + i)));
+    // strzałka
+    const ts = at(4, 'daje', -.05), rys = eo(pr(t, ts, .5));
+    $('d-strzalka').setAttribute('stroke-dashoffset', (600 * (1 - rys)).toFixed(1));
+    T('d-grot', 1140, 560, pop(t, ts + .45), 32, pr(t, ts + .45, .05));
+    T('d-wladza', 430, 360, pop(t, at(4, 'władzę')), -3, pr(t, at(4, 'władzę'), .05));
+    T('d-praca', 895, 410 + Math.sin(t * 3) * 6, pop(t, at(4, 'pracę')), 0, pr(t, at(4, 'pracę'), .05));
+    T('d-stan', 895, 640 + Math.sin(t * 3 + 1) * 6, pop(t, at(4, 'stanowisko')), 0, pr(t, at(4, 'stanowisko'), .05));
+    T('d-rodz', 1470, 360, pop(t, at(4, 'rodzinie')), 3, pr(t, at(4, 'rodzinie'), .05));
+    // najlepsza? nie. swoja? tak.
+    const tn = at(5, 'najlepsza', -.1), tsw = at(5, 'swoja', -.05);
+    T('d-najl', 590, 860, pop(t, tn), 0, pr(t, tn, .05) * (1 - .45 * pr(t, tn + .45, .2)));
+    T('d-x', 590, 860, pop(t, tn + .35, .3) * .9, 0, pr(t, tn + .35, .05));
+    T('d-swoj', 1330, 860, pop(t, tsw), 0, pr(t, tsw, .05));
+    T('d-ok', 1580, 860, pop(t, tsw + .2), 0, pr(t, tsw + .2, .05));
+  },
+};
+
+// ======================= SCENA 3: historia =======================
+sc.historia = {
+  init(svg) {
+    const tusz = '#4A3523';
+    let s = `<defs><radialGradient id="h-tlo" cx=".5" cy=".5" r=".8"><stop offset=".55" stop-color="#F6E7C6"/><stop offset="1" stop-color="#CFAE76"/></radialGradient></defs>
+      <rect width="1920" height="1080" fill="url(#h-tlo)"/>
+      <g opacity=".08" stroke="${tusz}" stroke-width="2">${[...Array(14)].map((_, i) => `<path d="M 0 ${80 * i + 30} Q 960 ${80 * i + 10} 1920 ${80 * i + 40}" fill="none"/>`).join('')}</g>
+      <rect x="0" y="880" width="1920" height="200" fill="#B08A5A" opacity=".35"/>
+      <text id="h-nep" x="960" y="150" class="disp" font-size="84" font-weight="900" fill="${tusz}" text-anchor="middle" opacity="0">NEPOTYZM</text>
+      <g id="h-strz" opacity="0"><path d="M 960 180 V 250" stroke="${tusz}" stroke-width="10" stroke-linecap="round"/><path d="M 936 236 L 960 266 L 984 236" fill="none" stroke="${tusz}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g id="h-karta" opacity="0"><g transform="translate(-450 -200)">
+        <rect width="900" height="400" rx="18" fill="#FFF8E6" stroke="${tusz}" stroke-width="8"/>
+        <rect x="18" y="18" width="864" height="364" rx="10" fill="none" stroke="${tusz}" stroke-width="3"/>
+        <text x="450" y="78" font-size="38" font-weight="700" fill="#8C6A43" text-anchor="middle" letter-spacing="8">ŁACINA</text>
+        <clipPath id="h-clip"><rect id="h-clipr" x="0" y="80" width="0" height="200"/></clipPath>
+        <text x="450" y="210" class="serif" font-style="italic" font-weight="700" font-size="150" fill="${tusz}" text-anchor="middle" clip-path="url(#h-clip)">nepos</text>
+        <text id="h-zn" x="450" y="320" font-size="58" font-weight="700" fill="#B3202A" text-anchor="middle" opacity="0">= bratanek, wnuk</text>
+      </g></g>
+      <g id="h-wstega" opacity="0"><path d="M -300 -50 H 300 L 270 0 L 300 50 H -300 L -270 0 Z" fill="#B3202A" stroke="${tusz}" stroke-width="6"/>
+        <text x="0" y="3" class="disp" font-size="50" font-weight="900" fill="#FFF3D6" text-anchor="middle" dominant-baseline="central">KILKASET LAT TEMU</text></g>`;
+    s += osoba('papiez', {
+      szata: '#FBF8EE', koszula: '#FBF8EE', rekaw: '#FBF8EE', fryzura: 'lysy', wlosy: '#CFCFCF', szer: 130, rp: -55,
+      tors: `<path d="M -76 -292 Q 0 -330 76 -292 L 84 -232 Q 0 -200 -84 -232 Z" fill="#B3202A" stroke="${INK}" stroke-width="5"/>
+             <path d="M 0 -226 V -168 M -16 -206 H 16" stroke="#D4A017" stroke-width="9" stroke-linecap="round"/>`,
+      nad: `<path d="M -46 -396 C -50 -470 -26 -520 0 -526 C 26 -520 50 -470 46 -396 Z" fill="#F7F3E3" stroke="${INK}" stroke-width="6"/>
+            <path d="M -47 -410 Q 0 -398 47 -410 M -42 -450 Q 0 -438 42 -450 M -30 -488 Q 0 -478 30 -488" fill="none" stroke="#D4A017" stroke-width="10" stroke-linecap="round"/>
+            <path d="M 0 -526 V -556 M -12 -544 H 12" stroke="#D4A017" stroke-width="7" stroke-linecap="round"/>`,
+    });
+    const kol = [['#C08B2C', '#6B3E1E', 'krotkie'], ['#4F7A3A', '#2B1B10', 'burza'], ['#3D5A99', '#B5651D', 'krotkie']];
+    kol.forEach(([k, w, f], i) => { s += osoba(`bratanek${i}`, { koszula: k, spodnie: '#4A3523', wlosy: w, fryzura: f, szer: 104 }); });
+    for (let i = 0; i < 3; i++) {
+      s += `<g id="h-kap${i}" opacity="0">
+        <path d="M -78 68 Q -92 110 -84 150 M 78 68 Q 92 110 84 150" fill="none" stroke="#B3202A" stroke-width="6"/>
+        <path d="M -84 146 l -10 26 h 20 z M 84 146 l -10 26 h 20 z" fill="#B3202A" stroke="${INK}" stroke-width="2"/>
+        <ellipse cx="0" cy="62" rx="98" ry="20" fill="#C8102E" stroke="${INK}" stroke-width="5"/>
+        <path d="M -52 60 Q -50 18 0 14 Q 50 18 52 60 Z" fill="#C8102E" stroke="${INK}" stroke-width="5"/></g>`;
+      s += tag(`h-kard${i}`, 'KARDYNAŁ', '#C8102E', '#fff', 36);
+    }
+    s += tag('h-pap', 'PAPIEŻ', '#D4A017', INK, 40);
+    svg.innerHTML = s;
+    fx(at(6, 'łacińskiego', -.2), 'whoosh', .5);
+    fx(at(6, 'czyli'), 'pop', .7);
+    fx(Z[7].start, 'whoosh', .6);
+    this.tCzap = [0, 1, 2].map(i => at(7, 'robili', i * .36));
+    this.tCzap.forEach(tc => fx(tc + .42, 'pop', .8));
+  },
+  seek(t) {
+    const t6 = Z[6].start;
+    T('h-nep', 0, 0, 1, 0, pr(t, t6 - .1, .2) * (1 - pr(t, Z[7].start - .1, .3)));
+    T('h-strz', 0, lerp(-20, 0, eo(pr(t, t6 + .2, .3))), 1, 0, pr(t, t6 + .2, .2) * (1 - pr(t, Z[7].start - .1, .3)));
+    const tk = at(6, 'łacińskiego', -.2);
+    const zwin = eio(pr(t, Z[7].start - .15, .6));
+    T('h-karta', lerp(960, 300, zwin), lerp(540, 170, zwin), lerp(pop(t, tk, .45), .42, zwin), lerp(0, -4, zwin), pr(t, tk, .1));
+    $('h-clipr').setAttribute('width', (900 * eo(pr(t, at(6, 'nepos', -.15), .6))).toFixed(1));
+    O('h-zn', pr(t, at(6, 'czyli'), .25));
+    // papież i bratankowie
+    const t7 = Z[7].start;
+    T('papiez', lerp(-250, 420, eo(pr(t, t7 - .1, .7))), 900, 1.0);
+    usta('papiez', 'u');
+    T('h-pap', lerp(-250, 420, eo(pr(t, t7 - .1, .7))), 300, 1, -3, pr(t, t7 + .5, .2));
+    T('h-wstega', 1460, 150, pop(t, t7 + .2), -2, pr(t, t7 + .2, .05));
+    const bx = [920, 1200, 1480];
+    bx.forEach((x, i) => {
+      const w = eo(pr(t, t7 + .15 + i * .18, .5));
+      T(`bratanek${i}`, lerp(2100, x, w), 900, .74);
+      R(`bratanek${i}-rl`, 10 + 4 * Math.sin(t * 5 + i));
+      const tc = this.tCzap[i], u = pr(t, tc, .42);
+      // czapka leci z ręki papieża na głowę bratanka
+      const hx = lerp(560, x, eio(u)), hy = lerp(560, 900 - .74 * 418, eio(u)) - Math.sin(u * Math.PI) * 220;
+      T(`h-kap${i}`, hx, hy - 60 * .74, lerp(.55, .74, u), lerp(-200, 0, eo(u)), t >= tc ? 1 : 0);
+      T(`h-kard${i}`, x, 900 - .74 * 418 - 120, pop(t, tc + .45), (i - 1) * 3, pr(t, tc + .45, .05));
+      usta(`bratanek${i}`, t > tc + .4 ? 'o' : 'u');
+    });
+    R('papiez-rp', -55 + Math.sin(t * 7) * 6 * (t > this.tCzap[0] - .2 && t < this.tCzap[2] + .4 ? 1 : 0));
+  },
+};
+
+// ======================= SCENA 4: dziś (biuro + urząd) =======================
+sc.dzis = {
+  init(svg) {
+    let s = `<g id="z-pan">
+      <!-- biuro -->
+      <rect width="1920" height="1080" fill="#E2EEFA"/>
+      <rect y="800" width="1920" height="280" fill="#9DB0C7"/><rect y="790" width="1920" height="16" fill="#7F93AC"/>
+      <g transform="translate(1440 110)"><rect width="400" height="330" rx="10" fill="#9FD8FF" stroke="${INK}" stroke-width="8"/>
+        <g fill="#5C7CA8"><rect x="20" y="170" width="60" height="160"/><rect x="95" y="120" width="70" height="210"/><rect x="180" y="190" width="55" height="140"/><rect x="250" y="90" width="80" height="240"/><rect x="340" y="160" width="50" height="170"/></g>
+        <path d="M 200 0 V 330 M 0 165 H 400" stroke="${INK}" stroke-width="8"/></g>
+      <g transform="translate(760 170)"><rect width="230" height="170" rx="8" fill="#FFF8E6" stroke="#8C6A43" stroke-width="10"/>
+        <text x="115" y="80" class="emo" font-size="70" text-anchor="middle" dominant-baseline="central">👨‍👩‍👦</text>
+        <text x="115" y="148" font-size="24" font-weight="800" fill="#8C6A43" text-anchor="middle">RODZINKA</text></g>
+      <g transform="translate(1860 790)"><path d="M -40 0 L -32 -70 H 32 L 40 0 Z" fill="#C0703A" stroke="${INK}" stroke-width="5"/>
+        <path d="M 0 -70 C -60 -130 -70 -200 -20 -240 M 0 -70 C 50 -140 70 -190 40 -250 M 0 -70 C 0 -150 10 -200 0 -270" stroke="#2E8B3E" stroke-width="16" fill="none" stroke-linecap="round"/></g>
+      <!-- fotel prezesa -->
+      <g transform="translate(420 0)"><rect x="-150" y="400" width="300" height="420" rx="60" fill="#7A3E1D" stroke="${INK}" stroke-width="8"/>
+        <rect x="-120" y="430" width="240" height="330" rx="40" fill="#8E4B26"/><rect x="-20" y="820" width="40" height="40" fill="#555"/></g>`;
+    s += osoba('prezes', {
+      koszula: '#5D6D7E', spodnie: '#3B4754', rekaw: '#5D6D7E', fryzura: 'lysy', wlosy: '#6B6B6B', wasy: '#6B6B6B', szer: 150,
+      tors: `<path d="M -30 -292 L 0 -246 L 30 -292 Z" fill="#fff"/><path d="M -10 -278 L 10 -278 L 15 -180 L 0 -162 L -15 -180 Z" fill="#E63946" stroke="${INK}" stroke-width="3"/>`,
+    });
+    s += osoba('szwagier', {
+      koszula: '#2E86AB', spodnie: '#2C3E50', rekaw: '#2E86AB', fryzura: 'krotkie', wlosy: '#A0522D', okulary: true, szer: 120,
+      tors: `<path d="M -24 -292 L 0 -256 L 24 -292 Z" fill="#fff"/><path d="M -8 -280 L 8 -280 L 12 -200 L 0 -186 L -12 -200 Z" fill="#FFD23F" stroke="${INK}" stroke-width="3"/>`,
+      dlonP: `<text id="z-list" class="emo" x="0" y="150" font-size="70" text-anchor="middle" dominant-baseline="central">✉️</text>`,
+      nad: `<text id="z-pyt" x="0" y="-470" class="disp" font-size="80" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke" text-anchor="middle" opacity="0">? ?</text>`,
+    });
+    s += `<!-- biurko i monitor -->
+      <g transform="translate(1560 0)"><rect x="-12" y="580" width="24" height="70" fill="#555"/><rect x="-120" y="400" width="240" height="185" rx="14" fill="${INK}"/>
+        <rect id="z-ekran" x="-104" y="414" width="208" height="157" rx="6" fill="#3A86FF"/>
+        <g id="z-poczta"><text x="0" y="470" font-size="34" font-weight="800" fill="#fff" text-anchor="middle">POCZTA</text>
+          <rect x="-62" y="500" width="124" height="44" rx="10" fill="#fff"/><text x="0" y="530" font-size="24" font-weight="800" fill="#3A86FF" text-anchor="middle">WYŚLIJ</text></g>
+        <g id="z-blad" opacity="0"><text x="0" y="494" class="disp" font-size="56" font-weight="900" fill="#fff" text-anchor="middle" dominant-baseline="central">BŁĄD!</text></g>
+        <g id="z-dym">${[0, 1, 2, 3].map(i => `<circle id="z-d${i}" cx="0" cy="0" r="34" fill="#8A8F98" opacity="0"/>`).join('')}</g></g>
+      <rect x="1100" y="650" width="640" height="40" rx="8" fill="#A0693C" stroke="${INK}" stroke-width="7"/>
+      <rect x="1130" y="686" width="580" height="194" fill="#8B5A2B" stroke="${INK}" stroke-width="7"/>
+      <g id="z-tabl" opacity="0"><rect x="-170" y="-40" width="340" height="80" rx="10" fill="#E9C46A" stroke="${INK}" stroke-width="6"/>
+        <text x="0" y="3" class="disp" font-size="46" font-weight="900" fill="${INK}" text-anchor="middle" dominant-baseline="central">DYREKTOR</text></g>
+      ${tag('z-prez', 'PREZES', '#fff', INK, 44)}
+      ${tag('z-szw', 'SZWAGIER PREZESA', '#FF6B6B', '#fff', 40)}
+      <path id="z-luk" d="M 560 360 C 760 220 1060 220 1220 330" fill="none" stroke="#FF6B6B" stroke-width="10" stroke-dasharray="22 18" stroke-linecap="round" opacity="0"/>
+      <!-- urząd: przesunięty o 1920 w prawo -->
+      <g transform="translate(1920 0)">
+        <defs><linearGradient id="z-niebo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD0FF"/><stop offset="1" stop-color="#E2F4FF"/></linearGradient></defs>
+        <rect width="1920" height="1080" fill="url(#z-niebo)"/>
+        ${chmurka(200, 150, .9)}${chmurka(1780, 120, .7)}
+        <rect y="820" width="1920" height="260" fill="#D8CFBF"/><rect y="812" width="1920" height="14" fill="#B9AE9A"/>
+        <g transform="translate(1290 0)">
+          <path d="M 0 60 V 160" stroke="#555" stroke-width="8"/>
+          <path id="z-flaga" d="M 4 62 Q 50 52 100 66 V 114 Q 50 100 4 110 Z" fill="#fff" stroke="${INK}" stroke-width="4"/>
+          <path id="z-flaga2" d="M 4 86 Q 50 76 100 90 V 114 Q 50 100 4 110 Z" fill="#DC143C"/>
+          <path d="M -560 330 L 0 160 L 560 330 Z" fill="#F1E4C8" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
+          <rect x="-540" y="330" width="1080" height="80" fill="#8E3B46" stroke="${INK}" stroke-width="8"/>
+          <text x="0" y="372" class="disp" font-size="56" font-weight="900" fill="#FFF3D6" text-anchor="middle" dominant-baseline="central" letter-spacing="4">URZĄD MIASTA</text>
+          <rect x="-520" y="410" width="1040" height="400" fill="#F7EEDC" stroke="${INK}" stroke-width="8"/>
+          ${[-440, -300, -160, 160, 300, 440].map(x => `<rect x="${x - 28}" y="420" width="56" height="390" fill="#fff" stroke="${INK}" stroke-width="5"/>`).join('')}
+          <path d="M -90 810 V 560 Q 0 490 90 560 V 810 Z" fill="#6B3E1E" stroke="${INK}" stroke-width="8"/>
+          <rect x="-580" y="806" width="1160" height="22" fill="#CFC4B0" stroke="${INK}" stroke-width="5"/>
+        </g>
+      </g>`;
+    s += `<g transform="translate(1920 0)">`;
+    s += osoba('burmistrz', {
+      koszula: '#264653', spodnie: '#1D3557', rekaw: '#264653', fryzura: 'krotkie', wlosy: '#8C8C8C', wasy: '#8C8C8C', szer: 136, rl: 80,
+      tors: `<path d="M -56 -290 Q 0 -200 56 -290" fill="none" stroke="#E9C46A" stroke-width="12" stroke-dasharray="14 6"/><circle cx="0" cy="-226" r="26" fill="#E9C46A" stroke="${INK}" stroke-width="5"/>
+             <text x="0" y="-225" font-size="22" font-weight="900" fill="${INK}" text-anchor="middle" dominant-baseline="central">★</text>`,
+    });
+    s += osoba('r-ciocia', { koszula: '#FF8FB1', spodnie: '#7A4E8C', fryzura: 'kok', wlosy: '#B5651D', szer: 120,
+      dlonP: `<text class="emo" x="0" y="146" font-size="56" text-anchor="middle" dominant-baseline="central">👜</text>` });
+    s += osoba('r-wujek', { koszula: '#F4A261', spodnie: '#3D405B', fryzura: 'lysy', wlosy: '#555', wasy: '#555', szer: 150 });
+    s += osoba('r-kuzyn', { koszula: '#06D6A0', spodnie: '#26547C', fryzura: 'burza', wlosy: '#222', szer: 108,
+      nad: `<path d="M -64 -372 C -64 -440 64 -440 64 -372 Z" fill="#EF476F" stroke="${INK}" stroke-width="5"/><path d="M -20 -376 Q -80 -384 -108 -366 Q -70 -360 -20 -366 Z" fill="#B5179E" stroke="${INK}" stroke-width="5"/>` });
+    s += `<g id="r-pies"><g id="r-pies-c">
+        <rect x="-70" y="-90" width="130" height="62" rx="30" fill="#C68B59" stroke="${INK}" stroke-width="6"/>
+        <rect x="-60" y="-40" width="20" height="40" rx="8" fill="#C68B59" stroke="${INK}" stroke-width="5"/><rect x="28" y="-40" width="20" height="40" rx="8" fill="#C68B59" stroke="${INK}" stroke-width="5"/>
+        <path d="M -70 -76 Q -100 -100 -96 -128" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="70" cy="-112" r="40" fill="#C68B59" stroke="${INK}" stroke-width="6"/>
+        <path d="M 40 -140 Q 20 -110 42 -92 Z" fill="#8B5A2B" stroke="${INK}" stroke-width="4"/>
+        <circle cx="82" cy="-120" r="6" fill="${INK}"/><ellipse cx="108" cy="-104" rx="10" ry="8" fill="${INK}"/>
+        <rect x="-20" y="-86" width="66" height="30" rx="6" fill="#1D3557"/><text x="13" y="-66" font-size="18" font-weight="900" fill="#FFD23F" text-anchor="middle">OCHRONA</text>
+      </g></g>`;
+    s += tag('r-burm', 'BURMISTRZ', '#E9C46A', INK, 42);
+    s += tag('r-t0', 'ciocia', '#fff', INK, 36) + tag('r-t1', 'wujek', '#fff', INK, 36) + tag('r-t2', 'kuzyn', '#fff', INK, 36) + tag('r-t3', 'nawet pies!', '#FFD23F', INK, 34);
+    s += `</g></g>`;
+    svg.innerHTML = s;
+    this.tBlad = at(8, 'wysłać', -.1);
+    fx(at(8, 'prezes', -.2), 'pop', .7); fx(at(8, 'szwagra'), 'pop', .7); fx(at(8, 'dyrektorem'), 'ding', .7);
+    fx(this.tBlad, 'bzz', .9); fx(this.tBlad + .1, 'dym', .8);
+    fx(Z[9].start - .4, 'whoosh', .7);
+    fx(at(9, 'burmistrz'), 'pop', .7);
+    fx(at(9, 'cioci'), 'pop', .6); fx(at(9, 'kuzyna', -.35), 'pop', .6); fx(at(9, 'kuzyna'), 'pop', .6); fx(Z[9].koniec, 'hau', .9);
+  },
+  seek(t) {
+    const pan = eio(pr(t, Z[9].start - .4, .65));
+    T('z-pan', -1920 * pan, 0);
+    // biuro
+    T('prezes', 420, 880, 1);
+    usta('prezes', 'u');
+    const tw = at(8, 'robi', -.1);
+    R('prezes-rp', lerp(-10, -82, eo(pr(t, tw, .3))) + (t > tw + .3 ? Math.sin(t * 8) * 3 : 0));
+    T('z-prez', 420, 345, pop(t, at(8, 'prezes', -.2)), -3, pr(t, at(8, 'prezes', -.2), .05));
+    O('z-luk', pr(t, at(8, 'szwagra', -.1), .3));
+    T('szwagier', 1290, 880, .95);
+    T('z-szw', 1290, 400, pop(t, at(8, 'szwagra')), 3, pr(t, at(8, 'szwagra'), .05));
+    T('z-tabl', 1420, 780, pop(t, at(8, 'dyrektorem')), -2, pr(t, at(8, 'dyrektorem'), .05));
+    // list wpychany w ekran
+    const tl = at(8, 'nie umie', -.15), u = pr(t, tl, .5);
+    const pch = (t > this.tBlad - .15 && t < this.tBlad + .9) ? Math.sin((t - this.tBlad) * 30) * 6 : 0;
+    R('szwagier-rp', lerp(-10, -80, eo(u)) + pch);
+    O('z-list', pr(t, tl - .1, .15));
+    const bl = t > this.tBlad;
+    $('z-ekran').setAttribute('fill', bl ? (Math.floor(t * 8) % 2 ? '#E63946' : '#B71C2C') : '#3A86FF');
+    O('z-poczta', bl ? 0 : 1); O('z-blad', bl ? 1 : 0);
+    for (let i = 0; i < 4; i++) {
+      const d = t - this.tBlad - .1 - i * .18;
+      T(`z-d${i}`, Math.sin(i * 2.3) * 40 + d * 30, 400 - d * 220, .5 + d * 1.3, 0, d > 0 ? .75 * (1 - cl(d / 1.4)) : 0);
+    }
+    usta('szwagier', bl ? 'o' : 'u');
+    T('z-pyt', 0, Math.sin(t * 6) * 8, 1, 0, pr(t, this.tBlad + .15, .2));
+    // urząd
+    const fl = Math.sin(t * 5) * 6;
+    $('z-flaga').setAttribute('d', `M 4 62 Q 50 ${52 + fl} 100 66 V 114 Q 50 ${100 + fl} 4 110 Z`);
+    $('z-flaga2').setAttribute('d', `M 4 86 Q 50 ${76 + fl} 100 90 V 114 Q 50 ${100 + fl} 4 110 Z`);
+    T('burmistrz', 1560, 900, .9);
+    usta('burmistrz', 'u');
+    R('burmistrz-rl', 80 + Math.sin(t * 6) * 8);
+    T('r-burm', 1560, 462, pop(t, at(9, 'burmistrz')), 3, pr(t, at(9, 'burmistrz'), .05));
+    const tz = at(9, 'zatrudnia', -.3);
+    const cele = [1110, 880, 660, 460];
+    const kto = ['r-ciocia', 'r-wujek', 'r-kuzyn'];
+    const tagi = [at(9, 'cioci'), at(9, 'kuzyna', -.35), at(9, 'kuzyna'), Z[9].koniec];
+    cele.forEach((x, i) => {
+      const st = tz + i * .22, d = 1.5;
+      const w = pr(t, st, d), idzie = t > st && t < st + d;
+      const px = lerp(-260 - i * 60, x, eo(w));
+      if (i < 3) { chod(kto[i], px, 880, i === 2 ? .82 : .86, t + i, 12, idzie); O(kto[i], t > st ? 1 : 0); }
+      else { T('r-pies', px, 880, 1, 0, t > st ? 1 : 0); T('r-pies-c', 0, idzie ? -Math.abs(Math.sin(t * 16)) * 10 : 0); }
+      const ty = i < 3 ? 880 - .86 * 418 - 70 : 880 - 230;
+      T(`r-t${i}`, x, ty, pop(t, tagi[i]), (i % 2 ? 4 : -4), pr(t, tagi[i], .05));
+    });
+  },
+};
+
+// ======================= SCENA 5: skutki =======================
+sc.skutki = {
+  init(svg) {
+    let s = `<rect width="1920" height="1080" fill="#FF9F80"/>
+      <text x="480" y="150" class="disp" font-size="70" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="7" paint-order="stroke" text-anchor="middle">ZDOLNI TRACĄ SZANSĘ</text>
+      <rect x="0" y="830" width="1920" height="250" fill="#E07A5F"/>
+      <g transform="translate(330 0)">
+        <rect x="-150" y="330" width="300" height="510" fill="#5C3A1E" stroke="${INK}" stroke-width="10"/>
+        <rect x="-124" y="356" width="248" height="484" fill="#8B5A2B" stroke="${INK}" stroke-width="6"/>
+        <circle cx="90" cy="600" r="14" fill="#E9C46A" stroke="${INK}" stroke-width="4"/>
+        <g transform="rotate(-4 0 470)"><rect x="-130" y="420" width="260" height="110" rx="12" fill="#E63946" stroke="${INK}" stroke-width="6"/>
+          <text x="0" y="465" font-size="34" font-weight="900" fill="#fff" text-anchor="middle">TYLKO DLA</text>
+          <text x="0" y="508" font-size="34" font-weight="900" fill="#fff" text-anchor="middle">RODZINY</text></g>
+        <text class="emo" x="0" y="690" font-size="70" text-anchor="middle" dominant-baseline="central">🔒</text>
+      </g>
+      <g id="k-chmura"><g fill="#6C757D">${chmurka(0, 0, 1, '#6C757D')}</g>
+        ${[0, 1, 2, 3, 4].map(i => `<path id="k-kr${i}" d="M 0 0 l -6 24" stroke="#4CC9F0" stroke-width="7" stroke-linecap="round"/>`).join('')}</g>
+      <text id="k-puk" x="500" y="330" class="disp" font-size="56" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke" opacity="0">puk puk!</text>`;
+    s += osoba('k-kasia', {
+      koszula: '#E63946', spodnie: '#fff', krotkie: true, skarpety: '#E63946', fryzura: 'kucyk', wlosy: '#7B3F1D', rl: 120,
+      pod: `<path d="M 40 -398 C 120 -410 132 -320 104 -262 C 92 -306 84 -352 40 -372 Z" fill="#7B3F1D" stroke="${INK}" stroke-width="5"/>`,
+      tors: `<text class="emo" x="0" y="-196" font-size="64" text-anchor="middle" dominant-baseline="central">🥇</text>`,
+      dlonP: `<text class="emo" x="0" y="146" font-size="64" text-anchor="middle" dominant-baseline="central">📜</text>`,
+    });
+    s += `<g id="k-prawy"><rect x="960" width="960" height="1080" fill="#7FC8F8"/>
+      <path d="M 960 0 L 930 135 L 990 270 L 930 405 L 990 540 L 930 675 L 990 810 L 930 945 L 960 1080 L 1000 1080 L 1000 0 Z" fill="#7FC8F8"/>
+      <path d="M 960 0 L 930 135 L 990 270 L 930 405 L 990 540 L 930 675 L 990 810 L 930 945 L 960 1080" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+      <text x="1440" y="150" class="disp" font-size="62" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="7" paint-order="stroke" text-anchor="middle">BEZ POJĘCIA ZA KIEROWNICĄ</text>
+      <rect x="990" y="790" width="930" height="140" fill="#5A6270"/>
+      <g id="k-pasy">${[...Array(9)].map((_, i) => `<rect x="${990 + i * 160}" y="852" width="90" height="16" rx="6" fill="#fff"/>`).join('')}</g>
+      <g id="k-bus"><g transform="translate(-340 -270)">
+        <rect x="0" y="0" width="660" height="250" rx="34" fill="#FFC93C" stroke="${INK}" stroke-width="8"/>
+        <rect x="0" y="150" width="660" height="40" fill="#E63946"/>
+        ${[30, 150, 270, 390].map(x => `<rect x="${x}" y="26" width="100" height="86" rx="12" fill="#CDEBFF" stroke="${INK}" stroke-width="6"/>`).join('')}
+        <rect x="510" y="26" width="128" height="110" rx="14" fill="#CDEBFF" stroke="${INK}" stroke-width="6"/>
+        <circle cx="566" cy="84" r="30" fill="#F6C9A4" stroke="${INK}" stroke-width="5"/>
+        ${[200, 225, 250, 275, 300, 325].map(a => { const r = a * Math.PI / 180; return `<circle cx="${(566 + Math.cos(r) * 27).toFixed(1)}" cy="${(84 + Math.sin(r) * 27).toFixed(1)}" r="12" fill="#F4D06F" stroke="${INK}" stroke-width="3"/>`; }).join('')}
+        <circle cx="576" cy="80" r="4.5" fill="${INK}"/><ellipse cx="582" cy="98" rx="5" ry="7" fill="${INK}"/>
+        <g transform="translate(610 112) rotate(-12)"><ellipse rx="26" ry="21" fill="#3FA34D" stroke="${INK}" stroke-width="4"/>
+          <path d="M -12 -18 Q -18 0 -12 18 M 2 -21 Q -2 0 2 21 M 14 -16 Q 18 0 14 16" fill="none" stroke="#1F6E2D" stroke-width="4"/></g>
+        <text x="250" y="178" class="disp" font-size="34" font-weight="900" fill="#fff" text-anchor="middle" dominant-baseline="central">WAŻNE SPRAWY</text>
+        <rect x="640" y="190" width="30" height="34" rx="6" fill="#FFF3B0" stroke="${INK}" stroke-width="5"/>
+        <g id="k-k1" transform="translate(140 250)"><circle r="46" fill="#2B2D42" stroke="${INK}" stroke-width="6"/><circle r="18" fill="#ADB5BD"/><path d="M -18 0 H 18" stroke="${INK}" stroke-width="5"/></g>
+        <g id="k-k2" transform="translate(520 250)"><circle r="46" fill="#2B2D42" stroke="${INK}" stroke-width="6"/><circle r="18" fill="#ADB5BD"/><path d="M -18 0 H 18" stroke="${INK}" stroke-width="5"/></g>
+      </g></g>
+      <g id="k-spaliny">${[0, 1, 2].map(i => `<circle id="k-s${i}" r="26" fill="#ADB5BD" opacity="0"/>`).join('')}</g>
+      <text id="k-pyt" class="disp" font-size="84" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke" text-anchor="middle">?!</text>
+    </g>`;
+    svg.innerHTML = s;
+    this.tPrawy = at(10, 'ważne', -.35);
+    fx(Z[10].start + .5, 'kop', .5); fx(Z[10].start + .75, 'kop', .5);
+    fx(this.tPrawy, 'whoosh', .7);
+  },
+  seek(t) {
+    const t0 = Z[10].start;
+    T('k-kasia', 630, 880, .9);
+    usta('k-kasia', 's');
+    const puk = (t > t0 + .4 && t < t0 + 1.0) ? Math.abs(Math.sin((t - t0 - .4) * Math.PI / .25)) : 0;
+    R('k-kasia-rl', 120 - puk * 20);
+    T('k-puk', 0, 0, 1, -6, (t > t0 + .45 && t < t0 + 1.6) ? 1 : 0);
+    T('k-chmura', 640 + Math.sin(t * 2) * 10, 420, .9);
+    for (let i = 0; i < 5; i++) {
+      const f = ((t * 1.6 + i / 5) % 1);
+      T(`k-kr${i}`, -70 + i * 36, 40 + f * 140, 1, 0, 1 - f);
+    }
+    // prawa połowa wjeżdża
+    const w = eio(pr(t, this.tPrawy, .55));
+    T('k-prawy', lerp(1000, 0, w), 0);
+    const bus = 1440 + Math.sin(t * 2.4) * 40;
+    T('k-bus', bus, 800 + Math.abs(Math.sin(t * 11)) * -6, 1, Math.sin(t * 7) * 3.5);
+    T('k-pasy', -((t * 600) % 160), 0);
+    R('k-k1', t * 600); R('k-k2', t * 600);
+    for (let i = 0; i < 3; i++) {
+      const f = (t * 1.4 + i / 3) % 1;
+      T(`k-s${i}`, bus - 360 - f * 140, 760 - f * 60, .5 + f, 0, .7 * (1 - f));
+    }
+    T('k-pyt', bus + 240, 430 + Math.sin(t * 6) * 10, 1, Math.sin(t * 4) * 8);
+  },
+};
+
+// ======================= SCENA 6: zakończenie =======================
+sc.koniec = {
+  init(svg) {
+    let s = `<rect width="1920" height="1080" fill="#FFD23F"/>
+      <g id="e-promienie" opacity=".55">${[...Array(16)].map((_, i) => `<path d="M 0 0 L ${(Math.cos(i * Math.PI / 8) * 1600).toFixed(0)} ${(Math.sin(i * Math.PI / 8) * 1600).toFixed(0)} L ${(Math.cos(i * Math.PI / 8 + .18) * 1600).toFixed(0)} ${(Math.sin(i * Math.PI / 8 + .18) * 1600).toFixed(0)} Z" fill="#FFE680"/>`).join('')}</g>
+      <g id="e-stamp" opacity="0"><g transform="rotate(-6)">
+        <rect x="-330" y="-62" width="660" height="124" rx="16" fill="none" stroke="#E63946" stroke-width="12"/>
+        <text x="0" y="4" class="disp" font-size="84" font-weight="900" fill="#E63946" text-anchor="middle" dominant-baseline="central" letter-spacing="6">ZAPAMIĘTAJ!</text></g></g>
+      <ellipse id="e-cien" cx="520" cy="842" rx="210" ry="26" fill="${INK}" opacity=".18"/>
+      <g id="e-stolek">
+        <path d="M -150 -10 L -190 300 M 150 -10 L 190 300 M -60 0 L -70 290 M 60 0 L 70 290" stroke="#7A4A22" stroke-width="30" stroke-linecap="round"/>
+        <path d="M -150 -10 L -190 300 M 150 -10 L 190 300 M -60 0 L -70 290 M 60 0 L 70 290" stroke="#A0693C" stroke-width="18" stroke-linecap="round"/>
+        <path d="M -170 150 H 170" stroke="#7A4A22" stroke-width="16" stroke-linecap="round"/>
+        <rect x="-210" y="-40" width="420" height="60" rx="18" fill="#8B5A2B" stroke="${INK}" stroke-width="7"/>
+        <ellipse cx="0" cy="-40" rx="210" ry="46" fill="#C68B59" stroke="${INK}" stroke-width="7"/>
+        <rect x="-120" y="-24" width="240" height="40" rx="8" fill="#E9C46A" stroke="${INK}" stroke-width="5"/>
+        <text x="0" y="-3" font-size="28" font-weight="900" fill="${INK}" text-anchor="middle" dominant-baseline="central" letter-spacing="2">NAZWISKO</text>
+      </g>
+      <g font-weight="900" class="disp" fill="${INK}">
+        <text id="e-l1" x="930" y="400" font-size="120" opacity="0">NEPOTYZM =</text>
+        <text id="e-l2" x="930" y="540" font-size="80" opacity="0">stołek za nazwisko,</text>
+        <text id="e-l3" x="930" y="670" font-size="80" opacity="0">a nie za umiejętności</text>
+      </g>
+      <g id="e-x" opacity="0"><circle r="40" fill="#E63946" stroke="${INK}" stroke-width="5"/><path d="M -16 -16 L 16 16 M 16 -16 L -16 16" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g>
+      <g id="e-podsum" opacity="0"><rect x="-760" y="-48" width="1520" height="96" rx="22" fill="${INK}"/>
+        <text x="0" y="2" font-size="42" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">Nepotyzm = praca i stanowiska dla rodziny, a nie dla najlepszych</text></g>`;
+    svg.innerHTML = s;
+    this.tSt = at(11, 'stołek', -.3);
+    fx(Z[11].start - .05, 'pieczatka', .9);
+    fx(at(11, 'nepotyzm', -.1), 'pop', .6);
+    fx(this.tSt + .45, 'kop', .9);
+    fx(at(11, 'nie za', -.1), 'bzz', .6);
+  },
+  seek(t) {
+    T('e-promienie', 520, 620, 1, t * 8);
+    const ts = Z[11].start - .05;
+    T('e-stamp', 960, 130, lerp(2.2, 1, eo(pr(t, ts, .25))), 0, pr(t, ts, .12));
+    const sp = pr(t, this.tSt, .45);
+    const odb = t > this.tSt + .45 ? Math.sin((t - this.tSt - .45) * 20) * 18 * Math.exp(-(t - this.tSt - .45) * 7) : 0;
+    T('e-stolek', 520, lerp(-400, 540, sp * sp) - odb, 1, 0, pr(t, this.tSt, .05));
+    T('e-cien', 0, 0, 1, 0, sp);
+    const t1 = at(11, 'nepotyzm', -.1), t2 = at(11, 'stołek', -.1), t3 = at(11, 'nie za', -.25);
+    T('e-l1', lerp(60, 0, eo(pr(t, t1, .35))), 0, 1, 0, pr(t, t1, .25));
+    T('e-l2', lerp(60, 0, eo(pr(t, t2, .35))), 0, 1, 0, pr(t, t2, .25));
+    T('e-l3', lerp(60, 0, eo(pr(t, t3, .35))), 0, 1, 0, pr(t, t3, .25));
+    T('e-x', 1830, 642, pop(t, t3 + .3), 0, pr(t, t3 + .3, .05));
+    const tp = Z[11].koniec + .25;
+    T('e-podsum', 960, 990, lerp(.9, 1, eo(pr(t, tp, .35))), 0, pr(t, tp, .3));
+  },
+};
+
+// ======================= sterowanie =======================
+const KOLEJNOSC = ['pilka', 'definicja', 'historia', 'dzis', 'skutki', 'koniec'];
+const granice = {};
+KOLEJNOSC.forEach((n, i) => {
+  const zd = Z.filter(z => z.scena === n);
+  const poprz = Z.filter(z => z.scena === KOLEJNOSC[i - 1]);
+  granice[n] = { od: i === 0 ? 0 : (poprz[poprz.length - 1].koniec + zd[0].start) / 2 };
+});
+KOLEJNOSC.forEach((n, i) => { granice[n].do = i < KOLEJNOSC.length - 1 ? granice[KOLEJNOSC[i + 1]].od : D.dlugosc + 1; });
+KOLEJNOSC.slice(1).forEach(n => fx(granice[n].od - .3, 'whoosh', .8));
+
+KOLEJNOSC.forEach(n => sc[n].init(document.getElementById('s-' + n)));
+dopasujEtykiety();
+
+function napis(t) {
+  let tekst = '';
+  Z.forEach((z, i) => {
+    const nast = Z[i + 1];
+    const doKiedy = nast && nast.scena === z.scena ? nast.start - .05 : z.koniec + .3;
+    if (t >= z.start - .08 && t < doKiedy) tekst = z.tekst;
+  });
+  return tekst.replace(/(nepotyzm\w*)/gi, '<b>$1</b>');
+}
+
+let ostatniNapis = null;
+window.seek = function (t) {
+  let aktywna = KOLEJNOSC.find(n => t >= granice[n].od && t < granice[n].do) || 'koniec';
+  KOLEJNOSC.forEach(n => { document.getElementById('s-' + n).style.display = n === aktywna ? 'block' : 'none'; });
+  sc[aktywna].seek(t);
+  const nap = napis(t);
+  if (nap !== ostatniNapis) { $('napis').innerHTML = nap; $('napis').style.visibility = nap ? 'visible' : 'hidden'; ostatniNapis = nap; }
+  // zasłona między scenami
+  const zas = $('zaslona');
+  let widac = false;
+  KOLEJNOSC.slice(1).forEach(n => {
+    const b = granice[n].od, u = (t - (b - .38)) / .76;
+    if (u > 0 && u < 1) { widac = true; zas.style.left = lerp(2240, -3000, eio(u)).toFixed(1) + 'px'; }
+  });
+  zas.style.display = widac ? 'block' : 'none';
+  $('czern').style.opacity = (pr(t, D.dlugosc - .45, .45)).toFixed(3);
+};
+window.GRANICE = granice;
+</script>
+</body>
+</html>
