@@ -28,21 +28,32 @@ namespace Trzewia.Rysunek
         public static bool trafia(double cx, double cy, double x, double y, double r = R) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= (r + 2) * (r + 2);
 
         /// <summary>
-        /// Tarcza medalionu w (0, 0) po przesunięciu: ciemny brąz, złoty brzeg. `nad` — pod kursorem brzeg świeci;
-        /// `wybrany` — stale złoty blask (otwarte menu budowy).
+        /// Tarcza medalionu w (0, 0) po przesunięciu: ciemne wnętrze, żelazna obręcz z nitami i brązową linią — jak okucia
+        /// księgi (2.12). `nad` — pod kursorem obręcz żarzy się; `wybrany` — stały żar (otwarte menu budowy).
         /// </summary>
         static void tarcza(IPlotno ctx, double r, bool nad, bool wybrany = false)
         {
             var swieci = nad || wybrany;
-            ctx.shadowColor = swieci ? "rgba(255,200,110,0.75)" : "rgba(0,0,0,0.75)"; ctx.shadowBlur = swieci ? 12 : 7; ctx.shadowOffsetY = swieci ? 0 : 2;
+            ctx.shadowColor = swieci ? "rgba(255,120,48,0.85)" : "rgba(0,0,0,0.8)"; ctx.shadowBlur = swieci ? 13 : 7; ctx.shadowOffsetY = swieci ? 0 : 2;
             ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
             var tlo = ctx.createRadialGradient(-r * 0.3, -r * 0.35, 1, 0, 0, r);
-            tlo.addColorStop(0, swieci ? "rgba(92,48,26,1)" : "rgba(72,36,20,1)"); tlo.addColorStop(1, "rgba(22,10,5,1)");
+            tlo.addColorStop(0, swieci ? "rgba(84,40,24,1)" : "rgba(62,30,20,1)"); tlo.addColorStop(1, "rgba(14,7,5,1)");
             ctx.fillStyle = tlo; ctx.fill();
-            ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-            ctx.lineWidth = r > 20 ? 2 : 1.6; ctx.strokeStyle = swieci ? "rgba(255,222,150,1)" : "rgba(214,170,98,0.9)"; ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, 0, r - (r > 20 ? 4 : 3), 0, Math.PI * 2);
-            ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(214,170,98,0.35)"; ctx.stroke();
+            ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.shadowColor = "transparent";
+            // żelazna obręcz
+            var zel = ctx.createLinearGradient(-r, -r, r, r);
+            zel.addColorStop(0, swieci ? "#ffc070" : "#8c847e"); zel.addColorStop(0.5, swieci ? "#c0602a" : "#3c3633"); zel.addColorStop(1, swieci ? "#ffb060" : "#77706b");
+            ctx.lineWidth = r > 20 ? 2.6 : 2.1; ctx.strokeStyle = zel; ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r - (r > 20 ? 3.6 : 3), 0, Math.PI * 2);
+            ctx.lineWidth = 0.8; ctx.strokeStyle = swieci ? "rgba(255,170,96,0.7)" : "rgba(190,130,72,0.45)"; ctx.stroke();
+            if (r > 20)
+            {
+                foreach (var a in new[] { -Math.PI / 2, 0.0, Math.PI / 2, Math.PI })
+                {
+                    double nx = JsM.Cos(a) * r, ny = JsM.Sin(a) * r;
+                    ctx.fillStyle = swieci ? "#ffd8a0" : "#b4aba4"; ctx.beginPath(); ctx.arc(nx, ny, 1.4, 0, Math.PI * 2); ctx.fill();
+                }
+            }
         }
 
         /// <summary>Jasna poświata pod ikoną — płaskie ikony z ciemnym obrysem nie toną w ciemnym brązie tarczy.</summary>
@@ -124,21 +135,25 @@ namespace Trzewia.Rysunek
         {
             ctx.save();
             ctx.translate(cx, cy);
-            // --- medalion: ciemny brąz, złoty brzeg (pod kursorem świeci)
+            // --- medalion: ciemne wnętrze, żelazna obręcz (pod kursorem żarzy się)
             tarcza(ctx, R, nad);
 
-            // --- otwarta księga (lekko z góry), pod kursorem uniesiona
+            // --- otwarta księga (lekko z góry) jak grymuar pod płytą: krwawo-czarna okładka, przypalone karty, żar pod
+            // spodem; pod kursorem uniesiona
             var u = R;
             var unies = nad ? (Nastroj.wolnoRuszac() ? -1.5 - 0.6 * JsM.Sin(czas * 0.008) : -1.5) : 0;
             ctx.translate(0, u * 0.06 + unies);
+            var zar = ctx.createRadialGradient(0, u * 0.36, 0, 0, u * 0.36, u * 0.78);
+            zar.addColorStop(0, nad ? "rgba(255,130,50,0.55)" : "rgba(255,110,40,0.36)"); zar.addColorStop(1, "rgba(255,110,40,0)");
+            ctx.fillStyle = zar; ctx.fillRect(-u * 0.8, -u * 0.4, u * 1.6, u * 1.2);
             foreach (var s in new double[] { -1, 1 })
             {
-                // okładka pod kartami — czerwona skóra ze złotym brzegiem
+                // okładka pod kartami — krwawo-czarna skóra z brązowym brzegiem
                 ctx.beginPath();
                 ctx.moveTo(0, -u * 0.27); ctx.quadraticCurveTo(s * u * 0.34, -u * 0.47, s * u * 0.74, -u * 0.38);
                 ctx.lineTo(s * u * 0.74, u * 0.33); ctx.quadraticCurveTo(s * u * 0.34, u * 0.31, 0, u * 0.43); ctx.closePath();
-                ctx.fillStyle = nad ? "rgba(150,40,26,1)" : "rgba(122,32,20,1)"; ctx.fill();
-                ctx.lineWidth = 0.9; ctx.strokeStyle = "rgba(226,184,110,0.85)"; ctx.stroke();
+                ctx.fillStyle = nad ? "rgba(96,22,14,1)" : "rgba(66,14,9,1)"; ctx.fill();
+                ctx.lineWidth = 0.9; ctx.strokeStyle = "rgba(196,134,74,0.85)"; ctx.stroke();
                 // brzegi kart pod spodem (grubość bloku)
                 for (int k = 2; k >= 1; k--)
                 {
@@ -146,16 +161,21 @@ namespace Trzewia.Rysunek
                     ctx.beginPath();
                     ctx.moveTo(0, -u * 0.3 + d); ctx.quadraticCurveTo(s * u * 0.32, -u * 0.44 + d, s * u * 0.66, -u * 0.36 + d);
                     ctx.lineTo(s * u * 0.66, u * 0.25 + d); ctx.quadraticCurveTo(s * u * 0.32, u * 0.23 + d, 0, u * 0.33 + d); ctx.closePath();
-                    ctx.fillStyle = k == 2 ? "rgba(176,150,108,1)" : "rgba(206,184,140,1)"; ctx.fill();
+                    ctx.fillStyle = k == 2 ? "rgba(112,90,64,1)" : "rgba(156,132,98,1)"; ctx.fill();
                 }
                 // karta: pergamin, przy grzbiecie cień
                 ctx.beginPath();
                 ctx.moveTo(0, -u * 0.3); ctx.quadraticCurveTo(s * u * 0.32, -u * 0.44, s * u * 0.66, -u * 0.36);
                 ctx.lineTo(s * u * 0.66, u * 0.25); ctx.quadraticCurveTo(s * u * 0.32, u * 0.23, 0, u * 0.33); ctx.closePath();
                 var karta = ctx.createLinearGradient(s * u * 0.66, 0, 0, 0);
-                karta.addColorStop(0, "rgba(246,236,206,1)"); karta.addColorStop(0.75, "rgba(232,216,180,1)"); karta.addColorStop(1, "rgba(176,150,108,1)");
+                karta.addColorStop(0, "rgba(222,202,164,1)"); karta.addColorStop(0.75, "rgba(206,184,142,1)"); karta.addColorStop(1, "rgba(128,102,70,1)");
                 ctx.fillStyle = karta; ctx.fill();
-                ctx.lineWidth = 0.6; ctx.strokeStyle = "rgba(90,60,30,0.6)"; ctx.stroke();
+                ctx.lineWidth = 0.6; ctx.strokeStyle = "rgba(60,30,14,0.75)"; ctx.stroke();
+                // zwęglony, tlący się zewnętrzny brzeg karty
+                ctx.lineWidth = Math.Max(1, u * 0.07); ctx.strokeStyle = "rgba(30,12,6,0.85)";
+                ctx.beginPath(); ctx.moveTo(s * u * 0.66, -u * 0.34); ctx.lineTo(s * u * 0.66, u * 0.24); ctx.stroke();
+                ctx.lineWidth = Math.Max(0.6, u * 0.025); ctx.strokeStyle = "rgba(255,130,56,0.75)";
+                ctx.beginPath(); ctx.moveTo(s * u * 0.62, -u * 0.32); ctx.lineTo(s * u * 0.62, u * 0.23); ctx.stroke();
                 // pismo: kilka wierszy, na lewej karcie czerwony inicjał
                 ctx.lineWidth = 0.75; ctx.strokeStyle = "rgba(70,44,24,0.55)";
                 for (int w = 0; w < 5; w++)

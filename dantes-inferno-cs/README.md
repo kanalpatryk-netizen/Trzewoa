@@ -26,6 +26,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Księga — piekielny grymuar** (od 2.12): oprawa z poczerniałej, krwawej skóry z żelaznymi okuciami i żarem od
+  dołu, przypalone karty z ciemnego welinu; role w gotyckich niszach na tle piekielnego ognia, zasoby w żelaznych
+  gniazdach z nowymi ikonami, pasek krwi z progiem rytuału. Szczegóły niżej, w „Księga”.
 - **Dół ekranu** (od 2.12): płyta sięga do samego dołu ekranu, księga leży na niej — bez pustych miejsc po bokach
   i bez przycisków pod płytą (atlas pod klawiszem T). Na górnej krawędzi księgi trzy okrągłe medaliony: mały „odwołaj
   rozkaz” po lewej, z księgą pośrodku (chowa ją w dół ekranu i wysuwa — po schowaniu na dole jest tylko on) i z młotkiem
@@ -83,6 +86,33 @@ każdej z perek danej postaci; można przełączać widok okna postaci i samodzi
   `src/Trzewia.Gra/Rysunek/Interfejs/PasekSterowania.cs` (pasek), `Druzyna.rysujSterowanego` (strzałka nad głową),
   klawisz `sterowanie` w `src/Trzewia.Gra/Rdzen/Keybinds.cs` (Q; dawne „Narzędzie I” bez klawisza). Testy:
   `testy/Trzewia.Testy/SterowanieTesty.cs` (zrzut paska: `testy/wyniki/sterowanie.png`).
+
+### Księga — piekielny grymuar (2.12)
+
+Prośba użytkownika: „zmień i ulepsz dużo bardziej w klimacie gry wygląd tej głównej książki i informacji na niej,
+wszystko łącznie z ikonkami zmodernizuj”. Dawna księga (jasny pergamin w czerwonej oprawie, pismo odręczne) mocno
+odstawała od mrocznej gry — teraz to piekielny grymuar (`src/Trzewia.Gra/Rysunek/Interfejs/Ksiega.cs`):
+
+- **Oprawa:** poczerniała, krwawa skóra z ziarnem i spękaniami, żelazne okucia-szpony z nitami na rogach, żarzący się
+  brzeg i poświata żaru od dołu (lekko oddycha), dwie wstążki z grzbietu — krwawa i czarna.
+- **Karty:** ciemny welin z włóknami i plamami, zwęglone brzegi, które tlą się żarem, krople zaschniętej krwi, w tle
+  lewej karty kręgi leja piekła, prawej — skośne ślady rytu jak u Doré; szwy w grzbiecie.
+- **Nagłówki** kapitalikami barwy kości, pierwsza litera krwią z poświatą, pod spodem kreska żaru z płomyczkiem.
+- **„Twoi potępieni”:** trzy gotyckie nisze — postać roli na tle piekielnego ognia, iskry lecą w górę; pusta rola to
+  zimny popiół z pęknięciami. Na niszy lakowa pieczęć z liczbą, pod niszą kropka na każdego (zaznaczony — złota, ranny —
+  czerwona), nazwa kapitalikami. Zaznaczona rola świeci złotem, nisza pod kursorem — żarem.
+- **„Zasoby”:** każdy w żelaznym gnieździe z poświatą swojej barwy; nowe ikony — krzyż w aureoli (wiara), kropla
+  napełniona do poziomu krwi (pulsuje, gdy za mało na rytuał, żarzy się, gdy pełna), udziec (jedzenie), sztabka
+  (żelazo), samorodek z iskrą (złoto), złożone dłonie napełnione oddaniem z kreską progu pielgrzymki. Podpis
+  kapitalikami, duża liczba (przy zmianie rozjarza się, a obok wznosi się „+N”), pod krwią pasek do pełna z kreską
+  progu najtańszego rytuału. „Nakarm” to lakowa pieczęć z „+” na gnieździe jedzenia.
+- **Dymki** (Nakarm, krew, nowy: oddanie — kto wierzy i od ilu rusza pielgrzymka) to ciemne tabliczki z brązową
+  obwódką, żarem u góry i ząbkiem w stronę rzeczy, o której mówią.
+- Ten sam styl mają: zwinięta księga z walki z bossem, ikony lecące do księgi (wiara, krew, jedzenie) i medaliony nad
+  księgą (żelazna obręcz, pod kursorem żar; mała księga w medalionie jak grymuar).
+- Oprawa i karty rysują się raz na rozmiar i leżą w pamięci (jak dawniej); co klatkę tylko nisze, gniazda, liczby
+  i drobny żar. Arkusz stanów do oglądania: `testy/Trzewia.Testy/KsiegaTesty.cs` → `testy/wyniki/ksiega-1366x820.png`,
+  `ksiega-1920x1080.png`, `ksiega-ekran-*.png`.
 
 ### Dół ekranu: księga na płycie, chowany panel (2.12)
 

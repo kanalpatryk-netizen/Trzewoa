@@ -1,5 +1,23 @@
 # Zmiany
 
+## Dante's Inferno w C#: księga jako piekielny grymuar — nowy wygląd i ikony — 2.12
+Prośba użytkownika: „zmień i ulepsz dużo bardziej w klimacie gry wygląd tej głównej książki i informacji na niej,
+wszystko łącznie z ikonkami zmodernizuj”. `src/Trzewia.Gra/Rysunek/Interfejs/Ksiega.cs` napisana od nowa (to samo API
+i te same pola do kliknięcia):
+- **Oprawa i karty:** krwawo-czarna skóra z żelaznymi okuciami-szponami, żarzący się brzeg i oddychająca poświata żaru
+  od dołu; karty z ciemnego welinu z tlącymi się, zwęglonymi brzegami, kroplami krwi, kręgami leja piekła i śladami
+  rytu; szwy grzbietu, dwie wstążki. Rysowane raz na rozmiar (pamięć jak dawniej).
+- **Twoi potępieni:** gotyckie nisze z postaciami na tle piekielnego ognia (iskry), lakowe pieczęcie z liczbą, kropki
+  ludzi (zaznaczeni złoci, ranni czerwoni), kapitaliki; pusta rola — popiół i pęknięcia.
+- **Zasoby:** żelazne gniazda z poświatą barwy zasobu i nowe ikony (krzyż w aureoli, kropla krwi z poziomem, udziec,
+  sztabka, samorodek, dłonie napełnione oddaniem), podpisy kapitalikami, duże liczby; pasek krwi z progiem rytuału;
+  „Nakarm” — lakowa pieczęć na gnieździe jedzenia. Dymki — ciemne tabliczki (nowy dymek nad oddaniem zamiast
+  dopisku pod liczbą).
+- Ten sam styl: zwinięta księga z walki z bossem, ikony w locie do księgi, medaliony nad księgą (żelazo i żar).
+- Układ kart w `Przyciski.ukladKsiegi` (nisze, gniazda, pieczęć); `Plyta.zlozoneDlonie` dostępne dla ikony oddania.
+- Testy: nowy `KsiegaTesty` (arkusz stanów w 1366×820 i 1920×1080: `testy/wyniki/ksiega-*.png`); `WarstwyCienia`
+  sprawdza cień bez dawnej ikony krzyża (ten sam ciąg rysowania wprost).
+
 ## Dante's Inferno w C#: „odwołaj rozkaz” po lewej od medalionu z księgą — 2.12
 Prośba użytkownika: „ikona usunięcia rozkazu ma być po lewo od książki”. Mały medalion „odwołaj rozkaz” stoi teraz
 po lewej od medalionu z księgą, młotek (menu budowy) zostaje po prawej (`EkranGry.PanelDolny.cs`; test

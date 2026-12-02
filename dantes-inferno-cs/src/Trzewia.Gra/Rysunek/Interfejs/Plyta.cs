@@ -132,7 +132,8 @@ namespace Trzewia.Rysunek
         };
         static (Path2D obrys, Path2D rysy)? dlonie;
 
-        static (Path2D obrys, Path2D rysy) zlozoneDlonie()
+        /// <summary>Złożone dłonie w kwadracie 100×100: obrys i rysy palców (też ikona oddania w księdze — Ksiega.cs).</summary>
+        internal static (Path2D obrys, Path2D rysy) zlozoneDlonie()
         {
             if (dlonie is { } d) return d;
             var obrys = new Path2D(); var rysy = new Path2D();

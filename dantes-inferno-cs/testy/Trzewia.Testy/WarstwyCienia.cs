@@ -78,7 +78,16 @@ public class WarstwyCienia
         using var p = new PlotnoSkia(80, 80);
         p.fillStyle = "#e8dcc4"; p.fillRect(0, 0, 80, 80);
         p.scale(2, 2);
-        Ksiega.ikonaZasobu(p, "wiara", 20, 20, 15, 0);
+        // (dawny krzyż wiary z księgi — 2.12 księga ma nowe ikony, więc ten sam ciąg wywołań wprost)
+        p.save(); p.translate(20, 20);
+        p.shadowColor = "rgba(255,214,120,0.6)"; p.shadowBlur = 15 * 0.3;
+        p.fillStyle = "rgba(232,196,110,1)";
+        p.fillRect(-15 * 0.09, -15 * 0.45, 15 * 0.18, 15 * 0.9);
+        p.fillRect(-15 * 0.3, -15 * 0.24, 15 * 0.6, 15 * 0.17);
+        p.shadowBlur = 0;
+        p.strokeStyle = "rgba(14,9,7,0.9)"; p.lineWidth = 1;
+        p.strokeRect(-15 * 0.09, -15 * 0.45, 15 * 0.18, 15 * 0.9); p.strokeRect(-15 * 0.3, -15 * 0.24, 15 * 0.6, 15 * 0.17);
+        p.restore();
         var f = Path.Combine(Path.GetTempPath(), "trzewia-krzyz.png");
         Assert.True(p.ZapiszPng(f));
         using var b = SKBitmap.Decode(f);

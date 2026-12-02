@@ -147,6 +147,12 @@ namespace Trzewia.Rysunek
             };
         }
 
+        /// <summary>
+        /// Rozkład kart księgi. 2.12 (nowy wygląd — Ksiega.cs): lewa karta — trzy gotyckie nisze ról pod nagłówkiem (pod
+        /// każdą kropki ludzi i nazwa), prawa — zasoby w trzech wierszach i dwóch kolumnach: gniazdo z ikoną (x, y — środek
+        /// gniazda, s — średnica), podpis i liczba (pismo — rozmiar liczby, szer — miejsce na tekst obok gniazda); pieczęć
+        /// „Nakarm” przy gnieździe jedzenia.
+        /// </summary>
         public static UkladKsiegi ukladKsiegi(UkladDolu u)
         {
             var k = u.ksiega; var pol = k.w / 2;
@@ -154,26 +160,29 @@ namespace Trzewia.Rysunek
             var lewa = new Obszar(k.x + brzeg, k.y + gora, pol - brzeg - grzbiet, k.h - gora - dol);
             var prawa = new Obszar(k.x + pol + grzbiet, k.y + gora, pol - brzeg - grzbiet, k.h - gora - dol);
             var naglowek = Math.Max(13, Math.Min(22, k.h * 0.12));
-            // lewa karta: trzy medaliony w rzędzie pod nagłówkiem
-            double yMed = lewa.y + naglowek * 1.25 + (lewa.h - naglowek * 1.25 - naglowek * 1.1) / 2, kolumna = lewa.w / 3;
-            double ry = Math.Max(16, Math.Min((lewa.h - naglowek * 2.6) / 2, kolumna * 0.5)), rx = Math.Min(kolumna * 0.36, ry * 0.8);
+            // lewa karta: nisze w rzędzie pod nagłówkiem; pod niszą kropki i nazwa
+            double gornaNisz = lewa.y + naglowek * 1.55, kolumna = lewa.w / 3;
+            double wysNiszy = Math.Max(30, lewa.y + lewa.h - gornaNisz - naglowek * 1.45 - 4);
+            double ry = wysNiszy / 2, rx = Math.Min(kolumna * 0.33, ry * 0.7);
             var role = new[] { "robotnik", "pobozny", "rycerz" };
-            var medaliony = role.Select((rola, i) => (rola, lewa.x + kolumna * (i + 0.5), yMed, rx, ry)).ToArray();
+            var medaliony = role.Select((rola, i) => (rola, lewa.x + kolumna * (i + 0.5), gornaNisz + ry, rx, ry)).ToArray();
             // prawa karta: wiara, krew, jedzenie po lewej (większe), żelazo, złoto, oddanie po prawej
-            double y0 = prawa.y + naglowek * 1.25, wiersz = (prawa.h - naglowek * 1.25) / 3;
-            double pismoDuze = Math.Max(13, Math.Min(26, wiersz * 0.62)), pismoMale = Math.Max(12, Math.Min(21, wiersz * 0.5));
-            double ikonaDuza = pismoDuze * 1.25, ikonaMala = pismoMale * 1.25, szerL = prawa.w * 0.54, szerP = prawa.w - szerL;
+            double y0 = prawa.y + naglowek * 1.5, wiersz = (prawa.y + prawa.h - y0) / 3;
+            double szerL = prawa.w * 0.54, szerP = prawa.w - szerL;
+            double sL = Math.Max(20, Math.Min(46, wiersz * 0.84)), sP = sL * 0.86;
+            double pL = Math.Max(13, Math.Min(26, wiersz * 0.46)), pP = pL * 0.88;
             double yW(int i) => y0 + wiersz * (i + 0.5);
-            double xL = prawa.x + ikonaDuza * 0.55, xP = prawa.x + szerL + ikonaMala * 0.6;
-            MiejsceZasobu duzy(int i) => new MiejsceZasobu { x = xL, y = yW(i), s = ikonaDuza, pismo = pismoDuze, szer = szerL - ikonaDuza * 1.3 };
-            MiejsceZasobu maly(int i, double s) => new MiejsceZasobu { x = xP, y = yW(i), s = s, pismo = pismoMale, szer = szerP - ikonaMala * 1.5 };
+            MiejsceZasobu duzy(int i) => new MiejsceZasobu { x = prawa.x + sL / 2 + 2, y = yW(i), s = sL, pismo = pL, szer = szerL - sL - Math.Max(6, sL * 0.21) - 8 };
+            MiejsceZasobu maly(int i) => new MiejsceZasobu { x = prawa.x + szerL + sP / 2, y = yW(i), s = sP, pismo = pP, szer = szerP - sP - Math.Max(6, sP * 0.21) - 2 };
             var zasoby = new Dictionary<string, MiejsceZasobu>
             {
                 ["wiara"] = duzy(0), ["krew"] = duzy(1), ["jedzenie"] = duzy(2),
-                ["zelazo"] = maly(0, ikonaMala), ["zloto"] = maly(1, ikonaMala), ["oddanie"] = maly(2, ikonaMala * 1.1),
+                ["zelazo"] = maly(0), ["zloto"] = maly(1), ["oddanie"] = maly(2),
             };
-            var rPieczeci = Math.Max(7, Math.Min(10, ikonaDuza * 0.3));
-            var nakarm = (xL + ikonaDuza * 0.22, yW(2) - pismoDuze * 0.3 + ikonaDuza * 0.36, rPieczeci);
+            // „Nakarm”: lakowa pieczęć na prawym dolnym brzegu gniazda jedzenia
+            var rPieczeci = Math.Max(7.5, Math.Min(11, sL * 0.24));
+            var jedzenie = zasoby["jedzenie"];
+            var nakarm = (jedzenie.x + sL * 0.38, jedzenie.y + sL * 0.32, rPieczeci);
             return new UkladKsiegi { lewa = lewa, prawa = prawa, naglowek = naglowek, medaliony = medaliony, zasoby = zasoby, nakarm = nakarm };
         }
 
