@@ -1,5 +1,21 @@
 # Zmiany
 
+## Dante's Inferno w C#: księga prosta i czytelna — bez efektów — 2.12
+Prośba użytkownika (o piekielnym grymuarze niżej): „nie, książka ma być łatwa w odczycie, prosta, bez dużej ilości
+specjalnych efektów, wygląda to strasznie jak AI”. `src/Trzewia.Gra/Rysunek/Interfejs/Ksiega.cs` napisana od nowa
+jeszcze raz (to samo API i te same pola do kliknięcia):
+- **Oprawa i karty:** gładka ciemnobrązowa oprawa z cienką ramką, dwie gładkie karty i kreska grzbietu; bez okuć,
+  żaru, przypaleń, plam, kręgów, szwów i wstążek. Pod księgą delikatny cień.
+- **Pismo:** proste kroje bez przechyłu, cieni i rozstrzelenia; jasne na ciemnej karcie, nazwy zasobów większe.
+- **Twoi potępieni:** proste ramki z postacią roli, odznaka z liczbą w rogu, nazwa pod spodem; zaznaczona rola —
+  złota ramka. Bez nisz, ognia, iskier i kropek.
+- **Zasoby:** płaskie ikony z ciemnym obrysem (w stylu młotka), nazwa i liczba; cienki pasek krwi z progiem rytuału;
+  „Nakarm” — płaskie czerwone kółko z „+”. Bez gniazd i poświat.
+- **Dymki i medaliony** (księga, młotek, „odwołaj rozkaz”): płaskie, z cienką ramką, bez żaru i nitów; pod kursorem
+  jaśniejsze, przy otwartym menu budowy złota ramka (`ZakladkaKsiegi.cs`).
+- Układ kart w `Przyciski.ukladKsiegi` (ramki ról, mniejsze ikony zasobów, „Nakarm” na rogu ikony jedzenia).
+- Testy: `KsiegaTesty` (arkusz stanów `testy/wyniki/ksiega-*.png`), `PanelDolnyTesty`.
+
 ## Dante's Inferno w C#: księga jako piekielny grymuar — nowy wygląd i ikony — 2.12
 Prośba użytkownika: „zmień i ulepsz dużo bardziej w klimacie gry wygląd tej głównej książki i informacji na niej,
 wszystko łącznie z ikonkami zmodernizuj”. `src/Trzewia.Gra/Rysunek/Interfejs/Ksiega.cs` napisana od nowa (to samo API

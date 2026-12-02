@@ -26,9 +26,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
-- **Księga — piekielny grymuar** (od 2.12): oprawa z poczerniałej, krwawej skóry z żelaznymi okuciami i żarem od
-  dołu, przypalone karty z ciemnego welinu; role w gotyckich niszach na tle piekielnego ognia, zasoby w żelaznych
-  gniazdach z nowymi ikonami, pasek krwi z progiem rytuału. Szczegóły niżej, w „Księga”.
+- **Księga — prosta i czytelna** (od 2.12): płaska ciemna oprawa, dwie gładkie karty i wyraźne pismo, bez poświat
+  i efektów; role w prostych ramkach z liczbą w rogu, zasoby jako płaska ikona, nazwa i liczba, pod krwią pasek
+  z progiem rytuału. Szczegóły niżej, w „Księga”.
 - **Dół ekranu** (od 2.12): płyta sięga do samego dołu ekranu, księga leży na niej — bez pustych miejsc po bokach
   i bez przycisków pod płytą (atlas pod klawiszem T). Na górnej krawędzi księgi trzy okrągłe medaliony: mały „odwołaj
   rozkaz” po lewej, z księgą pośrodku (chowa ją w dół ekranu i wysuwa — po schowaniu na dole jest tylko on) i z młotkiem
@@ -87,32 +87,32 @@ każdej z perek danej postaci; można przełączać widok okna postaci i samodzi
   klawisz `sterowanie` w `src/Trzewia.Gra/Rdzen/Keybinds.cs` (Q; dawne „Narzędzie I” bez klawisza). Testy:
   `testy/Trzewia.Testy/SterowanieTesty.cs` (zrzut paska: `testy/wyniki/sterowanie.png`).
 
-### Księga — piekielny grymuar (2.12)
+### Księga — prosta i czytelna (2.12)
 
-Prośba użytkownika: „zmień i ulepsz dużo bardziej w klimacie gry wygląd tej głównej książki i informacji na niej,
-wszystko łącznie z ikonkami zmodernizuj”. Dawna księga (jasny pergamin w czerwonej oprawie, pismo odręczne) mocno
-odstawała od mrocznej gry — teraz to piekielny grymuar (`src/Trzewia.Gra/Rysunek/Interfejs/Ksiega.cs`):
+Prośby użytkownika: najpierw „zmień i ulepsz dużo bardziej w klimacie gry wygląd tej głównej książki i informacji na
+niej, wszystko łącznie z ikonkami zmodernizuj” — powstał piekielny grymuar (żelazne okucia, żar, przypalone karty,
+iskry, poświaty) — a potem: „nie, książka ma być łatwa w odczycie, prosta, bez dużej ilości specjalnych efektów,
+wygląda to strasznie jak AI”. Została więc ciemna jak reszta gry, ale płaska i spokojna
+(`src/Trzewia.Gra/Rysunek/Interfejs/Ksiega.cs`):
 
-- **Oprawa:** poczerniała, krwawa skóra z ziarnem i spękaniami, żelazne okucia-szpony z nitami na rogach, żarzący się
-  brzeg i poświata żaru od dołu (lekko oddycha), dwie wstążki z grzbietu — krwawa i czarna.
-- **Karty:** ciemny welin z włóknami i plamami, zwęglone brzegi, które tlą się żarem, krople zaschniętej krwi, w tle
-  lewej karty kręgi leja piekła, prawej — skośne ślady rytu jak u Doré; szwy w grzbiecie.
-- **Nagłówki** kapitalikami barwy kości, pierwsza litera krwią z poświatą, pod spodem kreska żaru z płomyczkiem.
-- **„Twoi potępieni”:** trzy gotyckie nisze — postać roli na tle piekielnego ognia, iskry lecą w górę; pusta rola to
-  zimny popiół z pęknięciami. Na niszy lakowa pieczęć z liczbą, pod niszą kropka na każdego (zaznaczony — złota, ranny —
-  czerwona), nazwa kapitalikami. Zaznaczona rola świeci złotem, nisza pod kursorem — żarem.
-- **„Zasoby”:** każdy w żelaznym gnieździe z poświatą swojej barwy; nowe ikony — krzyż w aureoli (wiara), kropla
-  napełniona do poziomu krwi (pulsuje, gdy za mało na rytuał, żarzy się, gdy pełna), udziec (jedzenie), sztabka
-  (żelazo), samorodek z iskrą (złoto), złożone dłonie napełnione oddaniem z kreską progu pielgrzymki. Podpis
-  kapitalikami, duża liczba (przy zmianie rozjarza się, a obok wznosi się „+N”), pod krwią pasek do pełna z kreską
-  progu najtańszego rytuału. „Nakarm” to lakowa pieczęć z „+” na gnieździe jedzenia.
-- **Dymki** (Nakarm, krew, nowy: oddanie — kto wierzy i od ilu rusza pielgrzymka) to ciemne tabliczki z brązową
-  obwódką, żarem u góry i ząbkiem w stronę rzeczy, o której mówią.
-- Ten sam styl mają: zwinięta księga z walki z bossem, ikony lecące do księgi (wiara, krew, jedzenie) i medaliony nad
-  księgą (żelazna obręcz, pod kursorem żar; mała księga w medalionie jak grymuar).
-- Oprawa i karty rysują się raz na rozmiar i leżą w pamięci (jak dawniej); co klatkę tylko nisze, gniazda, liczby
-  i drobny żar. Arkusz stanów do oglądania: `testy/Trzewia.Testy/KsiegaTesty.cs` → `testy/wyniki/ksiega-1366x820.png`,
-  `ksiega-1920x1080.png`, `ksiega-ekran-*.png`.
+- **Oprawa i karty:** gładka ciemnobrązowa oprawa z cienką ramką, dwie gładkie karty, kreska grzbietu. Bez tekstur,
+  przypaleń, wstążek i żaru; pod księgą tylko delikatny cień.
+- **Pismo:** proste kroje (Tytuł w nagłówkach, Tekst w reszcie), bez przechyłu, cieni i rozstrzelenia; jasny kolor kości
+  na ciemnej karcie. Nagłówki „Twoi potępieni” i „Zasoby” z cienką kreską pod spodem.
+- **„Twoi potępieni”:** trzy proste ramki z postacią roli; w prawym górnym rogu odznaka z liczbą (czerwona, przy zerze
+  szara), pod ramką nazwa. Zaznaczona rola ma złotą ramkę i złotą nazwę, ramka pod kursorem jaśnieje, pusta rola jest
+  przygaszona.
+- **„Zasoby”:** w dwóch kolumnach płaska ikona z ciemnym obrysem (w stylu młotka obok księgi: krzyż, kropla
+  napełniona do poziomu krwi, udziec, sztabka, samorodek, złożone dłonie napełnione oddaniem), obok nazwa i duża
+  liczba; przy zmianie liczba na chwilę rośnie, a obok wznosi się „+N”. Pod krwią cienki pasek do pełna z kreską progu
+  najtańszego rytuału; za mało krwi — liczba czerwona. „Nakarm” to płaskie czerwone kółko z „+” na rogu ikony
+  jedzenia (szare, gdy nie stać).
+- **Dymki** (Nakarm, krew, oddanie) — ciemne tabliczki z cienką ramką.
+- **Medaliony nad księgą** (księga, młotek, „odwołaj rozkaz”) — płaskie ciemne kółka z cienką ramką: pod kursorem
+  jaśniejsze, przy otwartym menu budowy złota ramka; w medalionie płaska otwarta księga (`ZakladkaKsiegi.cs`).
+- Ten sam styl mają zwinięta księga z walki z bossem i ikony lecące do księgi (wiara, krew, jedzenie).
+- Oprawa i karty rysują się raz na rozmiar i leżą w pamięci. Arkusz stanów do oglądania:
+  `testy/Trzewia.Testy/KsiegaTesty.cs` → `testy/wyniki/ksiega-1366x820.png`, `ksiega-1920x1080.png`, `ksiega-ekran-*.png`.
 
 ### Dół ekranu: księga na płycie, chowany panel (2.12)
 
@@ -137,12 +137,11 @@ Jak jest teraz:
   „Budowa” i „odwołaj rozkaz” zniknęły. Atlas i reszta są pod klawiszami: **C** — wróć do swoich, **K** — zapiski,
   **Z** — zapisz, **L** — klucz do ryciny i nowy **T** — atlas; budowa i odwołanie rozkazu — w medalionach (niżej)
   i jak dawniej pod **B** i **V**.
-- **Medalion z księgą** na górnej krawędzi księgi, nad jej środkiem: okrągły, ze złotym brzegiem, a w nim otwarta księga
-  — karty z pismem i czerwonym inicjałem, czerwona okładka i czerwona wstążka jak w dużej księdze. Najechany świeci,
-  a księga lekko się unosi (bez podpisu).
+- **Medalion z księgą** na górnej krawędzi księgi, nad jej środkiem: płaskie ciemne kółko z cienką ramką, a w nim
+  płaska otwarta księga — jasne karty z wierszami pisma na czerwonej okładce. Najechany jaśnieje (bez podpisu).
 - **Medalion z młotkiem** tuż obok (po prawej): ten sam okrągły medalion, a w nim młotek z obrazka od użytkownika
   (`dane/grafika/ikony/mlotek.png`). Klik otwiera menu budowy — kafle pomieszczeń nad młotkiem (sypialnia, warsztat,
-  kuźnia, korytarz, szyb, lina) — i zamyka je; przy otwartym menu medalion świeci.
+  kuźnia, korytarz, szyb, lina) — i zamyka je; przy otwartym menu medalion ma złotą ramkę.
 - **Mały medalion „odwołaj rozkaz”** po lewej od medalionu z księgą (prośba użytkownika: „ikona usunięcia rozkazu ma być
   po lewo od książki”): chorągiewka rozkazu z czerwonym krzyżykiem. Klik — zaznaczeni
   wracają do swoich zajęć; gdy nikt z zaznaczonych nie ma rozkazu, jest przygaszony.
