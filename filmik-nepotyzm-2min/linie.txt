@@ -1,0 +1,27 @@
+# scena|id|tekst lektora (jedna linia = jedno zdanie napisów)
+pilka|kasia|Kasia trenuje od pięciu lat i strzela najwięcej goli.
+pilka|bartek|Ale kapitanem drużyny zostaje Bartek, syn trenera. Ten, który myli piłkę z arbuzem.
+pilka|niespraw|Niesprawiedliwe? To właśnie nepotyzm.
+definicja|def|Nepotyzm to sytuacja, gdy ktoś, kto ma władzę, daje pracę albo stanowisko swojej rodzinie.
+definicja|swoja|Nie dlatego, że to najlepsza osoba, tylko dlatego, że jest swoja.
+historia|nepos|Nazwa pochodzi od łacińskiego słowa nepos, czyli wnuk albo bratanek.
+historia|papiez|Kilkaset lat temu niektórzy papieże robili swoich bratanków kardynałami.
+dzis|burmistrz|Dziś to na przykład burmistrz, który zatrudnia w urzędzie ciocię, wujka i kuzyna.
+dzis|prezes|Albo prezes, który robi szwagra dyrektorem, choć ten nie umie wysłać maila.
+demokracja|demo|Co to ma wspólnego z demokracją? Bardzo dużo.
+demokracja|sedzia|Demokracja jest jak mecz z uczciwym sędzią. Zasady są takie same dla wszystkich.
+demokracja|kalosz|A nepotyzm to sędzia, który gwiżdże tylko dla swojej rodziny.
+demokracja|szanse|Po pierwsze, znikają równe szanse. Zdolni przegrywają z tymi, którzy mają znajome nazwisko.
+demokracja|pieniadze|Po drugie, tracimy pieniądze. Urzędy działają za nasze podatki, więc za błędy krewnych płacimy wszyscy.
+demokracja|kontrola|Po trzecie, znika kontrola. Brat nie skontroluje brata. Tak rodzą się układy i korupcja.
+demokracja|zaufanie|Po czwarte, ludzie tracą zaufanie. Mówią: wszystko po znajomości. I nie idą na wybory.
+demokracja|boisko|A demokracja bez obywateli jest jak boisko bez zawodników.
+zapobieganie|jak|Jak temu zapobiegać? Są na to sprawdzone sposoby.
+zapobieganie|konkursy|Pierwszy: otwarte konkursy. Każdy może się zgłosić, a komisja wybiera najlepszego.
+zapobieganie|jawnosc|Drugi: jawność. Wyniki naborów są publiczne, a każdy może zapytać urząd, kogo zatrudnił i dlaczego.
+zapobieganie|wylaczenie|Trzeci: nikt nie decyduje o swojej rodzinie. Jak sędzia, który nie może sędziować meczu syna.
+zapobieganie|nik|Czwarty: kontrola. Najwyższa Izba Kontroli i dziennikarze patrzą władzy na ręce.
+zapobieganie|sygnalisci|Piąty: sygnaliści, czyli ludzie, którzy zgłaszają nieuczciwość. Chroni ich specjalna ustawa.
+zapobieganie|my|I szósty: my. Możemy pytać, sprawdzać i głosować na tych, którzy grają uczciwie.
+szkola|szkola|Nawet w szkole. Kapitana wybierajmy za gole, a nie za nazwisko taty.
+koniec|koniec|Zapamiętaj: nepotyzm to stołek za nazwisko. A demokracja to równe szanse dla każdego.

@@ -1,0 +1,1788 @@
+{
+ "kasia": {
+  "tekst": "Kasia trenuje od pięciu lat i strzela najwięcej goli.",
+  "asr": "Kasia trenuje od 5 lat i strzela najwięcej goli.",
+  "cer": 0.0,
+  "logprob": -0.052,
+  "ziarno": 1000,
+  "tempo": 18.21,
+  "dlugosc": 2.91,
+  "slowa": [
+   {
+    "w": "Kasia",
+    "t0": 0.0,
+    "t1": 0.24
+   },
+   {
+    "w": "trenuje",
+    "t0": 0.24,
+    "t1": 0.58
+   },
+   {
+    "w": "od",
+    "t0": 0.58,
+    "t1": 0.78
+   },
+   {
+    "w": "pięciu",
+    "t0": 0.78,
+    "t1": 1.02
+   },
+   {
+    "w": "lat",
+    "t0": 1.02,
+    "t1": 1.36
+   },
+   {
+    "w": "i",
+    "t0": 1.36,
+    "t1": 1.7
+   },
+   {
+    "w": "strzela",
+    "t0": 1.7,
+    "t1": 2.04
+   },
+   {
+    "w": "najwięcej",
+    "t0": 2.04,
+    "t1": 2.5
+   },
+   {
+    "w": "goli",
+    "t0": 2.5,
+    "t1": 2.76
+   }
+  ]
+ },
+ "bartek": {
+  "tekst": "Ale kapitanem drużyny zostaje Bartek, syn trenera. Ten, który myli piłkę z arbuzem.",
+  "asr": "Ale kapitanem drużyny zostaje Bartek, syn trenera.  Ten, który myli piłkę z arbuzem.",
+  "cer": 0.0,
+  "logprob": -0.061,
+  "ziarno": 2000,
+  "tempo": 16.57,
+  "dlugosc": 5.01,
+  "slowa": [
+   {
+    "w": "Ale",
+    "t0": 0.0,
+    "t1": 0.2
+   },
+   {
+    "w": "kapitanem",
+    "t0": 0.2,
+    "t1": 0.82
+   },
+   {
+    "w": "drużyny",
+    "t0": 0.82,
+    "t1": 1.12
+   },
+   {
+    "w": "zostaje",
+    "t0": 1.12,
+    "t1": 1.46
+   },
+   {
+    "w": "Bartek",
+    "t0": 1.46,
+    "t1": 1.94
+   },
+   {
+    "w": "syn",
+    "t0": 2.1,
+    "t1": 2.2
+   },
+   {
+    "w": "trenera",
+    "t0": 2.2,
+    "t1": 2.62
+   },
+   {
+    "w": "Ten",
+    "t0": 2.86,
+    "t1": 3.34
+   },
+   {
+    "w": "który",
+    "t0": 3.5,
+    "t1": 3.74
+   },
+   {
+    "w": "myli",
+    "t0": 3.74,
+    "t1": 3.96
+   },
+   {
+    "w": "piłkę",
+    "t0": 3.96,
+    "t1": 4.32
+   },
+   {
+    "w": "z",
+    "t0": 4.32,
+    "t1": 4.44
+   },
+   {
+    "w": "arbuzem",
+    "t0": 4.44,
+    "t1": 4.84
+   }
+  ]
+ },
+ "niespraw": {
+  "tekst": "Niesprawiedliwe? To właśnie nepotyzm.",
+  "asr": "Niesprawiedliwe? To właśnie nepotyzm.",
+  "cer": 0.0,
+  "logprob": -0.094,
+  "ziarno": 3000,
+  "tempo": 16.23,
+  "dlugosc": 2.28,
+  "slowa": [
+   {
+    "w": "Niesprawiedliwe",
+    "t0": 0.0,
+    "t1": 0.8
+   },
+   {
+    "w": "To",
+    "t0": 0.98,
+    "t1": 1.38
+   },
+   {
+    "w": "właśnie",
+    "t0": 1.38,
+    "t1": 1.64
+   },
+   {
+    "w": "nepotyzm",
+    "t0": 1.64,
+    "t1": 2.18
+   }
+  ]
+ },
+ "def": {
+  "tekst": "Nepotyzm to sytuacja, gdy ktoś, kto ma władzę, daje pracę albo stanowisko swojej rodzinie.",
+  "asr": "Nepotyzm to sytuacja, gdy ktoś, kto ma władzę, daje pracę albo stanowisko swojej rodzinie.",
+  "cer": 0.0,
+  "logprob": -0.035,
+  "ziarno": 4000,
+  "tempo": 17.08,
+  "dlugosc": 5.27,
+  "slowa": [
+   {
+    "w": "Nepotyzm",
+    "t0": 0.0,
+    "t1": 0.5
+   },
+   {
+    "w": "to",
+    "t0": 0.5,
+    "t1": 0.62
+   },
+   {
+    "w": "sytuacja",
+    "t0": 0.62,
+    "t1": 1.2
+   },
+   {
+    "w": "gdy",
+    "t0": 1.3,
+    "t1": 1.5
+   },
+   {
+    "w": "ktoś",
+    "t0": 1.5,
+    "t1": 1.86
+   },
+   {
+    "w": "kto",
+    "t0": 1.92,
+    "t1": 2.04
+   },
+   {
+    "w": "ma",
+    "t0": 2.04,
+    "t1": 2.2
+   },
+   {
+    "w": "władzę",
+    "t0": 2.2,
+    "t1": 2.66
+   },
+   {
+    "w": "daje",
+    "t0": 2.96,
+    "t1": 3.16
+   },
+   {
+    "w": "pracę",
+    "t0": 3.16,
+    "t1": 3.58
+   },
+   {
+    "w": "albo",
+    "t0": 3.58,
+    "t1": 3.94
+   },
+   {
+    "w": "stanowisko",
+    "t0": 3.94,
+    "t1": 4.46
+   },
+   {
+    "w": "swojej",
+    "t0": 4.46,
+    "t1": 4.86
+   },
+   {
+    "w": "rodzinie",
+    "t0": 4.86,
+    "t1": 5.14
+   }
+  ]
+ },
+ "swoja": {
+  "tekst": "Nie dlatego, że to najlepsza osoba, tylko dlatego, że jest swoja.",
+  "asr": "Nie dlatego, że to najlepsza osoba, tylko dlatego, że jest swoja.",
+  "cer": 0.0,
+  "logprob": -0.063,
+  "ziarno": 5010,
+  "tempo": 16.67,
+  "dlugosc": 3.9,
+  "slowa": [
+   {
+    "w": "Nie",
+    "t0": 0.0,
+    "t1": 0.2
+   },
+   {
+    "w": "dlatego",
+    "t0": 0.2,
+    "t1": 0.52
+   },
+   {
+    "w": "że",
+    "t0": 0.78,
+    "t1": 0.9
+   },
+   {
+    "w": "to",
+    "t0": 0.9,
+    "t1": 1.02
+   },
+   {
+    "w": "najlepsza",
+    "t0": 1.02,
+    "t1": 1.46
+   },
+   {
+    "w": "osoba",
+    "t0": 1.46,
+    "t1": 1.86
+   },
+   {
+    "w": "tylko",
+    "t0": 2.02,
+    "t1": 2.4
+   },
+   {
+    "w": "dlatego",
+    "t0": 2.4,
+    "t1": 2.7
+   },
+   {
+    "w": "że",
+    "t0": 2.98,
+    "t1": 3.2
+   },
+   {
+    "w": "jest",
+    "t0": 3.2,
+    "t1": 3.38
+   },
+   {
+    "w": "swoja",
+    "t0": 3.38,
+    "t1": 3.76
+   }
+  ]
+ },
+ "nepos": {
+  "tekst": "Nazwa pochodzi od łacińskiego słowa nepos, czyli wnuk albo bratanek.",
+  "asr": "Nazwa pochodzi od łacińskiego słowa nepos, czyli wnuk albo bratanek.",
+  "cer": 0.0,
+  "logprob": -0.052,
+  "ziarno": 6000,
+  "tempo": 17.44,
+  "dlugosc": 3.9,
+  "slowa": [
+   {
+    "w": "Nazwa",
+    "t0": 0.0,
+    "t1": 0.32
+   },
+   {
+    "w": "pochodzi",
+    "t0": 0.32,
+    "t1": 0.64
+   },
+   {
+    "w": "od",
+    "t0": 0.64,
+    "t1": 0.78
+   },
+   {
+    "w": "łacińskiego",
+    "t0": 0.78,
+    "t1": 1.3
+   },
+   {
+    "w": "słowa",
+    "t0": 1.3,
+    "t1": 1.6
+   },
+   {
+    "w": "nepos",
+    "t0": 1.6,
+    "t1": 2.06
+   },
+   {
+    "w": "czyli",
+    "t0": 2.22,
+    "t1": 2.46
+   },
+   {
+    "w": "wnuk",
+    "t0": 2.46,
+    "t1": 2.86
+   },
+   {
+    "w": "albo",
+    "t0": 2.86,
+    "t1": 3.26
+   },
+   {
+    "w": "bratanek",
+    "t0": 3.26,
+    "t1": 3.78
+   }
+  ]
+ },
+ "papiez": {
+  "tekst": "Kilkaset lat temu niektórzy papieże robili swoich bratanków kardynałami.",
+  "asr": "Kilkaset lat temu niektórzy papieże robili swoich bratanków kardynałami.",
+  "cer": 0.0,
+  "logprob": -0.023,
+  "ziarno": 7000,
+  "tempo": 20.17,
+  "dlugosc": 3.57,
+  "slowa": [
+   {
+    "w": "Kilkaset",
+    "t0": 0.0,
+    "t1": 0.44
+   },
+   {
+    "w": "lat",
+    "t0": 0.44,
+    "t1": 0.6
+   },
+   {
+    "w": "temu",
+    "t0": 0.6,
+    "t1": 0.88
+   },
+   {
+    "w": "niektórzy",
+    "t0": 0.88,
+    "t1": 1.34
+   },
+   {
+    "w": "papieże",
+    "t0": 1.34,
+    "t1": 1.7
+   },
+   {
+    "w": "robili",
+    "t0": 1.7,
+    "t1": 2.0
+   },
+   {
+    "w": "swoich",
+    "t0": 2.0,
+    "t1": 2.32
+   },
+   {
+    "w": "bratanków",
+    "t0": 2.32,
+    "t1": 2.8
+   },
+   {
+    "w": "kardynałami",
+    "t0": 2.8,
+    "t1": 3.42
+   }
+  ]
+ },
+ "burmistrz": {
+  "tekst": "Dziś to na przykład burmistrz, który zatrudnia w urzędzie ciocię, wujka i kuzyna.",
+  "asr": "Dziś to na przykład burmistrz, który zatrudnia w urzędzie ciocię, wujka i kuzyna.",
+  "cer": 0.0,
+  "logprob": -0.044,
+  "ziarno": 8000,
+  "tempo": 20.25,
+  "dlugosc": 4.0,
+  "slowa": [
+   {
+    "w": "Dziś",
+    "t0": 0.0,
+    "t1": 0.22
+   },
+   {
+    "w": "to",
+    "t0": 0.22,
+    "t1": 0.3
+   },
+   {
+    "w": "na",
+    "t0": 0.3,
+    "t1": 0.42
+   },
+   {
+    "w": "przykład",
+    "t0": 0.42,
+    "t1": 0.64
+   },
+   {
+    "w": "burmistrz",
+    "t0": 0.64,
+    "t1": 1.22
+   },
+   {
+    "w": "który",
+    "t0": 1.32,
+    "t1": 1.52
+   },
+   {
+    "w": "zatrudnia",
+    "t0": 1.52,
+    "t1": 1.9
+   },
+   {
+    "w": "w",
+    "t0": 1.9,
+    "t1": 2.0
+   },
+   {
+    "w": "urzędzie",
+    "t0": 2.0,
+    "t1": 2.28
+   },
+   {
+    "w": "ciocię",
+    "t0": 2.28,
+    "t1": 2.76
+   },
+   {
+    "w": "wujka",
+    "t0": 2.94,
+    "t1": 3.28
+   },
+   {
+    "w": "i",
+    "t0": 3.28,
+    "t1": 3.48
+   },
+   {
+    "w": "kuzyna",
+    "t0": 3.48,
+    "t1": 3.84
+   }
+  ]
+ },
+ "prezes": {
+  "tekst": "Albo prezes, który robi szwagra dyrektorem, choć ten nie umie wysłać maila.",
+  "asr": "Albo prezes, który robi szwagra dyrektorem, choć ten nie umie wysłać maila.",
+  "cer": 0.0,
+  "logprob": -0.04,
+  "ziarno": 9000,
+  "tempo": 19.84,
+  "dlugosc": 3.78,
+  "slowa": [
+   {
+    "w": "Albo",
+    "t0": 0.0,
+    "t1": 0.22
+   },
+   {
+    "w": "prezes",
+    "t0": 0.22,
+    "t1": 0.58
+   },
+   {
+    "w": "który",
+    "t0": 0.72,
+    "t1": 0.88
+   },
+   {
+    "w": "robi",
+    "t0": 0.88,
+    "t1": 1.1
+   },
+   {
+    "w": "szwagra",
+    "t0": 1.1,
+    "t1": 1.48
+   },
+   {
+    "w": "dyrektorem",
+    "t0": 1.48,
+    "t1": 2.0
+   },
+   {
+    "w": "choć",
+    "t0": 2.12,
+    "t1": 2.36
+   },
+   {
+    "w": "ten",
+    "t0": 2.36,
+    "t1": 2.52
+   },
+   {
+    "w": "nie",
+    "t0": 2.52,
+    "t1": 2.66
+   },
+   {
+    "w": "umie",
+    "t0": 2.66,
+    "t1": 2.94
+   },
+   {
+    "w": "wysłać",
+    "t0": 2.94,
+    "t1": 3.32
+   },
+   {
+    "w": "maila",
+    "t0": 3.32,
+    "t1": 3.6
+   }
+  ]
+ },
+ "demo": {
+  "tekst": "Co to ma wspólnego z demokracją? Bardzo dużo.",
+  "asr": "Co to ma wspólnego z demokracją? Bardzo dużo.",
+  "cer": 0.0,
+  "logprob": -0.041,
+  "ziarno": 10000,
+  "tempo": 17.79,
+  "dlugosc": 2.53,
+  "slowa": [
+   {
+    "w": "Co",
+    "t0": 0.0,
+    "t1": 0.12
+   },
+   {
+    "w": "to",
+    "t0": 0.12,
+    "t1": 0.2
+   },
+   {
+    "w": "ma",
+    "t0": 0.2,
+    "t1": 0.3
+   },
+   {
+    "w": "wspólnego",
+    "t0": 0.3,
+    "t1": 0.7
+   },
+   {
+    "w": "z",
+    "t0": 0.7,
+    "t1": 0.8
+   },
+   {
+    "w": "demokracją",
+    "t0": 0.8,
+    "t1": 1.36
+   },
+   {
+    "w": "Bardzo",
+    "t0": 1.64,
+    "t1": 2.06
+   },
+   {
+    "w": "dużo",
+    "t0": 2.06,
+    "t1": 2.3
+   }
+  ]
+ },
+ "sedzia": {
+  "tekst": "Demokracja jest jak mecz z uczciwym sędzią. Zasady są takie same dla wszystkich.",
+  "asr": "Demokracja jest jak mecz z uczciwym sędzią.  Zasady są takie same dla wszystkich.",
+  "cer": 0.0,
+  "logprob": -0.062,
+  "ziarno": 11000,
+  "tempo": 14.44,
+  "dlugosc": 5.54,
+  "slowa": [
+   {
+    "w": "Demokracja",
+    "t0": 0.0,
+    "t1": 0.66
+   },
+   {
+    "w": "jest",
+    "t0": 0.66,
+    "t1": 1.06
+   },
+   {
+    "w": "jak",
+    "t0": 1.06,
+    "t1": 1.52
+   },
+   {
+    "w": "mecz",
+    "t0": 1.52,
+    "t1": 1.94
+   },
+   {
+    "w": "z",
+    "t0": 1.94,
+    "t1": 2.18
+   },
+   {
+    "w": "uczciwym",
+    "t0": 2.18,
+    "t1": 2.64
+   },
+   {
+    "w": "sędzią",
+    "t0": 2.64,
+    "t1": 3.04
+   },
+   {
+    "w": "Zasady",
+    "t0": 3.24,
+    "t1": 3.9
+   },
+   {
+    "w": "są",
+    "t0": 3.9,
+    "t1": 4.22
+   },
+   {
+    "w": "takie",
+    "t0": 4.22,
+    "t1": 4.48
+   },
+   {
+    "w": "same",
+    "t0": 4.48,
+    "t1": 4.72
+   },
+   {
+    "w": "dla",
+    "t0": 4.72,
+    "t1": 4.9
+   },
+   {
+    "w": "wszystkich",
+    "t0": 4.9,
+    "t1": 5.3
+   }
+  ]
+ },
+ "kalosz": {
+  "tekst": "A nepotyzm to sędzia, który gwiżdże tylko dla swojej rodziny.",
+  "asr": "A nepotyzm to sędzia, który gwiżdże tylko dla swojej rodziny.",
+  "cer": 0.0,
+  "logprob": -0.044,
+  "ziarno": 12012,
+  "tempo": 20.2,
+  "dlugosc": 3.02,
+  "slowa": [
+   {
+    "w": "A",
+    "t0": 0.0,
+    "t1": 0.1
+   },
+   {
+    "w": "nepotyzm",
+    "t0": 0.1,
+    "t1": 0.56
+   },
+   {
+    "w": "to",
+    "t0": 0.56,
+    "t1": 0.68
+   },
+   {
+    "w": "sędzia",
+    "t0": 0.68,
+    "t1": 1.06
+   },
+   {
+    "w": "który",
+    "t0": 1.26,
+    "t1": 1.42
+   },
+   {
+    "w": "gwiżdże",
+    "t0": 1.42,
+    "t1": 1.82
+   },
+   {
+    "w": "tylko",
+    "t0": 1.82,
+    "t1": 2.04
+   },
+   {
+    "w": "dla",
+    "t0": 2.04,
+    "t1": 2.24
+   },
+   {
+    "w": "swojej",
+    "t0": 2.24,
+    "t1": 2.6
+   },
+   {
+    "w": "rodziny",
+    "t0": 2.6,
+    "t1": 2.84
+   }
+  ]
+ },
+ "szanse": {
+  "tekst": "Po pierwsze, znikają równe szanse. Zdolni przegrywają z tymi, którzy mają znajome nazwisko.",
+  "asr": "Po pierwsze, znikają równe szanse.  Zdolni przegrywają z tymi, którzy mają znajome nazwisko.",
+  "cer": 0.0,
+  "logprob": -0.046,
+  "ziarno": 13000,
+  "tempo": 18.09,
+  "dlugosc": 5.03,
+  "slowa": [
+   {
+    "w": "Po",
+    "t0": 0.0,
+    "t1": 0.12
+   },
+   {
+    "w": "pierwsze",
+    "t0": 0.12,
+    "t1": 0.44
+   },
+   {
+    "w": "znikają",
+    "t0": 0.92,
+    "t1": 1.26
+   },
+   {
+    "w": "równe",
+    "t0": 1.26,
+    "t1": 1.54
+   },
+   {
+    "w": "szanse",
+    "t0": 1.54,
+    "t1": 1.9
+   },
+   {
+    "w": "Zdolni",
+    "t0": 2.12,
+    "t1": 2.66
+   },
+   {
+    "w": "przegrywają",
+    "t0": 2.66,
+    "t1": 3.16
+   },
+   {
+    "w": "z",
+    "t0": 3.16,
+    "t1": 3.3
+   },
+   {
+    "w": "tymi",
+    "t0": 3.3,
+    "t1": 3.5
+   },
+   {
+    "w": "którzy",
+    "t0": 3.6,
+    "t1": 3.74
+   },
+   {
+    "w": "mają",
+    "t0": 3.74,
+    "t1": 3.98
+   },
+   {
+    "w": "znajome",
+    "t0": 3.98,
+    "t1": 4.36
+   },
+   {
+    "w": "nazwisko",
+    "t0": 4.36,
+    "t1": 4.86
+   }
+  ]
+ },
+ "pieniadze": {
+  "tekst": "Po drugie, tracimy pieniądze. Urzędy działają za nasze podatki, więc za błędy krewnych płacimy wszyscy.",
+  "asr": "Po drugie, tracimy pieniądze.  Urzędy działają za nasze podatki, więc za błędy krewnych płacimy wszyscy.",
+  "cer": 0.0,
+  "logprob": -0.054,
+  "ziarno": 14000,
+  "tempo": 17.14,
+  "dlugosc": 6.01,
+  "slowa": [
+   {
+    "w": "Po",
+    "t0": 0.0,
+    "t1": 0.12
+   },
+   {
+    "w": "drugie",
+    "t0": 0.12,
+    "t1": 0.44
+   },
+   {
+    "w": "tracimy",
+    "t0": 0.62,
+    "t1": 1.34
+   },
+   {
+    "w": "pieniądze",
+    "t0": 1.34,
+    "t1": 1.8
+   },
+   {
+    "w": "Urzędy",
+    "t0": 2.14,
+    "t1": 2.7
+   },
+   {
+    "w": "działają",
+    "t0": 2.7,
+    "t1": 3.04
+   },
+   {
+    "w": "za",
+    "t0": 3.04,
+    "t1": 3.16
+   },
+   {
+    "w": "nasze",
+    "t0": 3.16,
+    "t1": 3.36
+   },
+   {
+    "w": "podatki",
+    "t0": 3.36,
+    "t1": 3.8
+   },
+   {
+    "w": "więc",
+    "t0": 4.0,
+    "t1": 4.24
+   },
+   {
+    "w": "za",
+    "t0": 4.24,
+    "t1": 4.36
+   },
+   {
+    "w": "błędy",
+    "t0": 4.36,
+    "t1": 4.66
+   },
+   {
+    "w": "krewnych",
+    "t0": 4.66,
+    "t1": 5.02
+   },
+   {
+    "w": "płacimy",
+    "t0": 5.02,
+    "t1": 5.4
+   },
+   {
+    "w": "wszyscy",
+    "t0": 5.4,
+    "t1": 5.82
+   }
+  ]
+ },
+ "kontrola": {
+  "tekst": "Po trzecie, znika kontrola. Brat nie skontroluje brata. Tak rodzą się układy i korupcja.",
+  "asr": "Po trzecie, znika kontrola.  Brat nie skontroluje brata.  Tak rodzą się układy i korupcja.",
+  "cer": 0.0,
+  "logprob": -0.063,
+  "ziarno": 15001,
+  "tempo": 16.57,
+  "dlugosc": 5.31,
+  "slowa": [
+   {
+    "w": "Po",
+    "t0": 0.0,
+    "t1": 0.14
+   },
+   {
+    "w": "trzecie",
+    "t0": 0.14,
+    "t1": 0.48
+   },
+   {
+    "w": "znika",
+    "t0": 0.78,
+    "t1": 1.02
+   },
+   {
+    "w": "kontrola",
+    "t0": 1.02,
+    "t1": 1.48
+   },
+   {
+    "w": "Brat",
+    "t0": 1.96,
+    "t1": 2.24
+   },
+   {
+    "w": "nie",
+    "t0": 2.24,
+    "t1": 2.38
+   },
+   {
+    "w": "skontroluje",
+    "t0": 2.38,
+    "t1": 2.88
+   },
+   {
+    "w": "brata",
+    "t0": 2.88,
+    "t1": 3.18
+   },
+   {
+    "w": "Tak",
+    "t0": 3.6,
+    "t1": 3.78
+   },
+   {
+    "w": "rodzą",
+    "t0": 3.78,
+    "t1": 4.04
+   },
+   {
+    "w": "się",
+    "t0": 4.04,
+    "t1": 4.16
+   },
+   {
+    "w": "układy",
+    "t0": 4.16,
+    "t1": 4.56
+   },
+   {
+    "w": "i",
+    "t0": 4.56,
+    "t1": 4.68
+   },
+   {
+    "w": "korupcja",
+    "t0": 4.68,
+    "t1": 5.14
+   }
+  ]
+ },
+ "zaufanie": {
+  "tekst": "Po czwarte, ludzie tracą zaufanie. Mówią: wszystko po znajomości. I nie idą na wybory.",
+  "asr": "Po czwarte, ludzie tracą zaufanie.  Mówią wszystko po znajomości i nie idą na wybory.",
+  "cer": 0.0,
+  "logprob": -0.092,
+  "ziarno": 16000,
+  "tempo": 16.54,
+  "dlugosc": 5.2,
+  "slowa": [
+   {
+    "w": "Po",
+    "t0": 0.0,
+    "t1": 0.1
+   },
+   {
+    "w": "czwarte",
+    "t0": 0.1,
+    "t1": 0.46
+   },
+   {
+    "w": "ludzie",
+    "t0": 0.6,
+    "t1": 0.8
+   },
+   {
+    "w": "tracą",
+    "t0": 0.8,
+    "t1": 1.14
+   },
+   {
+    "w": "zaufanie",
+    "t0": 1.14,
+    "t1": 1.62
+   },
+   {
+    "w": "Mówią",
+    "t0": 1.78,
+    "t1": 2.26
+   },
+   {
+    "w": "wszystko",
+    "t0": 2.26,
+    "t1": 2.86
+   },
+   {
+    "w": "po",
+    "t0": 2.86,
+    "t1": 3.12
+   },
+   {
+    "w": "znajomości",
+    "t0": 3.12,
+    "t1": 3.7
+   },
+   {
+    "w": "I",
+    "t0": 3.7,
+    "t1": 4.16
+   },
+   {
+    "w": "nie",
+    "t0": 4.16,
+    "t1": 4.32
+   },
+   {
+    "w": "idą",
+    "t0": 4.32,
+    "t1": 4.6
+   },
+   {
+    "w": "na",
+    "t0": 4.6,
+    "t1": 4.7
+   },
+   {
+    "w": "wybory",
+    "t0": 4.7,
+    "t1": 5.06
+   }
+  ]
+ },
+ "boisko": {
+  "tekst": "A demokracja bez obywateli jest jak boisko bez zawodników.",
+  "asr": "A demokracja bez obywateli jest jak boisko bez zawodników.",
+  "cer": 0.0,
+  "logprob": -0.075,
+  "ziarno": 17010,
+  "tempo": 16.16,
+  "dlugosc": 3.59,
+  "slowa": [
+   {
+    "w": "A",
+    "t0": 0.0,
+    "t1": 0.12
+   },
+   {
+    "w": "demokracja",
+    "t0": 0.12,
+    "t1": 0.66
+   },
+   {
+    "w": "bez",
+    "t0": 0.66,
+    "t1": 0.82
+   },
+   {
+    "w": "obywateli",
+    "t0": 0.82,
+    "t1": 1.32
+   },
+   {
+    "w": "jest",
+    "t0": 1.32,
+    "t1": 1.56
+   },
+   {
+    "w": "jak",
+    "t0": 1.56,
+    "t1": 2.06
+   },
+   {
+    "w": "boisko",
+    "t0": 2.06,
+    "t1": 2.52
+   },
+   {
+    "w": "bez",
+    "t0": 2.52,
+    "t1": 2.8
+   },
+   {
+    "w": "zawodników",
+    "t0": 2.8,
+    "t1": 3.4
+   }
+  ]
+ },
+ "jak": {
+  "tekst": "Jak temu zapobiegać? Są na to sprawdzone sposoby.",
+  "asr": "Jak temu zapobiegać? Są na to sprawdzone sposoby.",
+  "cer": 0.0,
+  "logprob": -0.061,
+  "ziarno": 18000,
+  "tempo": 17.19,
+  "dlugosc": 2.85,
+  "slowa": [
+   {
+    "w": "Jak",
+    "t0": 0.0,
+    "t1": 0.14
+   },
+   {
+    "w": "temu",
+    "t0": 0.14,
+    "t1": 0.3
+   },
+   {
+    "w": "zapobiegać",
+    "t0": 0.3,
+    "t1": 0.88
+   },
+   {
+    "w": "Są",
+    "t0": 1.28,
+    "t1": 1.68
+   },
+   {
+    "w": "na",
+    "t0": 1.68,
+    "t1": 1.78
+   },
+   {
+    "w": "to",
+    "t0": 1.78,
+    "t1": 1.86
+   },
+   {
+    "w": "sprawdzone",
+    "t0": 1.86,
+    "t1": 2.26
+   },
+   {
+    "w": "sposoby",
+    "t0": 2.26,
+    "t1": 2.7
+   }
+  ]
+ },
+ "konkursy": {
+  "tekst": "Pierwszy: otwarte konkursy. Każdy może się zgłosić, a komisja wybiera najlepszego.",
+  "asr": "Pierwszy. Otwarte konkursy. Każdy może się zgłosić, a komisja wybiera najlepszego.",
+  "cer": 0.0,
+  "logprob": -0.059,
+  "ziarno": 19000,
+  "tempo": 16.5,
+  "dlugosc": 4.97,
+  "slowa": [
+   {
+    "w": "Pierwszy",
+    "t0": 0.0,
+    "t1": 0.4
+   },
+   {
+    "w": "otwarte",
+    "t0": 0.64,
+    "t1": 1.2
+   },
+   {
+    "w": "konkursy",
+    "t0": 1.2,
+    "t1": 1.82
+   },
+   {
+    "w": "Każdy",
+    "t0": 1.98,
+    "t1": 2.5
+   },
+   {
+    "w": "może",
+    "t0": 2.5,
+    "t1": 2.68
+   },
+   {
+    "w": "się",
+    "t0": 2.68,
+    "t1": 2.8
+   },
+   {
+    "w": "zgłosić",
+    "t0": 2.8,
+    "t1": 3.26
+   },
+   {
+    "w": "a",
+    "t0": 3.34,
+    "t1": 3.58
+   },
+   {
+    "w": "komisja",
+    "t0": 3.58,
+    "t1": 3.92
+   },
+   {
+    "w": "wybiera",
+    "t0": 3.92,
+    "t1": 4.26
+   },
+   {
+    "w": "najlepszego",
+    "t0": 4.26,
+    "t1": 4.76
+   }
+  ]
+ },
+ "jawnosc": {
+  "tekst": "Drugi: jawność. Wyniki naborów są publiczne, a każdy może zapytać urząd, kogo zatrudnił i dlaczego.",
+  "asr": "Drugi. Jawność. Wyniki naborów są publiczne, a każdy może zapytać urząd, kogo zatrudnił i dlaczego.",
+  "cer": 0.0,
+  "logprob": -0.044,
+  "ziarno": 20000,
+  "tempo": 16.28,
+  "dlugosc": 6.08,
+  "slowa": [
+   {
+    "w": "Drugi",
+    "t0": 0.0,
+    "t1": 0.66
+   },
+   {
+    "w": "jawność",
+    "t0": 1.06,
+    "t1": 1.6
+   },
+   {
+    "w": "Wyniki",
+    "t0": 1.76,
+    "t1": 2.14
+   },
+   {
+    "w": "naborów",
+    "t0": 2.14,
+    "t1": 2.46
+   },
+   {
+    "w": "są",
+    "t0": 2.46,
+    "t1": 2.6
+   },
+   {
+    "w": "publiczne",
+    "t0": 2.6,
+    "t1": 3.08
+   },
+   {
+    "w": "a",
+    "t0": 3.2,
+    "t1": 3.34
+   },
+   {
+    "w": "każdy",
+    "t0": 3.34,
+    "t1": 3.64
+   },
+   {
+    "w": "może",
+    "t0": 3.64,
+    "t1": 3.86
+   },
+   {
+    "w": "zapytać",
+    "t0": 3.86,
+    "t1": 4.24
+   },
+   {
+    "w": "urząd",
+    "t0": 4.24,
+    "t1": 4.6
+   },
+   {
+    "w": "kogo",
+    "t0": 4.68,
+    "t1": 4.88
+   },
+   {
+    "w": "zatrudnił",
+    "t0": 4.88,
+    "t1": 5.4
+   },
+   {
+    "w": "i",
+    "t0": 5.4,
+    "t1": 5.52
+   },
+   {
+    "w": "dlaczego",
+    "t0": 5.52,
+    "t1": 5.86
+   }
+  ]
+ },
+ "wylaczenie": {
+  "tekst": "Trzeci: nikt nie decyduje o swojej rodzinie. Jak sędzia, który nie może sędziować meczu syna.",
+  "asr": "Trzeci. Nikt nie decyduje o swojej rodzinie.  Jak sędzia, który nie może sędziować meczu syna.",
+  "cer": 0.0,
+  "logprob": -0.092,
+  "ziarno": 21000,
+  "tempo": 17.88,
+  "dlugosc": 5.2,
+  "slowa": [
+   {
+    "w": "Trzeci",
+    "t0": 0.0,
+    "t1": 0.4
+   },
+   {
+    "w": "nikt",
+    "t0": 0.72,
+    "t1": 1.16
+   },
+   {
+    "w": "nie",
+    "t0": 1.16,
+    "t1": 1.3
+   },
+   {
+    "w": "decyduje",
+    "t0": 1.3,
+    "t1": 1.72
+   },
+   {
+    "w": "o",
+    "t0": 1.72,
+    "t1": 1.86
+   },
+   {
+    "w": "swojej",
+    "t0": 1.86,
+    "t1": 2.16
+   },
+   {
+    "w": "rodzinie",
+    "t0": 2.16,
+    "t1": 2.5
+   },
+   {
+    "w": "Jak",
+    "t0": 2.7,
+    "t1": 3.14
+   },
+   {
+    "w": "sędzia",
+    "t0": 3.14,
+    "t1": 3.54
+   },
+   {
+    "w": "który",
+    "t0": 3.7,
+    "t1": 3.84
+   },
+   {
+    "w": "nie",
+    "t0": 3.84,
+    "t1": 3.96
+   },
+   {
+    "w": "może",
+    "t0": 3.96,
+    "t1": 4.14
+   },
+   {
+    "w": "sędziować",
+    "t0": 4.14,
+    "t1": 4.54
+   },
+   {
+    "w": "meczu",
+    "t0": 4.54,
+    "t1": 4.86
+   },
+   {
+    "w": "syna",
+    "t0": 4.86,
+    "t1": 5.04
+   }
+  ]
+ },
+ "nik": {
+  "tekst": "Czwarty: kontrola. Najwyższa Izba Kontroli i dziennikarze patrzą władzy na ręce.",
+  "asr": "Czwarty. Kontrola. Najwyższa izba kontroli i dziennikarze patrzą władzy na ręce.",
+  "cer": 0.0,
+  "logprob": -0.063,
+  "ziarno": 22000,
+  "tempo": 15.81,
+  "dlugosc": 5.06,
+  "slowa": [
+   {
+    "w": "Czwarty",
+    "t0": 0.0,
+    "t1": 0.42
+   },
+   {
+    "w": "kontrola",
+    "t0": 0.66,
+    "t1": 1.16
+   },
+   {
+    "w": "Najwyższa",
+    "t0": 1.62,
+    "t1": 2.26
+   },
+   {
+    "w": "Izba",
+    "t0": 2.26,
+    "t1": 2.54
+   },
+   {
+    "w": "Kontroli",
+    "t0": 2.54,
+    "t1": 2.98
+   },
+   {
+    "w": "i",
+    "t0": 2.98,
+    "t1": 3.24
+   },
+   {
+    "w": "dziennikarze",
+    "t0": 3.24,
+    "t1": 3.78
+   },
+   {
+    "w": "patrzą",
+    "t0": 3.78,
+    "t1": 4.14
+   },
+   {
+    "w": "władzy",
+    "t0": 4.14,
+    "t1": 4.46
+   },
+   {
+    "w": "na",
+    "t0": 4.46,
+    "t1": 4.56
+   },
+   {
+    "w": "ręce",
+    "t0": 4.56,
+    "t1": 4.88
+   }
+  ]
+ },
+ "sygnalisci": {
+  "tekst": "Piąty: sygnaliści, czyli ludzie, którzy zgłaszają nieuczciwość. Chroni ich specjalna ustawa.",
+  "asr": "Piąty. Sygnaliści, czyli ludzie, którzy zgłaszają nieuczciwość.  Chroni ich specjalna ustawa.",
+  "cer": 0.0,
+  "logprob": -0.078,
+  "ziarno": 23000,
+  "tempo": 17.49,
+  "dlugosc": 5.26,
+  "slowa": [
+   {
+    "w": "Piąty",
+    "t0": 0.0,
+    "t1": 0.36
+   },
+   {
+    "w": "sygnaliści",
+    "t0": 0.76,
+    "t1": 1.28
+   },
+   {
+    "w": "czyli",
+    "t0": 1.42,
+    "t1": 1.58
+   },
+   {
+    "w": "ludzie",
+    "t0": 1.58,
+    "t1": 1.84
+   },
+   {
+    "w": "którzy",
+    "t0": 1.92,
+    "t1": 2.1
+   },
+   {
+    "w": "zgłaszają",
+    "t0": 2.1,
+    "t1": 2.58
+   },
+   {
+    "w": "nieuczciwość",
+    "t0": 2.58,
+    "t1": 3.32
+   },
+   {
+    "w": "Chroni",
+    "t0": 3.58,
+    "t1": 3.94
+   },
+   {
+    "w": "ich",
+    "t0": 3.94,
+    "t1": 4.12
+   },
+   {
+    "w": "specjalna",
+    "t0": 4.12,
+    "t1": 4.64
+   },
+   {
+    "w": "ustawa",
+    "t0": 4.64,
+    "t1": 5.06
+   }
+  ]
+ },
+ "my": {
+  "tekst": "I szósty: my. Możemy pytać, sprawdzać i głosować na tych, którzy grają uczciwie.",
+  "asr": "I szósty. My. Możemy pytać, sprawdzać i głosować na tych, którzy grają uczciwie.",
+  "cer": 0.0,
+  "logprob": -0.06,
+  "ziarno": 24000,
+  "tempo": 14.11,
+  "dlugosc": 5.67,
+  "slowa": [
+   {
+    "w": "I",
+    "t0": 0.0,
+    "t1": 0.1
+   },
+   {
+    "w": "szósty",
+    "t0": 0.1,
+    "t1": 0.46
+   },
+   {
+    "w": "my",
+    "t0": 0.66,
+    "t1": 1.02
+   },
+   {
+    "w": "Możemy",
+    "t0": 1.46,
+    "t1": 2.06
+   },
+   {
+    "w": "pytać",
+    "t0": 2.06,
+    "t1": 2.44
+   },
+   {
+    "w": "sprawdzać",
+    "t0": 2.7,
+    "t1": 3.26
+   },
+   {
+    "w": "i",
+    "t0": 3.26,
+    "t1": 3.56
+   },
+   {
+    "w": "głosować",
+    "t0": 3.56,
+    "t1": 4.0
+   },
+   {
+    "w": "na",
+    "t0": 4.0,
+    "t1": 4.16
+   },
+   {
+    "w": "tych",
+    "t0": 4.16,
+    "t1": 4.4
+   },
+   {
+    "w": "którzy",
+    "t0": 4.5,
+    "t1": 4.8
+   },
+   {
+    "w": "grają",
+    "t0": 4.8,
+    "t1": 5.1
+   },
+   {
+    "w": "uczciwie",
+    "t0": 5.1,
+    "t1": 5.54
+   }
+  ]
+ },
+ "szkola": {
+  "tekst": "Nawet w szkole. Kapitana wybierajmy za gole, a nie za nazwisko taty.",
+  "asr": "Nawet w szkole. Kapitana wybierajmy za gole, a nie za nazwisko taty.",
+  "cer": 0.0,
+  "logprob": -0.059,
+  "ziarno": 25000,
+  "tempo": 16.19,
+  "dlugosc": 4.2,
+  "slowa": [
+   {
+    "w": "Nawet",
+    "t0": 0.0,
+    "t1": 0.28
+   },
+   {
+    "w": "w",
+    "t0": 0.28,
+    "t1": 0.36
+   },
+   {
+    "w": "szkole",
+    "t0": 0.36,
+    "t1": 0.68
+   },
+   {
+    "w": "Kapitana",
+    "t0": 1.18,
+    "t1": 1.58
+   },
+   {
+    "w": "wybierajmy",
+    "t0": 1.58,
+    "t1": 2.5
+   },
+   {
+    "w": "za",
+    "t0": 2.5,
+    "t1": 2.62
+   },
+   {
+    "w": "gole",
+    "t0": 2.62,
+    "t1": 2.9
+   },
+   {
+    "w": "a",
+    "t0": 3.02,
+    "t1": 3.14
+   },
+   {
+    "w": "nie",
+    "t0": 3.14,
+    "t1": 3.2
+   },
+   {
+    "w": "za",
+    "t0": 3.2,
+    "t1": 3.34
+   },
+   {
+    "w": "nazwisko",
+    "t0": 3.34,
+    "t1": 3.76
+   },
+   {
+    "w": "taty",
+    "t0": 3.76,
+    "t1": 4.06
+   }
+  ]
+ },
+ "koniec": {
+  "tekst": "Zapamiętaj: nepotyzm to stołek za nazwisko. A demokracja to równe szanse dla każdego.",
+  "asr": "Zapamiętaj, nepotyzm to stołek za nazwisko, a demokracja to równe szanse dla każdego.",
+  "cer": 0.0,
+  "logprob": -0.033,
+  "ziarno": 26000,
+  "tempo": 15.86,
+  "dlugosc": 5.36,
+  "slowa": [
+   {
+    "w": "Zapamiętaj",
+    "t0": 0.0,
+    "t1": 0.64
+   },
+   {
+    "w": "nepotyzm",
+    "t0": 1.06,
+    "t1": 1.68
+   },
+   {
+    "w": "to",
+    "t0": 1.68,
+    "t1": 1.8
+   },
+   {
+    "w": "stołek",
+    "t0": 1.8,
+    "t1": 2.18
+   },
+   {
+    "w": "za",
+    "t0": 2.18,
+    "t1": 2.32
+   },
+   {
+    "w": "nazwisko",
+    "t0": 2.32,
+    "t1": 2.8
+   },
+   {
+    "w": "A",
+    "t0": 3.08,
+    "t1": 3.44
+   },
+   {
+    "w": "demokracja",
+    "t0": 3.44,
+    "t1": 3.94
+   },
+   {
+    "w": "to",
+    "t0": 3.94,
+    "t1": 4.04
+   },
+   {
+    "w": "równe",
+    "t0": 4.04,
+    "t1": 4.3
+   },
+   {
+    "w": "szanse",
+    "t0": 4.3,
+    "t1": 4.6
+   },
+   {
+    "w": "dla",
+    "t0": 4.6,
+    "t1": 4.74
+   },
+   {
+    "w": "każdego",
+    "t0": 4.74,
+    "t1": 5.2
+   }
+  ]
+ }
+}
