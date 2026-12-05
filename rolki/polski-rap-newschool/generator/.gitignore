@@ -1,0 +1,6 @@
+models/
+asr/
+glos/
+*.wav
+*.mp4
+__pycache__/
