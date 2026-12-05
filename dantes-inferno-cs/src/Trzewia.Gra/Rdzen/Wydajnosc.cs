@@ -57,7 +57,11 @@ public sealed class Wydajnosc
     static readonly double MsNaTakt = 1000.0 / Stopwatch.Frequency;
 
     /// <summary>Czas w ms z zegara wysokiej rozdzielczości (jak performance.now()).</summary>
-    public static double Teraz() => Stopwatch.GetTimestamp() * MsNaTakt;
+    public static double Teraz() => Zegar != null ? Zegar() : Stopwatch.GetTimestamp() * MsNaTakt;
+
+    /// <summary>Zegar zastępczy dla narzędzi bez okna (film pełnej gry): wtedy „teraz” to zegar sceny, a nie komputera —
+    /// nagranie wychodzi takie samo przy każdym uruchomieniu, co do klatki. W grze null.</summary>
+    public static Func<double>? Zegar;
 
     public WynikLicznika wynik = new WynikLicznika();
 
