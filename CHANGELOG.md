@@ -1,5 +1,22 @@
 # Zmiany
 
+## Dante's Inferno w C#: przeliczenie, kiedy iść po jedzenie; smród obżarstwa nad głową — 5.12
+Prośba użytkownika: „stwórz system przeliczenia, kiedy jednostka musi iść po jedzenie, bo teraz jest to po prostu
+błędne i jednostki umierają po drodze do jedzenia (oczywiście ma być w tym margines błędu)” i „popraw, żeby nie
+wyglądało jak czupryna” (zielone falki obżarstwa).
+- **Przyczyna śmierci w drodze:** stały próg głodu (0,6) bez względu na odległość i czas na drogę po 14 tików na kafel,
+  gdy prawdziwy chód bywa ponad 2 × wolniejszy (schody, rycerz, obżarstwo, ulewa) — czas kończył się tuż przed wiadrem,
+  postać odpuszczała jedzenie na 10 s i umierała z głodu.
+- **Nowe `CzasDoJedzenia.cs`:** czas drogi do najbliższego jedzenia po prawdziwej drodze i tempem postaci, czas do
+  głodu; rusza, gdy czas do głodu ≤ droga × 1,5 + 10 s (margines z pomiaru 1049 dróg: 99% ≤ 1,26 ×). Przerywa zajęcie
+  (poza walką rycerza i niesieniem jedzenia), mnich odchodzi od wroga, pielgrzym wraca z krypty; na drogę ma tyle samo
+  czasu; gdy nie zdąży — szuka drogi znów po sekundzie; odciętemu od jedzenia niosą je kurierzy.
+- **Wynik (boty, 90 partii):** śmierci z głodu 43 → 3, wygrane 84 → 90, partia dłuższa o ok. 1 min.
+- Tylko Krąg ze zmianami (bez zmian — jak w TS; testy zgodności bez zmian).
+- **Smród obżarstwa** (`RysKrag.cs`): falki nad czubkiem głowy zamiast na niej, cieńsze, półprzezroczyste, wyłaniają
+  się i gasną.
+- Testy: `CzasDoJedzeniaTesty`.
+
 ## Dante's Inferno w C#: księga prosta i czytelna — bez efektów — 2.12
 Prośba użytkownika (o piekielnym grymuarze niżej): „nie, książka ma być łatwa w odczycie, prosta, bez dużej ilości
 specjalnych efektów, wygląda to strasznie jak AI”. `src/Trzewia.Gra/Rysunek/Interfejs/Ksiega.cs` napisana od nowa

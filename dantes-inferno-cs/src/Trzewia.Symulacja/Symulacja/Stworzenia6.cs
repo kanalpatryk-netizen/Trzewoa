@@ -80,12 +80,17 @@ namespace Trzewia.Symulacja
                     var s0 = najblizszaSpizarnia(sim, o.x, o.y, false);
                     kopaczDaleko = s0 != null && JS.Hypot(najblizszaSpizarnia(sim, o.x, o.y, false)!.x - o.x, najblizszaSpizarnia(sim, o.x, o.y, false)!.y - o.y) > LUD.daleko;
                 }
-                if (o.dead || o.clan != c.clan || !(stacjonuje(o) || kopaczDaleko) || obslugiwani.Contains(o.id)) continue;
+                // (Krąg ze zmianami, 5.12) odcięty od jedzenia — nie ma do niego drogi (np. w lochu za opuszczoną kratą),
+                // a z przeliczenia wychodzi, że musi już jeść: jedzenie niesie mu kurier (Symulacja/CzasDoJedzenia.cs)
+                // (liczone tylko dla tych, którym dawniej nikt by nie niósł — szukanie drogi jest drogie)
+                if (o.dead || o.clan != c.clan || obslugiwani.Contains(o.id)) continue;
+                var odciety = !(stacjonuje(o) || kopaczDaleko) && CzasDoJedzenia.odcietyGlodny(sim, o, c);
+                if (!(stacjonuje(o) || kopaczDaleko || odciety)) continue;
                 // 6.11: za zamkniętą kratą — póki w koszu przy kracie leży jedzenie, nikt nie niesie więcej
                 if (zaKrata(sim, o) && (sim.lud.brama?.kosz ?? 0) >= 2) continue;
                 var spO = najblizszaSpizarnia(sim, o.x, o.y, true);
                 var prog = spO == null || JS.Hypot(spO.x - o.x, spO.y - o.y) > LUD.daleko ? LUD.glodDostawyDaleko : LUD.glodDostawy;
-                if (o.hunger < prog) continue;
+                if (o.hunger < prog && !odciety) continue;
                 var d = JS.Hypot(o.x - c.x, o.y - c.y);
                 if (d < bd) { bd = d; best = o; }
             }
@@ -230,7 +235,9 @@ namespace Trzewia.Symulacja
         {
             if (Math.Abs(c.jx - Math.Floor(c.x)) > 2 || Math.Abs(c.jy - Math.Floor(c.y)) > 2)
             {
-                if (c.jt <= 1) c.bezSpizarniDo = sim.tick + LUD.spizarniaPrzerwa;   // nie doszedł — na chwilę odpuszcza to wiadro
+                // nie doszedł — na chwilę odpuszcza to wiadro. (Krąg ze zmianami, 5.12: gdy głód pilny, szuka drogi znów
+                // po chwili — dawniej odpuszczał jedzenie na 10 s kafel przed wiadrem i wracał do pracy umrzeć z głodu)
+                if (c.jt <= 1) c.bezSpizarniDo = sim.tick + (CzasDoJedzenia.Aktywny && (c.hunger > LUD.glodSam || CzasDoJedzenia.musiIscJesc(sim, c)) ? CzasDoJedzenia.PONOW_PO : LUD.spizarniaPrzerwa);
                 idz(sim, c, c.jx, c.jy);
                 return;
             }

@@ -26,6 +26,10 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Kiedy iść po jedzenie** (od 5.12): postać liczy, ile zajmie jej droga do wiadra (po prawdziwej drodze, swoim
+  tempem) i ile zostało jej do głodu, i rusza z zapasem (droga × 1,5 + 10 s) — dawniej ruszała przy stałym głodzie
+  i umierała w drodze. Obżarstwo: zielonkawe falki smrodu unoszą się nad głową, a nie na niej. Szczegóły niżej,
+  w „Kiedy iść po jedzenie”.
 - **Księga — prosta i czytelna** (od 2.12): płaska ciemna oprawa, dwie gładkie karty i wyraźne pismo, bez poświat
   i efektów; role w prostych ramkach z liczbą w rogu, zasoby jako płaska ikona, nazwa i liczba, pod krwią pasek
   z progiem rytuału. Szczegóły niżej, w „Księga”.
@@ -59,6 +63,36 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, nowi ludzie) włącza i wyłącza naraz klawisz **F9**
 (na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
 przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
+
+### Kiedy iść po jedzenie (5.12)
+
+Prośba użytkownika: „stwórz system przeliczenia, kiedy jednostka musi iść po jedzenie, bo teraz jest to po prostu
+błędne i jednostki umierają po drodze do jedzenia (oczywiście ma być w tym margines błędu)” i o smrodzie obżarstwa:
+„popraw, żeby nie wyglądało jak czupryna”.
+
+- **Co było źle.** Postać ruszała do wiadra przy stałym głodzie (0,6), bez względu na odległość, a na drogę dostawała
+  czas liczony po 14 tików na kafel. Prawdziwy chód jest wolniejszy (rycerz po schodach drogi wiernych ok. 23 tiki
+  na kafel, obżarty w ulewie ponad 35), więc czas kończył się kafel czy dwa przed wiadrem. Postać uznawała, że
+  „nie doszła”, odpuszczała jedzenie na 10 s, wracała do pracy i umierała z głodu. Spod krypty (200–260 kafli)
+  dochodziła do wiadra przy głodzie 0,9–1,0.
+- **Przeliczenie** (`src/Trzewia.Symulacja/Symulacja/CzasDoJedzenia.cs`): co pół sekundy każda postać ludu (głód od
+  0,15) liczy czas drogi do najbliższego jedzenia — po prawdziwej drodze, kafel po kaflu (w bok, wspinaczka, schody,
+  w dół), swoim tempem (rola, zbroja, weteran, obżarstwo, ulewa, woda) — i czas do głodu (aż głód zacznie zjadać
+  życie). Musi ruszyć, gdy czas do głodu ≤ czas drogi × 1,5 + 10 s (**margines błędu**). Wtedy przerywa każde zajęcie
+  poza drogą do jedzenia, niesieniem jedzenia i walką rycerza (temu jedzenie przynoszą kurierzy); mnich nie zostaje
+  przy Cerberze, pielgrzym wraca z krypty.
+- **Na drogę** dostaje tyle samo czasu (droga × 1,5 + 10 s, nie mniej niż dawniej), a gdy mimo to nie zdąży, szuka
+  drogi znów po sekundzie, zamiast odpuszczać jedzenie na 10 s.
+- **Odcięty od jedzenia** (np. w lochu za opuszczoną kratą), który musi już jeść, dostaje jedzenie od kuriera.
+- **Margines z pomiaru** (boty, ziarna 1–12, 1049 dróg do wiadra): prawdziwy czas drogi / wyliczony — mediana 0,97,
+  99% ≤ 1,26, najwięcej 1,32; głód w drodze / wyliczony — najwięcej 1,18 (ulewa w drodze).
+- **Wynik** (boty rozsądny, budowniczy, speedrun, ziarna 1–30, 90 partii): śmierci z głodu 43 → 3, wygrane 84 → 90;
+  partia dłuższa o ok. 1 min (mediana 13,5 → 14,9 min — pobożni wracają z krypty wcześniej, żeby zdążyć).
+- Działa tylko w Kręgu ze zmianami (`--krag-zmiany wyl` — jak w TS). Rozkazu ze sterowania postacią nie przerywa.
+- **Smród obżarstwa** (`RysKrag.rysujZarlokow`): zielonkawe falki zaczynały się na samej głowie i tam były najmocniejsze
+  — wyglądały jak zielone włosy. Teraz unoszą się nad czubkiem głowy (z wysokości postaci i położenia głowy), cieńsze,
+  półprzezroczyste, wyłaniają się i gasną.
+- Testy: `CzasDoJedzeniaTesty`.
 
 ### Sterowanie postacią (1.12)
 

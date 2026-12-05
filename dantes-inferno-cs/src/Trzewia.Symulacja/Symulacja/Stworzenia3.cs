@@ -72,6 +72,13 @@ namespace Trzewia.Symulacja
             var rytual = odprawia(sim, c);
             if (rytual != null) { klecz(sim, c, rytual, naDroge, zamiar, droga, podroz); return; }
 
+            // (Krąg ze zmianami, 5.12) czy z marginesem błędu musi już iść jeść — droga do wiadra liczona po prawdziwej
+            // drodze i z szybkością tej postaci (Symulacja/CzasDoJedzenia.cs); null — syty albo bez przeliczenia
+            var ocenaGlodu = c.carry == 0 ? CzasDoJedzenia.ocen(sim, c) : null;
+            var musiJesc = ocenaGlodu?.musi == true;
+            // limit czasu na drogę do jedzenia: z przeliczeniem — czas drogi z marginesem (nie mniej niż dawniej)
+            PodrozF podrozDoJedzenia = d => CzasDoJedzenia.Aktywny ? Math.Max(podroz(d), CzasDoJedzenia.limitWedrowki(CzasDoJedzenia.czasDrogi(sim, c, d))) : podroz(d);
+
             // etap 3: zwykła fala Strażników — kto nie jest rycerzem, odchodzi spod rdzenia
             var glodnyBezpieczny = c.hunger > LUD.glodSam && !zywiStraznicy(sim).Any(s => JS.Hypot(s.x - c.x, s.y - c.y) < STRAZNICY.glodnyNieUciekaOd);
             var czeka = walczacy(c) && rycerzeCzekaja(sim);
@@ -88,7 +95,7 @@ namespace Trzewia.Symulacja
                 if (d != null) { naDroge(d); zamiar(czeka ? $"czeka na towarzyszy — na bossa ruszą, gdy będzie ich {JS.S(STRAZNICY.rycerzyNaBossa)}" : "odchodzi z krypty przed Strażnikami Snu", Job.WANDER, podroz(d)); return; }
             }
             // pielgrzym trzyma się wyprawy, aż dojdzie (albo aż ty ją przerwiesz)
-            if ((c.job == Job.PIELGRZYM || c.wyprawa == true) && sim.tick >= (c.bezModlitwyDo ?? 0) && c.hunger < LUD.glodSam)
+            if ((c.job == Job.PIELGRZYM || c.wyprawa == true) && sim.tick >= (c.bezModlitwyDo ?? 0) && c.hunger < LUD.glodSam && !musiJesc)
             {
                 if (drogaNiegotowa(sim, c) || falaZwykla(sim))
                 {
@@ -120,6 +127,7 @@ namespace Trzewia.Symulacja
             var spizarniaObok = spB != null && JS.Hypot(spB.x - c.x, spB.y - c.y) <= LUD.spizarniaObok;
             var glodny = rola == "robotnik" ? c.hunger > progRobotnika
                 : c.hunger > LUD.glodSam || (robotnikow == 0 && c.hunger > K.idzieJesc) || (spizarniaObok && c.hunger > LUD.glodDostawy);
+            if (musiJesc) glodny = true;
             var odOgnia = sim.tick - (c.odOgnia ?? -1e9) < Z;   // świeżo uciekł od ognia — nie wraca w jego stronę
             // Remake v2: skrajnie głodny nie czeka, aż wiadro zjedzie — biegnie pod jego linę i wspina się do niego
             if (c.hunger >= WIADRO.wspinaczkaOd && c.carry == 0)
@@ -136,15 +144,16 @@ namespace Trzewia.Symulacja
                     foreach (var sp in spizarnieWgOdleglosci(sim, c.x, c.y, true).Where(sp => (!odOgnia || !sim.przyMagmie(sp.x, sp.y, 4)) && !(wFali && wStrefieStraznikow(sim, sp.x, sp.y, STRAZNICY.ucieczkaZapas))).Take(3).ToList())
                     {
                         var d = droga((x, y) => Math.Abs(x - sp.x) <= 1 && Math.Abs(y - sp.y) <= 1, LUD.doSpizarni);
-                        if (d != null) { naDroge(d, sp.x, sp.y); zamiar("idzie jeść do wiadra", Job.ZAPAS, podroz(d)); return; }
+                        if (d != null) { naDroge(d, sp.x, sp.y); zamiar("idzie jeść do wiadra", Job.ZAPAS, podrozDoJedzenia(d)); return; }
                     }
                     // Alpha, etap 3d: jedno wiadro właśnie zjeżdża tam, dokąd dojdzie — czeka pod nim
                     foreach (var wd in wiadra(sim).ToList())
                     {
-                        if (wd.porcje <= 0 || (wd.faza != "zapowiedz" && wd.faza != "zjezdza") || JS.Hypot(wd.x - c.x, wd.cel - c.y) > 30) continue;
+                        // (Krąg ze zmianami: kto musi iść jeść, idzie pod zjeżdżające wiadro i z daleka)
+                        if (wd.porcje <= 0 || (wd.faza != "zapowiedz" && wd.faza != "zjezdza") || (JS.Hypot(wd.x - c.x, wd.cel - c.y) > 30 && !musiJesc)) continue;
                         if (wFali && wStrefieStraznikow(sim, wd.x, wd.cel, STRAZNICY.ucieczkaZapas)) continue;
                         var d = droga((x, y) => Math.Abs(x - wd.x) <= 1 && Math.Abs(y - wd.cel) <= 1, LUD.doSpizarni);
-                        if (d != null) { naDroge(d, wd.x, wd.cel); zamiar("głodny — czeka na wiadro, które zjeżdża", Job.STOI, podroz(d) + 120); return; }
+                        if (d != null) { naDroge(d, wd.x, wd.cel); zamiar("głodny — czeka na wiadro, które zjeżdża", Job.STOI, podrozDoJedzenia(d) + 120); return; }
                     }
                 }
             }

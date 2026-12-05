@@ -308,6 +308,9 @@ namespace Trzewia.Symulacja
             if (REMAKE && c.carry == 0 && c.hunger > LUD.glodSam && (sim.tick + c.id) % 120 == 0 && rolaPostaci(c) != null
                 && (c.job == Job.STOI || c.job == Job.WARTA || c.job == Job.DIG || c.job == Job.PRAY || c.job == Job.BUILD)
                 && najblizszaSpizarnia(sim, c.x, c.y, true) != null) c.jt = 0;
+            // (Krąg ze zmianami, 5.12) przeliczenie drogi do jedzenia: kto z marginesem błędu nie zdąży już później,
+            // przerywa zajęcie i idzie jeść teraz (Symulacja/CzasDoJedzenia.cs)
+            if (CzasDoJedzenia.przerwacDlaJedzenia(sim, c)) c.jt = 0;
 
             // --- wybór zajęcia
             if (c.jt-- <= 0) pickJob(sim, c);

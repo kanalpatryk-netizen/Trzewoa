@@ -4,13 +4,14 @@
 //  - z nieba wiecznie leje (ulewa — gęściej, z gradem, brudnym śniegiem i błyskawicami);
 //  - grunt: cuchnące błoto, kałuże, kości i szczątki rozszarpanych;
 //  - pod ziemią: krople z wykutych stropów;
-//  - żarłocy: obżarty — zielonkawe smugi smrodu nad głową; przejedzony leży w kałuży błota z bąblami;
+//  - żarłocy: obżarty — zielonkawe smugi smrodu nad czubkiem głowy (nie na niej); przejedzony leży w kałuży błota z bąblami;
 //  - okup dla Cerbera: garść jedzenia leci łukiem do paszczy;
 //  - barwa kręgu: rycina przygaszona i podgrzana (zakrzepła krew, zgniła żółć).
 // Mechanika: Symulacja/Krag.cs. (Plansza prologu z TS — rysujProlog — nie jest nigdzie wołana; jej rolę przejęła scena
 // wejścia, więc nie jest przeniesiona.)
 using System;
 using Trzewia.Plotna;
+using Trzewia.Rysunek.Duszki;
 using Trzewia.Symulacja;
 using static Trzewia.Rdzen.SettingsStore;
 
@@ -593,16 +594,26 @@ namespace Trzewia.Rysunek
                 var o = Math.Min(1, c.obzarstwo ?? 0);
                 if (o > 0.25 && !blot)
                 {
-                    // smród przejedzenia: zielonkawe falki nad głową
-                    ctx.strokeStyle = Barwa.Rgba(150, 206, 70, 0.45 + 0.55 * o); ctx.lineWidth = Math.Max(2, z * 0.14);
+                    // smród przejedzenia: zielonkawe falki NAD głową. (5.12, użytkownik: „popraw, żeby nie wyglądało jak
+                    // czupryna” — dawniej falki zaczynały się 1,7–2,5 kafla nad stopami, czyli na samej głowie (rycerz ma
+                    // ok. 2,5 kafla wzrostu), i tam były najmocniejsze: zielona plama wyglądała jak włosy. Teraz zaczynają
+                    // się nad czubkiem głowy z odstępem, wyłaniają się i gasną (nigdy pełne przy głowie), są cieńsze
+                    // i półprzezroczyste.)
+                    var h = Figury.wysokoscPostaci(c, z);
+                    var gl = DuszkiLudu.glowaPostaci(c);
+                    var kier = c.face >= 0 ? 1 : -1;
+                    double gx = gl != null ? sx + kier * gl.Value.x * h : sx;
+                    double czubek = gl != null ? sy + (gl.Value.y - gl.Value.r) * h : sy - h * 1.02;
+                    double odstep = Math.Max(4, h * 0.12), wznos = h * 0.5, fal = Math.Max(5, h * 0.2);
+                    ctx.strokeStyle = Barwa.Rgba(150, 196, 84, 1); ctx.lineWidth = Math.Max(1.2, h * 0.035);
                     for (int s = 0; s < 1 + Math.Floor(o * 2 + 0.5); s++)
                     {
                         var f = (t * 0.6 + s * 0.37) % 1;
-                        double bx = sx + (s - 1) * z * 0.35, by = sy - z * (2.5 + f * 1.6);
-                        ctx.globalAlpha = 1 - f;
+                        double bx = gx + (s - 1) * h * 0.14, by = czubek - odstep - f * wznos;
+                        ctx.globalAlpha = (0.25 + 0.45 * o) * Math.Sin(Math.PI * f);
                         ctx.beginPath();
-                        ctx.moveTo(bx, by + z * 0.8);
-                        ctx.bezierCurveTo(bx + z * 0.3, by + z * 0.55, bx - z * 0.3, by + z * 0.25, bx, by);
+                        ctx.moveTo(bx, by);
+                        ctx.bezierCurveTo(bx + fal * 0.35, by - fal * 0.3, bx - fal * 0.35, by - fal * 0.65, bx, by - fal);
                         ctx.stroke();
                     }
                     ctx.globalAlpha = 1;
