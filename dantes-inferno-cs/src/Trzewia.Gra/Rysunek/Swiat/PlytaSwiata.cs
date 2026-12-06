@@ -86,6 +86,8 @@ namespace Trzewia.Rysunek
                 KragSwiat.rysujLej(ctx, sim, cam, teraz);
                 KragSwiat.rysujPrzepasc(ctx, sim, cam, teraz);
                 RysKrag.rysujGruntKregu(ctx, sim, cam, teraz);
+                // (6.12) teren tarasu: grzęzawiska, rumowiska, pokoty ciał, kładka przy szybach
+                RysTeren.rysujTeren(ctx, sim, cam, teraz);
             }
             t = L.znacz(Czesc.rycina, t);
             eng.poswiata(ctx, cam, true);
@@ -178,6 +180,8 @@ namespace Trzewia.Rysunek
             if (krag) RysKrag.rysujZarlokow(ctx, sim, cam, teraz);
             // (6.12) trup potępionego przerzucony przez ramiona
             RysZapasy.rysujNiesione(ctx, sim, cam, teraz);
+            // (6.12) przód grzęzawisk: błoto zakrywa nogi tych, którzy w nim brną (i Cerbera)
+            if (krag) RysTeren.rysujPrzod(ctx, sim, cam, teraz);
             // etap 3f: część zbroi w rękach rycerza i błysk, gdy ją założy — przed postaciami
             pokoje.rysujPrzod(ctx, sim, cam, teraz);
             RysWiadra.rysujPrzodWiader(ctx, sim, cam, teraz);

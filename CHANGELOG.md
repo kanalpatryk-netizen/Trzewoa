@@ -1,5 +1,36 @@
 # Zmiany
 
+## Dante's Inferno w C#: trudny teren tarasu, dopracowane kręgi w tle, niebo przy przybliżeniu — 6.12
+Prośba użytkownika: „znacznie dopracuj wygląd planszy, poruszanie się tam ma być wyzwaniem, i dopracuj wygląd kręgów
+z tyłu; dodatkowo jeśli gracz chce przybliżyć najwyższy punkt, to niebo źle się renderuje (chmury) i kręgi ten 2 i 1
+też się przycinają”. Plansza = taras kręgu (powierzchnia, po której chodzą grabarze i Cerber).
+- **Teren tarasu** (`Symulacja/TerenTarasu.cs`, nowy): na tarasie leżą na przemian grzęzawiska (lud idzie w nich z 0,38
+  szybkości po ubitym błocie, Cerber z 0,7), rumowiska głazów (0,5 × / 0,82 ×) i pokoty ciał (0,7 × / 0,9 ×);
+  między nimi 5–11 kafli ubitego błota, przy szybach równy plac. Układ zależy tylko od ziarna świata. Cerber —
+  wielki — brodzi i przestępuje łatwiej niż lud, więc ucieczka przez grzęzawisko to ryzyko.
+- **Wyprawy po trupy liczą teren** (`Symulacja/Zapasy.cs`): czas drogi tam i z powrotem, przewidywany ruch Cerbera
+  i miejsce ludu w czasie — wszystko po prawdziwym terenie. Z głodu ryzykują więcej (odstęp od Cerbera 15 zamiast 25,
+  dalej niż 55 kafli — do 90), a po trupy idą wcześniej (poniżej 4 porcji na głowę zamiast 3).
+- **Rysunek terenu** (`Rysunek/Krag/TerenKregu.cs`, nowy): grzęzawisko to rozlewisko w głąb tarasu — tłusta tafla
+  z odbitą łuną, daleki brzeg, opar, bąble, kręgi od deszczu, toną w nim żarłocy (głowy i ręce wynurzają się
+  i znikają); kto w nie wejdzie, grzęźnie po kolana (błoto zakrywa nogi), wokół faluje. Rumowisko: łupane, mokre
+  głazy oświetlone czerwonym niebem, między nimi kości i czaszki. Pokot: zwał błota i ciał w trzech warstwach, któryś
+  pełznie. Przy szybach kładka z desek. Postacie, tłum i Cerber stoją na terenie (wyżej na głazach i ciałach, niżej
+  w błocie); grzbiet w grzęzawiskach schodzi do poziomu (`Grzbiet.rowneW`).
+- **Kręgi w tle** (`KragSwiat.rysujLej`): każdy rząd ma posadzkę półki (rząd czyta się jak taras amfiteatru);
+  przy najwyższym płynie Acheron z łodzią Charona i latarnią, na brzegu tłum czeka na przewóz; w Otchłani zamek
+  o siedmiu schodzących murach z basztami, wieżą, bramą i oknami, w miękkiej półkuli światła, przed nim rzeczka
+  i cienie mędrców; krąg II — ciemny pas wichru, trzy trąby powietrzne z duszami krążącymi spiralą i stado ciał
+  przygaszonych łuną. Wszystko przypięte do leja (jedzie z paralaksą).
+- **Niebo i przycięte kręgi przy przybliżeniu na szczyt**: wygięcie misy liczone w kaflach leja (`ZAKRZYWIENIE`),
+  a nie od szerokości ekranu — przy przybliżeniu rzędy I i II nie stają już dęba w strome „V” i nie uciekają za górną
+  krawędź; chmury i zasłony deszczu mierzą się najwyżej do 55% ekranu (dawniej puchły z wysokością nieba), drugi pas
+  chmur ma miękką górę (bez prostokątów), zasłony deszczu — miękkie brzegi.
+- Boty (36 partii): 36/36 wygranych, z głodu 0, pożarci przez Cerbera 13 (w 13 partiach po jednym), partia
+  13,9–19,4 min. Test `GrabarzeZnosząTrupyACerberMozePozrec`: speedrun na ziarnie 5 (na 9 nikt już nie ginie);
+  nowe testy `TerenTarasuTesty`.
+- Tylko Krąg ze zmianami (z zapasami) — bez zmian kręgu taras płaski, kręgi w tle jak dawniej.
+
 ## Dante's Inferno w C#: potępieni tylko na tarasie — 6.12
 Prośba użytkownika: „usuń potępionych z każdego miejsca oprócz samego tarasu”.
 - **Tłum potępionych** (`Rysunek/Krag/Potepieni.cs`): rysują się tylko ci z tarasu kręgu; w trzewiach (jaskinie, ruiny,

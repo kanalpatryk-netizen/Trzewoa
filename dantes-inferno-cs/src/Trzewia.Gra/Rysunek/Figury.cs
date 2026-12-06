@@ -258,7 +258,8 @@ namespace Trzewia.Rysunek
         {
             if (c.poTrupa == null || c.y >= World.SURFACE_Y) return 0;
             var k = Math.Min(1, World.SURFACE_Y - c.y);
-            return Grzbiet.wysokoscGrzbietu(sim.world, Math.Max(0, Math.Min(sim.world.w - 1, Math.Floor(c.x)))) * k;
+            // (teren tarasu) na głazach i ciałach wyżej, w grzęzawisku po kolana w błocie
+            return (Grzbiet.wysokoscGrzbietu(sim.world, Math.Max(0, Math.Min(sim.world.w - 1, Math.Floor(c.x)))) + RysTeren.uniesienie(sim, c.x)) * k;
         }
 
         public static double wysokoscPostaci(Creature c, double zoom) =>

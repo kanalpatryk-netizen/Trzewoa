@@ -148,7 +148,7 @@ namespace Trzewia.Rysunek
                     p.face = p.v > 0 ? 1 : -1;
                 }
                 if (p.x < xL || p.x > xP || p.y < yG || p.y > yD) continue;
-                var yStopy = p.gora ? KragSwiat.gruntKregu(sim, p.x) : p.y + 1;
+                var yStopy = p.gora ? RysTeren.stopa(sim, p.x) : p.y + 1;
                 if (!p.gora && (!w.passable(Math.Floor(p.x), p.y) || w.passable(Math.Floor(p.x), p.y + 1))) continue;
                 if (p.gora && cer.jest && Math.Abs(p.x - cer.x) < obokCerbera) continue;
                 var zajety = false;
@@ -166,6 +166,9 @@ namespace Trzewia.Rysunek
                 var poza = pozaTlumu(p.typ, tt, p.id);
                 var lezy = Math.Abs(poza.tulow) > 1.1;
                 ctx.save();
+                // (teren tarasu) w grzęzawisku tonie po kolana: pod lustrem nic nie widać
+                var lustro = p.gora ? RysTeren.lustroNaEkranie(sim, cam, p.x, czas) : null;
+                if (lustro is double yl) { ctx.beginPath(); ctx.rect(sx - h * 2, sy - h * 3, h * 4, yl - (sy - h * 3)); ctx.clip(); }
                 // (oprawa, etap 7c: biodro tak wysoko, by stopy i kolana stały na ziemi — nie wisiały nad nią)
                 ctx.translate(sx, sy - h * (lezy ? 0.08 : Ludzik.punkty(1, poza).Dno));
                 ctx.scale(p.face, 1);
@@ -173,7 +176,7 @@ namespace Trzewia.Rysunek
                 ctx.restore();
                 // błoto oblepia stopy (na tarasie — kałuża)
                 ctx.fillStyle = p.gora ? "rgba(44,42,30,0.85)" : "rgba(40,36,28,0.6)";
-                ctx.beginPath(); ctx.ellipse(sx, sy, h * (lezy ? 0.6 : 0.3), h * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(sx, lustro ?? sy, h * (lezy ? 0.6 : 0.3), h * 0.05, 0, 0, Math.PI * 2); ctx.fill();
             }
             // szczątki ofiar Cerbera i kałuże krwi
             foreach (var q in zabicia)
@@ -181,7 +184,7 @@ namespace Trzewia.Rysunek
                 if (tik < q.od + (q.zabite - q.od) * 2.25 || q.x < xL || q.x > xP) continue;
                 var a = Math.Min(1, (q.@do - tik) / 1500);
                 ctx.save();
-                ctx.translate(cam.toScreenX(q.x), cam.toScreenY(KragSwiat.gruntKregu(sim, q.x)));
+                ctx.translate(cam.toScreenX(q.x), cam.toScreenY(RysTeren.stopa(sim, q.x)));
                 ctx.scale(q.zwrot, 1);
                 Zabijanie.rysujSzczatki(ctx, h, q.wariant, a, czas / 1000, q.k);
                 ctx.restore();

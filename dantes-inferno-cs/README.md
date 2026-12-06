@@ -26,6 +26,11 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Trudny teren tarasu i kręgi w tle** (od 6.12): na tarasie grzęzawiska (lud idzie w nich z 0,38 swojej szybkości),
+  rumowiska głazów (0,5 ×) i pokoty ciał (0,7 ×) — Cerber brodzi łatwiej niż lud, więc wyprawy po trupy są
+  ryzykowniejsze (wyprawy liczą czas drogi po terenie). Kręgi w tle: posadzki półek, Acheron z łodzią Charona, zamek
+  o siedmiu murach, trąby wichru w kręgu II. Przy przybliżeniu na szczyt niebo i kręgi I–II rysują się poprawnie
+  (bez prostokątów chmur, rzędy nie uciekają za krawędź). Szczegóły: [`docs/zapasy-i-trupy.md`](docs/zapasy-i-trupy.md).
 - **Potępieni tylko na tarasie** (od 6.12): tłum potępionych leży i błąka się już tylko na tarasie kręgu — w trzewiach
   (jaskinie, ruiny, sala, krypta) i w ich ścianach nikogo nie ma. Zostają trupy zniesione do krypty jako jedzenie
   i drobne dusze innych kręgów na półkach leja w tle.

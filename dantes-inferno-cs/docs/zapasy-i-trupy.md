@@ -66,6 +66,27 @@ i w trzech miejscach w `Wiadro.cs` (szukaj `Zapasy.Aktywne`).
 36/36 wygranych, partia 14,8–20,9 min (przed: ok. 13,5–15). Z głodu: 1 śmierć na 36 partii; pożarci przez Cerbera:
 6 (w 6 partiach po jednym, ok. 0,2 na partię); pościgów 0–3 na partię; trupów zniesionych 12–24 na partię; pierwsza wyprawa po ok. 5–6 min.
 
+## Teren tarasu (6.12, druga runda)
+
+Użytkownik: „poruszanie się tam ma być wyzwaniem”. `Symulacja/TerenTarasu.cs`:
+
+| odcinek | szerokość | lud | Cerber | rysunek |
+|---|---|---|---|---|
+| grzęzawisko | 4–8 kafli | 0,38 × | 0,7 × | rozlewisko w głąb tarasu, grzęźnie po kolana |
+| rumowisko | 3–5 kafli | 0,5 × | 0,82 × | łupane głazy, kości; lud wspina się wyżej |
+| pokot ciał | 3–6 kafli | 0,7 × | 0,9 × | zwał błota i ciał w trzech warstwach |
+
+- Odcinki idą od placu przy szybach (`PLAC` = 5 kafli zapasu z każdej strony) w obie strony, co 5–11 kafli ubitego
+  błota, nigdy dwa tego samego rodzaju z rzędu. Układ zależy tylko od ziarna świata (własny skrót, bez losu gry).
+- Wyprawy liczą czas po terenie (`TerenTarasu.czas`, `poCzasie` — koszt drogi narastająco), tak samo przewidywanie
+  Cerbera. Z głodu (porcji mniej niż jedna na głowę): odstęp od Cerbera 15 zamiast 25 i trupy do 90 kafli od liny
+  zamiast 55 (tak samo, gdy Cerber zszedł do walki). Po trupy idą poniżej 4 porcji na głowę (było 3).
+- Pierwsza wersja terenu bez tych poprawek: 34/36 wygranych, 16 zgonów z głodu (krypta pusta, a trupy leżały dalej
+  niż 55 kafli), 15 pożartych.
+
+Boty po zmianie (36 partii): 36/36 wygranych, partia 13,9–19,4 min, z głodu 0, pożarci 13 (w 13 partiach po jednym),
+pościgów 0–3, trupów zniesionych 15–25, pierwsza wyprawa po 4,5–5,4 min.
+
 ## Do decyzji użytkownika
 
 - liczby: zapasy na start (72 porcje), porcje w trupie, `PORCJI_NA_GLOWE`, `NA_WALKE`, prędkości Cerbera,

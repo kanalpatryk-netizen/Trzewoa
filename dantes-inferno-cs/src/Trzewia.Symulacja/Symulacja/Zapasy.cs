@@ -110,7 +110,7 @@ namespace Trzewia.Symulacja
         // ───────────────────────────── wyprawy po trupy
 
         /// <summary>Po trupy idą, gdy porcji (z niesionymi) jest mniej niż tyle na każdego z ludu.</summary>
-        public const double PORCJI_NA_GLOWE = 3;
+        public const double PORCJI_NA_GLOWE = 4;
         /// <summary>
         /// Pieczęć pękła po raz ostatni (albo się rozpada) — po zejściu Cerbera na tarasie nie przybędzie trupów, a walka trwa
         /// minutami: składają zapas o tyle porcji na głowę większy.
@@ -118,14 +118,21 @@ namespace Trzewia.Symulacja
         public const double NA_WALKE = 6;
         /// <summary>Trup na plecach: chód × tyle; zarzucenie na plecy trwa tyle tików.</summary>
         public const double NIESIE_WOLNIEJ = 0.65, BIERZE_TIKOW = 90;
-        /// <summary>Plan wyprawy: przewidziany Cerber dalej niż ODSTEP przez całą wyprawę.</summary>
-        public const double ODSTEP = 25;
+        /// <summary>
+        /// Plan wyprawy: przewidziany Cerber dalej niż ODSTEP przez całą wyprawę. Z głodu (porcji mniej niż jedna na głowę)
+        /// ryzykują więcej — wystarczy ODSTEP_Z_GLODU.
+        /// </summary>
+        public const double ODSTEP = 25, ODSTEP_Z_GLODU = 15;
         /// <summary>Na tarasie: Cerber bliżej niż ALARM i idzie w jego stronę (albo goni) — zawraca; z trupem goniony z bliska RZUCA.</summary>
         public const double ALARM = 23, RZUCA = 9;
         /// <summary>W szybie pod wylotem czeka najwyżej tyle tików, aż Cerber odejdzie, potem schodzi.</summary>
         public const double CZEKA_W_SZYBIE = 2400;
-        /// <summary>Po trupa dalej niż tyle kafli od szybu nie idą (długa wyprawa — Cerber zdąży wybrać nowy cel).</summary>
-        public const double NAJDALEJ = 55;
+        /// <summary>
+        /// Po trupa dalej niż NAJDALEJ kafli od szybu nie idą (długa wyprawa — Cerber zdąży wybrać nowy cel). Z głodu albo gdy
+        /// Cerbera nie ma na tarasie — do NAJDALEJ_Z_GLODU (6.12, teren tarasu: bliskie trupy schodzą pierwsze, a gdy zostają
+        /// same dalekie, krypta umierała z głodu przy pięciu trupach na tarasie).
+        /// </summary>
+        public const double NAJDALEJ = 55, NAJDALEJ_Z_GLODU = 90;
         /// <summary>Odcięty od szybu i głodny (ponad LUD.glodSam) je z trupa na tarasie, nie dalej niż tyle kafli od siebie.</summary>
         public const double JE_NA_TARASIE_DO = 16;
 
@@ -267,8 +274,10 @@ namespace Trzewia.Symulacja
             return best;
         }
 
-        static bool idzDo(PowierzchniaKregu p, double x, double v)
+        static bool idzDo(Sim sim, PowierzchniaKregu p, double x, double v)
         {
+            // (teren tarasu) w grzęzawisku, po głazach i po ciałach Cerber też zwalnia, choć mniej niż lud
+            v *= TerenTarasu.mnoznik(sim, p.x, true);
             var dx = x - p.x;
             if (Math.Abs(dx) > 0.05) p.zwrot = dx > 0 ? 1 : -1;
             if (Math.Abs(dx) <= v) { p.x = x; return true; }
@@ -344,7 +353,7 @@ namespace Trzewia.Symulacja
                 {
                     var lup = sim.tick >= p.spokojDo ? wypatrz(sim, p, WZROK) : null;
                     if (lup != null) { zacznijPogon(sim, p, lup); break; }
-                    if (idzDo(p, p.cel, V_IDZIE)) zacznijSzarpac(sim, p);
+                    if (idzDo(sim, p, p.cel, V_IDZIE)) zacznijSzarpac(sim, p);
                     break;
                 }
                 case "szarpie":
@@ -371,7 +380,7 @@ namespace Trzewia.Symulacja
                         break;
                     }
                     // przyparty do skraju tarasu nie ucieknie — paszcza sięga do granicy, po której chodzi lud
-                    idzDo(p, o.x, V_GONI);
+                    idzDo(sim, p, o.x, V_GONI);
                     if (Math.Abs(o.x - p.x) <= PASZCZA) pozryj(sim, p, o);
                     break;
                 }
@@ -392,23 +401,25 @@ namespace Trzewia.Symulacja
             if (!Krag.cerberNaTarasie(sim)) return double.NaN;
             if (p.faza == "goni" || p.faza == "zre") return null;
             if (p.faza == "szarpie") return p.x;
-            var d = p.cel - p.x;
-            var droga = V_IDZIE * dt;
-            return Math.Abs(d) <= droga ? p.cel : p.x + Math.Sign(d) * droga;
+            // (teren tarasu) po prawdziwym terenie — w grzęzawisku i na głazach wolniej
+            return TerenTarasu.poCzasie(sim, p.x, p.cel, V_IDZIE, dt, true);
         }
 
         /// <summary>Wyprawa bezpieczna według przewidywań: lud na tarasie (od `t0` do `t1`, w x od `ludX(t)`) daleko od Cerbera.</summary>
-        static bool bezpiecznie(Sim sim, PowierzchniaKregu p, double t0, double t1, Func<double, double> ludX)
+        static bool bezpiecznie(Sim sim, PowierzchniaKregu p, double t0, double t1, Func<double, double> ludX, double odstep)
         {
             for (var t = t0; t <= t1 + 30; t += 30)
             {
                 var cx = przewidzCerbera(sim, p, t);
                 if (cx == null) return false;
                 if (double.IsNaN(cx.Value)) continue;
-                if (Math.Abs(cx.Value - ludX(Math.Min(t, t1))) < ODSTEP) return false;
+                if (Math.Abs(cx.Value - ludX(Math.Min(t, t1))) < odstep) return false;
             }
             return true;
         }
+
+        /// <summary>Głód w krypcie: porcji (z niesionymi) mniej niż jedna na głowę — wyprawy ryzykują więcej.</summary>
+        public static bool zGlodu(Sim sim) => porcjiZDrogi(sim) < zywychLudu(sim);
 
         /// <summary>Ile tików wspina się po linie z krypty na taras (i schodzi) — z szybkością tej postaci.</summary>
         static (double wGore, double wDol) czasLiny(Sim sim, Creature c)
@@ -431,22 +442,25 @@ namespace Trzewia.Symulacja
             var wyjscie = lx + 0.5;
             var v = CzasDoJedzenia.szybkosc(sim, c);
             var (wGore, _) = czasLiny(sim, c);
+            var glod = zGlodu(sim);
+            var odstep = glod ? ODSTEP_Z_GLODU : ODSTEP;
+            var najdalej = glod || !Krag.cerberNaTarasie(sim) ? NAJDALEJ_Z_GLODU : NAJDALEJ;
             var zajete = new HashSet<double>();
             foreach (var o in sim.creatures) if (!o.dead && o != c && idziePoTrupa(o) && o.trupCel is double tc) zajete.Add(tc);
             TrupPotepionego? best = null; var bt = double.PositiveInfinity;
             foreach (var t in p.trupy)
             {
-                if (t.porcje <= 0 || zajete.Contains(t.id) || t.x < ludXa(sim) || t.x > ludXb(sim) || Math.Abs(t.x - wyjscie) > NAJDALEJ) continue;
+                if (t.porcje <= 0 || zajete.Contains(t.id) || t.x < ludXa(sim) || t.x > ludXb(sim) || Math.Abs(t.x - wyjscie) > najdalej) continue;
                 var t0 = doLinyTikow + wGore;
-                var dl = Math.Abs(t.x - wyjscie);
-                double tTam = dl / v, tWroc = dl / (v * NIESIE_WOLNIEJ);
+                // (teren tarasu) czas drogi po grzęzawiskach, głazach i ciałach, nie po prostej
+                double tTam = TerenTarasu.czas(sim, wyjscie, t.x, v), tWroc = TerenTarasu.czas(sim, t.x, wyjscie, v * NIESIE_WOLNIEJ);
                 var na = Math.Max(t0 + tTam, t.lezyOd - sim.tick);
                 var t1 = na + BIERZE_TIKOW + tWroc;
                 if (sim.tick + t1 >= t.@do) continue;
-                double ludX(double s) => s < t0 + tTam ? wyjscie + (t.x - wyjscie) * Math.Max(0, s - t0) / Math.Max(1, tTam)
+                double ludX(double s) => s < t0 + tTam ? TerenTarasu.poCzasie(sim, wyjscie, t.x, v, Math.Max(0, s - t0))
                     : s < na + BIERZE_TIKOW ? t.x
-                    : t.x + (wyjscie - t.x) * (s - na - BIERZE_TIKOW) / Math.Max(1, tWroc);
-                if (!bezpiecznie(sim, p, t0, t1, ludX)) continue;
+                    : TerenTarasu.poCzasie(sim, t.x, wyjscie, v * NIESIE_WOLNIEJ, s - na - BIERZE_TIKOW);
+                if (!bezpiecznie(sim, p, t0, t1, ludX, odstep)) continue;
                 if (t1 < bt) { bt = t1; best = t; }
             }
             return best;
@@ -491,10 +505,10 @@ namespace Trzewia.Symulacja
         static bool idziePoTrupa(Creature c) => c.trupCel != null && (c.job == Job.TRUP || c.poTrupa != null);
 
         /// <summary>
-        /// Najwyżej tylu naraz: jedna wyprawa, gdy w krypcie jeszcze coś jest; dwie, gdy brakuje więcej niż połowy; trzy, gdy
+        /// Najwyżej tylu naraz: jedna wyprawa, gdy w krypcie jeszcze coś jest; dwie, gdy brakuje ponad 40%; trzy, gdy
         /// Cerbera nie ma na tarasie.
         /// </summary>
-        public static int wyprawNaRaz(Sim sim) => !Krag.cerberNaTarasie(sim) ? 3 : porcjiZDrogi(sim) < zywychLudu(sim) * naGlowe(sim) * 0.5 ? 2 : 1;
+        public static int wyprawNaRaz(Sim sim) => !Krag.cerberNaTarasie(sim) ? 3 : porcjiZDrogi(sim) < zywychLudu(sim) * naGlowe(sim) * 0.6 ? 2 : 1;
 
         // ───────────────────────────── wyprawa: ruch po linie i po tarasie
 
@@ -514,6 +528,8 @@ namespace Trzewia.Symulacja
         {
             c.y = World.SURFACE_Y - 1;
             x = Math.Max(ludXa(sim), Math.Min(ludXb(sim), x));
+            // (teren tarasu) brnie w grzęzawisku, wspina się po głazach, przełazi po ciałach
+            v *= TerenTarasu.mnoznik(sim, c.x);
             var dx = x - c.x;
             if (Math.Abs(dx) > 0.02) c.face = dx > 0 ? 1 : -1;
             if (Math.Abs(dx) <= v) { c.x = x; return true; }

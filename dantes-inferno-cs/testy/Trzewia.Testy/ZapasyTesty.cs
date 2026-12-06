@@ -70,7 +70,7 @@ public class ZapasyTesty
     [Theory]
     [InlineData("rozsadny", 8)]
     [InlineData("budowniczy", 2)]
-    [InlineData("speedrun", 9)]
+    [InlineData("speedrun", 5)]
     public void GrabarzeZnosząTrupyACerberMozePozrec(string styl, double ziarno)
     {
         using var _ = new WKregu();
@@ -106,7 +106,8 @@ public class ZapasyTesty
         Assert.Equal(0, zGlodu);
         // Cerber na tarasie nie biega szybciej niż w pościgu
         Assert.True(maxKrok <= Zapasy.V_GONI + 1e-9, $"Cerber przeszedł {maxKrok} kafla w tiku");
-        // na tych ziarnach Cerber dopada jednego z ludu (sprawdzone botami) — połknięty nie zostawia ciała
+        // na tych ziarnach Cerber dopada jednego z ludu (sprawdzone botami; od 6.12 z terenem tarasu speedrun — ziarno 5,
+        // na 9 wszyscy wracają cało) — połknięty nie zostawia ciała
         Assert.Equal(1, pozarci);
         Assert.True(sim.deaths.TryGet("zjedzony:" + Races.RACES[Race.GOBLIN].@short, out var zj) && zj >= 1);
     }

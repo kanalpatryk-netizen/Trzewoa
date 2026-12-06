@@ -118,6 +118,8 @@ namespace Trzewia.Symulacja
         /// <summary>Alpha, etap 3e: ruiny z zabytkami w środkowej warstwie (sim/ruiny.ts) — z ziarna, nie trafiają do zapisu.</summary>
         public List<Ruina> ruiny = new List<Ruina>();
         readonly double ziarno = 0;
+        /// <summary>Ziarno świata (to samo co ziarno partii) — rysunek i teren tarasu liczą z niego stałe szczegóły.</summary>
+        public double Ziarno => ziarno;
         bool flip = false;
 
         static Int32Array Wypelnione(int n, double v) { var a = new Int32Array(n); a.fill(v); return a; }
