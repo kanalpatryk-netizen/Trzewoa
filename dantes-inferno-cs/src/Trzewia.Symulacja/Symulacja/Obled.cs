@@ -162,6 +162,29 @@ namespace Trzewia.Symulacja
             }
         }
 
+        /// <summary>
+        /// Ile tików napady obłędu mogą zabrać w drodze trwającej `t` tików (CzasDoJedzenia: kiedy iść jeść) — z góry:
+        /// reszta trwającego napadu i każdy, który może się zacząć po drodze (od zapisanego następnego, potem co najmniej
+        /// co ATAK_*_OD), liczony najdłużej. Bez obłędu — 0.
+        /// </summary>
+        public static double CzasNapadow(Sim sim, Creature c, double t)
+        {
+            if (c.obled == null || !Aktywny(sim)) return 0;
+            double dodatkowo = 0;
+            if (WNapadzie(sim, c)) dodatkowo += c.obledNapadDo!.Value - sim.tick;
+            var st = Stopien(c);
+            if (st < 2) return dodatkowo;
+            var co = st >= 3 ? ATAK_PELNY_OD : ATAK_CO_OD;
+            var nastepny = Math.Max(c.obledNastepny ?? sim.tick, sim.tick + dodatkowo);
+            var koniec = sim.tick + dodatkowo + t;
+            while (nastepny < koniec)
+            {
+                dodatkowo += ATAK_TRWA_DO; koniec += ATAK_TRWA_DO;
+                nastepny += ATAK_TRWA_DO + co;
+            }
+            return dodatkowo;
+        }
+
         /// <summary>Napad zaczyna się tylko tam, gdzie postać stoi na własnych nogach i nic jej nie niesie.</summary>
         static bool MozeMiecNapad(Sim sim, Creature c) =>
             c.poTrupa == null && c.naLinie == null && c.naWiadrze != true && c.lot == null && c.wDloni != true && c.ruch == null

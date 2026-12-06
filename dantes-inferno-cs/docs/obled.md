@@ -70,7 +70,9 @@ Inspektor pokazuje obłęd (i czy trwa napad), poziom siły z postępem i „NIE
 ## Boty
 
 Partie botów (do 45 min gry): obłąkani pojawiają się koło 12. minuty, gdy zapasy jabłek się kończą i lud je trupy.
-Pod koniec partii (17–20 min) średni obłęd to 0,45–0,7; boty odprawiają 0–3 ukojenia na partię.
-24 partie (8 ziaren × rozsądny, budowniczy, speedrun): 22 wygrane (bez obłędu na tych ziarnach 24), 39 ukojeń,
-5 zgonów z obłędu. Przegrane: budowniczy na ziarnie 5 — krwi starczyło na jedno ukojenie, w końcówce głód i strażnicy;
-rozsądny na 7 — obaj mnisi czekali pod bramą lochu i nie mieli drogi do ołtarza.
+Pod koniec partii (14–21 min) średni obłęd to 0,4–0,65; boty odprawiają 0–3 ukojenia na partię.
+24 partie (8 ziaren × rozsądny, budowniczy, speedrun): **24 wygrane** (bez obłędu na tych ziarnach też 24), 35 ukojeń,
+257 napadów, 1 zgon z obłędu. Partie trwają średnio ok. minutę dłużej niż bez obłędu (obłąkani są wolniejsi).
+
+Czas do jedzenia (`CzasDoJedzenia.czasDrogi`) wlicza napady, które przyjdą w drodze (`Obled.CzasNapadow`): obłąkany
+rusza do wiadra wcześniej, bo w drodze może stanąć na 6–10 s.

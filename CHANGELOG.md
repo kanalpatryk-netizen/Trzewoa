@@ -21,8 +21,11 @@ Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.
 - **Panel dewelopera**: w inspektorze śledzonej postaci — „nieśmiertelny” (zamiast śmierci wstaje z pełnym życiem;
   Cerber ją wypluwa), „siła 4” (od razu 4. poziom, tyle trzeba do dźwigni), „obłęd +30%” i „obłęd 0”; w Narzędziach
   „siła 4 — cały lud” i „nieśmiertelni”. Inspektor pokazuje obłęd, siłę i nieśmiertelność.
-- Boty (24 partie, 8 ziaren × 3 style): 22/24 wygranych, 39 ukojeń, 5 zgonów z obłędu; obłąkani pojawiają się koło 12. minuty. Dwie przegrane: budowniczy na ziarnie 5 (krwi starczyło na jedno ukojenie, potem głód i strażnicy) i rozsądny na 7 (obaj mnisi pod bramą lochu, bez drogi do ołtarza). Bez obłędu na tych ziarnach — 24/24.
-- Testy: `ObledTesty` (nowe, 8). Tylko Krąg ze zmianami — bez nich obłędu nie ma, zapis jak dawniej.
+- Boty (24 partie, 8 ziaren × 3 style): **24/24 wygranych** (bez obłędu też 24/24), 35 ukojeń, 257 napadów, 1 zgon z obłędu; obłąkani pojawiają się koło 12. minuty, pod koniec partii średni obłęd 0,4–0,65. Partie trwają średnio o ok. minutę dłużej.
+- Czas do jedzenia (`CzasDoJedzenia`) wlicza w drogę napady obłąkanego (`Obled.CzasNapadow`) — obłąkany wcześniej rusza do wiadra.
+- Testy: `ObledTesty` (nowe, 8). Nowe ziarna w `ZapasyTesty.GrabarzeZnosząTrupyACerberMozePozrec` (dokładnie jeden pożarty)
+  i w `PrzerywnikGlowyTesty` (na ziarnie 3 rycerz po obłędzie chybia po drugim filmie). Tylko Krąg ze zmianami — bez nich
+  obłędu nie ma, zapis jak dawniej.
 
 ## Dante's Inferno w C#: trudny teren tarasu, dopracowane kręgi w tle, niebo przy przybliżeniu — 6.12
 Prośba użytkownika: „znacznie dopracuj wygląd planszy, poruszanie się tam ma być wyzwaniem, i dopracuj wygląd kręgów

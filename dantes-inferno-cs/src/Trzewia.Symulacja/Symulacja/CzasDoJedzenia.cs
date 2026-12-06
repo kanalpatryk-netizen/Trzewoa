@@ -117,7 +117,8 @@ namespace Trzewia.Symulacja
                 else t += 1 / (v * mn);
                 prev = nast;
             }
-            return t;
+            // (6.12) obłąkany staje po drodze w napadach — i to trzeba doliczyć
+            return t + Obled.CzasNapadow(sim, c, t);
         }
 
         /// <summary>Najwolniejszy kafel (wspinaczka po schodach) — do szacunku, gdy drogi nie znaleziono.</summary>

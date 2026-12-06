@@ -68,9 +68,9 @@ public class ZapasyTesty
     }
 
     [Theory]
-    [InlineData("rozsadny", 8)]
-    [InlineData("budowniczy", 2)]
-    [InlineData("speedrun", 5)]
+    [InlineData("rozsadny", 2)]
+    [InlineData("budowniczy", 10)]
+    [InlineData("speedrun", 2)]
     public void GrabarzeZnosząTrupyACerberMozePozrec(string styl, double ziarno)
     {
         using var _ = new WKregu();
