@@ -517,6 +517,9 @@ namespace Trzewia.Rysunek
         {
             var z = cam.zoom;
             if (z < 6) return;
+            // (Krąg ze zmianami, 6.12 — użytkownik: „usuń potępionych z każdego miejsca oprócz samego tarasu”): bez żarłoków
+            // wciąganych w ściany i posadzki trzewi
+            if (ZmianyKregu.Aktywne) return;
             var w = sim.world;
             var t = Nastroj.wolnoRuszac() ? teraz / 1000 : 0;
             double x0 = Math.Max(1, Math.Floor(cam.toWorldX(0))), x1 = Math.Min(w.w - 2, Math.Ceiling(cam.toWorldX(cam.vw)));

@@ -26,6 +26,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Potępieni tylko na tarasie** (od 6.12): tłum potępionych leży i błąka się już tylko na tarasie kręgu — w trzewiach
+  (jaskinie, ruiny, sala, krypta) i w ich ścianach nikogo nie ma. Zostają trupy zniesione do krypty jako jedzenie
+  i drobne dusze innych kręgów na półkach leja w tle.
 - **Zapasy w krypcie i trupy potępionych** (od 6.12): konwoju z jedzeniem i rytu „Nakarm” już nie ma. Na start
   w krypcie stoi 6 wiader i worków z jabłkami (72 porcje), które się nie odnawiają. Gdy się kończą, grabarze wspinają
   się liną z kozła na taras kręgu, zarzucają na plecy trupy potępionych zabitych przez Cerbera i znoszą je do krypty —

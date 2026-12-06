@@ -1,5 +1,14 @@
 # Zmiany
 
+## Dante's Inferno w C#: potępieni tylko na tarasie — 6.12
+Prośba użytkownika: „usuń potępionych z każdego miejsca oprócz samego tarasu”.
+- **Tłum potępionych** (`Rysunek/Krag/Potepieni.cs`): rysują się tylko ci z tarasu kręgu; w trzewiach (jaskinie, ruiny,
+  sala, krypta, przy pieczęci na dnie) nikogo.
+- **Ciała w ścianach** (`KragSwiat.rysujCialaWScianach`): bez żarłoków wciągniętych w ściany i posadzki trzewi.
+- Zostają: tłum na tarasie, zabójstwa Cerbera i ich szczątki (na tarasie), trupy zniesione do krypty jako jedzenie
+  (zapasy) i drobne dusze innych kręgów na półkach leja w tle.
+- Czysto rysunek (symulacja bez zmian); tylko Krąg ze zmianami — bez zmian kręgu jak dawniej.
+
 ## Dante's Inferno w C#: zapasy w krypcie i trupy potępionych; wolniejszy i większy Cerber; bez konwoju — 6.12
 Prośba użytkownika: „będzie domyślnie postawione w naszej krypcie parę (około 6) wiader i worków z jabłkami, będą to
 zapasy, nie będą się odnawiać, nie będzie można kupić więcej jedzenia […] gdy się skończą, trzeba będzie wyjść na

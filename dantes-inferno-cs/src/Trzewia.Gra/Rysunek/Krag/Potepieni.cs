@@ -3,7 +3,8 @@
 //  - leży twarzą w błocie i drga, klęczy i wyje w deszcz jak pies, żre błoto garściami, grzebie w nim palcami,
 //  - błąka się powoli po kręgu, dwóch szarpie się o resztki.
 // Gdzie: cały taras trzeciego kręgu (powierzchnia), a pod nim w trzewiach — w jaskiniach, ruinach, w sali i przy
-// pieczęci na dnie. Czysto rysunek — nie wchodzą w drogę symulacji. Postacie przy szóstce, Cerberze i szybach są
+// pieczęci na dnie (Krąg ze zmianami, 6.12 — użytkownik: „usuń potępionych z każdego miejsca oprócz samego tarasu”:
+// tylko na tarasie). Czysto rysunek — nie wchodzą w drogę symulacji. Postacie przy szóstce, Cerberze i szybach są
 // pomijane; przy świeżym zabójstwie Cerbera leżą szczątki (Zabijanie.rysujSzczatki).
 // W TS każdy potępiony to stworzenie z makeCreature tylko po to, by mieć położenie, zwrot i numer — tu lekka klasa.
 using System;
@@ -131,9 +132,13 @@ namespace Trzewia.Rysunek
             lud.Clear();
             foreach (var c in sim.creatures) if (!c.dead && c.race == Race.GOBLIN) lud.Add(c);
             double xL = cam.toWorldX(0) - 2, xP = cam.toWorldX(cam.vw) + 2, yG = cam.toWorldY(0) - 3, yD = cam.toWorldY(cam.vh) + 2;
+            // (Krąg ze zmianami, 6.12 — użytkownik: „usuń potępionych z każdego miejsca oprócz samego tarasu”): w trzewiach
+            // (jaskinie, ruiny, sala, krypta) nikogo — tłum leży tylko na tarasie kręgu
+            var tylkoTaras = ZmianyKregu.Aktywne;
             ctx.save();
             foreach (var p in t.lista)
             {
+                if (tylkoTaras && !p.gora) continue;
                 // błąkający się: krok w tę i z powrotem
                 if (p.typ == Typ.blaka && ruch)
                 {
