@@ -37,7 +37,7 @@ namespace Trzewia.Symulacja
         {
             var st = sim.lud.wiadra;
             if (st == null || st.przecieta != null) return null;
-            var wd = st.lista.FirstOrDefault(w => w.faza == "zapowiedz" || w.faza == "zjezdza" || w.faza == "stoi");
+            var wd = st.lista.FirstOrDefault(w => w.zapas == null && (w.faza == "zapowiedz" || w.faza == "zjezdza" || w.faza == "stoi"));
             if (wd == null) return null;
             var strop = sim.world.szybWiadraDol + 1;
             var nadWiadrem = wd.faza == "zapowiedz" ? strop : wd.y - 0.9;

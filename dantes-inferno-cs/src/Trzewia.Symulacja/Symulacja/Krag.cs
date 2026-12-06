@@ -35,6 +35,11 @@ namespace Trzewia.Symulacja
         /// (ZmianyKregu.tik).
         /// </summary>
         public List<double>? zasypane;
+        /// <summary>
+        /// (Krąg ze zmianami, 6.12 — Symulacja/Zapasy.cs) taras kręgu: Cerber chodzi po swojemu (stan, nie wzór z tiku),
+        /// goni i zjada tych z ludu, którzy wyszli na górę, a po nim zostają trupy potępionych.
+        /// </summary>
+        public PowierzchniaKregu? powierzchnia;
     }
 
     /// <summary>Cerber na powierzchni kręgu (CerberNaKregu w TS).</summary>
@@ -47,6 +52,8 @@ namespace Trzewia.Symulacja
         public bool jest;
         /// <summary>Numer postoju i sposób zabijania przy nim.</summary>
         public double k, wariant;
+        /// <summary>(Zapasy.cs) goni kogoś z ludu po tarasie — biegnie z rozwartymi paszczami.</summary>
+        public bool goni;
     }
 
     /// <summary>Ofiara Cerbera przy postoju `k`: gdzie leżała, kiedy zginęła, do kiedy leżą szczątki (ZabicieCerbera).</summary>
@@ -166,6 +173,8 @@ namespace Trzewia.Symulacja
             var k = stanKregu(sim);
             ZmianyKregu.tik(sim, k);
             cerberPodjada(sim, k);
+            // (Krąg ze zmianami, 6.12) Cerber na tarasie, trupy potępionych (Symulacja/Zapasy.cs)
+            Zapasy.tikPowierzchni(sim);
             // ulewa
             if (sim.tick >= k.nastepna)
             {
@@ -270,9 +279,12 @@ namespace Trzewia.Symulacja
         public static List<ZabicieCerbera> zabiciaCerbera(Sim sim, double? tik = null, double ile = 14)
         {
             var t = tik ?? sim.tick;
+            // (Krąg ze zmianami, 6.12) trupy leżą na tarasie, póki ich nie zabiorą — także gdy Cerber zszedł w trzewia
+            if (Zapasy.Aktywne(sim) && tik == null) return Zapasy.zabiciaNaTarasie(sim);
             var wynik = new List<ZabicieCerbera>();
             var faza = sim.lud.pomnik?.faza;
             if (faza != null && faza != "stoi" && faza != "rozpada") return wynik;
+            var ODC = odcinek(sim);
             var k0 = Math.Floor(t / ODC);
             for (var k = k0; k > k0 - ile && k >= 1; k--)
             {
@@ -285,8 +297,14 @@ namespace Trzewia.Symulacja
             return wynik;
         }
 
+        /// <summary>
+        /// Odcinek obchodu we wzorze z tiku. (Krąg ze zmianami, 6.12 — użytkownik: „na powierzchni jest stanowczo za szybki”)
+        /// przy zapasach trzy razy dłuższy; tak chodzi już tylko we wstępie (KragSwiat.WIDOK_tik), w grze — Zapasy.cs.
+        /// </summary>
+        static double odcinek(Sim sim) => Zapasy.Aktywne(sim) ? ODC * 3 : ODC;
+
         /// <summary>Cel odcinka `k` obchodu (kafel x na tarasie).</summary>
-        static double celCerbera(Sim sim, double k)
+        public static double celCerbera(Sim sim, double k)
         {
             double xa = 22, xb = sim.world.w - 26;
             return xa + (xb - xa) * hasz(k * 7919 + JS.ToInt32(sim.seed));
@@ -298,7 +316,10 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static CerberNaKregu cerberNaPowierzchni(Sim sim, double? tik = null)
         {
+            // (Krąg ze zmianami, 6.12) w grze Cerber na tarasie ma stan (Zapasy.cs); wzór z tiku — tylko we wstępie
+            if (Zapasy.Aktywne(sim) && tik == null) return Zapasy.cerberNaTarasie(sim);
             var t = tik ?? sim.tick;
+            var ODC = odcinek(sim);
             double k = Math.Floor(t / ODC), u = (t % ODC) / ODC;
             double x0 = celCerbera(sim, k - 1), x1 = celCerbera(sim, k);
             var f = Math.Min(1, u / CH);
@@ -313,6 +334,9 @@ namespace Trzewia.Symulacja
                 k = k, wariant = wariantZabicia(sim, k),
             };
         }
+
+        /// <summary>Czy Cerber jest na tarasie (po rozbiciu pieczęci zszedł za potępionymi w trzewia).</summary>
+        public static bool cerberNaTarasie(Sim sim) { var faza = sim.lud.pomnik?.faza; return faza == null || faza == "stoi" || faza == "rozpada"; }
 
         /// <summary>Cerber nad szybem wiadra podjada dostawę, zanim zjedzie (raz na wiadro).</summary>
         static void cerberPodjada(Sim sim, StanKregu k)

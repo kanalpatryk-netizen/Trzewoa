@@ -483,13 +483,16 @@ namespace Trzewia.Rysunek
         {
             var c = Krag.cerberNaPowierzchni(sim, WIDOK_tik);
             if (!c.jest) return;
-            double z = cam.zoom, h = z * 4.4;
+            // (6.12, użytkownik: „za mały”) przy zapasach Cerber na tarasie jest SKALA_CERBERA razy większy, a ofiara leży dalej
+            var zapasy = Zapasy.Aktywne(sim) && WIDOK_tik == null;
+            var skala = zapasy ? Zapasy.SKALA_CERBERA : 1;
+            double z = cam.zoom, h = z * 4.4 * skala;
             double sx = cam.toScreenX(c.x), sy = cam.toScreenY(gruntKregu(sim, c.x)) + z * 0.1;
             if (sx < -h * 2 || sx > cam.vw + h * 2 || sy < -h || sy > cam.vh + h * 0.5) return;
             var t = teraz / 1000;
             var p = pozaNaKregu.Zeruj();
             p.czas = teraz;
-            p.krok = c.idzie; p.faza = c.x * 2.2;
+            p.krok = c.idzie; p.faza = c.x * 2.2 / skala;
             p.oddech = 0.5 + 0.5 * Math.Sin(t * 4);
             p.ogon = Math.Sin(t * 1.4) * 0.7;
             for (int i = 0; i < 3; i++) { var g = p.glowy[i]; g.pochyl = 0.1 * Math.Sin(t * 1.6 + i * 2); g.paszcza = 0.15 + 0.1 * Math.Max(0, Math.Sin(t * 5 + i)); }
@@ -499,7 +502,7 @@ namespace Trzewia.Rysunek
             if (c.szarpie > 0)
             {
                 // zabija żarłoka leżącego przed nim — jeden z pięciu sposobów (Zabijanie)
-                Zabijanie.scenaZabijania(ctx, h, Math.Max(16, z * 1.9 * ustawienia.wielkoscSylwetek), z * 4, c.wariant, c.szarpie, teraz);
+                Zabijanie.scenaZabijania(ctx, h, Math.Max(16, z * 1.9 * ustawienia.wielkoscSylwetek), z * (zapasy ? Zapasy.ODSUNIECIE_OFIARY : 4), c.wariant, c.szarpie, teraz);
                 ctx.restore();
                 return;
             }

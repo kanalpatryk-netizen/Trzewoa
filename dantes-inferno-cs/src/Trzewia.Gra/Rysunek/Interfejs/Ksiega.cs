@@ -568,6 +568,8 @@ namespace Trzewia.Rysunek
                     obszarKrwi = new Obszar(m.x - m.s / 2, m.y - m.s / 2, bx + bw - (m.x - m.s / 2), Math.Max(m.s, by + bh - (m.y - m.s / 2)));
                 }
             }
+            // (Krąg ze zmianami, 6.12) zapasy w krypcie: z góry nic nie zjedzie — bez pieczęci Nakarm
+            if (!Zapasy.Aktywne(sim))
             {
                 // pieczęć „+” przy ikonie jedzenia — Nakarm
                 var n = u.nakarm; var stac = Moce.affordable(sim, "zasiej", "grzyb"); var pod = Math.Sqrt(Math.Pow(kursor.x - n.x, 2) + Math.Pow(kursor.y - n.y, 2)) <= n.r + 4;

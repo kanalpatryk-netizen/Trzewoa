@@ -574,7 +574,7 @@ namespace Trzewia.Rysunek
             foreach (var c in sim.creatures)
             {
                 if (c.dead || c.race != Race.GOBLIN) continue;
-                double sx = cam.toScreenX(c.x), sy = cam.toScreenY(c.y + 1);
+                double sx = cam.toScreenX(c.x), sy = cam.toScreenY(c.y + 1 - Figury.uniesienieNaTarasie(sim, c));
                 if (sx < -40 || sx > cam.vw + 40 || sy < -40 || sy > cam.vh + 60) continue;
                 var blot = (c.wBlocieDo ?? 0) > sim.tick;
                 if (blot)

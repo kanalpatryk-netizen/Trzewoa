@@ -65,6 +65,8 @@ namespace Trzewia.Rysunek
             if (lp != null) rysujPrzecieta(ctx, sim, cam, teraz, lp);
             foreach (var wd in lista)
             {
+                // (Krąg ze zmianami, 6.12) zapasy w krypcie i zniesione trupy rysuje RysZapasy
+                if (wd.zapas != null) continue;
                 // zapowiedź: wiadro jeszcze w skale nad stropem — w Alphie już wisi pod bloczkiem kozła, gotowe do zjazdu
                 if (wd.faza == "zapowiedz" && !(b != null && wd.szyb == true)) continue;
                 // etap 4: roztrzaskane — klepki, obręcze i rozsypane jedzenie na dnie
@@ -136,6 +138,8 @@ namespace Trzewia.Rysunek
             // Alpha: między dostawami puste wiadro wisi pod bloczkiem kozła — konwój napełni je i spuści
             var jestWSzybie = false;
             foreach (var wd in lista) if (wd.szyb == true) { jestWSzybie = true; break; }
+            // (6.12) przy zapasach z góry nic nie zjeżdża — z bloczka zwisa lina do dna krypty (RysZapasy.rysujLine)
+            if (Zapasy.Aktywne(sim)) jestWSzybie = true;
             if (b is { } bl && lp == null && !jestWSzybie)
             {
                 double sx = cam.toScreenX(bl.x), gora = cam.toScreenY(bl.y);
@@ -164,7 +168,7 @@ namespace Trzewia.Rysunek
             if (zajete.Count == 0) return;
             foreach (var wd in Wiadro.wiadra(sim))
             {
-                if (!zajete.Contains(wd.id) || wd.faza == "zapowiedz") continue;
+                if (!zajete.Contains(wd.id) || wd.faza == "zapowiedz" || wd.zapas != null) continue;
                 var (_, _, bx, top, Z, kat) = uklad(wd, cam, teraz, Konwoj.bloczekWiadra(sim.world));
                 ctx.save();
                 ctx.translate(bx, top); ctx.rotate(kat);
@@ -252,7 +256,7 @@ namespace Trzewia.Rysunek
             if (!wisi) strzepy(ctx, xKonca, yKonca, z, Math.PI / 2, lp.od);
             // wiadro na dnie (stoi albo roztrzaskane): tu leży albo dochodzi dolny kawałek
             WiadroJedzenia? wd = null;
-            foreach (var w in Wiadro.wiadra(sim)) if (w.faza == "stoi" || w.faza == "rozbite" || w.faza == "spada") { wd = w; break; }
+            foreach (var w in Wiadro.wiadra(sim)) if (w.zapas == null && (w.faza == "stoi" || w.faza == "rozbite" || w.faza == "spada")) { wd = w; break; }
             (double x, double y)? kablak = wd != null && wd.faza == "stoi" ? (sx, dno - Math.Max(10, z * 1.6) * 0.95) : null;
             if (wisi && kto != null)
             {
@@ -380,8 +384,37 @@ namespace Trzewia.Rysunek
             (-0.75, 0.12, 0.2, "rgba(164,74,48,1)"),   // rzepa
         };
 
-        /// <summary>Wiadro w układzie: (0,0) = górny środek kafla, z = piksele na kafel.</summary>
-        static void kubel(IPlotno ctx, double porcje, double pelne, double z, bool przod = false)
+        /// <summary>Jabłka z wierzchu wiadra albo worka (zapasy w krypcie): x, wysokość, promień (jak KAWALKI), czerwone czy zielone.</summary>
+        static readonly (double fx, double fh, double fr, bool zielone)[] JABLKA = {
+            (-0.55, 0.26, 0.27, false), (0.5, 0.3, 0.26, false), (-0.1, 0.5, 0.28, true), (0.18, 0.2, 0.25, false),
+            (-0.3, 0.12, 0.24, true), (0.7, 0.1, 0.22, false), (0.15, 0.62, 0.24, false),
+        };
+
+        /// <summary>Jedno jabłko: rumiane albo zielone, z ogonkiem i błyskiem.</summary>
+        internal static void jablko(IPlotno ctx, double x, double y, double r, bool zielone, double lw)
+        {
+            ctx.fillStyle = zielone ? "rgba(132,150,58,1)" : "rgba(168,46,34,1)";
+            ctx.strokeStyle = "rgba(16,10,6,0.95)"; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(x, y, r * 1.05, r * 0.95, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = zielone ? "rgba(196,204,110,0.45)" : "rgba(226,120,90,0.5)";
+            ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.3, r * 0.38, r * 0.24, -0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(70,46,24,1)"; ctx.lineWidth = Math.Max(0.6, lw * 0.8);
+            ctx.beginPath(); ctx.moveTo(x, y - r * 0.85); ctx.lineTo(x + r * 0.2, y - r * 1.35); ctx.stroke();
+        }
+
+        /// <summary>Kupka jabłek: (0,0) — środek wylotu, `szer` — połowa szerokości wylotu, `wys` — jak wysoko sięga kupka.</summary>
+        internal static void kupkaJablek(IPlotno ctx, double szer, double wys, double lw, double ile = 1)
+        {
+            var n = (int)Math.Ceiling(JABLKA.Length * Math.Max(0, Math.Min(1, ile)));
+            for (int i = 0; i < n; i++)
+            {
+                var (fx, fh, fr, zielone) = JABLKA[i];
+                jablko(ctx, fx * szer, -wys * (fh / 0.62) + szer * 0.12, fr * szer, zielone, lw);
+            }
+        }
+
+        /// <summary>Wiadro w układzie: (0,0) = górny środek kafla, z = piksele na kafel; `jablka` — zapasy w krypcie (jabłka zamiast bochnów).</summary>
+        internal static void kubel(IPlotno ctx, double porcje, double pelne, double z, bool przod = false, bool jablka = false)
         {
             double gw = z * 0.46, dw = z * 0.36, gy = z * 0.3, dy = z;
             const string obrys = "rgba(16,10,6,0.95)"; var lw = Math.Max(1, z * 0.07);
@@ -393,7 +426,13 @@ namespace Trzewia.Rysunek
             }
             // jedzenie z wierzchu: im mniej porcji, tym niżej
             var pelno = przod ? 0 : pelne > 0 ? Math.Max(0, Math.Min(1, porcje / pelne)) : 0;
-            if (pelno > 0)
+            if (pelno > 0 && jablka)
+            {
+                ctx.save(); ctx.translate(0, gy + z * 0.02);
+                kupkaJablek(ctx, gw * 0.95, z * (0.04 + 0.3 * pelno), lw * 0.7, 0.4 + 0.6 * pelno);
+                ctx.restore();
+            }
+            else if (pelno > 0)
             {
                 var wys = z * (0.08 + 0.26 * pelno);
                 foreach (var (fx, fh, fr, barwa) in KAWALKI)

@@ -250,6 +250,17 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Wysokość sylwetki na ekranie (px) — ta sama, którą rysuje rysujStworzenia (pierścienie i dymki do niej się mierzą).</summary>
+        /// <summary>
+        /// (6.12) Na tarasie kręgu grunt leży wyżej niż powierzchnia — o grzbiet: wyprawa po trupa stoi na nim, a nie w nim.
+        /// Kafle w górę; wychodząc z szybu — płynnie.
+        /// </summary>
+        public static double uniesienieNaTarasie(Sim sim, Creature c)
+        {
+            if (c.poTrupa == null || c.y >= World.SURFACE_Y) return 0;
+            var k = Math.Min(1, World.SURFACE_Y - c.y);
+            return Grzbiet.wysokoscGrzbietu(sim.world, Math.Max(0, Math.Min(sim.world.w - 1, Math.Floor(c.x)))) * k;
+        }
+
         public static double wysokoscPostaci(Creature c, double zoom) =>
             Math.Max(16, Races.RACES[c.race].size * zoom * 1.9 * ustawienia.wielkoscSylwetek) * (c.rola == "rycerz" ? 1.3 : 1);
 
@@ -333,7 +344,7 @@ namespace Trzewia.Rysunek
                     while (podloga < 8 && sim.world.passable(fx, Math.Floor(c.y) + 1 + podloga)) podloga++;
                     if (podloga >= 8) podloga = 0;
                 }
-                var sy = (c.y + 1 + podloga + (n > 1 ? 0 : przesuniecieY(c)) - top) * z;
+                var sy = (c.y + 1 + podloga + (n > 1 ? 0 : przesuniecieY(c)) - uniesienieNaTarasie(sim, c) - top) * z;
                 // oprawa (etap 3): przewrócony odbija się od posadzki tuż po upadku
                 if (n == 1) sy -= Visual.Uderzenie.OdbiciePrzewroconego(sim, c, czas);
                 var zw = n > 1 ? 0 : zwrotNaRysunku(c);

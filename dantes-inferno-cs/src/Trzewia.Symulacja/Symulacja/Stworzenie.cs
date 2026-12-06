@@ -34,6 +34,11 @@ namespace Trzewia.Symulacja
         public const int LINA = 22;
         /// <summary>6.11: robotnik buduje schody drogi wiernych (sim/budowa-schodow.ts).</summary>
         public const int SCHODY = 23;
+        /// <summary>
+        /// Krąg ze zmianami (6.12, Symulacja/Zapasy.cs): zapasy w krypcie się kończą — idzie po linę w szybie kosza, wspina
+        /// się na taras kręgu po trupa potępionego i znosi go do krypty.
+        /// </summary>
+        public const int TRUP = 24;
     }
 
     /// <summary>Myśl, którą wkładasz stworzeniu do głowy. Znika, gdy zostanie wykonana.</summary>
@@ -193,6 +198,13 @@ namespace Trzewia.Symulacja
         public double? linaDo;
         public double? naLinie;
         public bool? naWiadrze;
+        /// <summary>
+        /// Krąg ze zmianami (6.12, Symulacja/Zapasy.cs) — wyprawa po trupa potępionego: faza ruchu po linie i po tarasie
+        /// kręgu, poza zwykłą fizyką („w_gore”, „idzie”, „bierze”, „wraca”, „w_dol”; null — chodzi jak zwykle), od kiedy
+        /// trwa, po którego trupa idzie (id na tarasie), ile porcji niesie w trupie i jaki to trup (wariant zabicia).
+        /// </summary>
+        public string? poTrupa;
+        public double? poTrupaOd, trupCel, niesieTrup, trupWariant;
         /// <summary>
         /// Etap 8 (Krąg, ZmianyKregu — Symulacja/Sila.cs): poziom siły (null — jeszcze nie urósł: tyle, ile daje rola),
         /// punkty zebrane ku następnemu poziomowi i gdzie postać stała tik temu (z tego liczy się chód).

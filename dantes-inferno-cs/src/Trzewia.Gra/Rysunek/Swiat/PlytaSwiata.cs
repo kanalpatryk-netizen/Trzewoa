@@ -125,6 +125,8 @@ namespace Trzewia.Rysunek
             double grunt(double x) => World.SURFACE_Y - Grzbiet.wysokoscGrzbietu(sim.world, x);
             Konwoj.rysujKonwoj(ctx, sim, cam, teraz, grunt);
             RysWiadra.rysujWiadra(ctx, sim, cam, teraz);
+            // (6.12) zapasy w krypcie, zniesione trupy i lina w szybie kosza
+            RysZapasy.rysujZapasy(ctx, sim, cam, teraz);
             // mrok: świat widać tylko w świetle lampek, obozów, rdzenia i Cudu; żar i kryształy świecą przez ciemność
             t = L.znacz(Czesc.swiat, t);
             RysMrok.rysujMrok(ctx, sim, cam, teraz, pauza);
@@ -174,6 +176,8 @@ namespace Trzewia.Rysunek
             Figury.rysujStworzenia(ctx, sim, cam, teraz, sterowanie?.wybrany);
             // Krąg Trzeci: obżarci (smród nad głową), przejedzeni w błocie, okup lecący do paszczy Cerbera
             if (krag) RysKrag.rysujZarlokow(ctx, sim, cam, teraz);
+            // (6.12) trup potępionego przerzucony przez ramiona
+            RysZapasy.rysujNiesione(ctx, sim, cam, teraz);
             // etap 3f: część zbroi w rękach rycerza i błysk, gdy ją założy — przed postaciami
             pokoje.rysujPrzod(ctx, sim, cam, teraz);
             RysWiadra.rysujPrzodWiader(ctx, sim, cam, teraz);

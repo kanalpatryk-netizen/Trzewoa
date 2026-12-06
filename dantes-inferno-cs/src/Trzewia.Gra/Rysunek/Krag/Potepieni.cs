@@ -123,8 +123,10 @@ namespace Trzewia.Rysunek
             ostatniCzas = czas;
             var ruch = Nastroj.wolnoRuszac();
             var tik = KragSwiat.WIDOK_tik ?? sim.tick;
-            var cer = Krag.cerberNaPowierzchni(sim, tik);
-            var zabicia = Krag.zabiciaCerbera(sim, tik);
+            // (6.12) przy zapasach Cerber na tarasie ma stan (null — tik gry: stan z symulacji), a jest większy
+            var cer = Krag.cerberNaPowierzchni(sim, KragSwiat.WIDOK_tik);
+            var zabicia = Krag.zabiciaCerbera(sim, KragSwiat.WIDOK_tik);
+            var obokCerbera = 2.6 * (Zapasy.Aktywne(sim) && KragSwiat.WIDOK_tik == null ? Zapasy.SKALA_CERBERA : 1);
             zabicia.RemoveAll(q => !(tik < q.@do));
             lud.Clear();
             foreach (var c in sim.creatures) if (!c.dead && c.race == Race.GOBLIN) lud.Add(c);
@@ -143,7 +145,7 @@ namespace Trzewia.Rysunek
                 if (p.x < xL || p.x > xP || p.y < yG || p.y > yD) continue;
                 var yStopy = p.gora ? KragSwiat.gruntKregu(sim, p.x) : p.y + 1;
                 if (!p.gora && (!w.passable(Math.Floor(p.x), p.y) || w.passable(Math.Floor(p.x), p.y + 1))) continue;
-                if (p.gora && cer.jest && Math.Abs(p.x - cer.x) < 2.6) continue;
+                if (p.gora && cer.jest && Math.Abs(p.x - cer.x) < obokCerbera) continue;
                 var zajety = false;
                 foreach (var c in lud) if (Math.Abs(c.x - p.x) < 0.8 && Math.Abs(c.y - p.y) < 1.5) { zajety = true; break; }
                 if (zajety) continue;

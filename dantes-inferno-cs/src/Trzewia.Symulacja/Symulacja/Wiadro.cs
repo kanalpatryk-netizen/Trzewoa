@@ -38,6 +38,12 @@ namespace Trzewia.Symulacja
         public bool? nakarm;
         /// <summary>Alpha: zjeżdża szybem z powierzchni do sali z siedzibą.</summary>
         public bool? szyb;
+        /// <summary>
+        /// (Krąg ze zmianami, 6.12 — Symulacja/Zapasy.cs) nie zjechało szybem, tylko stoi w krypcie: „wiadro” albo „worek”
+        /// jabłek z zapasów na start, „trup” — potępiony zniesiony z tarasu (wariant — jak go zabił Cerber). Nie odjeżdża.
+        /// </summary>
+        public string? zapas;
+        public double? wariant;
     }
 
     public sealed class StanWiader
@@ -161,7 +167,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Wiadro, które jest teraz w szybie (zapowiedź, zjazd albo stoi na dnie) — najwyżej jedno.</summary>
-        static WiadroJedzenia? wiadroWSzybie(Sim sim) => stan(sim).lista.FirstOrDefault(wd => wd.faza != "odjezdza");
+        static WiadroJedzenia? wiadroWSzybie(Sim sim) => stan(sim).lista.FirstOrDefault(wd => wd.faza != "odjezdza" && wd.zapas == null);
 
         static WiadroJedzenia dodajWiadro(Sim sim, MiejsceWiadra m, double porcje, bool nakarm)
         {
@@ -188,6 +194,8 @@ namespace Trzewia.Symulacja
             var st = stan(sim);
             // etap 4: lina przecięta — z góry nic nie zjedzie, póki ktoś jej nie sklei
             if (st.przecieta != null) st.nastepne = Math.Max(st.nastepne, sim.tick + 1);
+            // (Krąg ze zmianami, 6.12) jedzenie z góry już nie zjeżdża — są tylko zapasy w krypcie i trupy z tarasu
+            if (Zapasy.Aktywne(sim)) st.nastepne = Math.Max(st.nastepne, sim.tick + WIADRO.co);
             if (sim.tick >= st.nastepne)
             {
                 st.nastepne = sim.tick + WIADRO.co;
@@ -240,6 +248,12 @@ namespace Trzewia.Symulacja
                 {
                     // zostaje na dnie, póki ktoś nie sklei liny
                 }
+                else if (wd.faza == "stoi" && wd.zapas != null)
+                {
+                    // zapasy w krypcie: puste zostają na miejscu; podkopane spada na nowe dno; zasypane — jedzenie przepada
+                    if (!w.passable(wd.x, wd.cel)) wd.porcje = 0;
+                    else if (w.passable(wd.x, wd.cel + 1)) wd.y = wd.cel = dnoKolumny(sim, wd.x, wd.cel);
+                }
                 else if (wd.faza == "stoi")
                 {
                     // pusty — odjeżdża w górę (etap 4: bez liny nie odjedzie); zasypane miejsce — jedzenie przepada
@@ -252,7 +266,27 @@ namespace Trzewia.Symulacja
                     wd.y = wd.cel - (wd.cel - wd.sufit + 1.6) * Math.Min(1, t / WIADRO.odjazd);
                 }
             }
-            st.lista = st.lista.Where(wd => !(wd.faza == "odjezdza" && sim.tick - wd.od >= WIADRO.odjazd)).ToList();
+            st.lista = st.lista.Where(wd => !(wd.faza == "odjezdza" && sim.tick - wd.od >= WIADRO.odjazd)
+                // zjedzony do kości trup potępionego znika (puste wiadra i worki zostają)
+                && !(wd.zapas == "trup" && wd.porcje <= 0)).ToList();
+        }
+
+        /// <summary>
+        /// (Krąg ze zmianami, 6.12 — Symulacja/Zapasy.cs) stawia w krypcie pojemnik z jedzeniem albo kładzie trupa: stoi na
+        /// podłodze w (x, y) — gdy pod nim pusto, na najbliższym dnie pod spodem.
+        /// </summary>
+        public static WiadroJedzenia dodajZapas(Sim sim, double x, double y, string rodzaj, double porcje, double? wariant = null)
+        {
+            var st = stan(sim);
+            var cel = dnoKolumny(sim, x, y);
+            var wd = new WiadroJedzenia
+            {
+                id = ++st.nr, x = x, sufit = cel, cel = cel, y = cel, faza = "stoi", od = sim.tick, porcje = porcje, pelne = porcje, v = 0,
+                szyb = false, zapas = rodzaj, wariant = wariant,
+            };
+            st.lista.Add(wd);
+            zapisz(sim, "swiat", $"{rodzaj} #{JS.S(wd.id)} w krypcie: {JS.S(porcje)} porcji → ({JS.S(x)}, {JS.S(cel)})", x, cel);
+            return wd;
         }
 
         /// <summary>Zabiera do `n` porcji z wiader (najpierw z najpełniejszych). Zwraca, ile zabrało.</summary>
@@ -273,6 +307,8 @@ namespace Trzewia.Symulacja
         /// <summary>Wiadro na start partii albo z karty: od razu, szybem. Zwraca false, gdy szyb zasypano.</summary>
         public static bool wiadroTeraz(Sim sim, double? porcje = null)
         {
+            // (Krąg ze zmianami, 6.12) na start — zapasy w krypcie; potem z góry nic już nie zjeżdża
+            if (Zapasy.Aktywne(sim)) return Zapasy.postawNaStart(sim);
             var m = miejsceWSzybie(sim);
             if (m == null || stan(sim).przecieta != null) return false;
             var wSzybie = wiadroWSzybie(sim);
@@ -285,6 +321,7 @@ namespace Trzewia.Symulacja
         /// <summary>Ryt „Nakarm”: dodatkowe jedzenie z góry — tym samym szybem. Zwraca opis odmowy albo null.</summary>
         public static string? wiadroNaZadanie(Sim sim)
         {
+            if (Zapasy.Aktywne(sim)) return Zapasy.ODMOWA_NAKARM;
             var m = miejsceWSzybie(sim);
             if (m == null) return "Szyb z wiadrem jest zasypany.";
             if (stan(sim).przecieta != null) return "Lina wiadra jest przecięta — najpierw niech ktoś ją sklei.";

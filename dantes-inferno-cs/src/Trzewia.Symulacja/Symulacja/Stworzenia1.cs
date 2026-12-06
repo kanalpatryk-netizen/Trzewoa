@@ -128,6 +128,8 @@ namespace Trzewia.Symulacja
 
             // Remake v2: na linie wiadra (sim/wiadro.ts)
             if (c.naLinie != null && krokNaLinie(sim, c)) return;
+            // (Krąg ze zmianami, 6.12) na linie w szybie kosza i na tarasie kręgu — wyprawa po trupa (Zapasy.cs)
+            if (c.poTrupa != null && Zapasy.krokWyprawy(sim, c)) return;
             // Alpha, etap 4: skleja przeciętą linę wiadra (sim/lina-wiadra.ts)
             if (c.naprawia != null && krokNaprawy(sim, c)) return;
             // Alpha, etap 5b: w dłoni z otchłani albo ciśnięty przez nią (sim/dlon-demona.ts)
@@ -338,6 +340,7 @@ namespace Trzewia.Symulacja
                 case Job.DOSTAWA: doDostawa(sim, c); break;
                 case Job.STOI: doStoi(sim, c); break;
                 case Job.LINA: doLina(sim, c); break;
+                case Job.TRUP: doTrup(sim, c); break;
                 default: doWander(sim, c); break;
             }
             // Alpha: lud nie stoi jeden w drugim — rozsuwa się i dopasowuje krok

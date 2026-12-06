@@ -51,6 +51,8 @@ namespace Trzewia.Symulacja
             var Z = LUD.zamiarTikow;
             // z pustymi rękami nikomu nic nie niesie
             if (c.carry == 0) { c.dostawaDla = null; c.doObozu = null; }
+            // (Krąg ze zmianami, 6.12) trupa na tarasie wybiera się od nowa przy każdym planie (Zapasy.cs)
+            if (c.poTrupa == null) c.trupCel = null;
             var kopal = c.kopieDroge == true;
             c.kopieDroge = false;
             c.modliPrzyObozie = false;
@@ -71,6 +73,8 @@ namespace Trzewia.Symulacja
             // etap 3d: odprawia rytuał przy ołtarzu — klęczy przy nim, aż skończy
             var rytual = odprawia(sim, c);
             if (rytual != null) { klecz(sim, c, rytual, naDroge, zamiar, droga, podroz); return; }
+            // (Krąg ze zmianami, 6.12) zszedł z tarasu z trupem potępionego na plecach — kładzie go w krypcie (Zapasy.cs)
+            if (planujZniesienieTrupa(sim, c, naDroge, zamiar, droga, podroz)) return;
 
             // (Krąg ze zmianami, 5.12) czy z marginesem błędu musi już iść jeść — droga do wiadra liczona po prawdziwej
             // drodze i z szybkością tej postaci (Symulacja/CzasDoJedzenia.cs); null — syty albo bez przeliczenia
@@ -194,6 +198,9 @@ namespace Trzewia.Symulacja
                     }
                 }
             }
+
+            // (Krąg ze zmianami, 6.12) zapasy się kończą — po trupa potępionego na taras kręgu, przed rozkazem i pracą
+            if (planujWyprawePoTrupa(sim, c, rola, naDroge, zamiar, droga)) return;
 
             // Alpha: rozkaz gracza — przed zwykłymi zajęciami
             if (c.polecenie != null && planPolecenia(sim, c, rola, naDroge, zamiar, droga, podroz)) return;

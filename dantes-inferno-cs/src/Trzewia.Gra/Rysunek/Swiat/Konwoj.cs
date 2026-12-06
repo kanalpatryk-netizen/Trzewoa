@@ -60,6 +60,10 @@ namespace Trzewia.Rysunek
         {
             var b = bloczekWiadra(sim.world);
             if (b == null) return null;
+            // (Krąg ze zmianami, 6.12 — użytkownik: „usuń konwój z jedzeniem (zapisz to roboczo)”): jedzenie z góry już nie
+            // zjeżdża, więc i wóz nie przyjeżdża. Rysunek wozu zostaje w kodzie (roboczo — docs/zapasy-i-trupy.md);
+            // kozioł z bloczkiem stoi dalej — z niego zwisa lina, po której lud wychodzi na taras po trupy.
+            if (Zapasy.Aktywne(sim)) return null;
             var N = sim.lud.wiadra?.nastepne ?? WIADRO.pierwsze;
             double xStoi = b.Value.x + KW.postoj + DL / 2, xStart = KW.start + DL / 2, dlugosc = xStart - xStoi;
             double Z = KW.zawracanie, d = N - tick, JAZDA = jazda(), POSTOJ = postoj();

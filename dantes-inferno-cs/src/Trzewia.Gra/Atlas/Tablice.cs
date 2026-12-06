@@ -121,8 +121,68 @@ namespace Trzewia.Atlas
         /// zmianami po porcie (ZmianyKregu) — też osobno: bez tablicy Cieni Żarłoków, których już nie ma.
         /// </summary>
         public static Tablica[] TABLICE => !Krag.Wlaczony ? tabliceAlfa ??= zbuduj()
-            : ZmianyKregu.Aktywne ? tabliceKreguZmian ??= zSila(zbuduj().Where(t => !(ZmianyKregu.BezCieni && t.id == "straznicy")))
+            : ZmianyKregu.Aktywne ? tabliceKreguZmian ??= zZapasami(zSila(zbuduj().Where(t => !(ZmianyKregu.BezCieni && t.id == "straznicy"))))
             : tabliceKregu ??= zbuduj();
+
+        /// <summary>
+        /// (Krąg ze zmianami, 6.12) zapasy w krypcie zamiast wiadra z góry: bez rytu „Nakarm” i przeciętej liny (nic nie
+        /// zjeżdża), „Wiadro z jedzeniem” opisuje zapasy, a za nim tablica o trupach potępionych z tarasu i Cerberze; w innych
+        /// tablicach bez konwoju i Nakarm. Podmiana zdania, którego w tekście nie ma, rzuca wyjątkiem (pilnuje test).
+        /// </summary>
+        static Tablica[] zZapasami(Tablica[] tablice)
+        {
+            if (!Zapasy.Wlaczone) return tablice;
+            string zamien(string tekst, string stary, string nowy)
+            {
+                if (!tekst.Contains(stary)) throw new InvalidOperationException($"atlas (zapasy): nie ma „{stary}”");
+                return tekst.Replace(stary, nowy);
+            }
+            var lista = tablice.Where(t => t.id != "ryt-zasiej" && t.id != "lina-wiadra").ToList();
+            foreach (var t in lista)
+            {
+                switch (t.id)
+                {
+                    case "krew":
+                        t.kiedy = zamien(t.kiedy, ", na dodatkowe jedzenie rytem Nakarm i na wybory", " i na wybory");
+                        break;
+                    case "wiadro":
+                        t.nazwa = "Zapasy w krypcie"; t.lacina = "Penus cryptae";
+                        t.opis = $"Z góry nic już nie zjeżdża — konwoju nie ma, a rytu „Nakarm” też nie. Na start w krypcie z ołtarzem stoi {S(Zapasy.NA_START.Length)} pojemników z jabłkami: drewniane wiadra po {S(Zapasy.PORCJI_WIADRA)} porcji i worki po {S(Zapasy.PORCJI_WORKA)}. Każdy może z nich jeść, do syta, a grabarze donoszą z nich jedzenie warcie. Nie odnawiają się — puste wiadro zostaje puste, worek opada i się marszczy. Liczba „jedzenie” nad płytą to porcje w krypcie: w wiadrach, workach i w zniesionych z tarasu trupach potępionych. Gdy na każdego z ludu zostaje mniej niż {S(Zapasy.PORCJI_NA_GLOWE)} porcje, grabarze sami idą po trupy (patrz „Trupy potępionych”).";
+                        t.kiedy = "Zapasy wystarczą na kilka minut. Nie trzymaj ludu daleko od krypty — każda droga w głąb to dłuższa droga po jedzenie; gdy zapasy się kończą, pilnuj grabarzy na tarasie.";
+                        break;
+                    case "sen":
+                        t.opis = zamien(t.opis, "lud rozproszony daleko od wiadra, bez grabarzy, którzy noszą jedzenie.", "zapasy w krypcie się nie odnawiają, a po trupy potępionych grabarze wychodzą na taras pod nosem Cerbera.");
+                        t.kiedy = zamien(t.kiedy, "jedzenie jest tylko w wiadrze w sali", "jedzenie jest tylko w krypcie — zapasy i zniesione trupy —");
+                        break;
+                    case "warstwy":
+                        t.opis = zamien(t.opis, "tędy konwój spuszcza wiadro z jedzeniem", "z jego bloczka zwisa lina aż do krypty — po niej grabarze wychodzą na taras po trupy potępionych");
+                        t.kiedy = zamien(t.kiedy, "dłuższa droga z powrotem do wiadra", "dłuższa droga z powrotem do zapasów w krypcie");
+                        break;
+                    case "pielgrzymka":
+                        t.kiedy = zamien(t.kiedy, "wiadro jest tylko w sali", "zapasy są tylko w krypcie");
+                        t.kiedy = zamien(t.kiedy, "(i żeby w wiadrze było co nosić: dosyp rytem Nakarm)", "(i żeby w krypcie było co nosić: zapasy się nie odnawiają)");
+                        break;
+                    case "trupy":
+                        t.kiedy = zamien(t.kiedy, "tam spuść wiadro albo poślij rycerza", "tam poślij rycerza");
+                        break;
+                    case "zabytki":
+                        t.kiedy = zamien(t.kiedy, "kielich tylko przy pełnym wiadrze", "kielich tylko przy pełnych zapasach");
+                        break;
+                    case "pauza":
+                        t.opis = zamien(t.opis, "(Nakarm, Cud)", "(Cud, polecenia)");
+                        break;
+                }
+            }
+            var i = lista.FindIndex(t => t.id == "wiadro");
+            lista.Insert(i < 0 ? lista.Count : i + 1, new Tablica
+            {
+                id = "trupy-potepionych", grupa = "zasoby", nazwa = "Trupy potępionych", lacina = "Cadavera damnatorum",
+                opis = $"Na tarasie kręgu Cerber obchodzi żarłoków leżących w błocie: idzie wolno od jednego do drugiego, staje i jednego zabija — zostaje trup ({S(Zapasy.porcjiTrupa(0))} porcji w całym, mniej w rozerwanym albo zmiażdżonym; połkniętego nie ma co zbierać). Trup leży {S(R(Zapasy.TRUP_LEZY / 7200))} minuty, potem cień wstaje z błota. Gdy zapasów w krypcie (z tym, co już niosą) jest mniej niż {S(Zapasy.PORCJI_NA_GLOWE)} porcje na każdego z ludu, grabarze sami idą po trupy: do liny w szybie pod kozłem, w górę na taras, do trupa, zarzucają go na plecy (z nim chodzą wolniej) i wracają tą samą liną do krypty, gdzie trup leży jak wiadro — każdy z niego je, a z każdą porcją jest bardziej obgryziony. Gdy grabarzy nie ma, idzie rycerz, a gdy i jego — mnich. Przed walką, gdy pieczęć pęka po raz ostatni, znoszą więcej — po zejściu Cerbera trupów na tarasie nie przybywa.",
+                kiedy = $"To ryzyko: kto stanie na tarasie bliżej Cerbera niż {S(Zapasy.WZROK)} kafli, tego Cerber goni — wolniej, niż biegnie grabarz bez ciężaru, ale tak samo szybko jak grabarz z trupem na plecach — i gdy dopadnie, połyka go w całości. Grabarze idą tylko wtedy, gdy według nich Cerber będzie daleko, zawracają, gdy się zbliża, a goniony rzuca trupa i ucieka. Przyparty do skraju tarasu nie ucieknie.",
+                rycina = postac(Race.GOBLIN, "kopie", 1, "robotnik"),
+            });
+            return lista.ToArray();
+        }
 
         /// <summary>Etap 8 (Krąg ze zmianami): tablica „Siła” zaraz za „Dźwignią i stalową bramą”.</summary>
         static Tablica[] zSila(IEnumerable<Tablica> tablice)

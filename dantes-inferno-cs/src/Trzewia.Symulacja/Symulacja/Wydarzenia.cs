@@ -352,7 +352,10 @@ namespace Trzewia.Symulacja
             } });
 
             // Remake v1: jeden lud — tylko karty, które mają w nim sens; etap 4: talia ludu
-            var wynik = @out.Where(k => KARTY_REMAKE.Contains(k.rodzaj)).ToList();
+            // (Krąg ze zmianami, 6.12 — zapasy w krypcie: „nie będzie można kupić więcej jedzenia”) bez kart, które za krew
+            // dają jedzenie: „głód” (wyhoduj jedzenie) i „wymiera” (ratuj — jedzenie i siły)
+            var zapasy = Zapasy.Aktywne(sim);
+            var wynik = @out.Where(k => KARTY_REMAKE.Contains(k.rodzaj) && !(zapasy && (k.rodzaj == "glod" || k.rodzaj == "wymiera"))).ToList();
             wynik.AddRange(kandydaciLudu(sim, st));
             return wynik;
         }

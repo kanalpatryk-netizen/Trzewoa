@@ -1,5 +1,28 @@
 # Zmiany
 
+## Dante's Inferno w C#: zapasy w krypcie i trupy potępionych; wolniejszy i większy Cerber; bez konwoju — 6.12
+Prośba użytkownika: „będzie domyślnie postawione w naszej krypcie parę (około 6) wiader i worków z jabłkami, będą to
+zapasy, nie będą się odnawiać, nie będzie można kupić więcej jedzenia […] gdy się skończą, trzeba będzie wyjść na
+powierzchnię i brać na dół potępionych, którzy nie żyją, i ich jeść. Co będzie ryzykowne, bo może nas wtedy zjeść
+Cerber; dodatkowo spowolnij jego ruchy — na powierzchni jest stanowczo za szybki (oraz za mały). I usuń konwój
+z jedzeniem (zapisz to roboczo)”. Notatka robocza: `dantes-inferno-cs/docs/zapasy-i-trupy.md`.
+- **Zapasy** (`Symulacja/Zapasy.cs`): na start w krypcie 3 wiadra (po 13) i 3 worki (po 11) jabłek; nic się nie
+  odnawia. Konwój wyłączony roboczo (kod rysunku zostaje — `Konwoj.stan`), „Nakarm” odmawia, bez pieczęci w księdze,
+  bez kart wydarzeń, które za krew dają jedzenie („głód”, „wymiera”).
+- **Cerber na tarasie ze stanem:** idzie 3 × wolniej, przy postoju zabija potępionego i zostawia trupa (porcje wg
+  sposobu zabicia, leży 3 min); kogo z ludu zobaczy na tarasie (20 kafli), goni i połyka w całości; odpuszcza po
+  20 s albo gdy ofiara zejdzie do szybu. Rysunek 1,6 × większy.
+- **Wyprawy po trupy** (`WyprawaPoTrupa.cs`): poniżej 3 porcji na głowę (przed walką — 9) grabarz wspina się liną
+  z kozła, wybiera trupa z dala od przewidzianej drogi Cerbera, niesie go na plecach do krypty; zawraca przed Cerberem,
+  goniony rzuca trupa; odcięty i głodny je z trupa w błocie.
+- **Rysunek** (`Rysunek/Krag/ZapasyKrypty.cs`): wiadra i worki z jabłkami, obgryzane trupy w krypcie, lina z węzłami
+  w szybie kosza, trup przerzucony przez ramię; lud na tarasie stoi na grzbiecie.
+- **Teksty:** atlas („Zapasy w krypcie”, nowa tablica „Trupy potępionych”, bez „Nakarm” i „Przeciętej liny”),
+  podpowiedź o głodzie.
+- **Boty (36 partii):** 36 wygranych, 15–21 min, 1 śmierć z głodu, pożarci przez Cerbera w 6 partiach.
+- Tylko Krąg ze zmianami i poza samouczkiem (`Zapasy.Aktywne`); bez zmian kręgu — jak w TS (testy zgodności bez zmian).
+- Testy: `ZapasyTesty`; `PanelDolnyTesty` i `KsiegaTesty` bez pieczęci „Nakarm”.
+
 ## Dante's Inferno w C#: przeliczenie, kiedy iść po jedzenie; smród obżarstwa nad głową — 5.12
 Prośba użytkownika: „stwórz system przeliczenia, kiedy jednostka musi iść po jedzenie, bo teraz jest to po prostu
 błędne i jednostki umierają po drodze do jedzenia (oczywiście ma być w tym margines błędu)” i „popraw, żeby nie

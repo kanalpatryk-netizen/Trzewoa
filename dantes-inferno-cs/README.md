@@ -26,6 +26,11 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Zapasy w krypcie i trupy potępionych** (od 6.12): konwoju z jedzeniem i rytu „Nakarm” już nie ma. Na start
+  w krypcie stoi 6 wiader i worków z jabłkami (72 porcje), które się nie odnawiają. Gdy się kończą, grabarze wspinają
+  się liną z kozła na taras kręgu, zarzucają na plecy trupy potępionych zabitych przez Cerbera i znoszą je do krypty —
+  tam się je je. Cerber na tarasie jest wolniejszy (3 ×) i większy (1,6 ×); kogo z ludu zobaczy blisko, goni i połyka
+  w całości. Szczegóły niżej, w „Zapasy w krypcie i trupy potępionych”.
 - **Kiedy iść po jedzenie** (od 5.12): postać liczy, ile zajmie jej droga do wiadra (po prawdziwej drodze, swoim
   tempem) i ile zostało jej do głodu, i rusza z zapasem (droga × 1,5 + 10 s) — dawniej ruszała przy stałym głodzie
   i umierała w drodze. Obżarstwo: zielonkawe falki smrodu unoszą się nad głową, a nie na niej. Szczegóły niżej,
@@ -63,6 +68,31 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, nowi ludzie) włącza i wyłącza naraz klawisz **F9**
 (na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
 przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
+
+### Zapasy w krypcie i trupy potępionych (6.12)
+
+Prośba użytkownika: „będzie domyślnie postawione w naszej krypcie parę (około 6) wiader i worków z jabłkami, będą to
+zapasy, nie będą się odnawiać, nie będzie można kupić więcej jedzenia; gdy się skończą, trzeba będzie wyjść na
+powierzchnię i brać na dół potępionych, którzy nie żyją, i ich jeść. Co będzie ryzykowne, bo może nas wtedy zjeść
+Cerber; dodatkowo spowolnij jego ruchy — na powierzchni jest stanowczo za szybki (oraz za mały). I usuń konwój
+z jedzeniem (zapisz to roboczo)”. Notatka robocza (konwój, liczby, do decyzji): [`docs/zapasy-i-trupy.md`](docs/zapasy-i-trupy.md).
+
+- **Zapasy** (`src/Trzewia.Symulacja/Symulacja/Zapasy.cs`): 3 wiadra po 13 i 3 worki po 11 porcji jabłek w krypcie
+  z ołtarzem; z góry nic nie zjeżdża — konwój jest wyłączony roboczo (kod zostaje, `Konwoj.stan`), „Nakarm” odmawia,
+  pieczęć „+” zniknęła z księgi, a karty wydarzeń nie sprzedają już jedzenia za krew („głód”, „wymiera”).
+- **Cerber na tarasie ma stan:** obchodzi potępionych 3 × wolniej niż dawniej, przy każdym staje i jednego zabija —
+  zostaje trup (do 9 porcji, leży 3 minuty). Kogo z ludu zobaczy na tarasie bliżej niż 20 kafli, goni (wolniej, niż
+  biegnie grabarz, tak samo szybko jak grabarz z trupem) i połyka w całości. Na rysunku jest 1,6 × większy.
+- **Wyprawy po trupy** (`WyprawaPoTrupa.cs`): gdy porcji jest mniej niż 3 na głowę (przed walką — 9), grabarz (bez
+  grabarzy — rycerz, potem mnich) idzie do liny w szybie kosza, wspina się, wybiera trupa, przy którym według
+  przewidywań Cerber będzie daleko, zarzuca go na plecy (idzie wolniej), wraca i kładzie go w krypcie — leży tam jak
+  wiadro, z każdą porcją bardziej obgryziony. Zawraca, gdy Cerber idzie na niego; goniony rzuca trupa i ucieka;
+  przyparty do skraju tarasu ginie.
+- **Rysunek** (`Rysunek/Krag/ZapasyKrypty.cs`): wiadra i worki z jabłkami, trupy w krypcie, lina z węzłami z bloczka
+  kozła do dna krypty, trup przerzucony przez ramię niosącego.
+- **Boty** (36 partii, trzy style × ziarna 1–12): 36 wygranych, partia 15–21 min, 1 śmierć z głodu, Cerber pożarł
+  kogoś w 6 partiach.
+- Testy: `ZapasyTesty`.
 
 ### Kiedy iść po jedzenie (5.12)
 

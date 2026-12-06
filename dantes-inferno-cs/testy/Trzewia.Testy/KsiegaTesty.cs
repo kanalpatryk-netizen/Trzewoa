@@ -116,7 +116,8 @@ public class KsiegaTesty
                 gra.ui.say("");
                 for (int k = 0; k < 4; k++) klatka(false, 450);
                 klatka(false);
-                if (!Przyciski.KsiegaZwinieta) Assert.NotNull(gra.miejscePolaKsiegi("nakarm"));
+                // (6.12) pieczęć „Nakarm” jest tylko bez zapasów w krypcie
+                if (!Przyciski.KsiegaZwinieta) Assert.Equal(!Zapasy.Aktywne(gra.sim), gra.miejscePolaKsiegi("nakarm") != null);
                 foreach (var rola in new[] { "robotnik", "pobozny", "rycerz" }) Assert.NotNull(gra.miejscePolaDruzyny("rola", rola));
                 if (i == 0) { var kat = Path.Combine(Sciezka.Testy, "wyniki"); Directory.CreateDirectory(kat); Assert.True(p.ZapiszPng(Path.Combine(kat, $"ksiega-ekran-{W}x{H}.png"))); }
                 double ax = (i % kol) * cw, ay = (i / kol) * (ch + podpis);
