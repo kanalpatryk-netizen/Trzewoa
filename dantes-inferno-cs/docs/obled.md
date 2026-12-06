@@ -16,10 +16,12 @@ Każda postać ludu (grabarz, mnich, rycerz) ma obłęd od 0 do 1. Sam z siebie 
 
 | Źródło | Ile |
 |---|---|
-| minuta w trzewiach | +0,014 (po kwadransie ok. 0,2) |
-| porcja trupa zjedzona w krypcie (z wiadra z trupem, z rąk grabarza) | +0,024 |
-| kęs trupa gryziony na surowo — w błocie tarasu albo z niesionego na plecach | +0,04 |
-| Cerber połknął kogoś z ludu (krzyk słyszą wszyscy) | +0,05 dla każdego |
+| minuta w trzewiach | +0,005 (po kwadransie ok. 0,08) |
+| porcja mięsa zjedzona w krypcie (z worka, z małego zapasu, z rąk grabarza) | +0,008 |
+| kęs trupa gryziony na surowo — w błocie tarasu, z niesionego na plecach, w rzeźni | +0,015 |
+| Cerber połknął kogoś z ludu (krzyk słyszą wszyscy) | +0,025 dla każdego |
+
+(6.12, trzecia runda — użytkownik: „obłęd ma następować dużo wolniej”: było 0,014 / 0,024 / 0,04 / 0,05.)
 
 Jabłka z zapasów nic nie dają — obłęd idzie z czasu i z jedzenia ludzi. Kto przyniósł porcje z trupa i podał je
 głodnemu, ten „zaraża” obłędem jedzącego (niesione porcje pamiętają, skąd są).

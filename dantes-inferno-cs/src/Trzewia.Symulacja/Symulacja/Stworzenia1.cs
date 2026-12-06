@@ -94,7 +94,8 @@ namespace Trzewia.Symulacja
             // Remake v1: kto niesie jedzenie i już słabnie z głodu, zjada swój ładunek
             if (REMAKE && c.carry > 0 && c.hunger > LUD.zjadaNiesione && rolaPostaci(c) != null)
             {
-                c.carry--; sim.meals++; c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+                // (6.12) niesione mięso syci bardziej (Mieso.SYCI)
+                c.carry--; sim.meals++; c.hunger = Math.Max(0, c.hunger - Mieso.posilek(c.carryTrup == true));
                 if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, c, 1); if (c.carry <= 0) c.carryTrup = null; }
                 if (c.carry == 0) { c.dostawaDla = null; c.doObozu = null; }
             }
@@ -342,6 +343,7 @@ namespace Trzewia.Symulacja
                 case Job.STOI: doStoi(sim, c); break;
                 case Job.LINA: doLina(sim, c); break;
                 case Job.TRUP: doTrup(sim, c); break;
+                case Job.TOBOLEK: doTobolek(sim, c); break;
                 default: doWander(sim, c); break;
             }
             // Alpha: lud nie stoi jeden w drugim — rozsuwa się i dopasowuje krok

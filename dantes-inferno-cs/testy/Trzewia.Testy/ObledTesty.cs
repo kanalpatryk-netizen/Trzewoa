@@ -43,7 +43,7 @@ public class ObledTesty
         foreach (var c in lud(sim)) Assert.InRange(Obled.Poziom(c), Obled.ZA_MINUTE * 1.9, Obled.ZA_MINUTE * 2.1);
         // jabłek już nie ma, w krypcie leży trup — głodni jedzą z niego
         foreach (var wd in Wiadro.wiadra(sim)) if (wd.zapas != null) wd.porcje = 0;
-        var m = Zapasy.miejsceNaTrupa(sim);
+        var m = Mieso.miejsceRzezni(sim);
         Wiadro.dodajZapas(sim, m.x, m.y, "trup", 30, 0);
         foreach (var c in lud(sim)) { c.hunger = 0.85; c.carry = 0; c.carryTrup = null; }
         var przed = lud(sim).ToDictionary(c => c.id, Obled.Poziom);

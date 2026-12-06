@@ -119,7 +119,8 @@ namespace Trzewia.Rysunek.Duszki
         public static int klatka(Duszek d, Sim sim, Creature c, string rola, double czas, string cz, double faza, double fazaPion, double zegar)
         {
             double id = c.id;
-            bool niesie = rola == "robotnik" && c.carry > 0;
+            // (6.12) z workiem także grabarz z worem małego zapasu (Tobolki)
+            bool niesie = rola == "robotnik" && (c.carry > 0 || ((c.tobolek ?? 0) > 0 && c.tobolekStan != "pakuje"));
             // animacja o tej nazwie; robotnik z workiem bierze wariant „-niesie”, gdy taki jest
             AnimacjaDuszka? A(string n) => (niesie ? d.Animacja(n + "-niesie") : null) ?? d.Animacja(n);
             int Spoczynek() => (A("stoi") ?? d.animacje.Values.First()).KlatkaZegara(czas, id);

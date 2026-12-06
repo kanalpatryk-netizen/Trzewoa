@@ -141,6 +141,8 @@ namespace Trzewia.Symulacja
         public static OcenaGlodu? ocen(Sim sim, Creature c)
         {
             if (!Aktywny || c.dead || rolaPostaci(c) == null || c.hunger < OD_GLODU) return null;
+            // (6.12) niesie wór z małym zapasem — je z niego
+            if (Tobolki.maJedzenie(c)) return null;
             var p = pamieci.GetValue(sim, _ => new Pamiec());
             if (p.tik != sim.tick) { p.tik = sim.tick; p.oceny.Clear(); }
             if (p.oceny.TryGetValue(c.id, out var juz)) return juz;

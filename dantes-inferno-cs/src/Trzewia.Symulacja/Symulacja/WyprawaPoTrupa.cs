@@ -11,24 +11,33 @@ namespace Trzewia.Symulacja
     public static partial class Stworzenia
     {
         /// <summary>
-        /// Niesie trupa (zszedł już z liny) — do krypty, na miejsce na trupy. True — zaplanował.
+        /// Niesie trupa (zszedł już z liny) — do rzeźni w krypcie (Mieso.miejsceRzezni), gdzie go położy i poćwiartuje.
+        /// True — zaplanował.
         /// </summary>
         static bool planujZniesienieTrupa(Sim sim, Creature c, NaDrogeF naDroge, ZamiarF zamiar, DrogaF droga, PodrozF podroz)
         {
             if (!(c.niesieTrup is double n) || n <= 0 || c.poTrupa != null) return false;
-            if (!Zapasy.Aktywne(sim)) { c.niesieTrup = null; c.trupWariant = null; return false; }
+            if (!Zapasy.Aktywne(sim)) { c.niesieTrup = null; c.trupWariant = null; c.rzeznia = null; return false; }
+            // właśnie zdejmuje trupa z pleców — kończy (to chwila)
+            if (c.rzeznia == "kladzie")
+            {
+                c.droga = null;
+                zamiar("zdejmuje z pleców trupa potępionego i kładzie go na ziemi", Job.TRUP, Mieso.T_KLADZIE + 120);
+                return true;
+            }
+            c.rzeznia = null;
             Zapasy.jeZNiesionego(sim, c);
-            var (mx, my) = Zapasy.miejsceNaTrupa(sim);
+            var (mx, my) = Mieso.miejsceRzezni(sim);
             var d = droga((x, y) => x == mx && y == my, LUD.dostawaLimit);
             if (d == null)
             {
-                // nie ma drogi (albo czasu na szukanie) — kładzie trupa tam, gdzie stoi
-                if (Droga.budzetDrog() > 0) Zapasy.zlozTrupa(sim, c);
+                // nie ma drogi (albo czasu na szukanie) — kładzie trupa tam, gdzie stoi, i tam go ćwiartuje
+                if (Droga.budzetDrog() > 0) { Mieso.zacznijKlasc(sim, c); return true; }
                 zamiar("zastanawia się, którędy iść", Job.STOI, 30);
                 return true;
             }
             naDroge(d, mx, my);
-            zamiar("znosi trupa potępionego do krypty", Job.TRUP, podroz(d) + 600);
+            zamiar("znosi trupa potępionego do rzeźni w krypcie", Job.TRUP, podroz(d) + 600);
             return true;
         }
 
@@ -39,6 +48,8 @@ namespace Trzewia.Symulacja
         static bool planujWyprawePoTrupa(Sim sim, Creature c, string rola, NaDrogeF naDroge, ZamiarF zamiar, DrogaF droga)
         {
             if (!Zapasy.Aktywne(sim) || c.carry > 0 || c.poTrupa != null || c.niesieTrup != null) return false;
+            // (6.12) z worem małego zapasu albo przy rzeźni — nie
+            if (c.tobolekStan != null || (c.tobolek ?? 0) > 0 || c.rzeznia != null || c.niesieMieso != null) return false;
             if (c.polecenie?.dokladnie == true || c.wyprawa == true || c.job == Job.PIELGRZYM) return false;
             if (!Krag.cerberNaTarasie(sim) && sim.lud.krag?.powierzchnia?.trupy.Count == 0) return false;
             if (!Zapasy.trzebaTrupow(sim)) return false;
@@ -61,11 +72,13 @@ namespace Trzewia.Symulacja
         /// <summary>Zajęcie Job.TRUP: do liny (potem wyprawa — Zapasy.krokWyprawy) albo z trupem na miejsce w krypcie.</summary>
         static void doTrup(Sim sim, Creature c)
         {
-            if (!Zapasy.Aktywne(sim)) { c.trupCel = null; c.jt = 0; return; }
+            if (!Zapasy.Aktywne(sim)) { c.trupCel = null; c.rzeznia = null; c.jt = 0; return; }
+            // (6.12) w rzeźni: kładzie trupa, ćwiartuje, niesie mięso do worka (Symulacja/Mieso.cs)
+            if (c.rzeznia != null) { doRzeznia(sim, c); return; }
             if (c.niesieTrup is double n && n > 0)
             {
-                if (Math.Abs(c.x - (c.jx + 0.5)) < 0.7 && Math.Abs(Math.Floor(c.y) - c.jy) <= 1) { Zapasy.zlozTrupa(sim, c); c.jt = 0; return; }
-                if (idz(sim, c, c.jx, c.jy, false) && Math.Abs(c.x - (c.jx + 0.5)) < 1.2) { Zapasy.zlozTrupa(sim, c); c.jt = 0; }
+                if (Math.Abs(c.x - (c.jx + 0.5)) < 0.7 && Math.Abs(Math.Floor(c.y) - c.jy) <= 1) { Mieso.zacznijKlasc(sim, c); return; }
+                if (idz(sim, c, c.jx, c.jy, false) && Math.Abs(c.x - (c.jx + 0.5)) < 1.2) Mieso.zacznijKlasc(sim, c);
                 return;
             }
             var t = Zapasy.trup(sim, c.trupCel);

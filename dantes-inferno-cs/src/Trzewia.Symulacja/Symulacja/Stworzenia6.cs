@@ -135,7 +135,7 @@ namespace Trzewia.Symulacja
                 while (c.carry > 0 && komu.hunger > 0.1)
                 {
                     c.carry--; sim.meals++; podal++;
-                    komu.hunger = Math.Max(0, komu.hunger - LUD.posilek);
+                    komu.hunger = Math.Max(0, komu.hunger - Mieso.posilek(c.carryTrup == true));
                 }
                 // (6.12) podane z trupa — obłęd dla tego, kto zjadł
                 if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, komu, podal); if (c.carry <= 0) c.carryTrup = null; }
@@ -218,22 +218,27 @@ namespace Trzewia.Symulacja
             // (Alpha, jedno wiadro: najpierw sam się najada)
             if (sp != null && c.hunger > LUD.kurierNajadaOd)
             {
-                var zjadl = 0;
-                for (var n = 0; n < 4 && c.hunger > WIADRO.najadaDo && sp.wez(1) > 0; n++)
+                var miesa0 = sp.wzietoMiesa;
+                for (var n = 0; n < 4 && c.hunger > WIADRO.najadaDo; n++)
                 {
-                    sim.meals++; zjadl++;
-                    c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+                    var m0 = sp.wzietoMiesa;
+                    if (sp.wez(1) <= 0) break;
+                    sim.meals++;
+                    // (6.12) mięso syci bardziej
+                    c.hunger = Math.Max(0, c.hunger - Mieso.posilek(sp.wzietoMiesa > m0));
                 }
-                if (sp.trup) Obled.ZjadlTrupa(sim, c, zjadl);
+                Obled.ZjadlTrupa(sim, c, sp.wzietoMiesa - miesa0);
                 sim.spark(c.x, c.y - 0.5, "spore");
             }
             if (sp != null)
             {
                 var mial = c.carry;
+                var miesa1 = sp.wzietoMiesa;
                 var wzial = sp.wez(LUD.przenoszenie);
                 c.carry += wzial;
-                // (6.12) niesione z trupa — pamiętają to; z pustymi rękami po jabłka — znacznik znika (carry bywa zerowane gdzie indziej)
-                if (wzial > 0 && sp.trup && Obled.Aktywny(sim)) c.carryTrup = true;
+                // (6.12) niesie mięso (syci bardziej, obłęd) — pamiętają to; z pustymi rękami po jabłka — znacznik znika
+                // (carry bywa zerowane gdzie indziej)
+                if (wzial > 0 && sp.wzietoMiesa > miesa1) c.carryTrup = true;
                 else if (wzial > 0 && mial <= 0) c.carryTrup = null;
             }
             c.carryT = 0;
@@ -256,18 +261,21 @@ namespace Trzewia.Symulacja
             }
             var sp = spizarniaW(sim, c.jx, c.jy);
             var glodPrzedPosilkiem = c.hunger;
-            var posilkowPrzed = sim.meals;
+            var miesaPrzed = sp?.wzietoMiesa ?? 0;
             // Alpha, etap 3: je do syta (porcja za porcją)
-            for (var n = 0; sp != null && n < 4 && (n == 0 || c.hunger > WIADRO.najadaDo) && sp.wez(1) > 0; n++)
+            for (var n = 0; sp != null && n < 4 && (n == 0 || c.hunger > WIADRO.najadaDo); n++)
             {
+                var m0 = sp.wzietoMiesa;
+                if (sp.wez(1) <= 0) break;
                 sim.meals++;
-                c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+                // (6.12) najpierw jabłka, potem mięso — porcja mięsa syci bardziej (Mieso.SYCI)
+                c.hunger = Math.Max(0, c.hunger - Mieso.posilek(sp.wzietoMiesa > m0));
                 c.hp = Math.Min(maxHp(sim, c), c.hp + K.kesLeczy * leczenieZabytkow(sim));
             }
             // Krąg Trzeci: żarłok — gdy jedzenia w bród, sięga po więcej (obżarstwo)
             if (Krag.Wlaczony && sp != null) Krag.zarloczy(sim, c, glodPrzedPosilkiem, sp.wez);
-            // (6.12) trup z wiadra w krypcie — obłęd za każdą porcję
-            if (sp != null && sp.trup) Obled.ZjadlTrupa(sim, c, sim.meals - posilkowPrzed);
+            // (6.12) mięso z worka w krypcie — obłęd za każdą porcję
+            if (sp != null) Obled.ZjadlTrupa(sim, c, sp.wzietoMiesa - miesaPrzed);
             c.jt = 0;
         }
 
@@ -301,6 +309,10 @@ namespace Trzewia.Symulacja
                 double x = sciezka[k] % w.w, y = JS.ToInt32(sciezka[k] / w.w);
                 if (!w.wLochu(x, y) || w.solid(x, y - 1)) return false;
                 if (w.solid(x, y)) continue;
+                // (Krąg ze zmianami, 6.12) pojedynczy wolny kafel wśród gruzu (dołek po jednym kafelku) to nie koniec zasypanego
+                // odcinka — ostrożny lud do niego nie zejdzie i stał nad nim w miejscu (rycerz w walce z Cerberem kręcił się
+                // minutami, póki grabarze nie odkopali kreski). Celem jest dopiero kafel, za którym kreska dalej jest wolna.
+                if (ZmianyKregu.Aktywne && k > 0 && !wolny(k - 1)) continue;
                 var t = k;
                 for (var n = 0; n < 2 && t > 0 && wolny(t - 1); n++) t--;
                 double gx = sciezka[t] % w.w, gy = JS.ToInt32(sciezka[t] / w.w);

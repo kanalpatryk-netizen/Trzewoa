@@ -44,6 +44,11 @@ namespace Trzewia.Symulacja
         /// </summary>
         public string? zapas;
         public double? wariant;
+        /// <summary>
+        /// (6.12, Symulacja/Mieso.cs) ile z porcji to mięso potępionych (reszta — jabłka); worek z mięsem syci bardziej, ale
+        /// kto je zje, dostaje obłędu. „tobolek” — mały zapas porzucony na ziemi (Symulacja/Tobolki.cs).
+        /// </summary>
+        public double? mieso;
     }
 
     public sealed class StanWiader
@@ -106,6 +111,8 @@ namespace Trzewia.Symulacja
         {
             double n = 0;
             foreach (var w in wiadra(sim)) n += w.faza == "odjezdza" ? 0 : w.porcje;
+            // (6.12) i mięso trupów w rzeźni (jeszcze nie poćwiartowanych — da się je jeść na surowo)
+            foreach (var t in Mieso.trupyWKrypcie(sim)) n += Math.Max(0, t.mieso);
             return n;
         }
 
@@ -117,12 +124,42 @@ namespace Trzewia.Symulacja
             {
                 if (!((wd.faza == "stoi" || wd.faza == "rozbite") && wd.porcje > 0)) continue;
                 var w0 = wd;
-                @out.Add(new MiejsceJedzenia
+                var m = new MiejsceJedzenia { x = w0.x, y = w0.cel, ilosc = w0.porcje, baza = false, trup = w0.zapas == "trup", id = w0.id };
+                // (6.12, Mieso.cs) najpierw jabłka, potem mięso — ile mięsa wzięto, liczy się w wzietoMiesa
+                m.wez = n =>
                 {
-                    x = w0.x, y = w0.cel, ilosc = w0.porcje, baza = false, trup = w0.zapas == "trup",
-                    wez = n => { var k = Math.Min(n, w0.porcje); w0.porcje -= k; return k; },
-                    odloz = n => { w0.porcje += n; },
-                });
+                    var k = Math.Min(n, w0.porcje);
+                    if (k <= 0) return 0;
+                    var miesa = Mieso.miesaW(w0);
+                    var zMiesa = Math.Max(0, k - Math.Max(0, w0.porcje - miesa));
+                    w0.porcje -= k;
+                    if (zMiesa > 0 && w0.zapas != "trup") w0.mieso = Math.Max(0, miesa - zMiesa);
+                    m.wzietoMiesa += zMiesa;
+                    return k;
+                };
+                // (6.12) odłożone jabłka: mięso liczone tylko do tego, co było (miesaW tnie stary zapis)
+                m.odloz = n => { if (w0.mieso != null) w0.mieso = Mieso.miesaW(w0); w0.porcje += n; };
+                m.odlozMieso = n => { w0.porcje += n; if (w0.zapas != "trup") w0.mieso = Mieso.miesaW(w0) + n; };
+                @out.Add(m);
+            }
+            // (6.12) trup w rzeźni: kto głodny, gryzie go na surowo, choćby nie był jeszcze poćwiartowany (Mieso.cs)
+            foreach (var t0 in Mieso.trupyWKrypcie(sim).ToList())
+            {
+                if (t0.mieso <= 0) continue;
+                var t = t0;
+                var m = new MiejsceJedzenia { x = t.x, y = t.y, ilosc = t.mieso, baza = false, trup = true, id = -t.id };
+                m.wez = n =>
+                {
+                    var k = Math.Min(n, t.mieso);
+                    if (k <= 0) return 0;
+                    t.mieso -= k;
+                    m.wzietoMiesa += k;
+                    if (t.mieso <= 0) Mieso.trupyWKrypcie(sim).Remove(t);
+                    return k;
+                };
+                m.odloz = n => { t.mieso += n; };
+                m.odlozMieso = n => { t.mieso += n; };
+                @out.Add(m);
             }
             // 6.11: kosz przy kracie bramy lochu (od środka) — porcje podane przez pręty
             var b = sim.lud.brama; var br = sim.world.brama;
@@ -159,7 +196,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Najniższy pusty kafel kolumny `x` od `y` w dół (tam staje wiadro).</summary>
-        static double dnoKolumny(Sim sim, double x, double y)
+        public static double dnoKolumny(Sim sim, double x, double y)
         {
             var w = sim.world;
             while (y + 1 < w.h && w.passable(x, y + 1)) y++;
@@ -267,8 +304,8 @@ namespace Trzewia.Symulacja
                 }
             }
             st.lista = st.lista.Where(wd => !(wd.faza == "odjezdza" && sim.tick - wd.od >= WIADRO.odjazd)
-                // zjedzony do kości trup potępionego znika (puste wiadra i worki zostają)
-                && !(wd.zapas == "trup" && wd.porcje <= 0)).ToList();
+                // zjedzony do kości trup potępionego znika (puste wiadra i worki zostają); pusty mały zapas na ziemi — też
+                && !((wd.zapas == "trup" || wd.zapas == "tobolek") && wd.porcje <= 0)).ToList();
         }
 
         /// <summary>
@@ -299,6 +336,7 @@ namespace Trzewia.Symulacja
                 if (zostalo <= 0) break;
                 var k = Math.Min(zostalo, wd.porcje);
                 wd.porcje -= k;
+                if (wd.mieso != null) wd.mieso = Math.Min(wd.mieso.Value, wd.porcje);
                 zostalo -= k;
             }
             return n - zostalo;

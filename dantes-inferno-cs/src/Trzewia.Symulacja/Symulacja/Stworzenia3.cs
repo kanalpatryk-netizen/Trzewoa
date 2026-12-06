@@ -132,6 +132,10 @@ namespace Trzewia.Symulacja
             var glodny = rola == "robotnik" ? c.hunger > progRobotnika
                 : c.hunger > LUD.glodSam || (robotnikow == 0 && c.hunger > K.idzieJesc) || (spizarniaObok && c.hunger > LUD.glodDostawy);
             if (musiJesc) glodny = true;
+            // (6.12) niesie wór z małym zapasem — je z niego (Tobolki.tik), do jedzenia nigdzie nie idzie
+            if (Tobolki.maJedzenie(c)) glodny = false;
+            // (6.12) w rzeźni: dokańcza, co zaczął (ćwiartuje, niesie mięso do worka) — głodny odchodzi od trupa (Mieso.cs)
+            if (planujRzeznie(sim, c, rola, glodny, naDroge, zamiar, droga, podroz, false)) return;
             var odOgnia = sim.tick - (c.odOgnia ?? -1e9) < Z;   // świeżo uciekł od ognia — nie wraca w jego stronę
             // Remake v2: skrajnie głodny nie czeka, aż wiadro zjedzie — biegnie pod jego linę i wspina się do niego
             if (c.hunger >= WIADRO.wspinaczkaOd && c.carry == 0)
@@ -200,6 +204,10 @@ namespace Trzewia.Symulacja
             }
 
             // (Krąg ze zmianami, 6.12) zapasy się kończą — po trupa potępionego na taras kręgu, przed rozkazem i pracą
+            // (6.12) mały zapas: pakuje do wora, niesie go za przewodnikiem, dosypuje, bierze wór z ziemi (Tobolki.cs)
+            if (planujTobolek(sim, c, naDroge, zamiar, droga, podroz)) return;
+            // (6.12) trup leży w rzeźni i nikt go nie ćwiartuje — wolny grabarz się za niego bierze
+            if (planujRzeznie(sim, c, rola, glodny, naDroge, zamiar, droga, podroz, true)) return;
             if (planujWyprawePoTrupa(sim, c, rola, naDroge, zamiar, droga)) return;
 
             // Alpha: rozkaz gracza — przed zwykłymi zajęciami

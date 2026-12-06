@@ -1,5 +1,37 @@
 # Zmiany
 
+## Dante's Inferno w C#: mięso i rzeźnia, kółko „zdobądź mięso”, małe zapasy w worach, groźniejsze wyprawy — 6.12
+Prośba użytkownika: „daj możliwość zrobienia małych zapasów, niech każda jednostka ma mieć opcję zrobienia małych
+zapasów, będzie wtedy okno wyboru wg procentów (5% 15% 20% 30% 40%)… co do brania ludzi z góry na pożywienie — to ma być
+pełna animacja tego, jak bierze się go na dół, kładzie na ziemi i przyrządza. Obłęd ma następować dużo wolniej…
+w workach ma się pojawiać mięso, które syci bardziej. Branie ludzi ma być bardziej niebezpieczne… daj też komendę (jako
+kółko na dole na lewo od książki), która nakazuje zdobyć mięso. I jeden człowiek ma dawać 16 pożywienia”, potem: „gdy
+nie ma już jabłek, ikonka jedzenia w księdze też ma się zmienić na mięso”.
+Opis i liczby: [`dantes-inferno-cs/docs/zapasy-i-trupy.md`](dantes-inferno-cs/docs/zapasy-i-trupy.md) (ostatni rozdział).
+- **Rzeźnia** (`Symulacja/Mieso.cs`, nowy): grabarz znosi trupa po linie, kładzie go na ziemi w krypcie (płynna
+  animacja z ramienia na ziemię), klęczy i ćwiartuje (15 s, krew, trup ubywa, rośnie kupka mięsa), niesie mięso do
+  worka i wkłada. Z człowieka 16 porcji mięsa; porcja syci 1,6 × bardziej niż jabłko. Jabłek nie przybywa — w workach
+  jest mięso (na rysunku czerwone kawałki). Z pojemnika je się najpierw jabłka, potem mięso. Trup w rzeźni można gryźć
+  na surowo; głodny rzeźnik nie porzuca trupa.
+- **Kółko „zdobądź mięso”** na lewo od księgi: zleca wyprawę po trupa (do 3 naraz, liczba w znaczku, pierścień w czasie
+  wyprawy); prawy przycisk albo Shift — odwołuje.
+- **Ikona jedzenia w księdze**: jabłko, a gdy jabłek nie ma — mięso.
+- **Groźniejsze wyprawy**: zarzucenie trupa 2,5 s zamiast 0,75 s i słychać je o 12 kafli dalej, z trupem 0,5 × chodu
+  (było 0,65), Cerber biega 0,084 (było 0,074 — szybciej niż niosący trupa), widzi z 24 kafli (20), goni do 38 (32)
+  i dłużej. Po trupy idą wcześniej — poniżej 6 porcji na głowę (było 4).
+- **Obłęd wolniej**: minuta 0,005 (było 0,014), porcja mięsa 0,008 (0,024), kęs na surowo 0,015 (0,04), połknięty
+  0,025 (0,05).
+- **Małe zapasy** (`Symulacja/Tobolki.cs`, okno `Rysunek/Interfejs/OknoZapasu.cs`): w oknie postaci „Zrób mały zapas” —
+  okno 5/15/20/30/40% jedzenia z worów i wiader (porcje, ilu poniesie). Jeden niesie 10 porcji; przy większym zapasie
+  bierze do pomocy innych, idą za nim. Niosący je z wora (nie wraca do krypty) i karmi głodnych obok. „Upuść wór” kładzie
+  mały zapas na ziemi gdziekolwiek (je z niego każdy), „Weź wór” podnosi go znowu. Wór zmarłego zostaje na ziemi.
+- Boty (24 partie, ziarna 1–8 × 3 style): **24/24 wygranych**, z głodu 0, pożartych 11, trupów zniesionych 8–14 na partię.
+- **Poprawki**: wór (i mięso z rzeźni) zmarłego nie przepada, gdy ten zginie w tiku, w którym martwi znikają z listy
+  (`Tobolki.zostaw` z `Sim.step`); idąc „po gruzie” zasypanej drogi wiernych lud nie celuje już w pojedynczy dołek
+  wśród gruzu (`Stworzenia6.poGruzie`) — rycerz w walce z Cerberem stał nad takim dołkiem i kręcił się w miejscu
+  przez ponad dwie minuty (ziarno 11: 82 obroty na minutę, po poprawce 4).
+- Testy: `MiesoTesty` (nowe, 11); nowe ziarna w `ZapasyTesty.GrabarzeZnosząTrupyACerberMozePozrec` (rozsądny 5, budowniczy 2, speedrun 6 — dokładnie jeden pożarty).
+
 ## Dante's Inferno w C#: obłęd ludu, ukojenie przy ołtarzu, nieśmiertelność i siła 4 w panelu — 6.12
 Prośba użytkownika: „dodaj system obrażeń psychicznych. Im dłużej się gra, a szczególnie przez jedzenie innych ludzi,
 jednostki mogą popaść w obłęd. Mnich będzie mógł ich leczyć modlitwą przy ołtarzu, co będzie drogie (dodaj również

@@ -30,7 +30,12 @@ namespace Trzewia.Aplikacja
             if (zapiski || plate.waski || plate.niski) return false;
             double x = e.clientX, y = e.clientY;
             bool wp(double px, double py, double pw, double ph) => x >= px && x <= px + pw && y >= py && y <= py + ph;
-            if (e.button == 2) return polaOkna.Any(p => wp(p.x, p.y, p.w, p.h)) || polaKsiegi.Any(p => wp(p.x, p.y, p.w, p.h)) || polaBudowy.Any(p => wp(p.x, p.y, p.w, p.h));
+            if (e.button == 2)
+            {
+                // (6.12) prawy klik w kółko „mięso” — odwołuje zlecenia
+                if (sim.ending == null && polaBudowy.Any(p => p.akcja == "mieso" && wp(p.x, p.y, p.w, p.h))) { zlecMieso(true); dirty = true; return true; }
+                return polaOkna.Any(p => wp(p.x, p.y, p.w, p.h)) || polaKsiegi.Any(p => wp(p.x, p.y, p.w, p.h)) || polaBudowy.Any(p => wp(p.x, p.y, p.w, p.h));
+            }
             var okno = polaOkna.FirstOrDefault(p => p.akcja != "tlo" && wp(p.x, p.y, p.w, p.h));
             if (okno != null)
             {
@@ -62,6 +67,7 @@ namespace Trzewia.Aplikacja
                     app.gesty.klik();
                 }
                 else if (bud.akcja == "odwolaj") odwolajRozkazy();
+                else if (bud.akcja == "mieso") zlecMieso(e.shiftKey);
                 else if (bud.akcja == "szablon" && bud.szablon != null) { ustawSzablon(bud.szablon); app.gesty.klik(); }
                 dirty = true;
                 return true;
@@ -163,6 +169,29 @@ namespace Trzewia.Aplikacja
                 case "naprawa": naprawLine(m.ids); break;
                 case "cud": if (kto.Count > 0) cudPrzy(kto[0]); break;
                 case "modl": case "przerwij": szepnij(kto, akcja); break;
+                case "tobolek":
+                    // (6.12) mały zapas: okno z procentami
+                    zapasDla = m.ids.ToList(); oknoZapasu = true; oknoOltarza = false;
+                    app.gesty.klik();
+                    break;
+                case "upusc":
+                {
+                    var ile = 0; string? pw = null;
+                    foreach (var c in kto) { var r = Tobolki.upusc(sim, c); if (r == null) ile++; else pw ??= r; }
+                    if (ile > 0) { ui.say(ile == 1 ? "Kładzie wór na ziemi — mały zapas." : $"Kładą wory na ziemi: {Js.Js.S(ile)}.", sim.tick); app.gesty.klik(); }
+                    else { ui.say($"Teraz nie: {pw ?? "nie niesie wora"}.", sim.tick); app.gesty.odmowa(); }
+                    nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "upusc", przyjeli = ile });
+                    break;
+                }
+                case "wezWor":
+                {
+                    var ile = 0; string? pw = null;
+                    foreach (var c in kto) { var r = Tobolki.wez(sim, c); if (r == null) ile++; else pw ??= r; }
+                    if (ile > 0) { ui.say(ile == 1 ? "Idzie po wór z małym zapasem." : $"Idą po wory: {Js.Js.S(ile)}.", sim.tick); app.gesty.klik(); }
+                    else { ui.say($"Teraz nie: {pw ?? "nie może"}.", sim.tick); app.gesty.odmowa(); }
+                    nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "wezWor", przyjeli = ile });
+                    break;
+                }
                 case "oltarz":
                 {
                     var r = Polecenia.wydajDoOltarza(sim, m.ids); var o = sim.world.oltarz;
@@ -324,6 +353,26 @@ namespace Trzewia.Aplikacja
             falaRozkazu = new FalaRozkazu { x = cam.toWorldX(p.x - plate.x), y = cam.toWorldY(p.y - plate.y), t = Wydajnosc.Teraz(), ok = false };
         }
 
+        /// <summary>
+        /// (6.12) kółko „mięso” obok księgi: jeszcze jeden trup potępionego z tarasu (grabarz pójdzie, gdy Cerber będzie
+        /// dość daleko); `odwolaj` (prawy klik albo Shift) — zlecenia odwołane.
+        /// </summary>
+        void zlecMieso(bool odwolaj)
+        {
+            if (odwolaj)
+            {
+                var bylo = Mieso.zlecenia(sim);
+                Mieso.odwolajZlecenia(sim);
+                ui.say(bylo > 0 ? "Zlecenia odwołane — kto już poszedł po trupa, wróci z nim albo bez." : "Nie było zleceń.", sim.tick);
+                app.gesty.klik();
+                return;
+            }
+            var przed = Mieso.zlecenia(sim);
+            ui.say(Mieso.zlecMieso(sim), sim.tick);
+            if (Mieso.zlecenia(sim) > przed) app.gesty.klik(); else app.gesty.odmowa();
+            nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "mieso", przyjeli = (int)Mieso.zlecenia(sim) });
+        }
+
         void odwolajRozkazy()
         {
             var ile = 0;
@@ -399,6 +448,20 @@ namespace Trzewia.Aplikacja
             var p = ui.pointer;
             if (!naPlycie(p.x, p.y) || !RysOltarz.oltarzPod(sim, cam, p.x - plate.x, p.y - plate.y)) return null;
             return zaznaczeniZywi().Count > 0 ? "ołtarz — zaznaczeni pójdą do niego" : "ołtarz — dotknij: rytuały";
+        }
+
+        /// <summary>(6.12) wybór w oknie małego zapasu: pierwszy z zaznaczonych bierze wór, reszta pomaga (Tobolki.zrob).</summary>
+        void wybierzZapas(PoleZapasu b)
+        {
+            if (!b.ok) { ui.say("Teraz nie: w worach i wiadrach nie ma jedzenia.", sim.tick); app.gesty.odmowa(); return; }
+            var kto = zapasDla.Select(id => sim.creatureById(id)).Where(c => c != null && Tobolki.wolny(c)).Select(c => c!).ToList();
+            if (kto.Count == 0) { ui.say("Teraz nie: nikt z nich nie ma wolnych rąk.", sim.tick); app.gesty.odmowa(); oknoZapasu = false; return; }
+            var lider = kto[0];
+            ui.say(Tobolki.zrob(sim, lider, b.procent, kto.Skip(1).Select(c => c.id)), sim.tick);
+            app.gesty.klik();
+            oknoZapasu = false;
+            falaRozkazu = new FalaRozkazu { x = lider.x, y = lider.y, t = Wydajnosc.Teraz(), ok = true };
+            nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "tobolek", ile = b.procent, przyjeli = sim.creatures.Count(c => !c.dead && (c.id == lider.id || c.tobolekZa == lider.id)) });
         }
 
         /// <summary>Etap 3d: wybór w oknie ołtarza — rytuał, przywołanie pobożnego albo zamknięcie.</summary>
@@ -760,6 +823,15 @@ namespace Trzewia.Aplikacja
                 var g = wybory[0]; var d = wybory[wybory.Count - 1];
                 if (e.clientX >= g.x - 20 && e.clientX <= g.x + g.w + 20 && e.clientY >= plate.y && e.clientY <= d.y + d.h + 30) return;
             }
+            if (faza == Faza.dol && !zapiski && polaZapasu.Count > 0)
+            {
+                // (6.12) okno małego zapasu: dotknięcie procentu — biorą wór i pakują; poza oknem — zamyka je
+                var b = Enumerable.Reverse(polaZapasu).FirstOrDefault(q => e.clientX >= q.x && e.clientX <= q.x + q.w && e.clientY >= q.y && e.clientY <= q.y + q.h);
+                if (b == null || b.akcja == "zamknij") oknoZapasu = false;
+                else if (b.akcja == "procent") wybierzZapas(b);
+                dirty = true;
+                return;
+            }
             if (faza == Faza.dol && !zapiski && polaOltarza.Count > 0)
             {
                 // okno ołtarza: dotknięcie rytuału go odprawia (okno się zamyka — widać animację); poza oknem — zamyka je
@@ -1045,6 +1117,7 @@ namespace Trzewia.Aplikacja
                     // Esc: najpierw zamyka to, co otwarte — dopiero potem menu
                     if (zapiski) { zapiski = false; break; }
                     if (oknoOltarza) { oknoOltarza = false; break; }
+                    if (oknoZapasu) { oknoZapasu = false; break; }
                     if (ui.selected != null) { ui.selected = null; break; }
                     if (alarm != null) { alarm = null; break; }
                     if (ui.verb != null) { ui.verb = null; ui.tool = null; break; }

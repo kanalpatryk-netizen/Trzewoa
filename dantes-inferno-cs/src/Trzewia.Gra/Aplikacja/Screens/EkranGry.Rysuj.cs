@@ -193,6 +193,10 @@ namespace Trzewia.Aplikacja
             if (sim.ending != null) oknoOltarza = false;
             polaOltarza = oknoOltarza && wyd == null && !zapiski && !ukryjHud
                 ? OknoOltarza.rysujOknoOltarza(ctx, plate, sim, teraz, ui.pointer, (plate.x + cam.toScreenX(sim.world.oltarz.x + 0.5), cam.zoom * 2.6)) : new List<PoleOltarza>();
+            // (6.12) okno małego zapasu: procent jedzenia z worów i wiader do wora
+            if (sim.ending != null || !Tobolki.Aktywne(sim)) oknoZapasu = false;
+            polaZapasu = oknoZapasu && !oknoOltarza && wyd == null && !zapiski && !ukryjHud
+                ? OknoZapasu.rysujOknoZapasu(ctx, plate, sim, teraz, ui.pointer, zapasDla) : new List<PoleZapasu>();
             // (na komputerze bez przycisku menu w rogu — Esc)
             if ((liczby || ustawienia.trybDeweloperski) && !ukryjHud)
             {

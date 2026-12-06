@@ -60,17 +60,17 @@ public class ZapasyTesty
             if (sim.tick % 120 != 0) continue;
             Assert.DoesNotContain(Wiadro.wiadra(sim), x => x.zapas == null);
             var teraz = Zapasy.porcjiWZapasach(sim);
-            // (zniesiony trup dokłada porcje — tylko jako „trup”)
-            var trupy = zZapasu(sim, "trup").Sum(x => x.pelne);
+            // (zniesiony trup dokłada porcje — 6.12: mięso w worku, Mieso.Z_CZLOWIEKA z człowieka)
+            var trupy = (sim.lud.krag?.powierzchnia?.zniesionych ?? 0) * Mieso.Z_CZLOWIEKA;
             Assert.True(teraz <= porcje + trupy, $"tik {sim.tick}: porcji przybyło bez trupa ({porcje} → {teraz})");
         }
         wyj.WriteLine($"po 6 min w krypcie {Zapasy.porcjiWZapasach(sim)} porcji, trupów zniesiono {sim.lud.krag?.powierzchnia?.zniesionych}");
     }
 
     [Theory]
-    [InlineData("rozsadny", 2)]
-    [InlineData("budowniczy", 10)]
-    [InlineData("speedrun", 2)]
+    [InlineData("rozsadny", 5)]
+    [InlineData("budowniczy", 2)]
+    [InlineData("speedrun", 6)]
     public void GrabarzeZnosząTrupyACerberMozePozrec(string styl, double ziarno)
     {
         using var _ = new WKregu();
@@ -106,8 +106,9 @@ public class ZapasyTesty
         Assert.Equal(0, zGlodu);
         // Cerber na tarasie nie biega szybciej niż w pościgu
         Assert.True(maxKrok <= Zapasy.V_GONI + 1e-9, $"Cerber przeszedł {maxKrok} kafla w tiku");
-        // na tych ziarnach Cerber dopada jednego z ludu (sprawdzone botami; od 6.12 z terenem tarasu speedrun — ziarno 5,
-        // na 9 wszyscy wracają cało) — połknięty nie zostawia ciała
+        // na tych ziarnach Cerber dopada jednego z ludu (sprawdzone botami; od 6.12 z mięsem i groźniejszymi wyprawami —
+        // rozsądny 5, budowniczy 2, speedrun 6; na speedrun 5 pożera dwóch, na rozsądny 2 wszyscy wracają cało) — połknięty
+        // nie zostawia ciała
         Assert.Equal(1, pozarci);
         Assert.True(sim.deaths.TryGet("zjedzony:" + Races.RACES[Race.GOBLIN].@short, out var zj) && zj >= 1);
     }

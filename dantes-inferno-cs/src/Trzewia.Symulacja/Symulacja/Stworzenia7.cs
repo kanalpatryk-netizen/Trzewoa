@@ -343,7 +343,12 @@ namespace Trzewia.Symulacja
                 if (Math.Abs(c.jx - Math.Floor(c.x)) <= 2 && Math.Abs(c.jy - Math.Floor(c.y)) <= 2)
                 {
                     var sp = spizarniaW(sim, c.jx, c.jy) ?? najblizszaSpizarnia(sim, c.x, c.y, false);
-                    if (sp != null) { sp.odloz(c.carry); c.carry = 0; }
+                    if (sp != null)
+                    {
+                        // (6.12, Mieso.cs) porcje z worka z mięsem wracają jako mięso
+                        if (c.carryTrup == true && sp.odlozMieso != null) sp.odlozMieso(c.carry); else sp.odloz(c.carry);
+                        c.carry = 0; c.carryTrup = null;
+                    }
                     c.jt = 0;
                 }
                 else idz(sim, c, c.jx, c.jy);

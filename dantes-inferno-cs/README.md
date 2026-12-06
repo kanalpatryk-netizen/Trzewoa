@@ -26,6 +26,13 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Mięso, rzeźnia i małe zapasy** (od 6.12): zniesionego trupa grabarz kładzie na ziemi w rzeźni w krypcie,
+  ćwiartuje go (krew, trup ubywa) i wkłada mięso do worka — z człowieka 16 porcji mięsa, które syci 1,6 × bardziej niż
+  jabłko (jabłek nie przybywa). Kółko „zdobądź mięso” na lewo od księgi zleca wyprawę po trupa; gdy jabłek nie ma,
+  ikona jedzenia w księdze zmienia się na mięso. Wyprawy są groźniejsze (Cerber biega szybciej niż niosący trupa,
+  zarzucanie trwa i słychać je dalej), obłęd narasta ok. 2–3 × wolniej. Każda postać może zrobić **mały zapas**: okno
+  5/15/20/30/40% jedzenia z worów, wór na plecy (przy większym zapasie kilka osób), je z niego w drodze, upuszcza
+  i bierze go gdziekolwiek. Szczegóły: [`docs/zapasy-i-trupy.md`](docs/zapasy-i-trupy.md).
 - **Obłęd ludu** (od 6.12): obłęd rośnie z czasem w trzewiach, a mocno od jedzenia trupów i gdy Cerber kogoś połknie.
   Niespokojny pracuje wolniej, obłąkany ma napady (staje, krzyczy, nie słucha), w pełnym obłędzie rani się i może się
   zabić. Leczy tylko **ukojenie** — rytuał przy ołtarzu: mnich modli się za obłąkanego, 40 krwi i 25 wiary. W panelu

@@ -246,6 +246,55 @@ namespace Trzewia.Rysunek
                     ctx.fillStyle = "#c8693a"; ctx.fill(); ctx.stroke();
                     break;
                 }
+                case "jablko":
+                {
+                    // (6.12) jabłko z zapasów w krypcie: czerwone, z ogonkiem i listkiem
+                    ctx.beginPath();
+                    ctx.moveTo(0, -s * 0.24);
+                    ctx.bezierCurveTo(s * 0.22, -s * 0.42, s * 0.5, -s * 0.24, s * 0.4, s * 0.08);
+                    ctx.bezierCurveTo(s * 0.32, s * 0.36, s * 0.14, s * 0.46, 0, s * 0.38);
+                    ctx.bezierCurveTo(-s * 0.14, s * 0.46, -s * 0.32, s * 0.36, -s * 0.4, s * 0.08);
+                    ctx.bezierCurveTo(-s * 0.5, -s * 0.24, -s * 0.22, -s * 0.42, 0, -s * 0.24);
+                    ctx.closePath();
+                    ctx.fillStyle = "#c8432f"; ctx.fill(); ctx.stroke();
+                    ctx.beginPath(); ctx.ellipse(-s * 0.18, -s * 0.08, s * 0.07, s * 0.12, -0.4, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(255,214,190,0.55)"; ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(0, -s * 0.22); ctx.lineTo(s * 0.04, -s * 0.44); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(s * 0.04, -s * 0.38); ctx.quadraticCurveTo(s * 0.26, -s * 0.5, s * 0.3, -s * 0.34); ctx.quadraticCurveTo(s * 0.16, -s * 0.28, s * 0.04, -s * 0.38);
+                    ctx.fillStyle = "#6f9a3c"; ctx.fill(); ctx.stroke();
+                    break;
+                }
+                case "mieso":
+                {
+                    // (6.12) surowe mięso: udziec jak przy jedzeniu, ale krwisty — czerwień z jasnymi żyłkami tłuszczu, biała kość
+                    // i kropla krwi pod spodem
+                    ctx.save();
+                    ctx.rotate(-0.78); ctx.translate(0, -s * 0.04);
+                    ctx.fillStyle = "#f4ead6";
+                    ctx.beginPath(); ctx.roundRect(-s * 0.055, s * 0.06, s * 0.11, s * 0.34, s * 0.04); ctx.fill(); ctx.stroke();
+                    foreach (var d in new double[] { -1, 1 }) { ctx.beginPath(); ctx.arc(d * s * 0.07, s * 0.42, s * 0.075, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+                    ctx.beginPath(); ctx.roundRect(-s * 0.055, s * 0.06, s * 0.11, s * 0.3, s * 0.04); ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(-s * 0.07, s * 0.14);
+                    ctx.bezierCurveTo(-s * 0.32, s * 0.02, -s * 0.38, -s * 0.2, -s * 0.28, -s * 0.35);
+                    ctx.bezierCurveTo(-s * 0.16, -s * 0.52, s * 0.16, -s * 0.52, s * 0.28, -s * 0.35);
+                    ctx.bezierCurveTo(s * 0.38, -s * 0.2, s * 0.32, s * 0.02, s * 0.07, s * 0.14);
+                    ctx.closePath();
+                    ctx.fillStyle = "#b3241e"; ctx.fill(); ctx.stroke();
+                    // żyłki tłuszczu
+                    ctx.strokeStyle = "rgba(246,206,196,0.9)"; ctx.lineWidth = Math.Max(1, s * 0.05);
+                    ctx.beginPath(); ctx.moveTo(-s * 0.2, -s * 0.28); ctx.quadraticCurveTo(-s * 0.02, -s * 0.18, s * 0.06, -s * 0.36); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(-s * 0.14, -s * 0.04); ctx.quadraticCurveTo(s * 0.06, -s * 0.06, s * 0.2, -s * 0.18); ctx.stroke();
+                    ctx.restore();
+                    // kropla krwi
+                    ctx.beginPath();
+                    ctx.moveTo(s * 0.3, s * 0.12);
+                    ctx.quadraticCurveTo(s * 0.4, s * 0.28, s * 0.3, s * 0.34);
+                    ctx.quadraticCurveTo(s * 0.2, s * 0.28, s * 0.3, s * 0.12);
+                    ctx.fillStyle = "#c2281e"; ctx.fill();
+                    ctx.lineWidth = Math.Max(1, s * 0.05); ctx.strokeStyle = OBRYS; ctx.stroke();
+                    break;
+                }
                 case "zelazo":
                 {
                     // sztabka: jasna góra, ciemniejszy przód i bok
@@ -272,6 +321,12 @@ namespace Trzewia.Rysunek
             }
             ctx.restore();
         }
+
+        /// <summary>
+        /// (6.12, prośba użytkownika: „gdy nie ma już jabłek, ikonka jedzenia w księdze też ma się zmienić na mięso”) ikona
+        /// jedzenia w księdze: przy zapasach w krypcie — jabłko, póki jabłka są, potem surowe mięso; bez zapasów — udziec.
+        /// </summary>
+        public static string ikonaJedzenia(Sim sim) => !Zapasy.Aktywne(sim) ? "jedzenie" : Mieso.tylkoMieso(sim) ? "mieso" : "jablko";
 
         /// <summary>Oddanie: złożone dłonie, od rękawów napełnione złotem do poziomu oddania.</summary>
         static void ikonaOddania(IPlotno ctx, double x, double y, double s, double oddanie)
@@ -470,7 +525,7 @@ namespace Trzewia.Rysunek
                 var s = rozm * 1.15;
                 var n = z == "wiara" ? Math.Max(0, Math.Floor(sim.wiara - urobki.wLocie("wiara")))
                     : z == "krew" ? Math.Max(0, Math.Floor(sim.krew - urobki.wLocie("krew"))) : Wiadro.porcjiWWiadrach(sim);
-                ikonaZasobu(ctx, z, cx - komorka * 0.3, k.y + k.h / 2, s, czas, z == "krew"
+                ikonaZasobu(ctx, z == "jedzenie" ? ikonaJedzenia(sim) : z, cx - komorka * 0.3, k.y + k.h / 2, s, czas, z == "krew"
                     ? (Math.Min(1, Math.Max(0, sim.krew) / krewMax), false, sim.krew >= krewMax - 0.5) : null);
                 if (z == "wiara" || z == "krew") urobki.cele[z] = (cx - komorka * 0.3, k.y + k.h / 2);
                 napis(ctx, S(n), cx - komorka * 0.3 + s * 0.7, yT, rozm, rgbA(BARWA_ZASOBU[z], 1), Ink.SERIF, waga: "600");
@@ -524,7 +579,7 @@ namespace Trzewia.Rysunek
                 if (z == "oddanie") ikonaOddania(ctx, m.x, m.y, m.s, oddanie);
                 else
                 {
-                    ikonaZasobu(ctx, z, m.x, m.y, m.s, czas, z == "krew" ? (Math.Min(1, Math.Max(0, sim.krew) / krewMax), malo, sim.krew >= krewMax - 0.5) : null);
+                    ikonaZasobu(ctx, z == "jedzenie" ? ikonaJedzenia(sim) : z, m.x, m.y, m.s, czas, z == "krew" ? (Math.Min(1, Math.Max(0, sim.krew) / krewMax), malo, sim.krew >= krewMax - 0.5) : null);
                     urobki.cele[z] = (m.x, m.y);
                 }
                 napis(ctx, NAPIS_ZASOBU[z], tx, yN, Math.Max(12.5, m.pismo * 0.74), rgbA(TEKST_SLABY, 1), Ink.SERIF, maxW: m.szer);

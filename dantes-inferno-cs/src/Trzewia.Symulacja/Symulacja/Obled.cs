@@ -11,6 +11,9 @@
 //  - sam z siebie nie mija. Leczy go tylko UKOJENIE — rytuał przy ołtarzu (Oltarz.cs): mnich modli się za obłąkanego,
 //    płaci się krwią i wiarą (drogo), obłęd schodzi do zera, a mnich bierze na siebie odrobinę (MNICH_BIERZE).
 //
+// (6.12, użytkownik: „obłęd ma następować dużo wolniej”) narastanie jest mniej więcej trzy razy wolniejsze niż w pierwszej
+// wersji (było: 0,014 na minutę, 0,024 za porcję, 0,04 za kęs na surowo, 0,05 za połkniętego).
+//
 // Losowość napadów idzie z własnego skrótu (id postaci, tik) — nie z losu gry, by nie przestawiać reszty świata.
 // Działa tylko przy zmianach kręgu (poza samouczkiem); bez nich pola zostają puste (null) — zapis jak dawniej.
 using System;
@@ -27,14 +30,14 @@ namespace Trzewia.Symulacja
         public static bool Aktywny(Sim sim) => Wlaczony && ZmianyKregu.Aktywne && !sim.spokojnySwiat;
 
         // ───────────────────────────── narastanie
-        /// <summary>Tyle obłędu przybywa za każdą minutę gry w trzewiach (po kwadransie ok. 0,2).</summary>
-        public const double ZA_MINUTE = 0.014;
+        /// <summary>Tyle obłędu przybywa za każdą minutę gry w trzewiach (po kwadransie ok. 0,08).</summary>
+        public const double ZA_MINUTE = 0.005;
         /// <summary>Za każdą porcję trupa zjedzoną w krypcie (z wiadra, z rąk grabarza).</summary>
-        public const double ZA_PORCJE_TRUPA = 0.024;
+        public const double ZA_PORCJE_TRUPA = 0.008;
         /// <summary>Za kęs trupa gryzionego na surowo — w błocie tarasu albo z niesionego na plecach.</summary>
-        public const double ZA_KES_NA_SUROWO = 0.04;
+        public const double ZA_KES_NA_SUROWO = 0.015;
         /// <summary>Cerber połknął kogoś z ludu — wszyscy żywi słyszą krzyk.</summary>
-        public const double ZA_POZARTEGO = 0.05;
+        public const double ZA_POZARTEGO = 0.025;
 
         // ───────────────────────────── progi i skutki
         public const double NIEPOKOJ = 0.3, OBLED = 0.6, PELNY = 0.95;
@@ -124,7 +127,7 @@ namespace Trzewia.Symulacja
         /// <summary>(panel dewelopera, testy) Dokłada obłędu wprost — z wpisami w kronice jak zwykle.</summary>
         public static void Wstrzas(Sim sim, Creature c, double ile) => Dodaj(sim, c, ile);
 
-        /// <summary>Zjadł porcje trupa (w krypcie — `surowo` false; gryziony w błocie albo z pleców — true).</summary>
+        /// <summary>Zjadł porcje trupa — mięso (w krypcie — `surowo` false; gryziony w błocie, z pleców, przy ćwiartowaniu — true).</summary>
         public static void ZjadlTrupa(Sim sim, Creature c, double porcji, bool surowo = false)
         {
             if (!Aktywny(sim) || porcji <= 0) return;

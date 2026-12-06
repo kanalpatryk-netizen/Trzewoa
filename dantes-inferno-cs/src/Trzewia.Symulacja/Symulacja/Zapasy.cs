@@ -22,6 +22,10 @@
 // 4. RYZYKO: trupa wybiera się tak, żeby Cerber — tam, dokąd idzie, i przy postoju — był dalej niż ODSTEP przez całą
 //    wyprawę; dokąd pójdzie potem, lud nie wie. Na tarasie grabarz zawraca, gdy Cerber się zbliża (ALARM), ucieka przed nim
 //    od szybu, gdy ten stoi między nim a liną, a goniony z bliska rzuca trupa i ucieka.
+// 5. (6.12, prośba użytkownika: „branie ludzi ma być bardziej niebezpieczne niż jest teraz”) zarzucenie trupa na plecy
+//    trwa dłużej (BIERZE_TIKOW) i słychać je dalej (HALAS — Cerber zwęszy z WZROK + HALAS), z trupem idzie się wolniej
+//    (NIESIE_WOLNIEJ), a Cerber biegnie szybciej niż niosący (V_GONI), widzi dalej i dłużej goni. Trup daje teraz mięso
+//    (Mieso.Z_CZLOWIEKA porcji) — kładzie się go w rzeźni w krypcie i ćwiartuje (Symulacja/Mieso.cs).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,6 +66,9 @@ namespace Trzewia.Symulacja
         public bool? postawione;
         /// <summary>Do kiedy po porzuconym pościgu nie wypatruje ludu (wraca do obchodu).</summary>
         public double spokojDo;
+        /// <summary>(6.12, Mieso.cs) trupy położone w rzeźni w krypcie i zlecenia „zdobądź mięso” (kółko obok księgi).</summary>
+        public List<TrupWKrypcie>? rzeznia;
+        public double? zlecenia;
     }
 
     public static class Zapasy
@@ -81,25 +88,33 @@ namespace Trzewia.Symulacja
         public const double PORCJI_WIADRA = 13, PORCJI_WORKA = 11;
         public static double porcjiPojemnika(string rodzaj) => rodzaj == "wiadro" ? PORCJI_WIADRA : PORCJI_WORKA;
         /// <summary>Gdzie w krypcie kładą trupy: kolumny względem środka sali (na prawo od liny).</summary>
-        static readonly double[] NA_TRUPY = { 9, 10, 11, 12, 13 };
+        public static readonly double[] NA_TRUPY = { 9, 10, 11, 12, 13 };
 
         // ───────────────────────────── trupy
 
-        /// <summary>Porcje w trupie według sposobu zabicia: cały, rozerwany na pół, połknięty, zmiażdżony i nadjedzony, bez głowy.</summary>
-        public static double porcjiTrupa(double wariant) => wariant == 2 ? 0 : wariant == 3 ? 5 : wariant == 1 ? 8 : 9;
+        /// <summary>
+        /// Porcje mięsa w trupie: (6.12, użytkownik: „jeden człowiek ma dawać 16 pożywienia”) Mieso.Z_CZLOWIEKA — tylko
+        /// połknięty w całości (wariant 2) nie zostawia nic.
+        /// </summary>
+        public static double porcjiTrupa(double wariant) => wariant == 2 ? 0 : Mieso.Z_CZLOWIEKA;
         /// <summary>Tyle tików trup leży na tarasie, potem cień żarłoka wstaje z błota (3 minuty).</summary>
         public const double TRUP_LEZY = 21600;
 
         // ───────────────────────────── Cerber na tarasie
 
-        /// <summary>Chód obchodu i bieg w pościgu (kafle na tik; grabarz idzie 0,115, z trupem na plecach — 0,075).</summary>
-        public const double V_IDZIE = 0.03, V_GONI = 0.074;
+        /// <summary>
+        /// Chód obchodu i bieg w pościgu (kafle na tik; grabarz idzie 0,115, z trupem na plecach — 0,058). (6.12: goni szybciej
+        /// niż niosący trupa — goniony z trupem ucieknie tylko, gdy go rzuci.)
+        /// </summary>
+        public const double V_IDZIE = 0.03, V_GONI = 0.084;
         /// <summary>Postój przy potępionym (szarpie i zabija), pożeranie złapanego z ludu (tiki).</summary>
         public const double T_SZARPIE = 440, T_ZRE = 720;
         /// <summary>Widzi lud na tarasie z tylu kafli (przy szarpaniu — z BLISKO_PRZY_ZERZE), gubi pościg dalej niż PORZUCA.</summary>
-        public const double WZROK = 20, BLISKO_PRZY_ZERZE = 9, PORZUCA = 32;
+        public const double WZROK = 24, BLISKO_PRZY_ZERZE = 9, PORZUCA = 38;
+        /// <summary>(6.12) zarzucanie trupa na plecy słychać dalej: Cerber zwęszy je z o tyle kafli większej odległości.</summary>
+        public const double HALAS = 12;
         /// <summary>Pościg trwa najwyżej tyle tików; potem Cerber odpuszcza i przez SPOKOJ nikogo nie wypatruje.</summary>
-        public const double T_POSCIG = 2400, SPOKOJ = 900;
+        public const double T_POSCIG = 3000, SPOKOJ = 900;
         /// <summary>Paszcza sięga tyle kafli od środka Cerbera (rysunek: SKALA_CERBERA razy większy niż dawniej).</summary>
         public const double PASZCZA = 3;
         /// <summary>Ofiara przy postoju leży tyle kafli przed jego środkiem.</summary>
@@ -110,14 +125,14 @@ namespace Trzewia.Symulacja
         // ───────────────────────────── wyprawy po trupy
 
         /// <summary>Po trupy idą, gdy porcji (z niesionymi) jest mniej niż tyle na każdego z ludu.</summary>
-        public const double PORCJI_NA_GLOWE = 4;
+        public const double PORCJI_NA_GLOWE = 6;
         /// <summary>
         /// Pieczęć pękła po raz ostatni (albo się rozpada) — po zejściu Cerbera na tarasie nie przybędzie trupów, a walka trwa
         /// minutami: składają zapas o tyle porcji na głowę większy.
         /// </summary>
         public const double NA_WALKE = 6;
         /// <summary>Trup na plecach: chód × tyle; zarzucenie na plecy trwa tyle tików.</summary>
-        public const double NIESIE_WOLNIEJ = 0.65, BIERZE_TIKOW = 90;
+        public const double NIESIE_WOLNIEJ = 0.5, BIERZE_TIKOW = 300;
         /// <summary>
         /// Plan wyprawy: przewidziany Cerber dalej niż ODSTEP przez całą wyprawę. Z głodu (porcji mniej niż jedna na głowę)
         /// ryzykują więcej — wystarczy ODSTEP_Z_GLODU.
@@ -264,12 +279,13 @@ namespace Trzewia.Symulacja
 
         static Creature? wypatrz(Sim sim, PowierzchniaKregu p, double zasieg)
         {
-            Creature? best = null; var bd = zasieg;
+            Creature? best = null; var bd = double.PositiveInfinity;
             foreach (var c in sim.creatures)
             {
                 if (!naTarasie(c)) continue;
-                var d = Math.Abs(c.x - p.x);
-                if (d <= bd) { bd = d; best = c; }
+                // (6.12) kto zarzuca trupa na plecy, hałasuje — słychać go dalej
+                var d = Math.Abs(c.x - p.x) - (c.poTrupa == "bierze" ? HALAS : 0);
+                if (d <= zasieg && d < bd) { bd = d; best = c; }
             }
             return best;
         }
@@ -488,17 +504,27 @@ namespace Trzewia.Symulacja
         /// Czy trzeba iść po trupy: porcji w krypcie (z niesionymi i tymi, po które już idą) mniej niż naGlowe na głowę. Gdy Cerbera
         /// nie ma na tarasie (zszedł do walki), zbierają wszystko, co tam leży — nic im nie grozi.
         /// </summary>
-        public static bool trzebaTrupow(Sim sim) => !Krag.cerberNaTarasie(sim) || porcjiZDrogi(sim) < zywychLudu(sim) * naGlowe(sim);
+        public static bool trzebaTrupow(Sim sim) => !Krag.cerberNaTarasie(sim) || porcjiZDrogi(sim) < zywychLudu(sim) * naGlowe(sim)
+            // (6.12) kółko „zdobądź mięso”: zleconych trupów więcej, niż jest teraz wypraw
+            || Mieso.zlecenia(sim) > naWyprawie(sim);
 
-        /// <summary>Porcje w krypcie i w drodze (niesione trupy i te, po które idą).</summary>
+        /// <summary>
+        /// Jedzenie w krypcie i w drodze (niesione trupy i te, po które idą, trupy w rzeźni, niesione mięso i małe zapasy) —
+        /// (6.12) liczone w porcjach jabłek: porcja mięsa syci Mieso.SYCI razy bardziej.
+        /// </summary>
         public static double porcjiZDrogi(Sim sim)
         {
-            var n = Wiadro.porcjiWWiadrach(sim);
+            var S = Mieso.SYCI;
+            double n = 0;
+            foreach (var wd in Wiadro.wiadra(sim)) if (wd.faza != "odjezdza") n += wd.porcje + Mieso.miesaW(wd) * (S - 1);
+            foreach (var t in Mieso.trupyWKrypcie(sim)) n += t.mieso * S;
             foreach (var c in sim.creatures)
             {
                 if (c.dead) continue;
-                if (c.niesieTrup is double nt) n += nt;
-                else if (idziePoTrupa(c) && trup(sim, c.trupCel) is { } t) n += t.porcje;
+                if (c.niesieTrup is double nt) n += nt * S;
+                else if (idziePoTrupa(c) && trup(sim, c.trupCel) is { } t) n += t.porcje * S;
+                if (c.niesieMieso is double nm) n += nm * S;
+                if (c.tobolek is double tb) n += tb + (c.tobolekMieso ?? 0) * (S - 1);
             }
             return n;
         }
@@ -518,7 +544,9 @@ namespace Trzewia.Symulacja
         /// Najwyżej tylu naraz: jedna wyprawa, gdy w krypcie jeszcze coś jest; dwie, gdy brakuje ponad 40%; trzy, gdy
         /// Cerbera nie ma na tarasie.
         /// </summary>
-        public static int wyprawNaRaz(Sim sim) => !Krag.cerberNaTarasie(sim) ? 3 : porcjiZDrogi(sim) < zywychLudu(sim) * naGlowe(sim) * 0.6 ? 2 : 1;
+        public static int wyprawNaRaz(Sim sim) => !Krag.cerberNaTarasie(sim) ? 3 : porcjiZDrogi(sim) < zywychLudu(sim) * naGlowe(sim) * 0.6 ? 2
+            // (6.12) zleconych kilka trupów naraz — idą najwyżej dwaj
+            : Mieso.zlecenia(sim) >= 2 ? 2 : 1;
 
         // ───────────────────────────── wyprawa: ruch po linie i po tarasie
 
@@ -592,7 +620,7 @@ namespace Trzewia.Symulacja
             if ((sim.tick + c.id) % Nastawy.NastawyWiadro.WIADRO.jedzenieCo == 0 && best.porcje > 0)
             {
                 best.porcje--; sim.meals++;
-                c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+                c.hunger = Math.Max(0, c.hunger - Mieso.posilek(true));
                 Obled.ZjadlTrupa(sim, c, 1, true);
                 c.hp = Math.Min(Lud.maxHp(sim, c), c.hp + STWORZENIA.kesLeczy);
                 sim.spark(c.x, c.y + 0.6, "spore");
@@ -605,7 +633,7 @@ namespace Trzewia.Symulacja
         {
             if (!(c.niesieTrup is double n) || n <= 0 || c.hunger <= LUD.zjadaNiesione) return;
             c.niesieTrup = n - 1; sim.meals++;
-            c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+            c.hunger = Math.Max(0, c.hunger - Mieso.posilek(true));
             Obled.ZjadlTrupa(sim, c, 1, true);
             c.hp = Math.Min(Lud.maxHp(sim, c), c.hp + STWORZENIA.kesLeczy);
             if (c.niesieTrup <= 0) { c.niesieTrup = null; c.trupWariant = null; }
@@ -735,37 +763,6 @@ namespace Trzewia.Symulacja
         }
 
         // ───────────────────────────── w krypcie
-
-        /// <summary>Gdzie położyć trupa w krypcie: kolumna na prawo od liny, przy której leży najmniej trupów.</summary>
-        public static (double x, double y) miejsceNaTrupa(Sim sim)
-        {
-            var w = sim.world;
-            var cx = w.salaStart.x; var y = w.salaStart.y;
-            var best = (x: cx + NA_TRUPY[0], y); var bn = int.MaxValue;
-            foreach (var dx in NA_TRUPY)
-            {
-                var x = cx + dx;
-                if (!w.passable(x, y) || w.passable(x, y + 1)) continue;
-                var n = 0;
-                foreach (var wd in Wiadro.wiadra(sim)) if (wd.zapas == "trup" && wd.porcje > 0 && Math.Abs(wd.x - x) < 0.5) n++;
-                if (n < bn) { bn = n; best = (x, y); }
-            }
-            return best;
-        }
-
-        /// <summary>Kładzie niesionego trupa w krypcie — od teraz każdy z niego je.</summary>
-        public static void zlozTrupa(Sim sim, Creature c)
-        {
-            if (!(c.niesieTrup is double n) || n <= 0) { c.niesieTrup = null; c.trupWariant = null; return; }
-            var w = sim.world;
-            double x = Math.Floor(c.x), y = Math.Floor(c.y);
-            if (!w.passable(x, y)) { x = c.jx; y = c.jy; }
-            Wiadro.dodajZapas(sim, x, y, "trup", n, c.trupWariant ?? 0);
-            var p = powierzchnia(sim);
-            p.zniesionych++;
-            c.niesieTrup = null; c.trupWariant = null;
-            sim.gdzie(x, y).log($"Zniesiono do krypty trupa potępionego — {JS.S(n)} porcji. Żarłocy jedzą żarłoków.", "swiat", "trup-zniesiony",
-                k => $"Zniesiono do krypty już {JS.S(k)} trupów potępionych.");
-        }
+        // (6.12) zniesiony trup nie leży już w krypcie jak wiadro — kładzie się go w rzeźni i ćwiartuje (Symulacja/Mieso.cs)
     }
 }

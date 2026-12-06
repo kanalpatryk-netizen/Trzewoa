@@ -73,8 +73,13 @@ namespace Trzewia.Symulacja
         public bool baza;
         /// <summary>(6.12, Obled.cs) porcje z trupa potępionego — kto je zje, dostaje obłędu.</summary>
         public bool trup;
+        /// <summary>(6.12, Mieso.cs) ile porcji mięsa wzięto przez `wez` (jabłka idą pierwsze); id pojemnika (WiadroJedzenia).</summary>
+        public double wzietoMiesa;
+        public double? id;
         public Func<double, double> wez = _ => 0;
         public Action<double> odloz = _ => { };
+        /// <summary>(6.12) odkłada porcje mięsa (kurier z porcjami z worka z mięsem); bez osobnego liczenia — jak `odloz`.</summary>
+        public Action<double>? odlozMieso;
     }
 
     /// <summary>Liczba ludu w każdej roli (Record&lt;Rola, number&gt;).</summary>

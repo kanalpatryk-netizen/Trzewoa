@@ -1276,7 +1276,7 @@ namespace Trzewia.Symulacja
 
             if (tick % 16 == 0)
             {
-                creatures = creatures.Where(c => { if (c.dead) byId.delete(c.id); return !c.dead; }).ToList();
+                creatures = creatures.Where(c => { if (c.dead) { Tobolki.zostaw(this, c); byId.delete(c.id); } return !c.dead; }).ToList();
             }
 
             for (var i = efekty.Count - 1; i >= 0; i--)

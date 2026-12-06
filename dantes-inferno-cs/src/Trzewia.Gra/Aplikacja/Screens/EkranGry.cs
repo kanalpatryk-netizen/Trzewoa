@@ -56,6 +56,10 @@ namespace Trzewia.Aplikacja
         /// <summary>Pilnuje klatek w trybie jakości „auto” — przy zadyszce rycina tanieje.</summary>
         readonly StrazKlatek straz = new StrazKlatek();
         bool oknoOltarza;
+        /// <summary>(6.12) okno małego zapasu (procenty) — dla kogo otwarte (pierwszy bierze wór) i jego pola.</summary>
+        bool oknoZapasu;
+        List<double> zapasDla = new List<double>();
+        List<PoleZapasu> polaZapasu = new List<PoleZapasu>();
         List<PoleOltarza> polaOltarza = new List<PoleOltarza>();
         /// <summary>Planujesz: szablon pod kursorem (null — nie planujesz).</summary>
         public string? szablon;
