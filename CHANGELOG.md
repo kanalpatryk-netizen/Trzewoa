@@ -1,5 +1,29 @@
 # Zmiany
 
+## Dante's Inferno w C#: obłęd ludu, ukojenie przy ołtarzu, nieśmiertelność i siła 4 w panelu — 6.12
+Prośba użytkownika: „dodaj system obrażeń psychicznych. Im dłużej się gra, a szczególnie przez jedzenie innych ludzi,
+jednostki mogą popaść w obłęd. Mnich będzie mógł ich leczyć modlitwą przy ołtarzu, co będzie drogie (dodaj również
+w panelu deweloperskim możliwość ustawienia jednostki nieśmiertelnej i ustawienia poziomu siły na 4 od razu)”.
+Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.md).
+- **Obłęd** (`Symulacja/Obled.cs`, nowy): każda postać ludu ma obłęd 0…1, który sam nie mija. Rośnie z czasem
+  (+0,014 na minutę), z każdą porcją trupa zjedzoną w krypcie (+0,024), z kęsem gryzionym na surowo na tarasie albo
+  z pleców (+0,04) i gdy Cerber połknie kogoś z ludu (+0,05 dla wszystkich). Jabłka nic nie dają. Kto poda głodnemu
+  porcje z trupa, przenosi na niego obłęd.
+- **Skutki**: od 0,3 niespokojny (−8% szybkości, kopania i modlitwy), od 0,6 obłąkany (−25%, −10% siły ciosu, co 45–90 s
+  napad: staje, dygocze, krzyczy, nie słucha przez 6–10 s), od 0,95 pełny obłęd (napady co 18–36 s, w napadzie −4
+  życia i 8% szans, że się zabije — zgon „obłęd”). Stan w oknie postaci, nad głową spirala (szara / fioletowa /
+  krwawa), wpisy w kronice.
+- **Ukojenie** — nowy rytuał przy ołtarzu (`Oltarz.cs`, okno ołtarza): mnich modli się 20 s za obłąkanego; kosztuje
+  **40 krwi i 25 wiary** (wracają, gdy przerwany); obłęd schodzi do zera, a mnich bierze na siebie odrobinę. W oknie
+  osobne pole dla każdego z trzech najciężej obłąkanych. Na ekranie strużka światła od krzyża do leczonego i chłodna
+  poświata nad nim. Bot koi tego w pełnym obłędzie od razu, obłąkanego — gdy krwi starcza z zapasem, i odkłada na to
+  wiarę.
+- **Panel dewelopera**: w inspektorze śledzonej postaci — „nieśmiertelny” (zamiast śmierci wstaje z pełnym życiem;
+  Cerber ją wypluwa), „siła 4” (od razu 4. poziom, tyle trzeba do dźwigni), „obłęd +30%” i „obłęd 0”; w Narzędziach
+  „siła 4 — cały lud” i „nieśmiertelni”. Inspektor pokazuje obłęd, siłę i nieśmiertelność.
+- Boty (24 partie, 8 ziaren × 3 style): 22/24 wygranych, 39 ukojeń, 5 zgonów z obłędu; obłąkani pojawiają się koło 12. minuty. Dwie przegrane: budowniczy na ziarnie 5 (krwi starczyło na jedno ukojenie, potem głód i strażnicy) i rozsądny na 7 (obaj mnisi pod bramą lochu, bez drogi do ołtarza). Bez obłędu na tych ziarnach — 24/24.
+- Testy: `ObledTesty` (nowe, 8). Tylko Krąg ze zmianami — bez nich obłędu nie ma, zapis jak dawniej.
+
 ## Dante's Inferno w C#: trudny teren tarasu, dopracowane kręgi w tle, niebo przy przybliżeniu — 6.12
 Prośba użytkownika: „znacznie dopracuj wygląd planszy, poruszanie się tam ma być wyzwaniem, i dopracuj wygląd kręgów
 z tyłu; dodatkowo jeśli gracz chce przybliżyć najwyższy punkt, to niebo źle się renderuje (chmury) i kręgi ten 2 i 1

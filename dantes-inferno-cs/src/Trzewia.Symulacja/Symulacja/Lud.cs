@@ -71,6 +71,8 @@ namespace Trzewia.Symulacja
     {
         public double x, y, ilosc;
         public bool baza;
+        /// <summary>(6.12, Obled.cs) porcje z trupa potępionego — kto je zje, dostaje obłędu.</summary>
+        public bool trup;
         public Func<double, double> wez = _ => 0;
         public Action<double> odloz = _ => { };
     }
@@ -231,6 +233,8 @@ namespace Trzewia.Symulacja
             }
             // Krąg Trzeci: ulewa (zimno, błoto) i obżarstwo
             if (Krag.Wlaczony) v *= Krag.mnoznikKregu(sim, c, co);
+            // (6.12) obłęd: niespokojny i obłąkany pracuje, chodzi, bije i modli się słabiej
+            if (c.obled != null && Obled.Aktywny(sim)) v *= Obled.Mnoznik(c, co);
             return v;
         }
 
@@ -324,6 +328,19 @@ namespace Trzewia.Symulacja
             if (c.szalDo != null && sim.tick < c.szalDo)
             {
                 @out.Add(new StanPostaci { nazwa = "szał krwi", skutek = $"siła ×{JS.S(OLTARZ.rytualy.szal.sila)} (rytuał przy ołtarzu)", dobry = true, @do = c.szalDo });
+            }
+            // (6.12) obłęd
+            if (c.obled != null && Obled.Aktywny(sim) && Obled.Stopien(c) > 0)
+            {
+                var st = Obled.Stopien(c);
+                var proc = $"{JS.S(JS.Round(Obled.Poziom(c) * 100))}%";
+                var kara = $"−{JS.S(JS.Round((1 - (st >= 2 ? Obled.MNOZNIK_OBLED : Obled.MNOZNIK_NIEPOKOJ)) * 100))}% szybkości, kopania i modlitwy"
+                    + (st >= 2 ? $", −{JS.S(JS.Round((1 - Obled.MNOZNIK_SILA_OBLED) * 100))}% siły ciosu" : "");
+                @out.Add(st == 1
+                    ? new StanPostaci { nazwa = $"niespokojny ({proc})", skutek = $"{kara}; mamrocze do siebie", dobry = false, kiedy = "ukojenie przy ołtarzu" }
+                    : st == 2
+                        ? new StanPostaci { nazwa = $"obłąkany ({proc})", skutek = $"{kara}; co chwilę napad — staje, krzyczy, nie słucha", dobry = false, kiedy = "ukojenie przy ołtarzu" }
+                        : new StanPostaci { nazwa = $"w pełnym obłędzie ({proc})", skutek = $"{kara}; częste napady — rani się i może się zabić", dobry = false, kiedy = "ukojenie przy ołtarzu" });
             }
             if (c.okaleczony == true)
             {

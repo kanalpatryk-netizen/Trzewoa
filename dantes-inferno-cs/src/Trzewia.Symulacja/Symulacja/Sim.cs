@@ -49,6 +49,8 @@ namespace Trzewia.Symulacja
         public double naprawLin, darow;
         /// <summary>Alpha, etap 5b: ile razy dłoń cisnęła rycerzem i zawaliła strop w walce z demonem.</summary>
         public double rzutow, zawalow;
+        /// <summary>(6.12, Obled.cs) napady obłędu i ukojenia przy ołtarzu — null, gdy obłęd nie działa (zapis jak dawniej).</summary>
+        public double? napadowObledu, ukojen;
     }
 
     public sealed class Skupisko { public double x, y, w, h; }
@@ -508,6 +510,14 @@ namespace Trzewia.Symulacja
         public void kill(Creature c, string why, string tag = "inne")
         {
             if (c.dead) return;
+            // (6.12, panel dewelopera) nieśmiertelny: nie umiera — wstaje z pełnym życiem, syty
+            if (c.niesmiertelny == true)
+            {
+                c.hp = Lud.maxHp(this, c); c.hunger = Math.Min(c.hunger, 0.3); c.rana = null;
+                efekt(c.x, c.y - 0.6, "mysl", "nie dziś");
+                zapisz(this, "zgon", $"{kto(this, c)} uniknął śmierci (nieśmiertelny): {why}", c.x, c.y);
+                return;
+            }
             c.dead = true;
             zapisz(this, "zgon", $"{kto(this, c)} umiera: {why}", c.x, c.y);
             var klucz = tag + ":" + RACES[c.race].@short;

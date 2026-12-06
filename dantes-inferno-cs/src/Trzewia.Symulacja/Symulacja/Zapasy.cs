@@ -326,11 +326,21 @@ namespace Trzewia.Symulacja
 
         static void pozryj(Sim sim, PowierzchniaKregu p, Creature c)
         {
+            // (6.12, panel dewelopera) nieśmiertelnego Cerber chwyta, ale nie połknie — wypluwa i odchodzi
+            if (c.niesmiertelny == true)
+            {
+                for (var i = 0; i < 4; i++) sim.spark(c.x + sim.rng.range(-0.6, 0.6), c.y + 0.5, "hit");
+                sim.gdzie(c.x, c.y).log($"Cerber chwycił na tarasie {nazwa(c)}, ale nie zdołał go połknąć (nieśmiertelny — panel dewelopera).", "krew");
+                nastepnyCel(sim, p); p.spokojDo = sim.tick + SPOKOJ;
+                return;
+            }
             // niesiony trup przepada razem z nim
             c.niesieTrup = null; c.trupWariant = null; c.poTrupa = null; c.trupCel = null;
             var kto = nazwa(c);
             sim.kill(c, "pożarty przez Cerbera na tarasie kręgu", "zjedzony");
             p.zjedzonych++;
+            // (6.12) krzyk połykanego słyszą wszyscy — obłęd
+            Obled.Pozarty(sim);
             p.faza = "zre"; p.od = sim.tick; p.ofiara = c.id;
             p.zwrot = c.x >= p.x ? 1 : -1;
             for (var i = 0; i < 8; i++) sim.spark(c.x + sim.rng.range(-0.6, 0.6), c.y + 0.5, "hit");
@@ -583,6 +593,7 @@ namespace Trzewia.Symulacja
             {
                 best.porcje--; sim.meals++;
                 c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+                Obled.ZjadlTrupa(sim, c, 1, true);
                 c.hp = Math.Min(Lud.maxHp(sim, c), c.hp + STWORZENIA.kesLeczy);
                 sim.spark(c.x, c.y + 0.6, "spore");
             }
@@ -595,6 +606,7 @@ namespace Trzewia.Symulacja
             if (!(c.niesieTrup is double n) || n <= 0 || c.hunger <= LUD.zjadaNiesione) return;
             c.niesieTrup = n - 1; sim.meals++;
             c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+            Obled.ZjadlTrupa(sim, c, 1, true);
             c.hp = Math.Min(Lud.maxHp(sim, c), c.hp + STWORZENIA.kesLeczy);
             if (c.niesieTrup <= 0) { c.niesieTrup = null; c.trupWariant = null; }
         }

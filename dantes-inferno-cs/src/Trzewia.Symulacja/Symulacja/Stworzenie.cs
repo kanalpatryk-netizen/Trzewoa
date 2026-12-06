@@ -211,6 +211,14 @@ namespace Trzewia.Symulacja
         /// </summary>
         public double? poziomSily, punktySily;
         public double? sladX, sladY;
+        /// <summary>
+        /// (6.12, Krąg ze zmianami — Symulacja/Obled.cs) obłęd 0…1 (null — jeszcze nic), do kiedy trwa napad, kiedy następny;
+        /// czy niesione porcje są z trupa (kto je zje, dostaje obłędu jak przy wiadrze z trupem).
+        /// </summary>
+        public double? obled, obledNapadDo, obledNastepny;
+        public bool? carryTrup;
+        /// <summary>(6.12, panel dewelopera) nieśmiertelny: Sim.kill go nie zabija — wstaje z pełnym życiem.</summary>
+        public bool? niesmiertelny;
 
         /// <summary>{ ...c } z JS — płytka kopia (np. pozorny wędrowiec z przedsionka w powrotSpodRdzenia).</summary>
         public Creature Kopia() => (Creature)MemberwiseClone();

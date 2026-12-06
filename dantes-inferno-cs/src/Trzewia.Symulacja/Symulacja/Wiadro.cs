@@ -119,7 +119,7 @@ namespace Trzewia.Symulacja
                 var w0 = wd;
                 @out.Add(new MiejsceJedzenia
                 {
-                    x = w0.x, y = w0.cel, ilosc = w0.porcje, baza = false,
+                    x = w0.x, y = w0.cel, ilosc = w0.porcje, baza = false, trup = w0.zapas == "trup",
                     wez = n => { var k = Math.Min(n, w0.porcje); w0.porcje -= k; return k; },
                     odloz = n => { w0.porcje += n; },
                 });

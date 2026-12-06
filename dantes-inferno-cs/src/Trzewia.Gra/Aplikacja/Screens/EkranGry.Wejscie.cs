@@ -415,8 +415,8 @@ namespace Trzewia.Aplikacja
             }
             if (b.rodzaj == null) return;
             var powod = Oltarz.odprawRytual(sim, b.rodzaj, b.cel);
-            if (powod != null) { ui.say($"{NAZWA_RYTUALU[b.rodzaj]} — teraz nie: {powod}.", sim.tick); app.gesty.odmowa(); return; }
-            ui.say(Krag.T($"{NAZWA_RYTUALU[b.rodzaj]} — pobożny klęka przy ołtarzu.", $"{NAZWA_RYTUALU[b.rodzaj]} — mnich klęka przy ołtarzu."), sim.tick);
+            if (powod != null) { ui.say($"{Oltarz.nazwaRytualu(b.rodzaj)} — teraz nie: {powod}.", sim.tick); app.gesty.odmowa(); return; }
+            ui.say(Krag.T($"{Oltarz.nazwaRytualu(b.rodzaj)} — pobożny klęka przy ołtarzu.", $"{Oltarz.nazwaRytualu(b.rodzaj)} — mnich klęka przy ołtarzu."), sim.tick);
             app.gesty.klik();
             oknoOltarza = false;
             nasluch?.Invoke(new ZdarzenieGry { typ = "oltarz", rodzaj = b.rodzaj });

@@ -131,11 +131,14 @@ namespace Trzewia.Symulacja
             }
             if (JS.Hypot(komu.x - c.x, komu.y - c.y) < 1.8)
             {
+                var podal = 0;
                 while (c.carry > 0 && komu.hunger > 0.1)
                 {
-                    c.carry--; sim.meals++;
+                    c.carry--; sim.meals++; podal++;
                     komu.hunger = Math.Max(0, komu.hunger - LUD.posilek);
                 }
+                // (6.12) podane z trupa — obłęd dla tego, kto zjadł
+                if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, komu, podal); if (c.carry <= 0) c.carryTrup = null; }
                 komu.hp = Math.Min(maxHp(sim, komu), komu.hp + K.kesLeczy * leczenieZabytkow(sim));
                 sim.spark(komu.x, komu.y - 0.5, "spore");
                 c.dostawaDla = null;
@@ -215,14 +218,24 @@ namespace Trzewia.Symulacja
             // (Alpha, jedno wiadro: najpierw sam się najada)
             if (sp != null && c.hunger > LUD.kurierNajadaOd)
             {
+                var zjadl = 0;
                 for (var n = 0; n < 4 && c.hunger > WIADRO.najadaDo && sp.wez(1) > 0; n++)
                 {
-                    sim.meals++;
+                    sim.meals++; zjadl++;
                     c.hunger = Math.Max(0, c.hunger - LUD.posilek);
                 }
+                if (sp.trup) Obled.ZjadlTrupa(sim, c, zjadl);
                 sim.spark(c.x, c.y - 0.5, "spore");
             }
-            if (sp != null) c.carry += sp.wez(LUD.przenoszenie);
+            if (sp != null)
+            {
+                var mial = c.carry;
+                var wzial = sp.wez(LUD.przenoszenie);
+                c.carry += wzial;
+                // (6.12) niesione z trupa — pamiętają to; z pustymi rękami po jabłka — znacznik znika (carry bywa zerowane gdzie indziej)
+                if (wzial > 0 && sp.trup && Obled.Aktywny(sim)) c.carryTrup = true;
+                else if (wzial > 0 && mial <= 0) c.carryTrup = null;
+            }
             c.carryT = 0;
             c.jt = 0;
         }
@@ -243,6 +256,7 @@ namespace Trzewia.Symulacja
             }
             var sp = spizarniaW(sim, c.jx, c.jy);
             var glodPrzedPosilkiem = c.hunger;
+            var posilkowPrzed = sim.meals;
             // Alpha, etap 3: je do syta (porcja za porcją)
             for (var n = 0; sp != null && n < 4 && (n == 0 || c.hunger > WIADRO.najadaDo) && sp.wez(1) > 0; n++)
             {
@@ -252,6 +266,8 @@ namespace Trzewia.Symulacja
             }
             // Krąg Trzeci: żarłok — gdy jedzenia w bród, sięga po więcej (obżarstwo)
             if (Krag.Wlaczony && sp != null) Krag.zarloczy(sim, c, glodPrzedPosilkiem, sp.wez);
+            // (6.12) trup z wiadra w krypcie — obłęd za każdą porcję
+            if (sp != null && sp.trup) Obled.ZjadlTrupa(sim, c, sim.meals - posilkowPrzed);
             c.jt = 0;
         }
 

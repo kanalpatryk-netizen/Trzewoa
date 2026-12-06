@@ -266,7 +266,7 @@ namespace Trzewia.Symulacja
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
             var strona = c.x < o.x + 0.5 ? -1 : 1;
             var mx = o.x + strona * 2;
-            var opis = $"odprawia rytuał przy ołtarzu: {NAZWA_RYTUALU[r.rodzaj].ToLowerInvariant()}";
+            var opis = $"odprawia rytuał przy ołtarzu: {Oltarz.nazwaRytualu(r.rodzaj).ToLowerInvariant()}";
             if (Math.Abs(cx - mx) <= 1 && cy == o.y && stoi(sim, cx, cy))
             {
                 c.jx = cx; c.jy = cy; c.droga = null;

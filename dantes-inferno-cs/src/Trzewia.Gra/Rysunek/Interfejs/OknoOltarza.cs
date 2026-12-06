@@ -69,6 +69,21 @@ namespace Trzewia.Rysunek
                 }
                 @out.Add(new Wiersz { akcja = "rytual", rodzaj = rodzaj, tekst = NAZWA_RYTUALU[rodzaj], cena = cena, daje = daje, skutek = skutki[rodzaj], powod = SOltarz.czemuNie(sim, rodzaj) });
             }
+            // (6.12) ukojenie obłędu — osobne pole dla każdego z trzech najciężej obłąkanych; płaci się krwią i wiarą
+            if (Obled.Aktywny(sim))
+            {
+                var cenaU = $"{Js.Js.S(Obled.KREW_UKOJENIA)} krwi · {Js.Js.S(Obled.WIARA_UKOJENIA)} wiary";
+                var skutekU = $"{Krag.T("Pobożny", "Mnich")} modli się za obłąkanego przez {R0(Obled.TIKOW_UKOJENIA / 120)} s. Obłęd ustępuje całkiem, a {Krag.T("pobożny", "mnich")} bierze na siebie odrobinę.";
+                var lista = Obled.Oblakani(sim).Take(3).ToList();
+                if (lista.Count == 0)
+                    @out.Add(new Wiersz { akcja = "rytual", rodzaj = Obled.RYTUAL, tekst = Obled.NAZWA_RYTUALU, cena = cenaU, skutek = skutekU, powod = SOltarz.czemuNie(sim, Obled.RYTUAL) });
+                foreach (var c in lista)
+                    @out.Add(new Wiersz
+                    {
+                        akcja = "rytual", rodzaj = Obled.RYTUAL, cel = c.id, cena = cenaU, skutek = skutekU, powod = SOltarz.czemuNie(sim, Obled.RYTUAL, c.id),
+                        tekst = $"Ukój: {Obled.Kto(c).ToLowerInvariant()} (obłęd {R0(Obled.Poziom(c) * 100)}%{(Obled.Stopien(c) >= 3 ? " — może się zabić" : "")})",
+                    });
+            }
             return @out;
         }
 
@@ -78,7 +93,7 @@ namespace Trzewia.Rysunek
         static string stanOltarza(Sim sim)
         {
             var r = SOltarz.rytualOltarza(sim);
-            if (r != null) return $"Trwa rytuał: {NAZWA_RYTUALU[r.rodzaj].ToLowerInvariant()} — {R0(Math.Min(1, (sim.tick - r.od) / Math.Max(1, r.@do - r.od)) * 100)}%. {Krag.T("Pobożny", "Mnich")} klęczy przy ołtarzu.";
+            if (r != null) return $"Trwa rytuał: {SOltarz.nazwaRytualu(r.rodzaj).ToLowerInvariant()} — {R0(Math.Min(1, (sim.tick - r.od) / Math.Max(1, r.@do - r.od)) * 100)}%. {Krag.T("Pobożny", "Mnich")} klęczy przy ołtarzu.";
             var n = SOltarz.pobozniPrzyOltarzu(sim).Count;
             if (n > 0) return $"Przy ołtarzu stoi {(n > 1 ? $"{n} pobożnych" : Krag.T("pobożny", "mnich"))}. Wybierz rytuał — zapłacisz krwią (masz {Js.Js.S(Math.Floor(sim.krew))}).";
             return Krag.T("Przy ołtarzu nie stoi żaden pobożny. Przywołaj go albo zaznacz pobożnego i dotknij ołtarza.", "Przy ołtarzu nie stoi żaden mnich. Przywołaj go albo zaznacz mnicha i dotknij ołtarza.");

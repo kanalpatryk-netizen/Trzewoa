@@ -36,6 +36,8 @@ namespace Trzewia.Rysunek
         {
             ["modlitwa"] = new double[] { 255, 226, 150 }, ["szal"] = new double[] { 255, 64, 44 }, ["wskrzeszenie"] = new double[] { 255, 244, 210 },
             ["ofiaraKrwi"] = new double[] { 236, 70, 52 }, ["ofiaraZycia"] = new double[] { 190, 24, 20 },
+            // (6.12) ukojenie obłędu — chłodne, ciche światło
+            [Obled.RYTUAL] = new double[] { 176, 204, 255 },
         };
         /// <summary>Rytuały z kręgiem znaków: tylko wskrzeszenie (rytuały krwi mają własne motywy).</summary>
         static readonly string[] Z_KREGIEM = { "wskrzeszenie" };
@@ -175,7 +177,7 @@ namespace Trzewia.Rysunek
                 var a = gladko(pr.p * 5);
                 if (widac)
                 {
-                    if (pr.rodzaj == "modlitwa") promienie(ctx, u, teraz, a, ruch, c, cam);
+                    if (pr.rodzaj == "modlitwa" || pr.rodzaj == Obled.RYTUAL) promienie(ctx, u, teraz, a, ruch, c, cam);
                     if (Z_KREGIEM.Contains(pr.rodzaj)) kragZnakow(ctx, u, teraz, pr.rodzaj, Math.Min(1, pr.p * 1.25), a, ruch);
                     if (pr.rodzaj == "szal") krewPoKrzyzu(ctx, u, teraz, pr.p, ruch);
                     if (pr.rodzaj == "ofiaraKrwi" && c != null) kroplezReki(ctx, u, cam, c, teraz, ruch);
@@ -188,6 +190,12 @@ namespace Trzewia.Rysunek
                     if (ryc != null && !ryc.dead) aura(ctx, cam, ryc, u.z, teraz, gladko(pr.p * 1.6), ruch);
                 }
                 if (pr.rodzaj == "wskrzeszenie") wskrzeszanie(ctx, sim, cam, u, teraz, pr.p, pr.cel, ruch);
+                // (6.12) ukojenie: nad obłąkanym, za którego mnich się modli, chłodna poświata i opadające płatki ciszy
+                if (pr.rodzaj == Obled.RYTUAL)
+                {
+                    var cel = sim.creatureById(pr.cel ?? -1);
+                    if (cel != null && !cel.dead) ukojenie(ctx, cam, cel, u.z, teraz, gladko(pr.p * 2), ruch, (u.cx, u.plyta.y - u.z * 1.2));
+                }
             }
             rysujZdarzenia(ctx, sim, cam, u, teraz);
             if (podKursorem != null && podKursorem != "" && widac)
@@ -349,6 +357,12 @@ namespace Trzewia.Rysunek
                         // aura rozbłyska, gdy smuga dobiegnie
                         if (t > 0.6) aura(ctx, cam, ryc, z, teraz, 1 + 0.8 * Math.Max(0, 1 - (t - 0.6) / 0.6), Nastroj.wolnoRuszac());
                     }
+                }
+                else if (e.rodzaj == Obled.RYTUAL && t < 1.6)
+                {
+                    // obłęd ustępuje: poświata nad ukojonym rozbłyska i gaśnie
+                    var cel = sim.creatureById(e.cel ?? -1);
+                    if (cel != null && !cel.dead) ukojenie(ctx, cam, cel, z, teraz, 1.6 * Math.Max(0, 1 - t / 1.6), Nastroj.wolnoRuszac());
                 }
                 else if (e.rodzaj == "ofiaraZycia" && e.cx != null && e.cy != null && t < 2.4)
                 {
@@ -758,6 +772,50 @@ namespace Trzewia.Rysunek
                 double ix = x + (los(i * 11) - 0.5) * hh * 0.6, iy = y + hh * 0.3 - f * hh * 1.1;
                 ctx.fillStyle = Barwa.Rgba(255, 120, 70, 0.8 * Math.Min(1, moc) * JsM.Sin(f * Math.PI));
                 ctx.beginPath(); ctx.arc(ix, iy, Math.Max(0.8, z * 0.05), 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        /// <summary>
+        /// (6.12) Ukojenie obłędu: chłodna, niebieskawa poświata wokół postaci (na ciepłym świetle sali — najpierw zwykłe
+        /// krycie, potem rozjaśnienie) i płatki światła, które opadają na nią; w trakcie rytuału od krzyża ołtarza płynie
+        /// do niej strużka jasnych kropel — widać, za kogo mnich się modli.
+        /// </summary>
+        static void ukojenie(IPlotno ctx, Camera cam, Creature c, double z, double teraz, double moc, bool ruch, (double x, double y)? zrodlo = null)
+        {
+            if (moc <= 0.01) return;
+            var m = Math.Min(1, moc);
+            var hh = Figury.wysokoscPostaci(c, z);
+            double x = cam.toScreenX(c.x), y = cam.toScreenY(c.y + 1) - hh * 0.5;
+            var puls = ruch ? 0.8 + 0.2 * JsM.Sin(teraz * 0.004) : 1;
+            ctx.save();
+            var R = hh * (0.8 + 0.2 * m);
+            var g = ctx.createRadialGradient(x, y, hh * 0.1, x, y, R);
+            g.addColorStop(0, Barwa.Rgba(70, 110, 200, 0.3 * Math.Min(1.4, moc) * puls)); g.addColorStop(1, "rgba(70,110,200,0)");
+            ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+            ctx.globalCompositeOperation = "lighter";
+            g = ctx.createRadialGradient(x, y, 0, x, y, R * 0.8);
+            g.addColorStop(0, Barwa.Rgba(150, 190, 255, 0.28 * Math.Min(1.4, moc) * puls)); g.addColorStop(1, "rgba(120,150,230,0)");
+            ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+            for (int i = 0; i < 10; i++)
+            {
+                var f = ruch ? (teraz * 0.0006 + i / 10.0) % 1 : i / 10.0;
+                double ix = x + (los(i * 13 + 5) - 0.5) * hh * 0.8 + (ruch ? JsM.Sin(teraz * 0.002 + i) * hh * 0.06 : 0), iy = y - hh * 0.95 + f * hh * 1.25;
+                ctx.fillStyle = Barwa.Rgba(220, 234, 255, 0.95 * m * JsM.Sin(f * Math.PI));
+                ctx.beginPath(); ctx.arc(ix, iy, Math.Max(1, z * 0.06), 0, Math.PI * 2); ctx.fill();
+            }
+            if (zrodlo is (double ox, double oy))
+            {
+                // łuk od krzyża do głowy obłąkanego, krople płyną po nim ku niemu
+                double hx = x, hy = y - hh * 0.35;
+                double kx = (ox + hx) / 2, ky = Math.Min(oy, hy) - Math.Max(z * 1.5, Math.Abs(hx - ox) * 0.25);
+                for (int i = 0; i < 14; i++)
+                {
+                    var t = ruch ? (teraz * 0.00035 + i / 14.0) % 1 : i / 14.0;
+                    double px = (1 - t) * (1 - t) * ox + 2 * (1 - t) * t * kx + t * t * hx, py = (1 - t) * (1 - t) * oy + 2 * (1 - t) * t * ky + t * t * hy;
+                    ctx.fillStyle = Barwa.Rgba(200, 222, 255, 0.75 * m * JsM.Sin(t * Math.PI));
+                    ctx.beginPath(); ctx.arc(px, py, Math.Max(1, z * 0.05), 0, Math.PI * 2); ctx.fill();
+                }
             }
             ctx.restore();
         }

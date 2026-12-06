@@ -95,6 +95,7 @@ namespace Trzewia.Symulacja
             if (REMAKE && c.carry > 0 && c.hunger > LUD.zjadaNiesione && rolaPostaci(c) != null)
             {
                 c.carry--; sim.meals++; c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+                if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, c, 1); if (c.carry <= 0) c.carryTrup = null; }
                 if (c.carry == 0) { c.dostawaDla = null; c.doObozu = null; }
             }
             if (c.hunger > K.glodZabija) { c.hp -= K.glodObrazenia; c.rana = "glod"; }

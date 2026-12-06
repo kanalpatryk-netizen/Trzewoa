@@ -31,6 +31,8 @@ namespace Trzewia.Symulacja
         public double? wiaraDana;
         /// <summary>od kiedy odprawiający stoi z dala od ołtarza</summary>
         public double? poza;
+        /// <summary>(6.12) ukojenie: zapłacona wiara — wraca razem z krwią, gdy rytuał przerwany</summary>
+        public double? wiaraZaplacona;
     }
 
     public sealed class StanOltarza
@@ -65,8 +67,12 @@ namespace Trzewia.Symulacja
             "szal" => (O.rytualy.szal.krew, O.rytualy.szal.tikow),
             "wskrzeszenie" => (O.rytualy.wskrzeszenie.krew, O.rytualy.wskrzeszenie.tikow),
             "ofiaraKrwi" => (O.rytualy.ofiaraKrwi.krew, O.rytualy.ofiaraKrwi.tikow),
+            Obled.RYTUAL => (Obled.KREW_UKOJENIA, Obled.TIKOW_UKOJENIA),
             _ => (O.rytualy.ofiaraZycia.krew, O.rytualy.ofiaraZycia.tikow),
         };
+
+        /// <summary>Nazwa rytuału (z nastaw; ukojenie obłędu — z Obled.cs, bo nastawy są generowane).</summary>
+        public static string nazwaRytualu(string rodzaj) => rodzaj == Obled.RYTUAL ? Obled.NAZWA_RYTUALU : NAZWA_RYTUALU[rodzaj] ?? rodzaj;
 
         /// <summary>Kafel ołtarza (stoi na nim; pod nim kamienny kopczyk).</summary>
         public static XY kafelOltarza(Sim sim) => sim.world.oltarz;
@@ -135,6 +141,7 @@ namespace Trzewia.Symulacja
                     if (cel != null && !polegli(sim).Any(t => t.id == cel)) return "tego ciała już nie ma";
                     break;
                 case "ofiaraKrwi": if (odprawiajacy(sim, rodzaj) == null) return Krag.T("pobożny przy ołtarzu jest już okaleczony", "mnich przy ołtarzu jest już okaleczony"); break;
+                case Obled.RYTUAL: { var p = Obled.CzemuNie(sim, cel); if (p != null) return p; break; }
                 case "ofiaraZycia": if (liczRole(sim).pobozny <= 1) return Krag.T("to ostatni pobożny — bez niego nikt nie odprawi rytuału", "to ostatni mnich — bez niego nikt nie odprawi rytuału"); break;
             }
             if ((rodzaj == "ofiaraKrwi" || rodzaj == "ofiaraZycia") && sim.krew >= GORA.krewMax) return "krwi masz pełno";
@@ -166,12 +173,20 @@ namespace Trzewia.Symulacja
                 var r = celSzalu(sim)!;
                 celId = r.id; cx = r.x; cy = r.y;
             }
+            else if (rodzaj == Obled.RYTUAL)
+            {
+                var t = Obled.CelUkojenia(sim, cel)!;
+                celId = t.id; cx = t.x; cy = t.y;
+            }
             sim.krew -= R.krew;
+            // (6.12) ukojenie obłędu kosztuje też wiarę
+            double? wiara = null;
+            if (rodzaj == Obled.RYTUAL) { wiara = Obled.WIARA_UKOJENIA; sim.wiara -= wiara.Value; }
             var st = sim.lud.oltarz ??= new StanOltarza();
-            st.rytual = new RytualOltarza { rodzaj = rodzaj, kto = c.id, od = sim.tick, @do = sim.tick + R.tikow, krew = R.krew, cel = celId, wiaraDana = 0 };
+            st.rytual = new RytualOltarza { rodzaj = rodzaj, kto = c.id, od = sim.tick, @do = sim.tick + R.tikow, krew = R.krew, cel = celId, wiaraDana = 0, wiaraZaplacona = wiara };
             c.droga = null; c.jt = 0; c.zamiarDo = sim.tick;
             zdarzenie(sim, new ZdarzenieOltarza { rodzaj = rodzaj, faza = "start", kto = c.id, cel = celId, cx = cx, cy = cy, tik = sim.tick });
-            zapisz(sim, "rytual", $"{kto(sim, c)}: rytuał przy ołtarzu — {NAZWA_RYTUALU[rodzaj]}", c.x, c.y);
+            zapisz(sim, "rytual", $"{kto(sim, c)}: rytuał przy ołtarzu — {nazwaRytualu(rodzaj)}", c.x, c.y);
             return null;
         }
 
@@ -179,10 +194,12 @@ namespace Trzewia.Symulacja
         static void przerwij(Sim sim, RytualOltarza r, string czemu)
         {
             sim.krew += r.krew;
+            if (r.wiaraZaplacona is double w) sim.wiara += w;
             sim.lud.oltarz!.rytual = null;
             zdarzenie(sim, new ZdarzenieOltarza { rodzaj = r.rodzaj, faza = "przerwany", kto = r.kto, cel = r.cel, tik = sim.tick });
             var o = sim.world.oltarz;
-            sim.gdzie(o.x + 0.5, o.y).log($"{NAZWA_RYTUALU[r.rodzaj]} przy ołtarzu przerwana — {czemu}. Krew wróciła.", "wiara");
+            var przerwana = r.rodzaj == Obled.RYTUAL || r.rodzaj == "modlitwa" ? "przerwana" : r.rodzaj == "wskrzeszenie" || r.rodzaj == "ofiaraKrwi" || r.rodzaj == "ofiaraZycia" ? "przerwane" : "przerwany";
+            sim.gdzie(o.x + 0.5, o.y).log($"{nazwaRytualu(r.rodzaj)} przy ołtarzu {przerwana} — {czemu}. {(r.wiaraZaplacona != null ? "Krew i wiara wróciły." : "Krew wróciła.")}", "wiara");
         }
 
         /// <summary>Co tik: trwający rytuał — wiara z modlitwy, a na koniec jego skutek.</summary>
@@ -199,6 +216,7 @@ namespace Trzewia.Symulacja
             }
             else r.poza = null;
             if (r.rodzaj == "wskrzeszenie" && !polegli(sim).Any(t => t.id == r.cel)) { przerwij(sim, r, "ciała już nie ma"); return; }
+            if (r.rodzaj == Obled.RYTUAL && sim.creatureById(r.cel ?? -1) is not { dead: false }) { przerwij(sim, r, "ten, za kogo się modlił, nie żyje"); return; }
             if (r.rodzaj == "modlitwa")
             {
                 var R = O.rytualy.modlitwa;
@@ -248,6 +266,21 @@ namespace Trzewia.Symulacja
                     var nowy = wskrzes(sim, r.cel ?? -1);
                     if (nowy != null) { cx = nowy.x; cy = nowy.y; tu.log($"{NAZWA_ROLI[rolaPostaci(nowy)!]} wstał z martwych przy ołtarzu.", "wiara"); }
                     else { sim.krew += r.krew; tu.log("Wskrzeszenie się nie udało — krew wróciła.", "wiara"); }
+                    break;
+                }
+                case Obled.RYTUAL:
+                {
+                    var t = sim.creatureById(r.cel ?? -1);
+                    if (t != null && Obled.Ukoj(sim, t, c))
+                    {
+                        cx = t.x; cy = t.y;
+                        tu.log($"Ukojenie: {Krag.T("pobożny", "mnich")} wymodlił spokój dla {Obled.Kto(t, false)} — obłęd ustąpił.", "wiara");
+                    }
+                    else
+                    {
+                        sim.krew += r.krew; if (r.wiaraZaplacona is double w) sim.wiara += w;
+                        tu.log("Ukojenie nie miało kogo ukoić — krew i wiara wróciły.", "wiara");
+                    }
                     break;
                 }
                 case "ofiaraKrwi":
