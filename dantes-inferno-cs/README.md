@@ -26,6 +26,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Księga z nadpalonego pergaminu** (od 7.12): skórzana oprawa z żelaznymi okuciami, karty z poniszczonego pergaminu
+  z poszarpanymi, osmalonymi brzegami, plamami i zaschniętą krwią, pismo atramentem i czerwienią rubryk, odznaki
+  z czerwonego wosku. Szczegóły: [`docs/racje.md`](docs/racje.md) („Księga z nadpalonego pergaminu”).
 - **Racje i mózg w księdze** (od 7.12): przy liczbie jedzenia w księdze plakietka „racja 1” otwiera okno racji:
   0,25 · 0,50 · 1 (zwykła) · 1,25 · 1,50 · 2 porcji na kęs. Mniejsza racja oszczędza jedzenie (schodzi √r tyle),
   ale lud słabnie (do −20%), wolniej się goi i łatwiej traci rozum (obłęd ×2,5 przy głodowej). Większa daje odwrotny

@@ -63,11 +63,35 @@ cztery kęsy. W botach zdarzyło się to w 1 partii na 8.
   - **Nowa strona:** na środku lewej karty jest mały mózg ludu (`Rysunek/Interfejs/Mozg.cs`, najwyżej 64 px
     szerokości), bez ramki i bez napisów. Prawa karta jest na razie pusta.
   - **Co rysuje mózg:** średnią obłędu żywych z obłędem najgorszego, więc jeden obłąkany też psuje obraz. Obraz
-    zmienia się płynnie, więc ukojenie przy ołtarzu nie przeskakuje z gnijącego mózgu na zdrowy. Pod mózgiem jest
-    ledwie widoczna poświata: ciepła, gdy jest zdrowy, a trupio zielonkawa, gdy gnije.
+    zmienia się płynnie, więc ukojenie przy ołtarzu nie przeskakuje z gnijącego mózgu na zdrowy. Pod mózgiem w pergamin
+    wsiąka plama: ledwie rdzawa, gdy mózg jest zdrowy, a brunatnozielona, gdy gnije.
   - **Dymek** (tylko pod wskaźnikiem): stan, obłęd średnio i najgorzej (kto), liczba obłąkanych z podpowiedzią
     o ukojeniu przy ołtarzu oraz to, jak bieżąca racja zmienia obłęd.
   - Nowa gra zawsze zaczyna na pierwszej stronie (`Ksiega.ustawStrone(0)`).
+  - **Okruchy kruszców i loty zasobów** na nowej stronie wpadają pod zagięty róg (do strony z zasobami), a nie na
+    pustą prawą kartę.
+
+### Księga z nadpalonego pergaminu (7.12)
+
+Prośba użytkownika: „Ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną, z pergaminu.
+Jak najbardziej ma oddawać mroczny kontekst tej gry” (`Rysunek/Interfejs/KsiegaPergamin.cs`, nowy).
+- **Oprawa:** ciemna wołowa skóra z porami, przetarciami i osmalonymi brzegami, ślepe tłoczenie i ścieg wokół,
+  żelazne okucia z nitami i rdzą na czterech rogach, głęboka rynna grzbietu.
+- **Karty:** pergamin z plamami, włóknami, rdzawymi kropkami (foxing), zaciekiem, zagięciem, brudem od palców przy
+  dolnym rogu i ledwie widocznym zeskrobanym pismem (palimpsest). Do tego zaschnięta krew: krople z bryzgami,
+  na pierwszej stronie zaciek z górnego brzegu lewej karty i krwawy odcisk palca na prawej.
+- **Nadpalone brzegi:** górny, zewnętrzny i dolny brzeg jest poszarpany i wyżarty, z nierównym brązowym osmaleniem,
+  czarną obwódką, sadzą i pęknięciami w głąb. Przy grzbiecie brzeg jest prosty, a w rynnie cień. Pod wierzchnimi
+  kartami leży stos kart, też osmalonych, widoczny tam, gdzie ogień wgryzł się głębiej. Zagięty róg kartki to
+  odwrotna strona pergaminu z jasnym zgięciem i zwęglonymi brzegami.
+- **Pismo:** atrament, nagłówki czerwienią rubryk, liczby zasobów w ciemnych barwach (złoto, krew, żelazo), żeby
+  księga dalej czytała się łatwo. Odznaki ról i pieczęć Nakarm to czerwony wosk (pusta rola — szary).
+  Ramki ról to ciemne miniatury z winietą, zaznaczona rola ma złoconą ramę. Plakietka racji jest obwiedziona
+  atramentem (głodowa — czerwienią, obfita — złotem). Dymki zostały ciemne.
+- **Kartka przewracana** to ta sama nadpalona kartka przez cały obrót: prawa karta pierwszej strony jest z tyłu
+  lewą kartą nowej strony (odbitą).
+- Wszystko ma stałe ziarno. Karty rysują się raz na rozmiar jako obrazy, a okładka z cieniem i kartami rozkładówki
+  leży w pamięci w pikselach ekranu, więc klatka ją tylko kopiuje. Zwinięta księga (walka z bossem) jest bez zmian.
 
 ### Jak psuje się mózg (z: 0…1)
 

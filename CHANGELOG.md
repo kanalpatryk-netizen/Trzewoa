@@ -1,5 +1,20 @@
 # Zmiany
 
+## Dante's Inferno w C#: księga z nadpalonego pergaminu — 7.12
+Prośba użytkownika: „Ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną, z pergaminu.
+Jak najbardziej ma oddawać mroczny kontekst tej gry”. Opis: [`dantes-inferno-cs/docs/racje.md`](dantes-inferno-cs/docs/racje.md)
+(„Księga z nadpalonego pergaminu”).
+- **Oprawa** (`Rysunek/Interfejs/KsiegaPergamin.cs`, nowy): ciemna skóra z porami, przetarciami i osmaleniami,
+  tłoczenie, ścieg, żelazne okucia z nitami i rdzą na rogach, głęboka rynna grzbietu, pod kartami stos osmalonych kart.
+- **Karty z pergaminu:** plamy, włókna, rdzawe kropki, zaciek, zagięcie, brud od palców, zeskrobane pismo, zaschnięta
+  krew (krople, zaciek z górnego brzegu, odcisk palca). Brzegi poszarpane i nadpalone, z brązowym osmaleniem, czarną
+  obwódką, sadzą i pęknięciami; przy grzbiecie prosto, z cieniem.
+- **Pismo atramentem**, nagłówki czerwienią rubryk, ciemne barwy liczb. Odznaki ról z czerwonego wosku, ramki ról jako
+  ciemne miniatury (zaznaczona — złocona rama), plakietka racji obwiedziona atramentem. Zagięty róg to odwrotna strona
+  pergaminu.
+- **Przewracana kartka** ma te same nadpalone brzegi przez cały obrót (z tyłu jest lewą kartą nowej strony).
+- **Okruchy kruszców** i loty zasobów na nowej stronie wpadają pod zagięty róg, a nie na pustą kartę.
+
 ## Dante's Inferno w C#: racje (0,25–2) i mózg w księdze — 7.12
 Prośba użytkownika: „Teraz dodaj system racji, daj go gdzieś w księdze, racje od najmniejszych do największych 0,25 0,50
 1 (normalne) 1,25 1,50, 2. Oraz dodaj do księgi też jakiś rysunek, najlepiej mózg, który będzie się stawał coraz bardziej
