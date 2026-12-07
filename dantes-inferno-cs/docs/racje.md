@@ -63,10 +63,10 @@ cztery kęsy. W botach zdarzyło się to w 1 partii na 8.
   - **Nowa strona:** na środku lewej karty jest mały mózg ludu (`Rysunek/Interfejs/Mozg.cs`, najwyżej 64 px
     szerokości), bez ramki i bez napisów. Prawa karta jest na razie pusta.
   - **Co rysuje mózg:** średnią obłędu żywych z obłędem najgorszego, więc jeden obłąkany też psuje obraz. Obraz
-    zmienia się płynnie, więc ukojenie przy ołtarzu nie przeskakuje z gnijącego mózgu na zdrowy. Pod mózgiem w pergamin
+    zmienia się płynnie, więc nie przeskakuje z obrazu na obraz (np. gdy obłąkany zginie). Pod mózgiem w pergamin
     wsiąka plama: ledwie rdzawa, gdy mózg jest zdrowy, a brunatnozielona, gdy gnije.
-  - **Dymek** (tylko pod wskaźnikiem): stan, obłęd średnio i najgorzej (kto), liczba obłąkanych z podpowiedzią
-    o ukojeniu przy ołtarzu oraz to, jak bieżąca racja zmienia obłęd.
+  - **Dymek** (tylko pod wskaźnikiem): stan, obłęd średnio i najgorzej (kto), liczba obłąkanych z dopiskiem, że
+    obłędu nie da się uleczyć (7.12), oraz to, jak bieżąca racja zmienia obłęd.
   - Nowa gra zawsze zaczyna na pierwszej stronie (`Ksiega.ustawStrone(0)`).
   - **Okruchy kruszców i loty zasobów** na nowej stronie wpadają pod zagięty róg (do strony z zasobami), a nie na
     pustą prawą kartę.

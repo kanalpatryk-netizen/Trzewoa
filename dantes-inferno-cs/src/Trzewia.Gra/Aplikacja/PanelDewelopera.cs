@@ -802,7 +802,7 @@ namespace Trzewia.Aplikacja
                 inspGora.Add(pole(ctx, "nieśmiertelny", () => sledzonyZywy()?.niesmiertelny == true, v => { var q = sledzonyZywy(); if (q != null) q.niesmiertelny = v ? true : (bool?)null; },
                     opis: "nie umiera: rany, głód, Cerber i obłęd go nie zabiją"));
                 inspGora.Add(przycisk(ctx, "siła 4", () => { var q = sledzonyZywy(); if (q != null) Sila.Ustaw(sim(), q, 4); }, "od razu 4. poziom siły (tyle trzeba do dźwigni)", Sila.Poziom(sl) >= 4));
-                inspGora.Add(przycisk(ctx, "obłęd +30%", () => { var q = sledzonyZywy(); if (q != null) Obled.Wstrzas(sim(), q, 0.3); }, "do prób napadów i ukojenia"));
+                inspGora.Add(przycisk(ctx, "obłęd +30%", () => { var q = sledzonyZywy(); if (q != null) Obled.Wstrzas(sim(), q, 0.3); }, "do prób napadów"));
                 inspGora.Add(przycisk(ctx, "obłęd 0", () => { var q = sledzonyZywy(); if (q != null) { q.obled = Obled.Poziom(q) > 0 ? 0 : q.obled; q.obledNapadDo = null; q.obledNastepny = null; } }, "zdejmij obłęd bez rytuału"));
             }
             yi += flex(ctx, inspGora, xl, yi, wew, 6, 0, rysuj) + 4;

@@ -49,7 +49,8 @@ namespace Trzewia.Symulacja
         public double naprawLin, darow;
         /// <summary>Alpha, etap 5b: ile razy dłoń cisnęła rycerzem i zawaliła strop w walce z demonem.</summary>
         public double rzutow, zawalow;
-        /// <summary>(6.12, Obled.cs) napady obłędu i ukojenia przy ołtarzu — null, gdy obłęd nie działa (zapis jak dawniej).</summary>
+        /// <summary>(6.12, Obled.cs) napady obłędu i ukojenia przy ołtarzu — null, gdy obłęd nie działa (zapis jak dawniej);
+        /// 7.12: ukojenia już nie ma — `ukojen` zostaje tylko dla zapisów i wyników sprzed zmiany.</summary>
         public double? napadowObledu, ukojen;
     }
 

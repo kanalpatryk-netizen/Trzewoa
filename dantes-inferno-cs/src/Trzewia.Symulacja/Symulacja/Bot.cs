@@ -674,22 +674,6 @@ namespace Trzewia.Symulacja
 
         sealed class Potrzeba { public string rodzaj = ""; public bool zDaleka; public string czemu = ""; }
 
-        /// <summary>
-        /// (6.12) Kogo ukoić przy ołtarzu (bez patrzenia na wiarę): w pełnym obłędzie — zaraz (w napadzie może się zabić),
-        /// obłąkanego — gdy krwi starcza z zapasem. Nie w walce z demonem.
-        /// </summary>
-        static Creature? doUkojenia(Sim sim)
-        {
-            if (!Obled.Aktywny(sim) || walkaZDemonem(sim)) return null;
-            var o = Obled.Oblakani(sim, Obled.OBLED).FirstOrDefault();
-            if (o == null) return null;
-            var wolna = sim.krew - sim.rezerwa.krew;
-            return (Obled.Stopien(o) >= 3 ? wolna >= Obled.KREW_UKOJENIA : wolna >= Obled.KREW_UKOJENIA + 30) ? o : null;
-        }
-
-        /// <summary>(6.12) Ile wiary bot zostawia przy szeptach i cudach: gdy ktoś czeka na ukojenie — tyle, ile ono kosztuje.</summary>
-        static double wiaraWRezerwie(Sim sim) => doUkojenia(sim) != null ? Obled.WIARA_UKOJENIA : 0;
-
         /// <summary>Jakiego rytuału trzeba teraz (i czy wolno w tym celu ściągnąć pobożnego z daleka).</summary>
         static Potrzeba? potrzebnyRytual(Sim sim, string styl)
         {
@@ -699,9 +683,6 @@ namespace Trzewia.Symulacja
             var ryc = zRola(sim, "rycerz").FirstOrDefault();
             if (styl != "speedrun" && ryc != null && pamiec(sim).szalNaDemona != true && (faza == "rozpada" || faza == "wychodzi" || faza == "walka") && wolna >= 30)
                 return new Potrzeba { rodzaj = "szal", zDaleka = true, czemu = Krag.T("szał krwi — rycerz uderzy mocniej w demona", "szał krwi — rycerz uderzy mocniej w Cerbera") };
-            var oblakany = doUkojenia(sim);
-            if (oblakany != null && sim.wiara >= Obled.WIARA_UKOJENIA)
-                return new Potrzeba { rodzaj = Obled.RYTUAL, zDaleka = true, czemu = $"ukojenie — {Obled.Kto(oblakany).ToLowerInvariant()} w obłędzie ({JS.S(Math.Round(Obled.Poziom(oblakany) * 100))}%)" };
             var trup = polegli(sim).FirstOrDefault();
             if (trup != null && wolna >= 100 && !walkaZDemonem(sim)) return new Potrzeba { rodzaj = "wskrzeszenie", zDaleka = true, czemu = $"wskrzeszam poległego ({NAZWA_ROLI[trup.rola].ToLowerInvariant()} #{JS.S(trup.id)})" };
             var p = pamiec(sim);
@@ -750,11 +731,11 @@ namespace Trzewia.Symulacja
             var ten = c != null && !c.dead && przyOltarzu(sim, c) ? c : zRola(sim, "pobozny").FirstOrDefault(q => przyOltarzu(sim, q) && (rodzaj != "ofiaraKrwi" || q.okaleczony != true));
             if (ten != null && potrzeba != null)
             {
-                var cel = rodzaj == "wskrzeszenie" ? polegli(sim).FirstOrDefault()?.id : rodzaj == Obled.RYTUAL ? Obled.CelUkojenia(sim, null)?.id : null;
+                var cel = rodzaj == "wskrzeszenie" ? polegli(sim).FirstOrDefault()?.id : null;
                 if (czemuNie(sim, rodzaj, cel) == null && odprawRytual(sim, rodzaj, cel, ten.id) == null)
                 {
                     p.odprawia = new Odprawia { kto = ten.id, rodzaj = rodzaj };
-                    if (rodzaj == "modlitwa" || rodzaj == "szal" || rodzaj == "wskrzeszenie" || rodzaj == Obled.RYTUAL) p.wydalKrewT = sim.tick;
+                    if (rodzaj == "modlitwa" || rodzaj == "szal" || rodzaj == "wskrzeszenie") p.wydalKrewT = sim.tick;
                     mysl(sim, $"{nazwaRytualu(rodzaj)} przy ołtarzu — {potrzeba.czemu}");
                 }
                 return;
@@ -803,7 +784,7 @@ namespace Trzewia.Symulacja
         static void cud(Sim sim, double wiaraOd, double oddanieDo)
         {
             var k = sim.clans.FirstOrDefault(x => !x.dead && x.race == Race.GOBLIN);
-            if (k != null && k.devotion < oddanieDo && sim.wiara >= wiaraOd + wiaraWRezerwie(sim) && sign(sim, "objawienie", k.hx, k.hy)) mysl(sim, "Cud przy ludzie — oddanie rośnie");
+            if (k != null && k.devotion < oddanieDo && sim.wiara >= wiaraOd && sign(sim, "objawienie", k.hx, k.hy)) mysl(sim, "Cud przy ludzie — oddanie rośnie");
         }
 
         /// <summary>„Módl się”: pobożni idą pod pomnik.</summary>
@@ -813,7 +794,7 @@ namespace Trzewia.Symulacja
             var poslal = 0;
             foreach (var c in zRola(sim, "pobozny"))
             {
-                if (c.job == Job.PIELGRZYM || c.wyprawa == true || c.hunger > maxGlod || sim.wiara < 8 + wiaraWRezerwie(sim)) continue;
+                if (c.job == Job.PIELGRZYM || c.wyprawa == true || c.hunger > maxGlod || sim.wiara < 8) continue;
                 if (c.polecenie != null || p.wezwany == c.id || p.odprawia?.kto == c.id || p.odeslani.has(c.id)) continue;
                 if (whisper(sim, "modl", c)) poslal++;
             }

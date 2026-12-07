@@ -8,11 +8,13 @@
 //    słyszą to wszyscy);
 //  - progi: NIEPOKOJ (mamrocze, trochę wolniej pracuje), OBLED (obłąkany: dużo wolniej, co chwilę napad — staje,
 //    krzyczy, nie słucha), PELNY (napady częste, w napadzie rani się, a czasem się zabija — zgon „obłęd”);
-//  - sam z siebie nie mija. Leczy go tylko UKOJENIE — rytuał przy ołtarzu (Oltarz.cs): mnich modli się za obłąkanego,
-//    płaci się krwią i wiarą (drogo), obłęd schodzi do zera, a mnich bierze na siebie odrobinę (MNICH_BIERZE).
+//  - nie mija i nie da się go leczyć (7.12, użytkownik: „usuń leczenie ich” — dawne ukojenie przy ołtarzu zniknęło;
+//    rytuał ukojenia z zapisu sprzed zmiany przerywa się przy wczytaniu, a krew i wiara wracają — Oltarz.tikOltarza).
 //
 // (6.12, użytkownik: „obłęd ma następować dużo wolniej”) narastanie jest mniej więcej trzy razy wolniejsze niż w pierwszej
 // wersji (było: 0,014 na minutę, 0,024 za porcję, 0,04 za kęs na surowo, 0,05 za połkniętego).
+// (7.12, użytkownik: „zmniejsz jeszcze o 65% otrzymywane obrażenia psychiczne”) i jeszcze o 65% mniej — każdy przyrost
+// ×0,35 (było: 0,005 na minutę, 0,008 za porcję, 0,015 za kęs na surowo, 0,025 za połkniętego).
 //
 // Losowość napadów idzie z własnego skrótu (id postaci, tik) — nie z losu gry, by nie przestawiać reszty świata.
 // Działa tylko przy zmianach kręgu (poza samouczkiem); bez nich pola zostają puste (null) — zapis jak dawniej.
@@ -30,14 +32,16 @@ namespace Trzewia.Symulacja
         public static bool Aktywny(Sim sim) => Wlaczony && ZmianyKregu.Aktywne && !sim.spokojnySwiat;
 
         // ───────────────────────────── narastanie
-        /// <summary>Tyle obłędu przybywa za każdą minutę gry w trzewiach (po kwadransie ok. 0,08).</summary>
-        public const double ZA_MINUTE = 0.005;
+        /// <summary>(7.12) Obrażenia psychiczne o 65% mniejsze niż w 6.12 — każdy przyrost niżej jest ×0,35.</summary>
+        public const double SLABIEJ = 0.35;
+        /// <summary>Tyle obłędu przybywa za każdą minutę gry w trzewiach (po godzinie ok. 0,1).</summary>
+        public const double ZA_MINUTE = 0.005 * SLABIEJ;
         /// <summary>Za każdą porcję trupa zjedzoną w krypcie (z wiadra, z rąk grabarza).</summary>
-        public const double ZA_PORCJE_TRUPA = 0.008;
+        public const double ZA_PORCJE_TRUPA = 0.008 * SLABIEJ;
         /// <summary>Za kęs trupa gryzionego na surowo — w błocie tarasu albo z niesionego na plecach.</summary>
-        public const double ZA_KES_NA_SUROWO = 0.015;
+        public const double ZA_KES_NA_SUROWO = 0.015 * SLABIEJ;
         /// <summary>Cerber połknął kogoś z ludu — wszyscy żywi słyszą krzyk.</summary>
-        public const double ZA_POZARTEGO = 0.025;
+        public const double ZA_POZARTEGO = 0.025 * SLABIEJ;
 
         // ───────────────────────────── progi i skutki
         public const double NIEPOKOJ = 0.3, OBLED = 0.6, PELNY = 0.95;
@@ -51,17 +55,12 @@ namespace Trzewia.Symulacja
         /// <summary>W pełnym obłędzie napad rani (życia) i z tą szansą kończy się śmiercią.</summary>
         public const double RANA_W_NAPADZIE = 4, SMIERC_W_NAPADZIE = 0.08;
 
-        // ───────────────────────────── ukojenie (rytuał przy ołtarzu)
+        // ───────────────────────────── dawne ukojenie (7.12: usunięte — tylko dla zapisów sprzed zmiany)
+        /// <summary>Rodzaj dawnego rytuału ukojenia — trwający w starym zapisie przerywa się (Oltarz.tikOltarza).</summary>
         public const string RYTUAL = "ukojenie";
         public const string NAZWA_RYTUALU = "Ukojenie";
-        /// <summary>Cena: krew i wiara (drogo — wskrzeszenie kosztuje 100 krwi, modlitwa 15).</summary>
-        public const double KREW_UKOJENIA = 40, WIARA_UKOJENIA = 25;
-        /// <summary>Jak długo mnich modli się przy ołtarzu (tiki).</summary>
-        public const double TIKOW_UKOJENIA = 2400;
-        /// <summary>Od ilu obłędu da się ukoić (niżej — nie ma czego leczyć).</summary>
-        public const double UKOJENIE_OD = 0.15;
-        /// <summary>Mnich bierze na siebie tyle cudzego obłędu.</summary>
-        public const double MNICH_BIERZE = 0.06;
+        /// <summary>Czemu ukojenia nie ma.</summary>
+        public const string BEZ_LECZENIA = "obłędu nie da się uleczyć";
 
         static readonly string[] MAMROTANIE =
         {
@@ -97,8 +96,8 @@ namespace Trzewia.Symulacja
             return s >= 2 ? MNOZNIK_OBLED : s == 1 ? MNOZNIK_NIEPOKOJ : 1;
         }
 
-        /// <summary>Obłąkani ludu, najciężsi pierwsi (od progu ukojenia).</summary>
-        public static List<Creature> Oblakani(Sim sim, double od = UKOJENIE_OD) =>
+        /// <summary>Obłąkani ludu, najciężsi pierwsi (od progu `od`).</summary>
+        public static List<Creature> Oblakani(Sim sim, double od = OBLED) =>
             sim.creatures.Where(c => !c.dead && Lud.rolaPostaci(c) != null && Poziom(c) >= od).OrderByDescending(Poziom).ThenBy(c => c.id).ToList();
 
         // ───────────────────────────── narastanie
@@ -116,12 +115,12 @@ namespace Trzewia.Symulacja
             if (po == 1) sim.efekt(c.x, c.y - 0.6, "mysl", MAMROTANIE[(int)(Skrot(c.id, sim.tick) * MAMROTANIE.Length)]);
             else if (po == 2)
             {
-                sim.gdzie(c.x, c.y).log($"{kto} popada w obłęd — mnich może go ukoić przy ołtarzu.", "krew", "obled");
+                sim.gdzie(c.x, c.y).log($"{kto} popada w obłęd.", "krew", "obled");
                 c.obledNastepny = sim.tick + ATAK_CO_OD * 0.3;
             }
             else
             {
-                sim.gdzie(c.x, c.y).log($"{kto} w pełnym obłędzie — w napadzie może się zabić. Ukój go przy ołtarzu.", "krew", "obled-pelny");
+                sim.gdzie(c.x, c.y).log($"{kto} w pełnym obłędzie — w napadzie może się zabić.", "krew", "obled-pelny");
                 c.obledNastepny = Math.Min(c.obledNastepny ?? double.MaxValue, sim.tick + ATAK_PELNY_OD * 0.5);
             }
         }
@@ -219,43 +218,6 @@ namespace Trzewia.Symulacja
         {
             double od = st >= 3 ? ATAK_PELNY_OD : ATAK_CO_OD, @do = st >= 3 ? ATAK_PELNY_DO : ATAK_CO_DO;
             return od + (@do - od) * Skrot(c.id * 17 + 1, tick);
-        }
-
-        // ───────────────────────────── ukojenie
-
-        /// <summary>Kogo ukoi rytuał: wskazany (gdy jeszcze żyje i ma czego leczyć) albo najciężej obłąkany.</summary>
-        public static Creature? CelUkojenia(Sim sim, double? cel)
-        {
-            if (cel != null)
-            {
-                var c = sim.creatureById(cel.Value);
-                return c != null && !c.dead && Poziom(c) >= UKOJENIE_OD ? c : null;
-            }
-            return Oblakani(sim).FirstOrDefault();
-        }
-
-        /// <summary>Powód, czemu ukojenia nie da się teraz odprawić (poza krwią — tę liczy ołtarz), albo null.</summary>
-        public static string? CzemuNie(Sim sim, double? cel)
-        {
-            if (!Aktywny(sim)) return "nikt tu nie popada w obłęd";
-            if (sim.wiara < WIARA_UKOJENIA) return $"za mało wiary (trzeba {JS.S(WIARA_UKOJENIA)})";
-            if (cel != null && CelUkojenia(sim, cel) == null) return "ten już nie potrzebuje ukojenia";
-            if (CelUkojenia(sim, null) == null) return "nikt nie popadł w obłęd";
-            return null;
-        }
-
-        /// <summary>Rytuał dobiegł końca: obłęd schodzi, napad mija, mnich bierze na siebie odrobinę.</summary>
-        public static bool Ukoj(Sim sim, Creature cel, Creature mnich)
-        {
-            if (cel.dead) return false;
-            var bylo = Poziom(cel);
-            cel.obled = 0;
-            cel.obledNapadDo = null; cel.obledNastepny = null;
-            if (cel.przystanDo != null && cel.przystanDo > sim.tick) cel.przystanDo = sim.tick;
-            sim.stat.ukojen = (sim.stat.ukojen ?? 0) + 1;
-            sim.efekt(cel.x, cel.y - 0.6, "mysl", "cisza…");
-            if (mnich != cel) Dodaj(sim, mnich, MNICH_BIERZE * Math.Max(0.3, bylo));
-            return true;
         }
 
         // ───────────────────────────── narzędzia

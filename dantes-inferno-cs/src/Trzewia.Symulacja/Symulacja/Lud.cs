@@ -346,10 +346,10 @@ namespace Trzewia.Symulacja
                 var kara = $"−{JS.S(JS.Round((1 - (st >= 2 ? Obled.MNOZNIK_OBLED : Obled.MNOZNIK_NIEPOKOJ)) * 100))}% szybkości, kopania i modlitwy"
                     + (st >= 2 ? $", −{JS.S(JS.Round((1 - Obled.MNOZNIK_SILA_OBLED) * 100))}% siły ciosu" : "");
                 @out.Add(st == 1
-                    ? new StanPostaci { nazwa = $"niespokojny ({proc})", skutek = $"{kara}; mamrocze do siebie", dobry = false, kiedy = "ukojenie przy ołtarzu" }
+                    ? new StanPostaci { nazwa = $"niespokojny ({proc})", skutek = $"{kara}; mamrocze do siebie", dobry = false, kiedy = "nie mija — " + Obled.BEZ_LECZENIA }
                     : st == 2
-                        ? new StanPostaci { nazwa = $"obłąkany ({proc})", skutek = $"{kara}; co chwilę napad — staje, krzyczy, nie słucha", dobry = false, kiedy = "ukojenie przy ołtarzu" }
-                        : new StanPostaci { nazwa = $"w pełnym obłędzie ({proc})", skutek = $"{kara}; częste napady — rani się i może się zabić", dobry = false, kiedy = "ukojenie przy ołtarzu" });
+                        ? new StanPostaci { nazwa = $"obłąkany ({proc})", skutek = $"{kara}; co chwilę napad — staje, krzyczy, nie słucha", dobry = false, kiedy = "nie mija — " + Obled.BEZ_LECZENIA }
+                        : new StanPostaci { nazwa = $"w pełnym obłędzie ({proc})", skutek = $"{kara}; częste napady — rani się i może się zabić", dobry = false, kiedy = "nie mija — " + Obled.BEZ_LECZENIA });
             }
             // (7.12) racje (Racje.cs) — inne niż zwykłe
             if (Racje.Aktywne(sim) && rolaPostaci(c) != null && Racje.racja(sim) != 1)

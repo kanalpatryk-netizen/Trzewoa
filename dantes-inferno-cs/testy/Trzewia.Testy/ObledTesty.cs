@@ -7,8 +7,10 @@ namespace Trzewia.Testy;
 /// Obłęd — obrażenia psychiczne ludu (6.12, Symulacja/Obled.cs — użytkownik: „im dłużej się gra, a szczególnie przez
 /// jedzenie innych ludzi, jednostki mogą popaść w obłęd; mnich będzie mógł ich leczyć modlitwą przy ołtarzu, co będzie
 /// drogie”, a w panelu deweloperskim nieśmiertelność i siła 4 od razu). Obłęd rośnie z czasem, mocno z trupów; obłąkany
-/// ma napady (staje, krzyczy), w pełnym obłędzie rani się i może zginąć. Ukojenie przy ołtarzu kosztuje krew i wiarę
-/// i zdejmuje obłęd. Nieśmiertelnego nic nie zabija, Cerber go wypluwa. Bez zmian kręgu — nic z tego.
+/// ma napady (staje, krzyczy), w pełnym obłędzie rani się i może zginąć. 7.12 (użytkownik: „zmniejsz jeszcze o 65%
+/// otrzymywane obrażenia psychiczne i usuń leczenie ich”): każdy przyrost ×0,35, ukojenia przy ołtarzu już nie ma —
+/// obłęd nie mija, a ukojenie trwające w starym zapisie przerywa się ze zwrotem krwi i wiary. Nieśmiertelnego nic nie
+/// zabija, Cerber go wypluwa. Bez zmian kręgu — nic z tego.
 /// </summary>
 public class ObledTesty
 {
@@ -51,7 +53,7 @@ public class ObledTesty
         var t0 = sim.tick;
         while (sim.tick < t0 + 120 * 60 * 2) sim.step();
         var zCzasu = Obled.ZA_MINUTE * 2;
-        var zjedli = lud(sim).Where(c => Obled.Poziom(c) - przed[c.id] > zCzasu + 0.01).ToList();
+        var zjedli = lud(sim).Where(c => Obled.Poziom(c) - przed[c.id] > zCzasu + Obled.ZA_PORCJE_TRUPA * 0.5).ToList();
         wyj.WriteLine($"posiłków z trupa {sim.meals - posilkowPrzed}, obłęd: {string.Join(", ", lud(sim).Select(c => $"#{c.id} {przed[c.id]:F3}→{Obled.Poziom(c):F3}"))}");
         Assert.True(sim.meals - posilkowPrzed >= 3, "nikt nie jadł z trupa");
         Assert.NotEmpty(zjedli);
@@ -92,62 +94,79 @@ public class ObledTesty
     }
 
     [Fact]
-    public void UkojeniePrzyOltarzuLeczyIKosztujeKrewIWiare()
+    public void ObrazeniaPsychiczneO65ProcentMniejsze()
     {
+        // 7.12: każdy przyrost obłędu ×0,35 względem 6.12
+        Assert.Equal(0.35, Obled.SLABIEJ, 9);
+        Assert.Equal(0.005 * 0.35, Obled.ZA_MINUTE, 12);
+        Assert.Equal(0.008 * 0.35, Obled.ZA_PORCJE_TRUPA, 12);
+        Assert.Equal(0.015 * 0.35, Obled.ZA_KES_NA_SUROWO, 12);
+        Assert.Equal(0.025 * 0.35, Obled.ZA_POZARTEGO, 12);
         using var _ = new WKregu();
         var sim = new Sim(1);
         for (int i = 0; i < 600; i++) sim.step();
+        var przed = lud(sim).ToDictionary(c => c.id, Obled.Poziom);
+        Obled.Pozarty(sim);   // krzyk pożartego słyszą wszyscy (racja 1 — bez zmian)
+        foreach (var c in lud(sim)) Assert.Equal(przed[c.id] + Obled.ZA_POZARTEGO, Obled.Poziom(c), 9);
+    }
+
+    [Fact]
+    public void ObleduNieDaSieLeczyc()
+    {
+        using var _ = new WKregu();
+        var sim = new Sim(1);
+        for (int i = 0; i < 600; i++) Krok(sim, "rozsadny");
         var o = sim.world.oltarz;
         var mnich = lud(sim).First(c => Lud.rolaPostaci(c) == "pobozny");
         mnich.x = o.x + 2.5; mnich.y = o.y; mnich.droga = null; mnich.vy = 0;
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
-        // nikt nie oszalał — nie ma kogo koić
-        sim.krew = 120; sim.wiara = 100;
-        Assert.Equal("nikt nie popadł w obłęd", Oltarz.czemuNie(sim, Obled.RYTUAL));
         Obled.Wstrzas(sim, g, 0.8);
-        sim.krew = 120; sim.wiara = 10;
-        Assert.StartsWith("za mało wiary", Oltarz.czemuNie(sim, Obled.RYTUAL, g.id));
-        sim.wiara = 100;
-        Assert.Null(Oltarz.czemuNie(sim, Obled.RYTUAL, g.id));
-        Assert.Null(Oltarz.odprawRytual(sim, Obled.RYTUAL, g.id, mnich.id));
-        Assert.Equal(120 - Obled.KREW_UKOJENIA, sim.krew, 6);
-        Assert.Equal(100 - Obled.WIARA_UKOJENIA, sim.wiara, 6);
-        var mnichPrzed = Obled.Poziom(mnich);
+        g.niesmiertelny = true;   // napady go nie zabiją
+        sim.krew = 150; sim.wiara = 100;
+        // ołtarz odmawia ukojenia i nic nie pobiera
+        Assert.Equal(Obled.BEZ_LECZENIA, Oltarz.czemuNie(sim, Obled.RYTUAL, g.id));
+        Assert.Equal(Obled.BEZ_LECZENIA, Oltarz.odprawRytual(sim, Obled.RYTUAL, g.id, mnich.id));
+        Assert.Null(Oltarz.rytualOltarza(sim));
+        Assert.Equal(150, sim.krew, 6);
+        Assert.Equal(100, sim.wiara, 6);
+        // stan postaci: nie mija
+        Assert.Contains(Lud.stanyPostaci(sim, g), s => s.nazwa.StartsWith("obłąkany") && (s.kiedy ?? "").Contains(Obled.BEZ_LECZENIA));
+        // trzy minuty gry z botem: obłęd tylko rośnie, nikt nie koi
+        var bylo = Obled.Poziom(g);
         var t0 = sim.tick;
-        while (Oltarz.rytualOltarza(sim) != null && sim.tick < t0 + Obled.TIKOW_UKOJENIA + 600) sim.step();
-        Assert.Null(Oltarz.rytualOltarza(sim));
-        Assert.True(Obled.Poziom(g) < 0.01, $"obłęd po ukojeniu {Obled.Poziom(g):F3}");
-        Assert.Equal(1, sim.stat.ukojen);
-        Assert.True(Obled.Poziom(mnich) > mnichPrzed + Obled.MNICH_BIERZE * 0.5, "mnich nie wziął na siebie nic z cudzego obłędu");
-
-        // przerwane (ten, za kogo się modli, ginie) — krew i wiara wracają
-        Obled.Wstrzas(sim, g, 0.7);
-        sim.krew = 120; sim.wiara = 100;
-        Assert.Null(Oltarz.odprawRytual(sim, Obled.RYTUAL, g.id, mnich.id));
-        for (int i = 0; i < 120; i++) sim.step();
-        var krewZeSmierci = sim.krew;
-        sim.kill(g, "w próbie", "inne");
-        krewZeSmierci = sim.krew - krewZeSmierci;   // śmierć ludu też daje krew
-        sim.step();
-        Assert.Null(Oltarz.rytualOltarza(sim));
-        Assert.Equal(120 + krewZeSmierci, sim.krew, 0);
-        Assert.Equal(100, sim.wiara, 0);
+        while (sim.tick < t0 + 120 * 60 * 3)
+        {
+            Krok(sim, "rozsadny");
+            Assert.NotEqual(Obled.RYTUAL, Oltarz.rytualOltarza(sim)?.rodzaj);
+        }
+        wyj.WriteLine($"obłęd {bylo:F3} → {Obled.Poziom(g):F3}, napadów {sim.stat.napadowObledu}");
+        Assert.True(Obled.Poziom(g) >= bylo, $"obłęd spadł: {bylo:F3} → {Obled.Poziom(g):F3}");
+        Assert.Null(sim.stat.ukojen);
     }
 
     [Fact]
-    public void BotKoiObLakanych()
+    public void UkojenieZeStaregoZapisuPrzerywaSieZeZwrotem()
     {
         using var _ = new WKregu();
         var sim = new Sim(1);
-        for (int i = 0; i < 1200; i++) Krok(sim, "rozsadny");
+        for (int i = 0; i < 600; i++) sim.step();
+        var mnich = lud(sim).First(c => Lud.rolaPostaci(c) == "pobozny");
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
-        Obled.Wstrzas(sim, g, 0.97);
-        g.niesmiertelny = true;   // żeby w napadzie nie zginął, zanim mnich dojdzie
-        sim.krew = Math.Max(sim.krew, 150); sim.wiara = Math.Max(sim.wiara, 80);
-        var t0 = sim.tick;
-        while (sim.tick < t0 + 120 * 60 * 3 && (sim.stat.ukojen ?? 0) == 0 && !g.dead) Krok(sim, "rozsadny");
-        wyj.WriteLine($"po {(sim.tick - t0) / 120.0:F0} s: ukojeń {sim.stat.ukojen ?? 0}, obłęd {Obled.Poziom(g):F2}, żyje {!g.dead}");
-        Assert.Equal(1, sim.stat.ukojen);
+        Obled.Wstrzas(sim, g, 0.7);
+        // zapis sprzed zmiany: trwa ukojenie, zapłacone 40 krwi i 25 wiary
+        sim.krew = 80; sim.wiara = 75;
+        (sim.lud.oltarz ??= new StanOltarza()).rytual = new RytualOltarza
+        {
+            rodzaj = Obled.RYTUAL, kto = mnich.id, od = sim.tick, @do = sim.tick + 2400, krew = 40, cel = g.id, wiaraDana = 0, wiaraZaplacona = 25,
+        };
+        var r = Zapis.restore(Zapis.serialize(sim))!;
+        var q = r.creatureById(g.id)!;
+        var obledPrzed = Obled.Poziom(q);
+        r.step();
+        Assert.Null(Oltarz.rytualOltarza(r));
+        Assert.InRange(r.krew, 119.5, 120.5);
+        Assert.InRange(r.wiara, 99.5, 101);
+        Assert.True(Obled.Poziom(q) >= obledPrzed, "ukojenie ze starego zapisu zdjęło obłęd");
     }
 
     [Fact]

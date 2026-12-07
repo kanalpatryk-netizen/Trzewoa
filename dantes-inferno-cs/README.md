@@ -45,7 +45,7 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
   i bierze go gdziekolwiek. Szczegóły: [`docs/zapasy-i-trupy.md`](docs/zapasy-i-trupy.md).
 - **Obłęd ludu** (od 6.12): obłęd rośnie z czasem w trzewiach, a mocno od jedzenia trupów i gdy Cerber kogoś połknie.
   Niespokojny pracuje wolniej, obłąkany ma napady (staje, krzyczy, nie słucha), w pełnym obłędzie rani się i może się
-  zabić. Leczy tylko **ukojenie** — rytuał przy ołtarzu: mnich modli się za obłąkanego, 40 krwi i 25 wiary. W panelu
+  zabić. Od 7.12 obłęd narasta o 65% wolniej i **nie da się go uleczyć** (ukojenia przy ołtarzu już nie ma). W panelu
   deweloperskim: nieśmiertelność postaci i siła 4 od razu. Szczegóły: [`docs/obled.md`](docs/obled.md).
 - **Trudny teren tarasu i kręgi w tle** (od 6.12): na tarasie grzęzawiska (lud idzie w nich z 0,38 swojej szybkości),
   rumowiska głazów (0,5 ×) i pokoty ciał (0,7 ×) — Cerber brodzi łatwiej niż lud, więc wyprawy po trupy są

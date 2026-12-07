@@ -1,5 +1,24 @@
 # Zmiany
 
+## Dante's Inferno w C#: obłęd o 65% słabszy i bez leczenia — 7.12
+Prośba użytkownika: „Zmniejsz jeszcze o 65% otrzymywane obrażenia psychiczne i usuń leczenie ich”.
+Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.md).
+- **Każdy przyrost obłędu ×0,35** (`Obled.SLABIEJ`):
+  - minuta w trzewiach +0,00175 (było 0,005);
+  - porcja mięsa +0,0028 (było 0,008);
+  - kęs trupa na surowo +0,00525 (było 0,015);
+  - połknięty przez Cerbera +0,00875 dla każdego (było 0,025).
+
+  Mnożnik racji działa dalej, a progi i napady się nie zmieniły.
+- **Obłędu nie da się uleczyć:**
+  - rytuał ukojenia przy ołtarzu zniknął: nie ma go w oknie ołtarza, w rysunku ani u botów;
+  - ołtarz odpowiada „obłędu nie da się uleczyć”, a ten sam dopisek mają stan postaci i dymek mózgu w księdze;
+  - ukojenie trwające w zapisie sprzed zmiany przerywa się po wczytaniu, a krew i wiara wracają.
+- **Boty** (24 partie: 8 ziaren × 3 style) wygrywają wszystkie. Pod koniec partii najgorszy obłęd to 0,07–0,13, więc nikt
+  nie dochodzi do progu „niespokojny” (0,3).
+- Testy: przyrosty ×0,35, ołtarz odmawia ukojenia i nic nie pobiera, obłęd pod botem nie spada, ukojenie ze starego
+  zapisu przerywa się ze zwrotem.
+
 ## Dante's Inferno w C#: księga z nadpalonego pergaminu — 7.12
 Prośba użytkownika: „Ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną, z pergaminu.
 Jak najbardziej ma oddawać mroczny kontekst tej gry”. Opis: [`dantes-inferno-cs/docs/racje.md`](dantes-inferno-cs/docs/racje.md)

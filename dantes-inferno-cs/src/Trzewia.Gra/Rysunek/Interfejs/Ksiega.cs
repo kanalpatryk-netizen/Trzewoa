@@ -514,7 +514,7 @@ namespace Trzewia.Rysunek
         /// <summary>
         /// (7.12) Nowa strona księgi: mały mózg ludu na środku lewej karty — bez ramki i bez napisów (użytkownik: „to ma
         /// być mała ikonka i bez napisów”). Psuje się z obłędem (średnia z najgorszym — jeden obłąkany też psuje obraz),
-        /// płynnie — ukojenie nie przeskakuje z obrazu na obraz. Pod wskaźnikiem lekko rośnie i pokazuje dymek.
+        /// płynnie — nie przeskakuje z obrazu na obraz. Pod wskaźnikiem lekko rośnie i pokazuje dymek.
         /// </summary>
         static void stronaUmyslu(IPlotno ctx, Karta K)
         {
@@ -545,7 +545,7 @@ namespace Trzewia.Rysunek
             {
                 linie.Add(($"Umysł ludu: {Mozg.stan(um.z)}", barwaUmyslu(um.z)));
                 linie.Add(($"obłęd średnio {proc(um.srednio)}, najgorzej {proc(um.maks)}" + (um.najgorszy != null && um.maks > 0.005 ? $" — {Obled.Kto(um.najgorszy)}" : ""), null));
-                if (um.oblakanych > 0) linie.Add(($"obłąkanych: {S(um.oblakanych)} — ukój ich przy ołtarzu", CZERWIEN));
+                if (um.oblakanych > 0) linie.Add(($"obłąkanych: {S(um.oblakanych)} — obłędu nie da się uleczyć", CZERWIEN));
                 else linie.Add(("rośnie z czasem, od jedzenia trupów i krzyku pożartych", ATRAMENT));
             }
             if (Racje.Aktywne(sim))
