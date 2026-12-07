@@ -13,9 +13,10 @@
 // Bez poświat i iskier. Oprawa i karty rysują się raz na rozmiar i leżą w pamięci.
 //
 // 7.12 — prośba użytkownika: „ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną,
-// z pergaminu. Jak najbardziej ma oddawać mroczny kontekst tej gry”. Oprawa jest ze skóry z żelaznymi okuciami, karty
+// z pergaminu. Jak najbardziej ma oddawać mroczny kontekst tej gry”. Otwarta księga w skórzanej oprawie, karty
 // z poniszczonego pergaminu z nadpalonymi brzegami i zaschniętą krwią (KsiegaPergamin.cs); pismo na kartach atramentem,
-// nagłówki czerwienią rubryk, odznaki i pieczęć Nakarm z wosku. Dymki i zwinięta księga zostały ciemne.
+// nagłówki czerwienią rubryk, postacie ról narysowane wprost na karcie, odznaki i pieczęć Nakarm z wosku. Dymki
+// i zwinięta księga zostały ciemne.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -385,13 +386,13 @@ namespace Trzewia.Rysunek
             if (t.b != 0 || t.c != 0)
             {
                 ctx.save();
-                ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+                ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
                 ctx.drawImage(okladka(k.w, k.h, oprawa), x, y, w, h);
                 ctx.restore();
                 if (strona >= 0) kartyStrony(ctx, k, strona);
                 return;
             }
-            var r = wPikselach(t, x, y, w, h, 34);
+            var r = wPikselach(t, x, y, w, h, 44);
             var klucz = $"{S(x)},{S(y)},{S(w)},{S(h)},{S(t.a)},{S(t.d)},{S(t.e)},{S(t.f)},{S(strona)}";
             if (okladkaCien == null || okladkaCien.klucz != klucz)
             {
@@ -400,7 +401,7 @@ namespace Trzewia.Rysunek
                 var g = c.getContext("2d");
                 g.setTransform(t.a, 0, 0, t.d, t.e - r.X, t.f - r.Y);
                 g.save();
-                g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 12; g.shadowOffsetY = 4;
+                g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = 16; g.shadowOffsetY = 6;
                 g.drawImage(okladka(k.w, k.h, oprawa), x, y, w, h);
                 g.restore();
                 if (strona >= 0) kartyStrony(g, k, strona);
@@ -433,44 +434,50 @@ namespace Trzewia.Rysunek
             napis(ctx, S(ile), x, y + r * 0.4, r * 1.15, "#fbeedd", Ink.SERIF, "center", waga: "600");
         }
 
-        /// <summary>Ramka roli: postać na gładkim tle, odznaka z liczbą w rogu, nazwa pod spodem.</summary>
+        /// <summary>Ramka roli: postać narysowana na karcie w cienkiej ramce, odznaka z liczbą w rogu, nazwa pod spodem.</summary>
         static void ramkaRoli(IPlotno ctx, Sim sim, (string rola, double x, double y, double rx, double ry) m, List<Creature> lud, int zazn,
             IReadOnlyCollection<double> zaznaczeni, bool pod, double naglowek, double czas)
         {
             var ile = lud.Count;
             double x0 = m.x - m.rx, y0 = m.y - m.ry, w = m.rx * 2, h = m.ry * 2;
-            // (7.12) ciemna miniatura malowana na pergaminie: winieta w rogach, rama atramentem (zaznaczona — złocona)
-            zaokraglony(ctx, x0, y0, w, h, 4);
-            ctx.fillStyle = ile > 0 ? (pod ? "#3c2617" : "#2e1c10") : "rgba(62,40,22,0.42)"; ctx.fill();
+            // (7.12) rysunek wprost na pergaminie — bez ciemnego tła (to wyglądało jak wgłębienie w karcie): postać z cieniem
+            // pod stopami i kreskami ziemi, wokół cienka ramka atramentem (pod wskaźnikiem mocniejsza, zaznaczona — złocona)
+            if (pod && ile > 0) { ctx.fillStyle = "rgba(110,70,30,0.1)"; ctx.fillRect(x0, y0, w, h); }
             var wzor = lud.FirstOrDefault(c => zaznaczeni.Contains(c.id)) ?? lud.FirstOrDefault();
             if (wzor != null)
             {
                 ctx.save();
-                zaokraglony(ctx, x0, y0, w, h, 4); ctx.clip();
-                ctx.fillStyle = "#1e1209"; ctx.fillRect(x0, y0 + h * 0.86, w, h * 0.14);
-                var wi = ctx.createRadialGradient(m.x, m.y, Math.Min(w, h) * 0.25, m.x, m.y, Math.Max(w, h) * 0.62);
-                wi.addColorStop(0, Barwa.Rgba(0, 0, 0, 0)); wi.addColorStop(1, Barwa.Rgba(0, 0, 0, 0.45));
-                ctx.fillStyle = wi; ctx.fillRect(x0, y0, w, h);
-                ctx.translate(m.x, y0 + h * 0.9);
+                ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+                double stopy = y0 + h * 0.9;
+                ctx.save();
+                ctx.translate(m.x, stopy); ctx.scale(1, 0.2);
+                var gc = ctx.createRadialGradient(0, 0, 1, 0, 0, w * 0.4);
+                gc.addColorStop(0, Barwa.Rgba(40, 22, 8, 0.42)); gc.addColorStop(1, Barwa.Rgba(40, 22, 8, 0));
+                ctx.fillStyle = gc; ctx.fillRect(-w * 0.4, -w * 0.4, w * 0.8, w * 0.8);
+                ctx.restore();
+                ctx.strokeStyle = rgbA(INK, 0.4); ctx.lineWidth = 0.7; ctx.lineCap = "round";
+                for (int i = 0; i < 7; i++)
+                {
+                    var hx = m.x + (i - 3) * w * 0.11 + (los(hashTekstu(m.rola) + i) - 0.5) * 3; var dl = w * (0.05 + 0.05 * los(hashTekstu(m.rola) + i + 40));
+                    ctx.beginPath(); ctx.moveTo(hx - dl, stopy + 1.5 + (i % 2)); ctx.lineTo(hx + dl, stopy + 1.5 + (i % 2)); ctx.stroke();
+                }
+                ctx.translate(m.x, stopy);
                 Figury.rysujPostac(ctx, sim, Druzyna.zastepca(m.rola, wzor), h * 0.74, czas, "stoi");
                 ctx.restore();
             }
+            ctx.save();
+            ctx.lineJoin = "round";
             if (zazn > 0)
             {
-                zaokraglony(ctx, x0, y0, w, h, 4);
-                ctx.strokeStyle = rgbA(INK, 0.9); ctx.lineWidth = 3.4; ctx.stroke();
-                ctx.strokeStyle = Barwa.Rgba(206, 154, 52); ctx.lineWidth = 1.8; ctx.stroke();
+                ctx.strokeStyle = rgbA(INK, 0.55); ctx.lineWidth = 3; ctx.strokeRect(x0, y0, w, h);
+                ctx.strokeStyle = Barwa.Rgba(198, 146, 46); ctx.lineWidth = 1.7; ctx.strokeRect(x0, y0, w, h);
             }
             else
             {
-                zaokraglony(ctx, x0, y0, w, h, 4);
-                ctx.strokeStyle = rgbA(INK, pod ? 1 : 0.82); ctx.lineWidth = pod ? 1.9 : 1.3; ctx.stroke();
-                if (ile > 0)
-                {
-                    zaokraglony(ctx, x0 + 1.8, y0 + 1.8, w - 3.6, h - 3.6, 3);
-                    ctx.strokeStyle = pod ? Barwa.Rgba(214, 176, 120, 0.45) : Barwa.Rgba(190, 150, 96, 0.22); ctx.lineWidth = 0.8; ctx.stroke();
-                }
+                ctx.strokeStyle = rgbA(INK, ile == 0 ? 0.3 : pod ? 0.95 : 0.62); ctx.lineWidth = pod ? 1.5 : 1; ctx.strokeRect(x0, y0, w, h);
+                ctx.strokeStyle = rgbA(INK, ile == 0 ? 0.15 : 0.3); ctx.lineWidth = 0.6; ctx.strokeRect(x0 + 2.5, y0 + 2.5, w - 5, h - 5);
             }
+            ctx.restore();
             odznaka(ctx, x0 + w - 2, y0 + 2, Math.Max(8.5, naglowek * 0.56), ile);
             var nazwa = SLud.NAZWA_ROLI_MNOGA[m.rola];
             nazwa = nazwa.Substring(0, 1).ToUpperInvariant() + nazwa.Substring(1);

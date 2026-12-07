@@ -1,7 +1,10 @@
 // (7.12) Prośba użytkownika: „ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną,
 // z pergaminu. Jak najbardziej ma oddawać mroczny kontekst tej gry”. KSIĘGA Z PERGAMINU:
-// - oprawa: ciemna, wołowa skóra z porami, przetarciami i osmalonymi brzegami, ślepe tłoczenie, ścieg wokół, żelazne
-//   okucia z nitami i rdzą na rogach, głęboka rynna grzbietu;
+// - jak prawdziwa otwarta księga leżąca na stole (poprawka po uwadze użytkownika: „wygląda jakby była położona na jakiejś
+//   płycie i ma wgłębienia przy postaciach”): spod kart wystają tylko brzegi desek okładki obciągniętych ciemną skórą,
+//   pod wierzchnimi kartami widać grubość bloku kart, karty wyginają się w rynnę grzbietu (górny brzeg opada ku
+//   grzbietowi, dolny się podnosi, przy grzbiecie głęboki cień, dalej jaśniejszy grzbiet fali), przy grzbiecie kapitałki,
+//   pod księgą miękki cień;
 // - karty: pergamin z plamami, włóknami, zbrązowieniami (foxing), zaciekiem, ledwie widocznym zeskrobanym pismem
 //   (palimpsest), zagięciem i zaschniętą krwią; brzegi nadpalone — poszarpane, z ciemnym, nierównym osmaleniem i czarną
 //   obwódką, z pęknięciami w głąb; przy grzbiecie brzeg prosty i cień;
@@ -65,6 +68,8 @@ namespace Trzewia.Rysunek
         /// Obrys karty w układzie prawej karty (grzbiet przy x = 0, karta w × h): górny, prawy i dolny brzeg nadpalony
         /// i poszarpany, przy grzbiecie prosty. `glebia` — jak głęboko wżarł się ogień (1 — wierzchnia karta, mniej — karty
         /// stosu pod spodem). Prawy dolny róg (zagięty róg kartki) prawie nietknięty, prawy górny — mocno zaokrąglony.
+        /// Przy grzbiecie karta wygina się w dół, w rynnę — z góry widać, że górny brzeg opada ku grzbietowi, a dolny się
+        /// podnosi (Ksiega.ugiecie).
         /// </summary>
         static (double x, double y)[] obrysKarty(double w, double h, int ziarno, double glebia)
         {
@@ -74,12 +79,12 @@ namespace Trzewia.Rysunek
             const double KROK = 2.5;
             double rG = 2 + 8 * glebia, rD = 2.5;
             var baza = new List<(double x, double y, double nx, double ny)>();
-            for (double x = 0; x < w - rG; x += KROK) baza.Add((x, 0, 0, 1));
+            for (double x = 0; x < w - rG; x += KROK) baza.Add((x, ugiecie(x, w), 0, 1));
             for (int i = 0; i <= 8; i++) { var a = -Math.PI / 2 + Math.PI / 2 * i / 8; baza.Add((w - rG + rG * Math.Cos(a), rG + rG * Math.Sin(a), -Math.Cos(a), -Math.Sin(a))); }
             for (double y = rG + KROK; y < h - rD; y += KROK) baza.Add((w, y, -1, 0));
             for (int i = 0; i <= 4; i++) { var a = Math.PI / 2 * i / 4; baza.Add((w - rD + rD * Math.Cos(a), h - rD + rD * Math.Sin(a), -Math.Cos(a), -Math.Sin(a))); }
-            for (double x = w - rD - KROK; x > 0; x -= KROK) baza.Add((x, h, 0, -1));
-            baza.Add((0, h, 0, -1));
+            for (double x = w - rD - KROK; x > 0; x -= KROK) baza.Add((x, h - ugiecie(x, w) * 0.8, 0, -1));
+            baza.Add((0, h - ugiecie(0, w) * 0.8, 0, -1));
             // droga wzdłuż brzegu
             var s = new double[baza.Count];
             for (int i = 1; i < baza.Count; i++) s[i] = s[i - 1] + Math.Sqrt(Math.Pow(baza[i].x - baza[i - 1].x, 2) + Math.Pow(baza[i].y - baza[i - 1].y, 2));
@@ -106,6 +111,10 @@ namespace Trzewia.Rysunek
             obrysy[klucz] = wynik;
             return wynik;
         }
+
+        /// <summary>O ile górny brzeg karty opada w `x` od grzbietu (karta szeroka na w): przy grzbiecie najwięcej, od połowy
+        /// szerokości — nic.</summary>
+        static double ugiecie(double x, double w) => 9 * Math.Pow(Math.Max(0, 1 - x / (w * 0.5)), 2);
 
         /// <summary>Ścieżka obrysu karty postawionej w (x0, y0), szerokiej na w; `lustro` — lewa karta (grzbiet z prawej).</summary>
         static void sciezkaObrysu(IPlotno ctx, (double x, double y)[] o, double x0, double y0, double w, bool lustro)
@@ -154,6 +163,18 @@ namespace Trzewia.Rysunek
                 if (ciemna) { gr.addColorStop(0, Barwa.Rgba(112, 72, 34, a)); gr.addColorStop(1, Barwa.Rgba(112, 72, 34, 0)); }
                 else { gr.addColorStop(0, Barwa.Rgba(238, 220, 182, a)); gr.addColorStop(1, Barwa.Rgba(238, 220, 182, 0)); }
                 g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+            }
+            // pergamin się falował (wilgoć): kilka szerokich, miękkich pasów światła i cienia w poprzek karty
+            for (int i = 0; i < 4; i++)
+            {
+                double x = w * (0.15 + L() * 0.75), szer = 14 + L() * 26, kat = (L() - 0.5) * 0.5;
+                g.save();
+                g.translate(x, h / 2); g.rotate(kat);
+                var gf = g.createLinearGradient(-szer, 0, szer, 0);
+                gf.addColorStop(0, Barwa.Rgba(255, 240, 206, 0)); gf.addColorStop(0.4, Barwa.Rgba(255, 240, 206, 0.09));
+                gf.addColorStop(0.6, Barwa.Rgba(70, 40, 14, 0.08)); gf.addColorStop(1, Barwa.Rgba(70, 40, 14, 0));
+                g.fillStyle = gf; g.fillRect(-szer, -h, szer * 2, h * 2);
+                g.restore();
             }
             // palimpsest: ledwie widoczne wiersze zeskrobanego pisma
             g.lineCap = "round";
@@ -223,11 +244,11 @@ namespace Trzewia.Rysunek
                 g.fillStyle = Barwa.Rgba(150, 104, 54, 0.07); g.fill();
                 g.strokeStyle = Barwa.Rgba(110, 68, 30, 0.24); g.lineWidth = 1.1; g.stroke();
             }
-            // zaschnięta krew: krople z ciemniejszą obwódką i drobne bryzgi
+            // zaschnięta krew: krople z ciemniejszą obwódką i drobne bryzgi — na zewnętrznym marginesie, nie na piśmie
             int krople = 1 + (int)(L() * 3);
             for (int i = 0; i < krople; i++)
             {
-                double x = w * (0.55 + L() * 0.4), y = 10 + L() * (h - 20), r = 1.4 + L() * 2.2, kier = L() * Math.PI * 2;
+                double x = w - 6 - L() * 8, y = 12 + L() * (h - 24), r = 1.3 + L() * 1.6, kier = L() * Math.PI * 2;
                 var gr = g.createRadialGradient(x, y, 0, x, y, r);
                 gr.addColorStop(0, Barwa.Rgba(110, 14, 8, 0.5)); gr.addColorStop(0.75, Barwa.Rgba(84, 8, 4, 0.66)); gr.addColorStop(1, Barwa.Rgba(60, 6, 3, 0.75));
                 g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * (0.85 + L() * 0.2), kier, 0, Math.PI * 2); g.fill();
@@ -242,9 +263,9 @@ namespace Trzewia.Rysunek
             // na karcie B (prawa strony 0) — krwawy odcisk palca przy zewnętrznym brzegu
             if (ziarno == ZIARNO_B)
             {
-                double fx = w - 22, fy = h * 0.3;
+                double fx = w - 11, fy = h * 0.3;
                 g.save();
-                g.translate(fx, fy); g.rotate(-0.5); g.scale(1, 1.35);
+                g.translate(fx, fy); g.rotate(-0.5); g.scale(0.8, 1.1);
                 g.lineWidth = 0.55;
                 for (double r = 1; r < 7.5; r += 1.15)
                 {
@@ -277,10 +298,17 @@ namespace Trzewia.Rysunek
                 g.beginPath(); g.moveTo(x2 - 0.8, y0); g.quadraticCurveTo(x2 - 0.3, y0 + dl2 * 0.6, x2, y0 + dl2); g.quadraticCurveTo(x2 + 0.4, y0 + dl2 * 0.6, x2 + 0.9, y0); g.closePath();
                 g.fillStyle = Barwa.Rgba(92, 12, 6, 0.5); g.fill();
             }
-            // przy grzbiecie cień (karta wpada w rynnę)
-            var gu = g.createLinearGradient(0, 0, 30, 0);
-            gu.addColorStop(0, Barwa.Rgba(40, 20, 6, 0.62)); gu.addColorStop(0.22, Barwa.Rgba(60, 32, 12, 0.26)); gu.addColorStop(1, Barwa.Rgba(60, 32, 12, 0));
-            g.fillStyle = gu; g.fillRect(0, 0, 30, h);
+            // wygięcie karty: przy grzbiecie zapada się w głęboki cień rynny, kawałek dalej wznosi się (jaśniejszy grzbiet
+            // fali, bo stoi do światła), potem leży płasko, a przy zewnętrznym brzegu lekko opada (ciemnieje)
+            var gu = g.createLinearGradient(0, 0, w, 0);
+            gu.addColorStop(0, Barwa.Rgba(14, 6, 2, 0.92)); gu.addColorStop(0.02, Barwa.Rgba(26, 12, 4, 0.7));
+            gu.addColorStop(0.06, Barwa.Rgba(52, 26, 8, 0.36)); gu.addColorStop(0.12, Barwa.Rgba(76, 42, 16, 0.12));
+            gu.addColorStop(0.2, Barwa.Rgba(80, 44, 16, 0)); gu.addColorStop(0.82, Barwa.Rgba(70, 38, 12, 0));
+            gu.addColorStop(1, Barwa.Rgba(60, 30, 8, 0.2));
+            g.fillStyle = gu; g.fillRect(0, 0, w, h);
+            var gs = g.createLinearGradient(0, 0, w * 0.5, 0);
+            gs.addColorStop(0.12, Barwa.Rgba(255, 244, 214, 0)); gs.addColorStop(0.27, Barwa.Rgba(255, 244, 214, 0.15)); gs.addColorStop(0.55, Barwa.Rgba(255, 244, 214, 0));
+            g.fillStyle = gs; g.fillRect(0, 0, w * 0.5, h);
             // osmalenie: nierówny, ciemniejący ku brzegowi pas wzdłuż nadpalonego obrysu
             for (int i = 0; i < o.Length; i += 2)
             {
@@ -372,157 +400,92 @@ namespace Trzewia.Rysunek
             kartaNaKsiedze(ctx, kartaP(k), p, false);
         }
 
-        // ------------------------------------------------------------------ oprawa (skóra, okucia, stos kart)
+        // ------------------------------------------------------------------ oprawa (deski w skórze, blok kart, kapitałki)
 
         static readonly Dictionary<string, IPlotno> okladki = new Dictionary<string, IPlotno>();
         static double round(double v) => Math.Floor(v + 0.5);
 
         /// <summary>
-        /// Oprawa ze stosem kart (w × h — karty, `oprawa` — skóra wokół), bez wierzchnich kart (Ksiega.kartyStrony), rysowana
-        /// raz na rozmiar.
+        /// Oprawa i blok kart pod wierzchnimi kartami (w × h — karty, `oprawa` — miejsce wokół), bez wierzchnich kart
+        /// (Ksiega.kartyStrony), rysowana raz na rozmiar. Jak prawdziwa otwarta księga leżąca na stole: deski okładki
+        /// obciągnięte skórą wystają spod kart tylko kilka pikseli (więcej z dołu i z boków, bo patrzymy lekko z przodu),
+        /// pod wierzchnimi kartami widać grubość bloku — kilka warstw kart z nadpalonymi brzegami, przy grzbiecie
+        /// u góry i u dołu kapitałka, a całość rzuca cień na podłoże (Ksiega.okladkaZCieniem).
         /// </summary>
         static IPlotno okladka(double w, double h, double oprawa)
         {
             var klucz = $"{S(round(w))}x{S(round(h))}x{S(oprawa)}";
             if (okladki.TryGetValue(klucz, out var gotowa)) return gotowa;
             if (okladki.Count > 6) { foreach (var p in okladki.Values) p.Dispose(); okladki.Clear(); }
-            double sk = 2, W = w + oprawa * 2, H = h + oprawa * 2;
+            double sk = 2, W = w + oprawa * 2, H = h + oprawa * 2, gx = W / 2;
             var c = Plotno.Nowe((int)Math.Ceiling(W * sk), (int)Math.Ceiling(H * sk));
             var g = c.getContext("2d");
             g.scale(sk, sk);
             int n = 50021;
             double L() => los(n++);
-            // skóra: ciemna, wołowa, w środku odrobinę jaśniejsza
-            zaokraglony(g, 0.5, 0.5, W - 1, H - 1, 8);
-            var sk1 = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.6);
-            sk1.addColorStop(0, Barwa.Rgba(76, 34, 22)); sk1.addColorStop(0.6, Barwa.Rgba(52, 22, 14)); sk1.addColorStop(1, Barwa.Rgba(30, 12, 8));
+            // deski okładki: skóra wystaje 8 px z boków, 3 z góry, 9 z dołu (spod bloku kart, który sam ma grubość)
+            double ox = oprawa - 8, oy = oprawa - 3, ow = W - 2 * ox, oh = H - oy - (oprawa - 9);
+            zaokraglony(g, ox, oy, ow, oh, 3);
+            var sk1 = g.createLinearGradient(0, oy, 0, oy + oh);
+            sk1.addColorStop(0, Barwa.Rgba(56, 26, 16)); sk1.addColorStop(1, Barwa.Rgba(36, 15, 9));
             g.fillStyle = sk1; g.fill();
             g.save();
-            zaokraglony(g, 0.5, 0.5, W - 1, H - 1, 8); g.clip();
-            for (int i = 0; i < 70; i++)
+            zaokraglony(g, ox, oy, ow, oh, 3); g.clip();
+            for (int i = 0; i < 40; i++)
             {
-                double x = L() * W, y = L() * H, r = 5 + L() * 26; var ciemna = L() < 0.6; var a = ciemna ? 0.1 + L() * 0.14 : 0.05 + L() * 0.07;
+                double x = ox + L() * ow, y = oy + L() * oh, r = 4 + L() * 14; var ciemna = L() < 0.6; var a = ciemna ? 0.15 + L() * 0.2 : 0.06 + L() * 0.08;
                 var gr = g.createRadialGradient(x, y, 0, x, y, r);
-                if (ciemna) { gr.addColorStop(0, Barwa.Rgba(10, 4, 2, a)); gr.addColorStop(1, Barwa.Rgba(10, 4, 2, 0)); }
+                if (ciemna) { gr.addColorStop(0, Barwa.Rgba(8, 3, 1, a)); gr.addColorStop(1, Barwa.Rgba(8, 3, 1, 0)); }
                 else { gr.addColorStop(0, Barwa.Rgba(124, 66, 42, a)); gr.addColorStop(1, Barwa.Rgba(124, 66, 42, 0)); }
                 g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
             }
-            // pory skóry
-            for (int i = 0; i < (int)(W * H / 45); i++)
+            for (int i = 0; i < (int)(ow * oh / 40); i++)
             {
                 var jasny = L() < 0.3;
-                g.fillStyle = jasny ? Barwa.Rgba(150, 92, 64, 0.08 + L() * 0.08) : Barwa.Rgba(0, 0, 0, 0.18 + L() * 0.25);
-                g.fillRect(L() * W, L() * H, 0.6 + L() * 0.5, 0.6 + L() * 0.5);
+                g.fillStyle = jasny ? Barwa.Rgba(150, 92, 64, 0.1 + L() * 0.1) : Barwa.Rgba(0, 0, 0, 0.2 + L() * 0.25);
+                g.fillRect(ox + L() * ow, oy + L() * oh, 0.6 + L() * 0.5, 0.6 + L() * 0.5);
             }
-            // rysy i przetarcia
-            g.lineCap = "round";
-            for (int i = 0; i < 46; i++)
-            {
-                var brzeg = L();
-                double x = brzeg < 0.5 ? L() * W : (L() < 0.5 ? L() * 14 : W - L() * 14), y = brzeg < 0.5 ? (L() < 0.5 ? L() * 14 : H - L() * 14) : L() * H;
-                double a = L() * Math.PI * 2, dl = 3 + L() * 12;
-                g.strokeStyle = Barwa.Rgba(168, 108, 76, 0.08 + L() * 0.14); g.lineWidth = 0.4 + L() * 0.8;
-                g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.Cos(a) * dl * 0.5 + (L() - 0.5) * 4, y + Math.Sin(a) * dl * 0.5 + (L() - 0.5) * 4, x + Math.Cos(a) * dl, y + Math.Sin(a) * dl); g.stroke();
-            }
-            // osmalenia na brzegach okładki
-            for (int i = 0; i < 12; i++)
-            {
-                var t = L(); double x, y;
-                if (t < 0.25) { x = L() * W; y = 0; } else if (t < 0.5) { x = L() * W; y = H; } else if (t < 0.75) { x = 0; y = L() * H; } else { x = W; y = L() * H; }
-                var r = 10 + L() * 22;
-                var gr = g.createRadialGradient(x, y, 0, x, y, r);
-                gr.addColorStop(0, Barwa.Rgba(6, 2, 1, 0.7)); gr.addColorStop(0.5, Barwa.Rgba(14, 5, 2, 0.35)); gr.addColorStop(1, Barwa.Rgba(14, 5, 2, 0));
-                g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-            }
-            // wytarte brzegi: jaśniejszy pas przy samym brzegu
-            zaokraglony(g, 1.8, 1.8, W - 3.6, H - 3.6, 7);
-            g.strokeStyle = Barwa.Rgba(132, 76, 50, 0.32); g.lineWidth = 2; g.stroke();
-            // ślepe tłoczenie: wciśnięta linia z jasnym brzegiem
-            zaokraglony(g, 4.2, 4.2, W - 8.4, H - 8.4, 6);
-            g.strokeStyle = Barwa.Rgba(0, 0, 0, 0.6); g.lineWidth = 1.1; g.stroke();
-            zaokraglony(g, 5, 5, W - 10, H - 10, 5.5);
-            g.strokeStyle = Barwa.Rgba(140, 86, 58, 0.2); g.lineWidth = 0.7; g.stroke();
-            // ścieg
-            g.setLineDash(2.6, 2.3);
-            zaokraglony(g, 7.6, 7.6, W - 15.2, H - 15.2, 4);
-            g.strokeStyle = Barwa.Rgba(0, 0, 0, 0.5); g.lineWidth = 1.4; g.stroke();
-            zaokraglony(g, 7.4, 7.4, W - 14.8, H - 14.8, 4);
-            g.strokeStyle = Barwa.Rgba(170, 132, 88, 0.55); g.lineWidth = 0.9; g.stroke();
-            g.setLineDash();
+            // wytarty, jaśniejszy brzeg deski i jej grubość z dołu (patrzymy lekko z przodu)
+            zaokraglony(g, ox + 0.8, oy + 0.8, ow - 1.6, oh - 1.6, 2.5);
+            g.strokeStyle = Barwa.Rgba(140, 84, 56, 0.3); g.lineWidth = 1.2; g.stroke();
+            g.fillStyle = Barwa.Rgba(14, 6, 3, 0.85); g.fillRect(ox, oy + oh - 2.2, ow, 2.2);
+            g.fillStyle = Barwa.Rgba(110, 62, 40, 0.35); g.fillRect(ox + 2, oy + oh - 2.6, ow - 4, 0.6);
             g.restore();
-            zaokraglony(g, 0.5, 0.5, W - 1, H - 1, 8);
-            g.strokeStyle = Barwa.Rgba(6, 2, 1, 0.95); g.lineWidth = 1; g.stroke();
-            // okucia na rogach
-            foreach (var (sx, sy) in new[] { (1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0) })
+            zaokraglony(g, ox + 0.5, oy + 0.5, ow - 1, oh - 1, 3);
+            g.strokeStyle = Barwa.Rgba(6, 2, 1, 0.9); g.lineWidth = 1; g.stroke();
+            // grzbiet: w szczelinie między wygiętymi kartami ciemne wnętrze grzbietu i kapitałka (paski nici)
+            foreach (var gora in new[] { true, false })
             {
+                double yk = gora ? oprawa - 1.2 : oprawa + h - 2.4, hk = 3.6;
+                g.fillStyle = Barwa.Rgba(8, 3, 1, 0.9);
+                g.beginPath(); g.ellipse(gx, yk + hk / 2, 9, hk, 0, 0, Math.PI * 2); g.fill();
                 g.save();
-                g.translate(sx > 0 ? 0 : W, sy > 0 ? 0 : H); g.scale(sx, sy);
-                okucie(g, n += 97);
+                zaokraglony(g, gx - 6, yk, 12, hk, 1.6); g.clip();
+                g.fillStyle = Barwa.Rgba(104, 22, 14); g.fillRect(gx - 6, yk, 12, hk);
+                g.strokeStyle = Barwa.Rgba(206, 184, 140, 0.8); g.lineWidth = 0.8;
+                for (double xx = gx - 9; xx < gx + 7; xx += 2.2) { g.beginPath(); g.moveTo(xx, yk + hk); g.lineTo(xx + 2.4, yk); g.stroke(); }
                 g.restore();
+                zaokraglony(g, gx - 6, yk, 12, hk, 1.6);
+                g.strokeStyle = Barwa.Rgba(10, 4, 2, 0.8); g.lineWidth = 0.6; g.stroke();
             }
-            // rynna grzbietu
-            var gx = W / 2;
-            var gr2 = g.createLinearGradient(gx - 12, 0, gx + 12, 0);
-            gr2.addColorStop(0, Barwa.Rgba(0, 0, 0, 0)); gr2.addColorStop(0.5, Barwa.Rgba(0, 0, 0, 0.8)); gr2.addColorStop(1, Barwa.Rgba(0, 0, 0, 0));
-            g.fillStyle = gr2; g.fillRect(gx - 12, oprawa - 3, 24, h + 6);
-            // stos kart pod wierzchnimi: dwie warstwy, też nadpalone
+            // blok kart pod wierzchnimi: warstwy przesunięte na zewnątrz i w dół (widać ich grubość), coraz jaśniejsze
             double pw = w / 2 - 1;
+            const int WARSTWY = 10;
             foreach (var lewa in new[] { true, false })
             {
                 var x0 = lewa ? oprawa : gx + 1;
-                foreach (var (gl, zi, barwa) in new[] { (0.2, 91, Barwa.Rgba(52, 30, 16)), (0.5, 92, Barwa.Rgba(110, 78, 46)) })
+                for (int i = 0; i < WARSTWY; i++)
                 {
-                    sciezkaObrysu(g, obrysKarty(pw, h, zi + (lewa ? 100 : 0), gl), x0, oprawa, pw, lewa);
-                    g.fillStyle = barwa; g.fill();
-                    g.strokeStyle = Barwa.Rgba(14, 6, 2, 0.9); g.lineWidth = 1; g.stroke();
+                    var o = WARSTWY - i;
+                    double dx = (lewa ? -1 : 1) * o * 0.62, dy = o * 0.66, t = i / (double)(WARSTWY - 1);
+                    sciezkaObrysu(g, obrysKarty(pw, h, 91 + i * 7 + (lewa ? 100 : 0), 0.3 + 0.5 * L()), x0 + dx, oprawa + dy, pw, lewa);
+                    var jasna = i % 2 == 0;
+                    g.fillStyle = Barwa.Rgba((jasna ? 132 : 104) + 50 * t, (jasna ? 100 : 76) + 44 * t, (jasna ? 62 : 44) + 30 * t); g.fill();
+                    g.strokeStyle = Barwa.Rgba(20, 9, 3, 0.75); g.lineWidth = 0.55; g.stroke();
                 }
             }
-            g.fillStyle = Barwa.Rgba(10, 4, 2); g.fillRect(gx - 1, oprawa, 2, h);
             okladki[klucz] = c;
             return c;
-        }
-
-        /// <summary>Żelazne okucie rogu okładki (róg w 0,0, okucie w stronę +x, +y): nity, rdza, wytarta krawędź.</summary>
-        static void okucie(IPlotno g, int ziarno)
-        {
-            int n = ziarno;
-            double L() => los(n++);
-            const double D = 30;
-            g.beginPath();
-            g.moveTo(0, D); g.lineTo(0, 8); g.arcTo(0, 0, 8, 0, 8); g.lineTo(D, 0);
-            g.quadraticCurveTo(D * 0.42, D * 0.42, 0, D);
-            g.closePath();
-            var gr = g.createLinearGradient(0, 0, D * 0.6, D * 0.6);
-            gr.addColorStop(0, Barwa.Rgba(92, 88, 82)); gr.addColorStop(0.5, Barwa.Rgba(62, 58, 54)); gr.addColorStop(1, Barwa.Rgba(38, 34, 30));
-            g.shadowColor = Barwa.Rgba(0, 0, 0, 0.6); g.shadowBlur = 2.5; g.shadowOffsetX = 0.8; g.shadowOffsetY = 0.8;
-            g.fillStyle = gr; g.fill();
-            g.shadowColor = Barwa.Rgba(0, 0, 0, 0); g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0;
-            g.save(); g.clip();
-            for (int i = 0; i < 9; i++)
-            {
-                double x = L() * D * 0.7, y = L() * D * 0.7, r = 1.5 + L() * 5;
-                var rd = g.createRadialGradient(x, y, 0, x, y, r);
-                rd.addColorStop(0, Barwa.Rgba(132, 58, 18, 0.5 + L() * 0.3)); rd.addColorStop(1, Barwa.Rgba(110, 48, 16, 0));
-                g.fillStyle = rd; g.fillRect(x - r, y - r, r * 2, r * 2);
-            }
-            for (int i = 0; i < 40; i++)
-            {
-                g.fillStyle = L() < 0.5 ? Barwa.Rgba(20, 16, 14, 0.5) : Barwa.Rgba(150, 140, 128, 0.25);
-                g.fillRect(L() * D * 0.7, L() * D * 0.7, 0.6, 0.6);
-            }
-            g.restore();
-            g.strokeStyle = Barwa.Rgba(10, 8, 6, 0.9); g.lineWidth = 1; g.stroke();
-            // wytarta, jaśniejsza krawędź okucia
-            g.beginPath(); g.moveTo(D - 1, 0.8); g.quadraticCurveTo(D * 0.42 - 0.6, D * 0.42 - 0.6, 0.8, D - 1);
-            g.strokeStyle = Barwa.Rgba(188, 178, 164, 0.28); g.lineWidth = 0.7; g.stroke();
-            // nity
-            foreach (var (x, y) in new[] { (5.5, 5.5), (16.0, 4.6), (4.6, 16.0) })
-            {
-                g.beginPath(); g.arc(x + 0.5, y + 0.6, 2.1, 0, Math.PI * 2); g.fillStyle = Barwa.Rgba(0, 0, 0, 0.55); g.fill();
-                var nr = g.createRadialGradient(x - 0.6, y - 0.6, 0.2, x, y, 1.9);
-                nr.addColorStop(0, Barwa.Rgba(190, 180, 166)); nr.addColorStop(0.5, Barwa.Rgba(110, 102, 94)); nr.addColorStop(1, Barwa.Rgba(46, 42, 38));
-                g.beginPath(); g.arc(x, y, 1.8, 0, Math.PI * 2); g.fillStyle = nr; g.fill();
-            }
         }
     }
 }

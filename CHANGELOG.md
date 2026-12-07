@@ -4,14 +4,17 @@
 Prośba użytkownika: „Ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną, z pergaminu.
 Jak najbardziej ma oddawać mroczny kontekst tej gry”. Opis: [`dantes-inferno-cs/docs/racje.md`](dantes-inferno-cs/docs/racje.md)
 („Księga z nadpalonego pergaminu”).
-- **Oprawa** (`Rysunek/Interfejs/KsiegaPergamin.cs`, nowy): ciemna skóra z porami, przetarciami i osmaleniami,
-  tłoczenie, ścieg, żelazne okucia z nitami i rdzą na rogach, głęboka rynna grzbietu, pod kartami stos osmalonych kart.
-- **Karty z pergaminu:** plamy, włókna, rdzawe kropki, zaciek, zagięcie, brud od palców, zeskrobane pismo, zaschnięta
-  krew (krople, zaciek z górnego brzegu, odcisk palca). Brzegi poszarpane i nadpalone, z brązowym osmaleniem, czarną
+- **Otwarta księga leżąca na stole** (`Rysunek/Interfejs/KsiegaPergamin.cs`, nowy). Poprawka po uwadze użytkownika:
+  „wygląda jakby była położona na jakiejś płycie i ma wgłębienia przy postaciach. Absolutnie nie wygląda to
+  realistycznie”. Zamiast szerokiej ramki z okuciami i ściegiem spod kart wystają tylko brzegi desek w ciemnej,
+  przetartej skórze. Widać grubość bloku kart (cienkie, nadpalone warstwy), a karty wyginają się w rynnę grzbietu
+  (opadający górny brzeg, głęboki cień i jaśniejszy grzbiet fali). Przy grzbiecie są kapitałki, a pod księgą miękki cień.
+- **Karty z pergaminu:** plamy, włókna, rdzawe kropki, pofalowanie, zaciek, zagięcie, brud od palców, zeskrobane
+  pismo, zaschnięta krew na marginesie (krople, zaciek z górnego brzegu, odcisk palca). Brzegi poszarpane i nadpalone, z brązowym osmaleniem, czarną
   obwódką, sadzą i pęknięciami; przy grzbiecie prosto, z cieniem.
-- **Pismo atramentem**, nagłówki czerwienią rubryk, ciemne barwy liczb. Odznaki ról z czerwonego wosku, ramki ról jako
-  ciemne miniatury (zaznaczona — złocona rama), plakietka racji obwiedziona atramentem. Zagięty róg to odwrotna strona
-  pergaminu.
+- **Pismo atramentem**, nagłówki czerwienią rubryk, ciemne barwy liczb. Postacie ról narysowane wprost na pergaminie,
+  bez ciemnych pól (cień pod stopami, cienka podwójna ramka atramentem; zaznaczona rola — złocona). Odznaki ról
+  z czerwonego wosku, plakietka racji obwiedziona atramentem. Zagięty róg to odwrotna strona pergaminu.
 - **Przewracana kartka** ma te same nadpalone brzegi przez cały obrót (z tyłu jest lewą kartą nowej strony).
 - **Okruchy kruszców** i loty zasobów na nowej stronie wpadają pod zagięty róg, a nie na pustą kartę.
 

@@ -75,19 +75,30 @@ cztery kęsy. W botach zdarzyło się to w 1 partii na 8.
 
 Prośba użytkownika: „Ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną, z pergaminu.
 Jak najbardziej ma oddawać mroczny kontekst tej gry” (`Rysunek/Interfejs/KsiegaPergamin.cs`, nowy).
-- **Oprawa:** ciemna wołowa skóra z porami, przetarciami i osmalonymi brzegami, ślepe tłoczenie i ścieg wokół,
-  żelazne okucia z nitami i rdzą na czterech rogach, głęboka rynna grzbietu.
-- **Karty:** pergamin z plamami, włóknami, rdzawymi kropkami (foxing), zaciekiem, zagięciem, brudem od palców przy
-  dolnym rogu i ledwie widocznym zeskrobanym pismem (palimpsest). Do tego zaschnięta krew: krople z bryzgami,
-  na pierwszej stronie zaciek z górnego brzegu lewej karty i krwawy odcisk palca na prawej.
+- **Otwarta księga leżąca na stole.** Pierwsza wersja miała szeroką skórzaną ramkę z okuciami i ściegiem oraz ciemne
+  pola pod postaciami. Użytkownik: „wygląda jakby była położona na jakiejś płycie i ma wgłębienia przy postaciach.
+  Absolutnie nie wygląda to realistycznie”. Teraz:
+  - spod kart wystają tylko brzegi desek okładki obciągniętych ciemną, przetartą i osmaloną skórą (z dołu widać
+    grubość deski);
+  - pod wierzchnimi kartami widać grubość bloku kart: dziesięć cienkich warstw z nadpalonymi brzegami, przesuniętych
+    na zewnątrz i w dół (patrzymy lekko z przodu);
+  - karty wyginają się w rynnę grzbietu: górny brzeg opada ku grzbietowi, a dolny się podnosi. Przy grzbiecie jest
+    głęboki cień, kawałek dalej jaśniejszy grzbiet fali, a przy zewnętrznym brzegu karta lekko ciemnieje. W szczelinie
+    przy grzbiecie, u góry i u dołu, widać kapitałki z pasków nici;
+  - pod księgą leży miękki cień na podłoże;
+  - postacie ról są narysowane wprost na pergaminie, bez ciemnego tła: z cieniem pod stopami i kreskami ziemi,
+    w cienkiej podwójnej ramce atramentem. Pod wskaźnikiem ramka jest mocniejsza, a zaznaczona rola ma złoconą ramkę.
+- **Karty:** pergamin z plamami, włóknami, rdzawymi kropkami (foxing), pofalowaniem, zaciekiem, zagięciem, brudem
+  od palców przy dolnym rogu i ledwie widocznym zeskrobanym pismem (palimpsest). Do tego zaschnięta krew na
+  zewnętrznym marginesie (żeby nie zasłaniała pisma): krople z bryzgami, na pierwszej stronie zaciek z górnego brzegu
+  lewej karty i krwawy odcisk palca na prawej.
 - **Nadpalone brzegi:** górny, zewnętrzny i dolny brzeg jest poszarpany i wyżarty, z nierównym brązowym osmaleniem,
   czarną obwódką, sadzą i pęknięciami w głąb. Przy grzbiecie brzeg jest prosty, a w rynnie cień. Pod wierzchnimi
   kartami leży stos kart, też osmalonych, widoczny tam, gdzie ogień wgryzł się głębiej. Zagięty róg kartki to
   odwrotna strona pergaminu z jasnym zgięciem i zwęglonymi brzegami.
 - **Pismo:** atrament, nagłówki czerwienią rubryk, liczby zasobów w ciemnych barwach (złoto, krew, żelazo), żeby
   księga dalej czytała się łatwo. Odznaki ról i pieczęć Nakarm to czerwony wosk (pusta rola — szary).
-  Ramki ról to ciemne miniatury z winietą, zaznaczona rola ma złoconą ramę. Plakietka racji jest obwiedziona
-  atramentem (głodowa — czerwienią, obfita — złotem). Dymki zostały ciemne.
+  Plakietka racji jest obwiedziona atramentem (głodowa — czerwienią, obfita — złotem). Dymki zostały ciemne.
 - **Kartka przewracana** to ta sama nadpalona kartka przez cały obrót: prawa karta pierwszej strony jest z tyłu
   lewą kartą nowej strony (odbitą).
 - Wszystko ma stałe ziarno. Karty rysują się raz na rozmiar jako obrazy, a okładka z cieniem i kartami rozkładówki
