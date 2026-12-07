@@ -66,6 +66,11 @@ namespace Trzewia.Symulacja
         public StanBudowySchodow? schody;
         /// <summary>(7.12, Racje.cs) ile porcji na kęs — null: 1 (zwykła racja).</summary>
         public double? racja;
+        /// <summary>
+        /// (7.12, Obled.cs) progi obłędu, na których liczone są poziomy: null — dawne (0,3 / 0,6 / 0,95; zapis sprzed
+        /// zmiany progów, przeliczany w pierwszym kroku), 2 — obecne.
+        /// </summary>
+        public double? obledProgi;
     }
 
     /// <summary>Jedna spiżarnia ludu — siedziby albo obozu — z tym, co się z nią robi.</summary>
@@ -342,7 +347,7 @@ namespace Trzewia.Symulacja
             if (c.obled != null && Obled.Aktywny(sim) && Obled.Stopien(c) > 0)
             {
                 var st = Obled.Stopien(c);
-                var proc = $"{JS.S(JS.Round(Obled.Poziom(c) * 100))}%";
+                var proc = $"{JS.S(JS.Round(Obled.Skala(Obled.Poziom(c)) * 100))}%";
                 var kara = $"−{JS.S(JS.Round((1 - (st >= 2 ? Obled.MNOZNIK_OBLED : Obled.MNOZNIK_NIEPOKOJ)) * 100))}% szybkości, kopania i modlitwy"
                     + (st >= 2 ? $", −{JS.S(JS.Round((1 - Obled.MNOZNIK_SILA_OBLED) * 100))}% siły ciosu" : "");
                 @out.Add(st == 1

@@ -9,8 +9,10 @@ namespace Trzewia.Testy;
 /// drogie”, a w panelu deweloperskim nieśmiertelność i siła 4 od razu). Obłęd rośnie z czasem, mocno z trupów; obłąkany
 /// ma napady (staje, krzyczy), w pełnym obłędzie rani się i może zginąć. 7.12 (użytkownik: „zmniejsz jeszcze o 65%
 /// otrzymywane obrażenia psychiczne i usuń leczenie ich”): każdy przyrost ×0,35, ukojenia przy ołtarzu już nie ma —
-/// obłęd nie mija, a ukojenie trwające w starym zapisie przerywa się ze zwrotem krwi i wiary. Nieśmiertelnego nic nie
-/// zabija, Cerber go wypluwa. Bez zmian kręgu — nic z tego.
+/// obłęd nie mija, a ukojenie trwające w starym zapisie przerywa się ze zwrotem krwi i wiary. Potem („popraw balans”)
+/// progi niżej (0,1 / 0,25 / 0,45): niepokój pod koniec zwykłej partii, obłąkanie i pełny obłęd dopiero w długiej grze;
+/// gracz widzi stopień na dawnej skali (30% / 60% / 95%), a zapis liczony na dawnych progach przelicza się raz.
+/// Nieśmiertelnego nic nie zabija, Cerber go wypluwa. Bez zmian kręgu — nic z tego.
 /// </summary>
 public class ObledTesty
 {
@@ -111,6 +113,77 @@ public class ObledTesty
     }
 
     [Fact]
+    public void ProgiNizejAGraczWidziDawnaSkale()
+    {
+        // 7.12, „popraw balans”: progi 0,1 / 0,25 / 0,45, na skali gracza — 30% / 60% / 95% jak dawniej
+        Assert.Equal(0.3, Obled.Skala(Obled.NIEPOKOJ), 9);
+        Assert.Equal(0.6, Obled.Skala(Obled.OBLED), 9);
+        Assert.Equal(0.95, Obled.Skala(Obled.PELNY), 9);
+        Assert.Equal(0, Obled.Skala(0), 9);
+        Assert.Equal(1, Obled.Skala(1), 9);
+        for (var v = 0.0; v <= 1; v += 0.01)
+        {
+            Assert.Equal(v, Obled.ZeSkali(Obled.Skala(v)), 9);
+            Assert.True(Obled.Skala(v + 0.01) > Obled.Skala(v) || v + 0.01 > 1);
+        }
+        using var _ = new WKregu();
+        var sim = new Sim(1);
+        for (int i = 0; i < 600; i++) sim.step();
+        var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
+        Obled.Wstrzas(sim, g, Obled.NIEPOKOJ - Obled.Poziom(g));
+        Assert.Equal(1, Obled.Stopien(g));
+        Assert.Contains(Lud.stanyPostaci(sim, g), s => s.nazwa == "niespokojny (30%)");
+        Obled.Wstrzas(sim, g, Obled.OBLED - Obled.Poziom(g));
+        Assert.Contains(Lud.stanyPostaci(sim, g), s => s.nazwa == "obłąkany (60%)");
+        Obled.Wstrzas(sim, g, Obled.PELNY - Obled.Poziom(g));
+        Assert.Contains(Lud.stanyPostaci(sim, g), s => s.nazwa == "w pełnym obłędzie (95%)");
+    }
+
+    [Fact]
+    public void ZapisNaDawnychProgachPrzeliczaSieRaz()
+    {
+        using var _ = new WKregu();
+        var sim = new Sim(1);
+        for (int i = 0; i < 600; i++) sim.step();
+        Assert.Equal(2, sim.lud.obledProgi);
+        // zapis sprzed zmiany progów: obłąkany 62% (dawny próg 0,6), niespokojny 40%, spokojny 10%
+        var l = lud(sim);
+        l[0].obled = 0.62; l[1].obled = 0.4; l[2].obled = 0.1;
+        sim.lud.obledProgi = null;
+        var r = Zapis.restore(Zapis.serialize(sim))!;
+        r.step();
+        Assert.Equal(2, r.lud.obledProgi);
+        var q = l.Take(3).Select(c => r.creatureById(c.id)!).ToList();
+        Assert.Equal(new[] { 2, 1, 0 }, q.Select(Obled.Stopien));
+        Assert.Equal(0.62, Obled.Skala(Obled.Poziom(q[0])), 3);
+        Assert.Equal(0.4, Obled.Skala(Obled.Poziom(q[1])), 3);
+        Assert.Equal(0.1, Obled.Skala(Obled.Poziom(q[2])), 3);
+        // tylko raz: następne kroki nie przeliczają już nic
+        var po = Obled.Poziom(q[0]);
+        for (int i = 0; i < 120; i++) r.step();
+        Assert.InRange(Obled.Poziom(q[0]) - po, 0, Obled.ZA_MINUTE);
+    }
+
+    [Theory]
+    [InlineData("rozsadny", 4)]
+    [InlineData("budowniczy", 2)]
+    [InlineData("speedrun", 2)]
+    public void BalansNiepokojPodKoniecPartiiAleBezObleduINapadow(string styl, double ziarno)
+    {
+        // (7.12) zwykła partia botów (15–20 min, racja 1): pod koniec ktoś już jest niespokojny, ale nikt nie jest
+        // obłąkany i nie ma napadów — groźne stadia dopiero w długiej grze (obłędu nie da się leczyć)
+        using var _ = new WKregu();
+        var sim = new Sim(ziarno);
+        while (sim.ending == null && sim.tick < 120 * 60 * 40) Krok(sim, styl);
+        var l = lud(sim);
+        wyj.WriteLine($"{styl} {ziarno}: {sim.ending} po {sim.tick / 7200.0:F1} min; stopnie {string.Join(" ", l.Select(c => $"{Obled.Skala(Obled.Poziom(c)):P0}"))}");
+        Assert.StartsWith("uwolnienie", sim.ending);
+        Assert.Contains(l, c => Obled.Stopien(c) == 1);
+        Assert.DoesNotContain(l, c => Obled.Stopien(c) >= 2);
+        Assert.Null(sim.stat.napadowObledu);
+    }
+
+    [Fact]
     public void ObleduNieDaSieLeczyc()
     {
         using var _ = new WKregu();
@@ -120,7 +193,7 @@ public class ObledTesty
         var mnich = lud(sim).First(c => Lud.rolaPostaci(c) == "pobozny");
         mnich.x = o.x + 2.5; mnich.y = o.y; mnich.droga = null; mnich.vy = 0;
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
-        Obled.Wstrzas(sim, g, 0.8);
+        Obled.Wstrzas(sim, g, Obled.OBLED + 0.05);
         g.niesmiertelny = true;   // napady go nie zabiją
         sim.krew = 150; sim.wiara = 100;
         // ołtarz odmawia ukojenia i nic nie pobiera
@@ -152,7 +225,7 @@ public class ObledTesty
         for (int i = 0; i < 600; i++) sim.step();
         var mnich = lud(sim).First(c => Lud.rolaPostaci(c) == "pobozny");
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
-        Obled.Wstrzas(sim, g, 0.7);
+        Obled.Wstrzas(sim, g, Obled.OBLED + 0.05);
         // zapis sprzed zmiany: trwa ukojenie, zapłacone 40 krwi i 25 wiary
         sim.krew = 80; sim.wiara = 75;
         (sim.lud.oltarz ??= new StanOltarza()).rytual = new RytualOltarza

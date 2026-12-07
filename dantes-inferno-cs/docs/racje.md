@@ -106,6 +106,9 @@ Jak najbardziej ma oddawać mroczny kontekst tej gry” (`Rysunek/Interfejs/Ksie
 
 ### Jak psuje się mózg (z: 0…1)
 
+`z` to średnia ze średniego i najgorszego stopnia obłędu na skali gracza (`Obled.Skala`: niepokój od 0,3, obłąkanie od
+0,6, pełny obłęd od 0,95 — tak samo po obniżeniu progów obłędu w 7.12).
+
 | z | wygląd |
 |---|---|
 | 0 | różowy, gładko pofałdowany, ledwie pulsuje |

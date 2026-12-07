@@ -15,6 +15,11 @@
 // wersji (było: 0,014 na minutę, 0,024 za porcję, 0,04 za kęs na surowo, 0,05 za połkniętego).
 // (7.12, użytkownik: „zmniejsz jeszcze o 65% otrzymywane obrażenia psychiczne”) i jeszcze o 65% mniej — każdy przyrost
 // ×0,35 (było: 0,005 na minutę, 0,008 za porcję, 0,015 za kęs na surowo, 0,025 za połkniętego).
+// (7.12, użytkownik: „popraw balans” — przy ×0,35 i dawnych progach nikt w zwykłej partii nie dochodził nawet do
+// niepokoju) progi niżej: 0,1 / 0,25 / 0,45 (było 0,3 / 0,6 / 0,95). Przyrosty zostają ×0,35. Niepokój przychodzi pod
+// koniec zwykłej partii, obłąkanie i pełny obłęd — dopiero w długiej grze, przy głodowych racjach albo jedzeniu na surowo
+// (obłędu nie da się leczyć, więc groźne stadia muszą być rzadkie). Gracz widzi stopień na dawnej skali (Skala):
+// niepokój od 30%, obłąkanie od 60%, pełny obłęd od 95% — tak liczy też mózg w księdze.
 //
 // Losowość napadów idzie z własnego skrótu (id postaci, tik) — nie z losu gry, by nie przestawiać reszty świata.
 // Działa tylko przy zmianach kręgu (poza samouczkiem); bez nich pola zostają puste (null) — zapis jak dawniej.
@@ -44,7 +49,10 @@ namespace Trzewia.Symulacja
         public const double ZA_POZARTEGO = 0.025 * SLABIEJ;
 
         // ───────────────────────────── progi i skutki
-        public const double NIEPOKOJ = 0.3, OBLED = 0.6, PELNY = 0.95;
+        /// <summary>(7.12, balans) Progi na poziomie obłędu (dawniej 0,3 / 0,6 / 0,95 przy 3× szybszych przyrostach).</summary>
+        public const double NIEPOKOJ = 0.1, OBLED = 0.25, PELNY = 0.45;
+        /// <summary>Gdzie progi wypadają na skali dla gracza (Skala) — tak jak przed zmianą progów.</summary>
+        public const double NIEPOKOJ_NA_SKALI = 0.3, OBLED_NA_SKALI = 0.6, PELNY_NA_SKALI = 0.95;
         /// <summary>Mnożnik szybkości, kopania i modlitwy: niespokojny, obłąkany.</summary>
         public const double MNOZNIK_NIEPOKOJ = 0.92, MNOZNIK_OBLED = 0.75;
         /// <summary>Siła ciosu obłąkanego (niespokojny bije jak zwykle) — łagodniej, by obłęd nie przesądzał walki z demonem.</summary>
@@ -77,6 +85,26 @@ namespace Trzewia.Symulacja
         /// <summary>Obłęd postaci (0…1).</summary>
         public static double Poziom(Creature c) => c.obled ?? 0;
 
+        static readonly double[] PROGI = { 0, NIEPOKOJ, OBLED, PELNY, 1 };
+        static readonly double[] NA_SKALI = { 0, NIEPOKOJ_NA_SKALI, OBLED_NA_SKALI, PELNY_NA_SKALI, 1 };
+
+        /// <summary>
+        /// (7.12) Stopień obłędu dla gracza (0…1): poziom przeliczony odcinkami tak, by progi wypadały na 30%, 60% i 95%
+        /// (okno postaci, dymek i mózg w księdze, panel dewelopera).
+        /// </summary>
+        public static double Skala(double poziom) => Przelicz(poziom, PROGI, NA_SKALI);
+
+        /// <summary>Odwrotność Skala: poziom obłędu dla stopnia na skali gracza.</summary>
+        public static double ZeSkali(double skala) => Przelicz(skala, NA_SKALI, PROGI);
+
+        static double Przelicz(double v, double[] z, double[] na)
+        {
+            v = Math.Max(0, Math.Min(1, v));
+            for (var i = 1; i < z.Length; i++)
+                if (v <= z[i]) return na[i - 1] + (na[i] - na[i - 1]) * (v - z[i - 1]) / (z[i] - z[i - 1]);
+            return 1;
+        }
+
         /// <summary>Stopień: 0 — spokój, 1 — niepokój, 2 — obłąkany, 3 — pełny obłęd.</summary>
         public static int Stopien(Creature c)
         {
@@ -105,6 +133,7 @@ namespace Trzewia.Symulacja
         static void Dodaj(Sim sim, Creature c, double ile, bool racja = true)
         {
             if (c.dead || ile <= 0 || Lud.rolaPostaci(c) == null) return;
+            if (sim.lud.obledProgi == null) PrzeliczDawneProgi(sim);
             // (7.12) racje: głodni łatwiej tracą rozum, dobrze karmieni trudniej (Racje.cs; przy racji 1 — ×1)
             if (racja) ile *= Racje.obled(sim);
             var przed = Stopien(c);
@@ -146,6 +175,7 @@ namespace Trzewia.Symulacja
         public static void Krok(Sim sim)
         {
             if (!Aktywny(sim)) return;
+            if (sim.lud.obledProgi == null) PrzeliczDawneProgi(sim);
             var naTik = ZA_MINUTE / 7200;
             for (var i = 0; i < sim.creatures.Count; i++)
             {
@@ -164,6 +194,17 @@ namespace Trzewia.Symulacja
                 if (sim.tick < c.obledNastepny || !MozeMiecNapad(sim, c)) continue;
                 Napad(sim, c, st);
             }
+        }
+
+        /// <summary>
+        /// (7.12) Zapis sprzed zmiany progów: poziomy liczono na dawnych progach (0,3 / 0,6 / 0,95 — dziś to stopnie na
+        /// skali gracza). Przelicza je raz, tak by każdy miał ten sam stopień i procent co przed wczytaniem. W nowej grze
+        /// nikt jeszcze nie ma obłędu — tylko zapamiętuje, że progi są obecne.
+        /// </summary>
+        static void PrzeliczDawneProgi(Sim sim)
+        {
+            foreach (var c in sim.creatures) if (c.obled is double o) c.obled = ZeSkali(o);
+            sim.lud.obledProgi = 2;
         }
 
         /// <summary>

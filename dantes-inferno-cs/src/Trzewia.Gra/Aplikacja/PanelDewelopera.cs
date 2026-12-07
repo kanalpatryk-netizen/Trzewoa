@@ -192,7 +192,7 @@ namespace Trzewia.Aplikacja
                     linie.Add($"życie {JS.S(round(c.hp))} · głód {p(c.hunger)} · wiara {p(c.devotion)} · szał {p(c.mad)} · strach {p(c.fear)}");
                     // (6.12) obłęd, siła, nieśmiertelność
                     if (SLud.rolaPostaci(c) != null)
-                        linie.Add($"obłęd {p(Obled.Poziom(c))}{(Obled.WNapadzie(s, c) ? " (napad)" : "")} · siła {JS.S(Sila.Poziom(c))} ({p(Sila.Postep(c))} do następnej){(c.niesmiertelny == true ? " · NIEŚMIERTELNY" : "")}");
+                        linie.Add($"obłęd {p(Obled.Skala(Obled.Poziom(c)))}{(Obled.WNapadzie(s, c) ? " (napad)" : "")} · siła {JS.S(Sila.Poziom(c))} ({p(Sila.Postep(c))} do następnej){(c.niesmiertelny == true ? " · NIEŚMIERTELNY" : "")}");
                     if (!string.IsNullOrEmpty(c.zamiar)) linie.Add($"zamiar: {c.zamiar}{(c.zamiarDo != null && c.zamiarDo > s.tick ? $" (jeszcze {JS.S(Math.Ceiling((c.zamiarDo.Value - s.tick) / 120))} s)" : "")}");
                     var praca = c.job >= 0 && c.job < OPIS_PRACY.Length ? OPIS_PRACY[c.job] : "zajęcie " + JS.S(c.job);
                     linie.Add($"{praca} → ({JS.S(c.jx)}, {JS.S(c.jy)}) · jest ({JS.S(Math.Floor(c.x))}, {JS.S(Math.Floor(c.y))}){(c.droga != null ? $" · droga {JS.S(c.droga.Count - (c.drogaI ?? 0))} kafli" : "")} · stoi {JS.S(c.stall)} tików");
@@ -802,7 +802,12 @@ namespace Trzewia.Aplikacja
                 inspGora.Add(pole(ctx, "nieśmiertelny", () => sledzonyZywy()?.niesmiertelny == true, v => { var q = sledzonyZywy(); if (q != null) q.niesmiertelny = v ? true : (bool?)null; },
                     opis: "nie umiera: rany, głód, Cerber i obłęd go nie zabiją"));
                 inspGora.Add(przycisk(ctx, "siła 4", () => { var q = sledzonyZywy(); if (q != null) Sila.Ustaw(sim(), q, 4); }, "od razu 4. poziom siły (tyle trzeba do dźwigni)", Sila.Poziom(sl) >= 4));
-                inspGora.Add(przycisk(ctx, "obłęd +30%", () => { var q = sledzonyZywy(); if (q != null) Obled.Wstrzas(sim(), q, 0.3); }, "do prób napadów"));
+                inspGora.Add(przycisk(ctx, "obłęd +30%", () =>
+                {
+                    // +30% na skali gracza (Obled.Skala): od zera — próg niepokoju, dwa razy — obłąkanie
+                    var q = sledzonyZywy();
+                    if (q != null) Obled.Wstrzas(sim(), q, Obled.ZeSkali(Obled.Skala(Obled.Poziom(q)) + 0.3) - Obled.Poziom(q));
+                }, "do prób napadów"));
                 inspGora.Add(przycisk(ctx, "obłęd 0", () => { var q = sledzonyZywy(); if (q != null) { q.obled = Obled.Poziom(q) > 0 ? 0 : q.obled; q.obledNapadDo = null; q.obledNastepny = null; } }, "zdejmij obłęd bez rytuału"));
             }
             yi += flex(ctx, inspGora, xl, yi, wew, 6, 0, rysuj) + 4;

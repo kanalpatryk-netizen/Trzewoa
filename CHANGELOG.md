@@ -1,5 +1,22 @@
 # Zmiany
 
+## Dante's Inferno w C#: balans obłędu — niższe progi — 7.12
+Prośba użytkownika: „Dobrze więc popraw balans”, po tym, jak przy przyrostach ×0,35 i dawnych progach nikt w zwykłej
+partii nie dochodził nawet do niepokoju. Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.md).
+- **Progi 0,1 / 0,25 / 0,45** (było 0,3 / 0,6 / 0,95). Przyrosty zostają ×0,35, leczenia dalej nie ma.
+  - Niepokój przychodzi pod koniec zwykłej partii (najgorszy z ludu ok. 15.–18. minuty).
+  - Obłąkanie i napady pojawiają się dopiero w długiej grze (ok. 35.–40. minuty przy racji 1).
+  - Pełny obłęd przychodzi po ok. godzinie.
+  - Głodowe racje i jedzenie na surowo przyspieszają obłęd, obfite go spowalniają.
+- **Skala gracza** (`Obled.Skala`): okno postaci, dymek i mózg w księdze oraz panel dewelopera pokazują stopień na
+  dawnej skali (niepokój od 30%, obłąkanie od 60%, pełny obłęd od 95%), więc mózg psuje się w tych samych miejscach.
+  „Obłęd +30%” w panelu też liczy na tej skali.
+- **Stare zapisy** (liczone na dawnych progach) przeliczają się raz po wczytaniu. Każdy ma ten sam stopień i procent, więc
+  obłąkany nie wpada nagle w pełny obłęd.
+- **Boty:** racja 1 — 24/24 wygrane, w 13 partiach pod koniec ktoś niespokojny, bez obłąkanych i napadów. Racja 0,25 —
+  obłąkani tylko w partiach trwających 45 minut (koło 42. minuty), bez zgonów z obłędu.
+- Testy: progi na skali gracza, przeliczenie starego zapisu, balans na 3 partiach botów.
+
 ## Dante's Inferno w C#: obłęd o 65% słabszy i bez leczenia — 7.12
 Prośba użytkownika: „Zmniejsz jeszcze o 65% otrzymywane obrażenia psychiczne i usuń leczenie ich”.
 Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.md).

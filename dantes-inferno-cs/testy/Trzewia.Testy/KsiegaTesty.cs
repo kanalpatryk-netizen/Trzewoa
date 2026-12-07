@@ -112,7 +112,7 @@ public class KsiegaTesty
                 ("(7.12) obłęd, głodowa racja — dymek nad racją", () =>
                 {
                     var l = gra.sim.creatures.Where(c => !c.dead && Lud.rolaPostaci(c) != null).ToList();
-                    for (int j = 0; j < l.Count; j++) Obled.Wstrzas(gra.sim, l[j], j % 2 == 0 ? 0.8 : 0.45);
+                    for (int j = 0; j < l.Count; j++) Obled.Wstrzas(gra.sim, l[j], Obled.ZeSkali(j % 2 == 0 ? 0.8 : 0.45));
                     Racje.ustaw(gra.sim, 0.25);
                     var r = gra.miejscePolaKsiegi("racje");
                     if (r != null) mysz(r.x + r.w / 2, r.y + r.h / 2);

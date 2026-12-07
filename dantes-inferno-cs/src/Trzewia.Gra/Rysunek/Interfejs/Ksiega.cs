@@ -487,7 +487,10 @@ namespace Trzewia.Rysunek
 
         // ------------------------------------------------------------------ (7.12) umysł ludu i racje
 
-        /// <summary>Obłęd ludu: `z` — do rysunku (średnia z najgorszym), średnia, najgorszy, ilu obłąkanych, ilu żywych.</summary>
+        /// <summary>
+        /// Obłęd ludu na skali gracza (Obled.Skala — niepokój od 30%, obłąkanie od 60%): `z` — do rysunku (średnia
+        /// z najgorszym), średnia, najgorszy, ilu obłąkanych, ilu żywych.
+        /// </summary>
         sealed class UmyslLudu { public double z, srednio, maks; public Creature? najgorszy; public int oblakanych, ilu; }
 
         static UmyslLudu umyslLudu(Sim sim)
@@ -497,8 +500,8 @@ namespace Trzewia.Rysunek
             foreach (var c in sim.creatures)
             {
                 if (c.dead || c.straznik == true || SLud.rolaPostaci(c) == null) continue;
-                var o = Obled.Poziom(c); suma += o; u.ilu++;
-                if (o >= Obled.OBLED) u.oblakanych++;
+                var o = Obled.Skala(Obled.Poziom(c)); suma += o; u.ilu++;
+                if (Obled.Stopien(c) >= 2) u.oblakanych++;
                 if (naj == null || o > u.maks) { naj = c; u.maks = o; }
             }
             u.najgorszy = naj;
