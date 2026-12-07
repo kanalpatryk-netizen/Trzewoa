@@ -48,6 +48,8 @@ namespace Trzewia.Rysunek
         /// <summary>'wiara' | 'krew' | 'jedzenie' | 'zelazo' | 'zloto' | 'oddanie'</summary>
         public Dictionary<string, MiejsceZasobu> zasoby = null!;
         public (double x, double y, double r) nakarm;
+        /// <summary>(7.12) Ramka „Umysł” z mózgiem — czwarta na lewej karcie (tylko gdy `umysl`; inaczej null).</summary>
+        public (double x, double y, double rx, double ry)? mozg;
     }
 
     public static class Przyciski
@@ -152,19 +154,23 @@ namespace Trzewia.Rysunek
         /// nazwa), prawa — zasoby w trzech wierszach i dwóch kolumnach: ikona (x, y — środek, s — rozmiar), obok nazwa
         /// i liczba (pismo — rozmiar liczby, szer — miejsce na tekst obok ikony); pieczęć „Nakarm” na rogu ikony jedzenia.
         /// </summary>
-        public static UkladKsiegi ukladKsiegi(UkladDolu u)
+        public static UkladKsiegi ukladKsiegi(UkladDolu u, bool umysl = false)
         {
             var k = u.ksiega; var pol = k.w / 2;
             double grzbiet = Math.Max(12, k.w * 0.025), brzeg = Math.Max(14, k.w * 0.035), gora = Math.Max(8, k.h * 0.06), dol = Math.Max(8, k.h * 0.06);
             var lewa = new Obszar(k.x + brzeg, k.y + gora, pol - brzeg - grzbiet, k.h - gora - dol);
             var prawa = new Obszar(k.x + pol + grzbiet, k.y + gora, pol - brzeg - grzbiet, k.h - gora - dol);
             var naglowek = Math.Max(13, Math.Min(20, k.h * 0.11));
-            // lewa karta: ramki ról w rzędzie pod nagłówkiem, pod każdą nazwa
-            double gornaRamek = lewa.y + naglowek * 1.85, kolumna = lewa.w / 3;
+            // lewa karta: ramki ról w rzędzie pod nagłówkiem, pod każdą nazwa; (7.12) przy obłędzie czwarta, szersza — mózg
+            const double SZER_MOZGU = 1.3;
+            double gornaRamek = lewa.y + naglowek * 1.85, kolumna = lewa.w / (umysl ? 3 + SZER_MOZGU : 3);
             double wysRamki = Math.Max(30, lewa.y + lewa.h - gornaRamek - naglowek * 1.3);
             double ry = wysRamki / 2, rx = Math.Min(kolumna * 0.4, ry * 0.8);
             var role = new[] { "robotnik", "pobozny", "rycerz" };
             var medaliony = role.Select((rola, i) => (rola, lewa.x + kolumna * (i + 0.5), gornaRamek + ry, rx, ry)).ToArray();
+            (double x, double y, double rx, double ry)? mozg = umysl
+                ? (lewa.x + kolumna * (3 + SZER_MOZGU / 2), gornaRamek + ry, Math.Min(kolumna * SZER_MOZGU * 0.44, ry * 1.1), ry)
+                : ((double, double, double, double)?)null;
             // prawa karta: wiara, krew, jedzenie po lewej (większe), żelazo, złoto, oddanie po prawej
             double y0 = prawa.y + naglowek * 1.5, wiersz = (prawa.y + prawa.h - y0) / 3;
             double szerL = prawa.w * 0.53, szerP = prawa.w - szerL;
@@ -183,7 +189,7 @@ namespace Trzewia.Rysunek
             var rPieczeci = Math.Max(7, Math.Min(9.5, sL * 0.27));
             var jedzenie = zasoby["jedzenie"];
             var nakarm = (jedzenie.x + sL * 0.4, jedzenie.y + sL * 0.34, rPieczeci);
-            return new UkladKsiegi { lewa = lewa, prawa = prawa, naglowek = naglowek, medaliony = medaliony, zasoby = zasoby, nakarm = nakarm };
+            return new UkladKsiegi { lewa = lewa, prawa = prawa, naglowek = naglowek, medaliony = medaliony, zasoby = zasoby, nakarm = nakarm, mozg = mozg };
         }
 
         public static void rysujPrzyciski(IPlotno ctx, List<Przycisk> lista, string? podKursorem, double teraz)

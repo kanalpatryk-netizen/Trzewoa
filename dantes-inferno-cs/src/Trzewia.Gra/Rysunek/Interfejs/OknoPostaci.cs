@@ -110,7 +110,7 @@ namespace Trzewia.Rysunek
                 {
                     akcja = "upusc", nazwa = "Upuść wór", ids = niosa.Select(c => c.id).ToList(), ok = true,
                     opis = "kładzie wór tam, gdzie stoi — zostaje mały zapas, z którego je każdy; pomocnicy dosypią do niego swoje",
-                    koszt = $"{Js.Js.S(niosa.Sum(c => c.tobolek ?? 0))} porcji",
+                    koszt = $"{Tobolki.liczbaPorcji(niosa.Sum(c => c.tobolek ?? 0))} porcji",
                 };
             var wolni = zaznaczeni.Where(Tobolki.wolny).ToList();
             if (wolni.Count > 0)
@@ -129,7 +129,7 @@ namespace Trzewia.Rysunek
                 {
                     akcja = "wezWor", nazwa = "Weź wór", ids = moga.Select(c => c.id).ToList(), ok = true,
                     opis = $"idzie do najbliższego małego zapasu na ziemi i bierze z niego, ile udźwignie ({Js.Js.S(Tobolki.UDZWIG)} porcji)",
-                    koszt = $"leży {Js.Js.S(Tobolki.lezace(sim).Sum(w => w.porcje))} porcji",
+                    koszt = $"leży {Tobolki.liczbaPorcji(Tobolki.lezace(sim).Sum(w => w.porcje))} porcji",
                 };
         }
 

@@ -26,6 +26,11 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Racje i mózg w księdze** (od 7.12): przy liczbie jedzenia w księdze plakietka „racja 1” otwiera okno racji:
+  0,25 · 0,50 · 1 (zwykła) · 1,25 · 1,50 · 2 porcji na kęs. Mniejsza racja oszczędza jedzenie (schodzi √r tyle),
+  ale lud słabnie (do −20%), wolniej się goi i łatwiej traci rozum (obłęd ×2,5 przy głodowej). Większa daje odwrotny
+  efekt kosztem zapasów. Na lewej karcie księgi ramka „Umysł”: mózg ludu, który z obłędem szarzeje, pęka, sinieje,
+  zapada się, cieknie i gnije, aż wychodzą z niego robaki. Szczegóły: [`docs/racje.md`](docs/racje.md).
 - **Mięso, rzeźnia i małe zapasy** (od 6.12): zniesionego trupa grabarz kładzie na ziemi w rzeźni w krypcie,
   ćwiartuje go (krew, trup ubywa) i wkłada mięso do worka — z człowieka 16 porcji mięsa, które syci 1,6 × bardziej niż
   jabłko (jabłek nie przybywa). Kółko „zdobądź mięso” na lewo od księgi zleca wyprawę po trupa; gdy jabłek nie ma,

@@ -159,8 +159,10 @@ namespace Trzewia.Symulacja
             var O = KRAG.obzarstwo;
             if (glodPrzed < O.najedzonyPonizej) c.obzarstwo = (c.obzarstwo ?? 0) + O.zaSytaPorcje;
             if (!obfitosc(sim)) return;
+            // (7.12) na skąpych racjach nikt nie dostaje dokładki
+            if (Racje.racja(sim) < 1) return;
             double zjadl = 0;
-            for (double n = 0; n < O.nadmiar && wez(1) > 0; n++) { zjadl++; sim.meals++; }
+            for (double n = 0; n < O.nadmiar && wez(Racje.kes(sim)) > 0; n++) { zjadl++; sim.meals++; }
             if (zjadl == 0) return;
             c.obzarstwo = (c.obzarstwo ?? 0) + O.zaPorcje * zjadl;
             c.hunger = 0;

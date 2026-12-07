@@ -619,10 +619,12 @@ namespace Trzewia.Symulacja
             c.zamiar = "odcięty od szybu — gryzie trupa potępionego w błocie"; c.zamiarDo = sim.tick + 120;
             if ((sim.tick + c.id) % Nastawy.NastawyWiadro.WIADRO.jedzenieCo == 0 && best.porcje > 0)
             {
-                best.porcje--; sim.meals++;
-                c.hunger = Math.Max(0, c.hunger - Mieso.posilek(true));
-                Obled.ZjadlTrupa(sim, c, 1, true);
-                c.hp = Math.Min(Lud.maxHp(sim, c), c.hp + STWORZENIA.kesLeczy);
+                // (7.12) kęs — tyle, ile racja
+                var ile = Math.Min(best.porcje, Racje.kes(sim));
+                best.porcje -= ile; sim.meals++;
+                c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, ile, true));
+                Obled.ZjadlTrupa(sim, c, ile, true);
+                c.hp = Math.Min(Lud.maxHp(sim, c), c.hp + STWORZENIA.kesLeczy * Racje.leczenie(sim));
                 sim.spark(c.x, c.y + 0.6, "spore");
             }
             return true;
@@ -632,10 +634,12 @@ namespace Trzewia.Symulacja
         public static void jeZNiesionego(Sim sim, Creature c)
         {
             if (!(c.niesieTrup is double n) || n <= 0 || c.hunger <= LUD.zjadaNiesione) return;
-            c.niesieTrup = n - 1; sim.meals++;
-            c.hunger = Math.Max(0, c.hunger - Mieso.posilek(true));
-            Obled.ZjadlTrupa(sim, c, 1, true);
-            c.hp = Math.Min(Lud.maxHp(sim, c), c.hp + STWORZENIA.kesLeczy);
+            // (7.12) kęs — tyle, ile racja
+            var ile = Math.Min(n, Racje.kes(sim));
+            c.niesieTrup = n - ile; sim.meals++;
+            c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, ile, true));
+            Obled.ZjadlTrupa(sim, c, ile, true);
+            c.hp = Math.Min(Lud.maxHp(sim, c), c.hp + STWORZENIA.kesLeczy * Racje.leczenie(sim));
             if (c.niesieTrup <= 0) { c.niesieTrup = null; c.trupWariant = null; }
         }
 

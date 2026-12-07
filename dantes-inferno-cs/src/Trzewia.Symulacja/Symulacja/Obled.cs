@@ -103,9 +103,11 @@ namespace Trzewia.Symulacja
 
         // ───────────────────────────── narastanie
 
-        static void Dodaj(Sim sim, Creature c, double ile)
+        static void Dodaj(Sim sim, Creature c, double ile, bool racja = true)
         {
             if (c.dead || ile <= 0 || Lud.rolaPostaci(c) == null) return;
+            // (7.12) racje: głodni łatwiej tracą rozum, dobrze karmieni trudniej (Racje.cs; przy racji 1 — ×1)
+            if (racja) ile *= Racje.obled(sim);
             var przed = Stopien(c);
             c.obled = Math.Min(1, Poziom(c) + ile);
             var po = Stopien(c);
@@ -125,7 +127,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>(panel dewelopera, testy) Dokłada obłędu wprost — z wpisami w kronice jak zwykle.</summary>
-        public static void Wstrzas(Sim sim, Creature c, double ile) => Dodaj(sim, c, ile);
+        public static void Wstrzas(Sim sim, Creature c, double ile) => Dodaj(sim, c, ile, racja: false);
 
         /// <summary>Zjadł porcje trupa — mięso (w krypcie — `surowo` false; gryziony w błocie, z pleców, przy ćwiartowaniu — true).</summary>
         public static void ZjadlTrupa(Sim sim, Creature c, double porcji, bool surowo = false)

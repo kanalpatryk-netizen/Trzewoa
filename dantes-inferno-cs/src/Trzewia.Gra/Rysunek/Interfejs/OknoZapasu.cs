@@ -21,11 +21,7 @@ namespace Trzewia.Rysunek
             SKUTEK = "rgba(62,40,26,0.9)", CENA = "#7e2c16", POWOD = "#b0301c", RAMKA = "rgba(142,58,34,0.8)", RAMKA_NIE = "rgba(110,90,70,0.4)",
             STOPKA = "rgba(90,64,44,0.8)";
 
-        static string porcji(double n)
-        {
-            var o = n % 10; var e = n % 100;
-            return $"{Js.Js.S(n)} {(n == 1 ? "porcja" : o >= 2 && o <= 4 && (e < 12 || e > 14) ? "porcje" : "porcji")}";
-        }
+        static string porcji(double n) => Tobolki.porcjiSlowo(n);
 
         static string ludzi(int n) => n == 1 ? "niesie sam" : n <= 4 ? $"{Js.Js.S(n)} osoby niosą wory" : $"{Js.Js.S(n)} osób niesie wory";
 
@@ -46,7 +42,7 @@ namespace Trzewia.Rysunek
             var wew = szer - rz * 2.2;
             var opis = wsz <= 0
                 ? "W worach i wiadrach nie ma już jedzenia — nie ma czego pakować."
-                : $"W worach i wiadrach: {porcji(wsz)}" + (mie > 0 ? $" (jabłek {Js.Js.S(jab)}, mięsa {Js.Js.S(mie)})" : "")
+                : $"W worach i wiadrach: {porcji(wsz)}" + (mie > 0 ? $" (jabłek {Tobolki.liczbaPorcji(jab)}, mięsa {Tobolki.liczbaPorcji(mie)})" : "")
                   + $". Jeden unosi {porcji(Tobolki.UDZWIG)} — przy większym zapasie biorą do pomocy innych. Wór da się potem upuścić"
                   + " gdziekolwiek i wziąć znowu; kto go niesie, je z niego i karmi głodnych obok.";
             ctx.save();

@@ -25,7 +25,7 @@ using SLud = Trzewia.Symulacja.Lud;
 
 namespace Trzewia.Rysunek
 {
-    /// <summary>Pole księgi do kliknięcia: 'rola' (ramka roli) albo 'nakarm' (pieczęć).</summary>
+    /// <summary>Pole księgi do kliknięcia: 'rola' (ramka roli), 'nakarm' (pieczęć) albo 'racje' (7.12 — okno racji).</summary>
     public sealed class PoleKsiegi { public string akcja = ""; public string? rola; public double x, y, w, h; }
 
     public static class Ksiega
@@ -476,6 +476,130 @@ namespace Trzewia.Rysunek
             napis(ctx, nazwa, m.x, y0 + h + naglowek * 1.0, Math.Max(12, naglowek * 0.72), kolor, Ink.SERIF, "center", w * 1.4, zazn > 0 ? "600" : "");
         }
 
+        // ------------------------------------------------------------------ (7.12) umysł ludu i racje
+
+        /// <summary>Obłęd ludu: `z` — do rysunku (średnia z najgorszym), średnia, najgorszy, ilu obłąkanych, ilu żywych.</summary>
+        sealed class UmyslLudu { public double z, srednio, maks; public Creature? najgorszy; public int oblakanych, ilu; }
+
+        static UmyslLudu umyslLudu(Sim sim)
+        {
+            var u = new UmyslLudu();
+            Creature? naj = null; double suma = 0;
+            foreach (var c in sim.creatures)
+            {
+                if (c.dead || c.straznik == true || SLud.rolaPostaci(c) == null) continue;
+                var o = Obled.Poziom(c); suma += o; u.ilu++;
+                if (o >= Obled.OBLED) u.oblakanych++;
+                if (naj == null || o > u.maks) { naj = c; u.maks = o; }
+            }
+            u.najgorszy = naj;
+            u.srednio = u.ilu > 0 ? suma / u.ilu : 0;
+            u.z = (u.srednio + u.maks) / 2;
+            return u;
+        }
+
+        /// <summary>Barwa stanu umysłu: kość — spokojny, przez ochrę i pomarańcz do krwistej czerwieni.</summary>
+        static (double r, double g, double b) barwaUmyslu(double z) =>
+            z < 0.15 ? (206, 214, 176) : z < 0.3 ? (222, 198, 140) : z < 0.6 ? (232, 162, 92) : z < 0.9 ? CZERWIEN_JASNA : (214, 58, 44);
+
+        /// <summary>
+        /// Ramka „Umysł”: mózg ludu (Mozg.cs), tym bardziej zepsuty, im gorzej z obłędem (średnia z najgorszym — jeden
+        /// obłąkany też psuje obraz); pod nim pasek z kreskami progów niepokoju i obłędu, stan słowem, pod ramką podpis.
+        /// </summary>
+        static void ramkaUmyslu(IPlotno ctx, (double x, double y, double rx, double ry) m, UmyslLudu um, bool pod, double naglowek, double czas)
+        {
+            double x0 = m.x - m.rx, y0 = m.y - m.ry, w = m.rx * 2, h = m.ry * 2;
+            // płynnie: ukojenie albo nagły wstrząs nie przeskakują z obrazu na obraz
+            var z = Nastroj.plynnie("ksiega-umysl", um.z, 900);
+            ctx.save();
+            zaokraglony(ctx, x0, y0, w, h, 5);
+            ctx.fillStyle = um.ilu > 0 ? "#2e221a" : "#2c211a"; ctx.fill();
+            ctx.save();
+            zaokraglony(ctx, x0, y0, w, h, 5); ctx.clip();
+            // poświata za mózgiem: ciepła, gdy zdrowy, trupio zielonkawa, gdy gnije
+            var cyM = y0 + h * 0.36;
+            var g = ctx.createRadialGradient(m.x, cyM, 1, m.x, cyM, w * 0.62);
+            g.addColorStop(0, z < 0.5 ? Barwa.Rgba(150, 84, 70, 0.32 * (1 - z)) : Barwa.Rgba(132, 140, 74, 0.2 + 0.36 * (z - 0.5)));
+            g.addColorStop(1, Barwa.Rgba(0, 0, 0, 0));
+            ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+            if (um.ilu > 0)
+            {
+                var szer = Math.Min(w * 0.86, h * 0.56 / 0.84);
+                Mozg.rysuj(ctx, m.x, y0 + h * 0.08 + 0.82 * szer / 2, szer, z, czas);
+            }
+            // pasek obłędu z kreskami progów (niepokój, obłęd)
+            double bx = x0 + w * 0.13, bw = w * 0.74, bh = Math.Max(3, h * 0.035), by = y0 + h * 0.74;
+            ctx.fillStyle = "#1a110b"; ctx.fillRect(bx, by, bw, bh);
+            if (z > 0.004) { ctx.fillStyle = rgbA(barwaUmyslu(z), 1); ctx.fillRect(bx, by, bw * Math.Min(1, z), bh); }
+            ctx.fillStyle = rgbA(TEKST, 0.55);
+            foreach (var prog in new[] { Obled.NIEPOKOJ, Obled.OBLED }) ctx.fillRect(bx + bw * prog - 0.5, by - 1.5, 1, bh + 3);
+            ctx.restore();
+            napis(ctx, um.ilu > 0 ? Mozg.stan(z) : "—", m.x, y0 + h * 0.91, Math.Max(10.5, naglowek * 0.6), rgbA(barwaUmyslu(z), 1), Ink.SERIF, "center", w * 0.94, "600");
+            zaokraglony(ctx, x0, y0, w, h, 5);
+            ctx.strokeStyle = pod ? "#b08a62" : um.oblakanych > 0 ? "#8e3a26" : "#7d6148"; ctx.lineWidth = pod ? 1.6 : 1.2;
+            ctx.stroke();
+            ctx.restore();
+            napis(ctx, "Umysł", m.x, y0 + h + naglowek * 1.0, Math.Max(12, naglowek * 0.72), rgbA(um.ilu > 0 ? TEKST : TEKST_SLABY, um.ilu > 0 ? 1 : 0.7), Ink.SERIF, "center", w * 1.4);
+        }
+
+        static string proc(double v) => $"{S(Math.Round(v * 100))}%";
+
+        static void dymekUmyslu(IPlotno ctx, Sim sim, double x, double yDol, UmyslLudu um, double rozmiar)
+        {
+            var linie = new List<(string, (double, double, double)?)>();
+            if (um.ilu == 0) linie.Add(("Umysł ludu — nie ma już nikogo", null));
+            else
+            {
+                linie.Add(($"Umysł ludu: {Mozg.stan(um.z)}", barwaUmyslu(um.z)));
+                linie.Add(($"obłęd średnio {proc(um.srednio)}, najgorzej {proc(um.maks)}" + (um.najgorszy != null && um.maks > 0.005 ? $" — {Obled.Kto(um.najgorszy)}" : ""), null));
+                if (um.oblakanych > 0) linie.Add(($"obłąkanych: {S(um.oblakanych)} — ukój ich przy ołtarzu", CZERWIEN));
+                else linie.Add(("rośnie z czasem, od jedzenia trupów i krzyku pożartych", ATRAMENT));
+            }
+            if (Racje.Aktywne(sim))
+            {
+                var r = Racje.racja(sim);
+                if (r != 1) linie.Add(($"racja {Racje.napis(r)} ({Racje.nazwa(r)}): obłęd narasta ×{S(Racje.skutki(r).obled).Replace('.', ',')}", r < 1 ? CZERWIEN : ZLOCIEN));
+                else linie.Add(("głodni tracą rozum szybciej — patrz racje przy jedzeniu", ATRAMENT));
+            }
+            dymek(ctx, x, yDol, linie, rozmiar);
+        }
+
+        /// <summary>
+        /// Plakietka racji przy liczbie jedzenia: „racja 1,25” (za wąsko — sama liczba) na lewej krawędzi `x`, w pionie
+        /// środkiem na `y`; dotknięcie — okno racji (PoleKsiegi „racje”), nad nią dymek ze skutkami.
+        /// </summary>
+        static void plakietkaRacji(IPlotno ctx, Sim sim, double x, double y, double pismo, double prawyBrzeg, (double x, double y) kursor, double yDymka, double naglowek, List<PoleKsiegi> pola)
+        {
+            var r = Racje.racja(sim);
+            var rozm = Math.Max(11.5, pismo * 0.56);
+            ctx.save();
+            ctx.font = $"600 {S(rozm)}px {Ink.SERIF}";
+            var tekst = $"racja {Racje.napis(r)}";
+            var pad = rozm * 0.55;
+            var wT = ctx.measureText(tekst).width;
+            if (x + wT + pad * 2 > prawyBrzeg) { tekst = Racje.napis(r); wT = ctx.measureText(tekst).width; }
+            ctx.restore();
+            double w = Math.Max(rozm * 1.9, wT + pad * 2), h = rozm * 1.55, y0 = y - h / 2;
+            var pod = kursor.x >= x - 3 && kursor.x <= x + w + 3 && kursor.y >= y0 - 3 && kursor.y <= y0 + h + 3;
+            var barwa = r < 1 ? CZERWIEN_JASNA : r > 1 ? ZLOCIEN : TEKST;
+            ctx.save();
+            zaokraglony(ctx, x, y0, w, h, h / 2);
+            ctx.fillStyle = pod ? "#5a4130" : r < 1 ? "#3a1c14" : "#3a2a1e"; ctx.fill();
+            ctx.strokeStyle = pod ? "#d0a878" : rgbA(barwa, 0.75); ctx.lineWidth = pod ? 1.6 : 1.1; ctx.stroke();
+            ctx.restore();
+            napis(ctx, tekst, x + w / 2, y + rozm * 0.36, rozm, rgbA(barwa, 1), Ink.SERIF, "center", w - pad, "600");
+            pola.Add(new PoleKsiegi { akcja = "racje", x = x - 4, y = y0 - 4, w = w + 8, h = h + 8 });
+            if (pod)
+            {
+                dymek(ctx, x + w / 2, yDymka, new List<(string, (double, double, double)?)>
+                {
+                    ($"Racja {Racje.napis(r)}: {Racje.naKes(r)} ({Racje.nazwa(r)})", null),
+                    (Racje.opisSkutkow(r), r < 1 ? CZERWIEN : ATRAMENT),
+                    ("dotknij, by zmienić", ATRAMENT),
+                }, Math.Max(13, naglowek * 0.78));
+            }
+        }
+
         // ------------------------------------------------------------------ księga zwinięta (walka z bossem)
 
         static readonly string[] ROLE_PASKA = { "robotnik", "pobozny", "rycerz" };
@@ -524,7 +648,7 @@ namespace Trzewia.Rysunek
                 var cx = k.x + komorka * (3 + i + 0.5);
                 var s = rozm * 1.15;
                 var n = z == "wiara" ? Math.Max(0, Math.Floor(sim.wiara - urobki.wLocie("wiara")))
-                    : z == "krew" ? Math.Max(0, Math.Floor(sim.krew - urobki.wLocie("krew"))) : Wiadro.porcjiWWiadrach(sim);
+                    : z == "krew" ? Math.Max(0, Math.Floor(sim.krew - urobki.wLocie("krew"))) : Math.Ceiling(Wiadro.porcjiWWiadrach(sim) - 1e-9);
                 ikonaZasobu(ctx, z == "jedzenie" ? ikonaJedzenia(sim) : z, cx - komorka * 0.3, k.y + k.h / 2, s, czas, z == "krew"
                     ? (Math.Min(1, Math.Max(0, sim.krew) / krewMax), false, sim.krew >= krewMax - 0.5) : null);
                 if (z == "wiara" || z == "krew") urobki.cele[z] = (cx - komorka * 0.3, k.y + k.h / 2);
@@ -541,7 +665,9 @@ namespace Trzewia.Rysunek
         {
             // oprawa (etap 2, flaga ZwinietaKsiega): w walce z bossem księga zwinięta do wąskiego paska
             if (Przyciski.KsiegaZwinieta) return rysujZwinietaKsiege(ctx, sim, p, vh, zaznaczeni, kursor, czas, urobki);
-            var ud = Przyciski.ukladDolu(p, vh); var k = ud.ksiega; var oprawa = ud.oprawa; var u = Przyciski.ukladKsiegi(ud);
+            var ud = Przyciski.ukladDolu(p, vh); var k = ud.ksiega; var oprawa = ud.oprawa;
+            // (7.12) przy obłędzie na lewej karcie czwarta ramka — mózg ludu
+            var u = Przyciski.ukladKsiegi(ud, Obled.Aktywny(sim));
             var pola = new List<PoleKsiegi>();
             okladkaZCieniem(ctx, k, oprawa);
 
@@ -554,6 +680,14 @@ namespace Trzewia.Rysunek
                 ramkaRoli(ctx, sim, m, lud, zazn, zaznaczeni, pod, u.naglowek, czas);
                 pola.Add(new PoleKsiegi { akcja = "rola", rola = m.rola, x = m.x - m.rx - 6, y = m.y - m.ry - 6, w = m.rx * 2 + 12, h = m.ry * 2 + 12 + u.naglowek * 1.3 });
             }
+            (double x, double y, double rx, double ry)? podMozgiem = null; UmyslLudu? umysl = null;
+            if (u.mozg is { } mz)
+            {
+                umysl = umyslLudu(sim);
+                var podM = kursor.x >= mz.x - mz.rx - 4 && kursor.x <= mz.x + mz.rx + 4 && kursor.y >= mz.y - mz.ry - 4 && kursor.y <= mz.y + mz.ry + u.naglowek * 1.3;
+                ramkaUmyslu(ctx, mz, umysl, podM, u.naglowek, czas);
+                if (podM) podMozgiem = mz;
+            }
 
             // ---- prawa karta: Zasoby
             naglowekKarty(ctx, "Zasoby", u.prawa.x + u.prawa.w / 2, u.prawa.y + u.naglowek * 0.95, u.naglowek, u.prawa.w);
@@ -564,7 +698,8 @@ namespace Trzewia.Rysunek
                 // (oprawa, etap 3: to, co leci do księgi — Visual.LotyZasobow — licznik doliczy, gdy doleci)
                 ["wiara"] = Math.Max(0, Math.Floor(sim.wiara - urobki.wLocie("wiara") - Visual.LotyZasobow.WLocie("wiara"))),
                 ["krew"] = Math.Max(0, Math.Floor(sim.krew - urobki.wLocie("krew") - Visual.LotyZasobow.WLocie("krew"))),
-                ["jedzenie"] = Math.Max(0, Wiadro.porcjiWWiadrach(sim) - Visual.LotyZasobow.WLocie("jedzenie")),
+                // (7.12) przy racjach porcje bywają ułamkowe — w księdze w górę do całych (zostało coś — nie 0)
+                ["jedzenie"] = Math.Max(0, Math.Ceiling(Wiadro.porcjiWWiadrach(sim) - Visual.LotyZasobow.WLocie("jedzenie") - 1e-9)),
                 ["zelazo"] = Math.Max(0, sim.zelazo - urobki.wLocie("zelazo")),
                 ["zloto"] = Math.Max(0, sim.zloto - urobki.wLocie("zloto")),
             };
@@ -601,6 +736,9 @@ namespace Trzewia.Rysunek
                 if (kPuls >= 0 && kPuls < 1) podbicie *= 1 + (Visual.VisualConfig.Uderzenia.PulsSkala - 1) * Math.Sin(kPuls * Math.PI);
                 var barwa = z == "krew" && malo ? CZERWIEN_JASNA : BARWA_ZASOBU[z];
                 var wLiczby = napis(ctx, S(n), tx, yL, m.pismo * podbicie, rgbA(barwa, 1), Ink.SERIF, waga: "600");
+                // (7.12) racje: plakietka „racja 1” obok liczby jedzenia — dotknięcie otwiera okno racji
+                if (z == "jedzenie" && Racje.Aktywne(sim))
+                    plakietkaRacji(ctx, sim, tx + Math.Max(wLiczby, m.pismo * 0.6) + m.pismo * 0.4, yL - m.pismo * 0.34, m.pismo, tx + m.szer + 8, kursor, k.y - oprawa - 40, u.naglowek, pola);
                 // oprawa (etap 3): „+N” / „–N” przy liczbie — unosi się i gaśnie (drobne zmiany modlitwy bez napisu)
                 var progZ = z == "wiara" ? Visual.VisualConfig.Uderzenia.ProgWiary : z == "krew" ? Visual.VisualConfig.Uderzenia.ProgKrwi : Visual.VisualConfig.Uderzenia.ProgJedzenia;
                 var kZm = (czas - st.t) / Visual.VisualConfig.Uderzenia.ZmianaMs;
@@ -647,6 +785,8 @@ namespace Trzewia.Rysunek
                     }, Math.Max(13, u.naglowek * 0.78));
                 }
             }
+            // (7.12) dymek nad mózgiem: stan umysłu ludu, kto najgorzej, co robią racje
+            if (podMozgiem is { } pm && umysl is { } um) dymekUmyslu(ctx, sim, pm.x, k.y - oprawa - 40, um, Math.Max(13, u.naglowek * 0.78));
             // dymek nad oddaniem: ile wierzy najwierniejsza nacja i od ilu rusza pielgrzymka
             if (obszarOddania is { } oo && kursor.x >= oo.x && kursor.x <= oo.x + oo.w && kursor.y >= oo.y && kursor.y <= oo.y + oo.h)
             {

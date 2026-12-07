@@ -11,8 +11,9 @@ namespace Trzewia.Testy;
 /// <summary>
 /// Księga pod płytą (Rysunek/Interfejs/Ksiega.cs) w kilku stanach naraz — arkusz do oglądania wyglądu
 /// (testy/wyniki/ksiega-1366x820.png, ksiega-1920x1080.png): początek partii, zaznaczeni mnisi, mało krwi i kruszce,
-/// pełna krew i wysokie oddanie z martwym rycerzem, dymek nad pieczęcią „Nakarm” i nad krwią. Rysunek nie może rzucić
-/// wyjątkiem, pola do kliknięcia (medaliony ról, „Nakarm”) muszą leżeć w księdze.
+/// pełna krew i wysokie oddanie z martwym rycerzem, dymek nad pieczęcią „Nakarm” i nad krwią; (7.12) w Kręgu ze zmianami
+/// mózg ludu w obłędzie i dymek nad racją. Rysunek nie może rzucić wyjątkiem, pola do kliknięcia (medaliony ról,
+/// „Nakarm”, „racje”) muszą leżeć w księdze.
 /// </summary>
 public class KsiegaTesty
 {
@@ -72,7 +73,7 @@ public class KsiegaTesty
             void mysz(double x, double y) => gra.dotyk(new Wskaznik { clientX = x, clientY = y, button = -1, buttons = 0, pointerType = "mouse" }, Faza.ruch);
             for (int i = 0; i < 20; i++) klatka();
             var u = Przyciski.ukladDolu(gra.plate, H);
-            var uk = Przyciski.ukladKsiegi(u);
+            var uk = Przyciski.ukladKsiegi(u, Obled.Aktywny(gra.sim));
             // wycinek: księga z medalionami nad nią
             double cx0 = Math.Max(0, u.ksiega.x - u.oprawa - 24), cy0 = Math.Max(0, u.ksiega.y - u.oprawa - 110);
             double cw = Math.Min(W - cx0, u.ksiega.w + u.oprawa * 2 + 48), ch = H - cy0;
@@ -100,6 +101,18 @@ public class KsiegaTesty
                 ("dymek nad „Nakarm”", () => { var n = Przyciski.ukladKsiegi(Przyciski.ukladDolu(gra.plate, H)).nakarm; mysz(n.x, n.y); }),
                 ("dymek nad krwią", () => { var z = Przyciski.ukladKsiegi(Przyciski.ukladDolu(gra.plate, H)).zasoby["krew"]; mysz(z.x, z.y); }),
                 ("dymek nad oddaniem", () => { var z = Przyciski.ukladKsiegi(Przyciski.ukladDolu(gra.plate, H)).zasoby["oddanie"]; mysz(z.x, z.y); }),
+                ("(7.12) mózg w obłędzie, głodowa racja", () =>
+                {
+                    var l = gra.sim.creatures.Where(c => !c.dead && Lud.rolaPostaci(c) != null).ToList();
+                    for (int j = 0; j < l.Count; j++) Obled.Wstrzas(gra.sim, l[j], j % 2 == 0 ? 0.8 : 0.45);
+                    Racje.ustaw(gra.sim, 0.25);
+                    if (Przyciski.ukladKsiegi(Przyciski.ukladDolu(gra.plate, H), Obled.Aktywny(gra.sim)).mozg is { } m) mysz(m.x, m.y);
+                }),
+                ("(7.12) dymek nad racją", () =>
+                {
+                    var r = gra.miejscePolaKsiegi("racje");
+                    if (r != null) mysz(r.x + r.w / 2, r.y + r.h / 2);
+                }),
                 ("zwykły widok, kursor poza księgą", () => { gra.sim.krew = 64; mysz(10, 10); }),
                 ("księga zwinięta (walka z bossem)", () => { Przyciski.KsiegaZwinieta = true; gra.rozmiar(W, H); }),
             };
@@ -118,6 +131,8 @@ public class KsiegaTesty
                 klatka(false);
                 // (6.12) pieczęć „Nakarm” jest tylko bez zapasów w krypcie
                 if (!Przyciski.KsiegaZwinieta) Assert.Equal(!Zapasy.Aktywne(gra.sim), gra.miejscePolaKsiegi("nakarm") != null);
+                // (7.12) plakietka racji — tylko tam, gdzie są racje
+                if (!Przyciski.KsiegaZwinieta) Assert.Equal(Racje.Aktywne(gra.sim), gra.miejscePolaKsiegi("racje") != null);
                 foreach (var rola in new[] { "robotnik", "pobozny", "rycerz" }) Assert.NotNull(gra.miejscePolaDruzyny("rola", rola));
                 if (i == 0) { var kat = Path.Combine(Sciezka.Testy, "wyniki"); Directory.CreateDirectory(kat); Assert.True(p.ZapiszPng(Path.Combine(kat, $"ksiega-ekran-{W}x{H}.png"))); }
                 double ax = (i % kol) * cw, ay = (i / kol) * (ch + podpis);

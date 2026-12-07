@@ -26,6 +26,10 @@ Każda postać ludu (grabarz, mnich, rycerz) ma obłęd od 0 do 1. Sam z siebie 
 Jabłka z zapasów nic nie dają — obłęd idzie z czasu i z jedzenia ludzi. Kto przyniósł porcje z trupa i podał je
 głodnemu, ten „zaraża” obłędem jedzącego (niesione porcje pamiętają, skąd są).
 
+**Racje (7.12):** każdy przyrost obłędu mnoży się przez skutek racji: przy 0,25 ×2,5, przy 0,50 ×1,6, przy 1 bez
+zmian, przy 1,25 ×0,85, przy 1,50 ×0,7, przy 2 ×0,5. Bez mnożnika jest tylko wstrząs z panelu dewelopera. Stan
+umysłu ludu widać w księdze jako mózg w ramce „Umysł”. Szczegóły: [`racje.md`](racje.md).
+
 ## Progi i skutki
 
 | Obłęd | Stan (okno postaci) | Skutek |

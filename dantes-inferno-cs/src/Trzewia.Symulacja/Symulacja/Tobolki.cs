@@ -66,11 +66,15 @@ namespace Trzewia.Symulacja
             return Math.Min(w, Math.Max(1, Math.Round(w * procent / 100)));
         }
 
-        /// <summary>„1 porcja” (biernik — „1 porcję”), „22 porcje”, „15 porcji”.</summary>
+        /// <summary>(7.12) Liczba porcji do napisu: całe jak zwykle, ułamki racji z przecinkiem („60,75”).</summary>
+        public static string liczbaPorcji(double n) =>
+            n == Math.Floor(n) ? JS.S(n) : Math.Round(n, 2).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+
+        /// <summary>„1 porcja” (biernik — „1 porcję”), „22 porcje”, „15 porcji”, „7,75 porcji”.</summary>
         public static string porcjiSlowo(double n, bool biernik = false)
         {
             var o = n % 10; var e = n % 100;
-            return $"{JS.S(n)} {(n == 1 ? (biernik ? "porcję" : "porcja") : n == Math.Floor(n) && o >= 2 && o <= 4 && (e < 12 || e > 14) ? "porcje" : "porcji")}";
+            return $"{liczbaPorcji(n)} {(n == 1 ? (biernik ? "porcję" : "porcja") : n == Math.Floor(n) && o >= 2 && o <= 4 && (e < 12 || e > 14) ? "porcje" : "porcji")}";
         }
 
         /// <summary>Ilu ludzi trzeba do tylu porcji.</summary>
@@ -127,7 +131,7 @@ namespace Trzewia.Symulacja
             var pom = grupa.Count - 1;
             sim.gdzie(c.x, c.y).log($"{kto(sim, c)} bierze wór — mały zapas: {porcjiSlowo(naprawde)} ({JS.S(procent)}%)"
                 + (pom > 0 ? $", do pomocy {JS.S(pom)} {(pom == 1 ? "osoba" : "osoby")}" : "") + ".", "praca");
-            if (naprawde < n) return $"Wolnych rąk za mało — wezmą {JS.S(naprawde)} z {JS.S(n)} porcji.";
+            if (naprawde < n) return $"Wolnych rąk za mało — wezmą {liczbaPorcji(naprawde)} z {liczbaPorcji(n)} porcji.";
             return pom > 0 ? $"Pakują {porcjiSlowo(naprawde, true)} — w {JS.S(grupa.Count)} {(grupa.Count <= 4 ? "wory" : "worów")}." : $"Pakuje {porcjiSlowo(naprawde, true)} do wora.";
         }
 
@@ -223,13 +227,16 @@ namespace Trzewia.Symulacja
             var n = z.tobolek ?? 0;
             if (n <= 0) return;
             var m = Math.Min(n, z.tobolekMieso ?? 0);
-            var mieso = n - m <= 0;
-            z.tobolek = n - 1;
-            if (mieso) z.tobolekMieso = m - 1;
+            // (7.12) kęs — tyle, ile racja: najpierw jabłka, potem mięso
+            var ile = Math.Min(n, Racje.kes(sim));
+            var zJablek = Math.Min(ile, n - m);
+            var zMiesa = ile - zJablek;
+            z.tobolek = n - ile;
+            if (zMiesa > 0) z.tobolekMieso = m - zMiesa;
             sim.meals++;
-            kto.hunger = Math.Max(0, kto.hunger - Mieso.posilek(mieso));
-            kto.hp = Math.Min(maxHp(sim, kto), kto.hp + STWORZENIA.kesLeczy);
-            if (mieso) Obled.ZjadlTrupa(sim, kto, 1);
+            kto.hunger = Math.Max(0, kto.hunger - Racje.syci(sim, zJablek, false) - Racje.syci(sim, zMiesa, true));
+            kto.hp = Math.Min(maxHp(sim, kto), kto.hp + STWORZENIA.kesLeczy * Racje.leczenie(sim));
+            if (zMiesa > 0) Obled.ZjadlTrupa(sim, kto, zMiesa);
             sim.spark(kto.x, kto.y - 0.5, "spore");
         }
 

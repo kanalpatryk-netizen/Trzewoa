@@ -60,6 +60,9 @@ namespace Trzewia.Aplikacja
         bool oknoZapasu;
         List<double> zapasDla = new List<double>();
         List<PoleZapasu> polaZapasu = new List<PoleZapasu>();
+        /// <summary>(7.12) Okno racji (z plakietki przy jedzeniu w księdze).</summary>
+        bool oknoRacji;
+        List<PoleRacji> polaRacji = new List<PoleRacji>();
         List<PoleOltarza> polaOltarza = new List<PoleOltarza>();
         /// <summary>Planujesz: szablon pod kursorem (null — nie planujesz).</summary>
         public string? szablon;

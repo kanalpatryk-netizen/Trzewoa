@@ -78,12 +78,22 @@ namespace Trzewia.Aplikacja
             {
                 if (k.akcja == "rola" && k.rola != null) zaznaczRole(k.rola, e.shiftKey);
                 else if (k.akcja == "nakarm") nakarmTeraz();
+                else if (k.akcja == "racje") { oknoRacji = !oknoRacji; if (oknoRacji) { oknoZapasu = false; oknoOltarza = false; } app.gesty.klik(); }
                 dirty = true;
                 return true;
             }
             // dotknięcie płyty przy otwartym menu (bez wybranego szablonu) tylko je zamyka
             if (menuBudowy && szablon == null && naPlycie(x, y)) { menuBudowy = false; dirty = true; return true; }
             return false;
+        }
+
+        /// <summary>(7.12) Racja z okna: ustawia ją i zamyka okno (ta sama — tylko zamyka).</summary>
+        void wybierzRacje(double r)
+        {
+            oknoRacji = false;
+            if (sim.ending != null) return;
+            var t = Racje.ustaw(sim, r);
+            if (t != null) { ui.say(t, sim.tick); app.gesty.klik(); }
         }
 
         /// <summary>Nakarm z księgi: wiadro zjeżdża tym samym szybem (w pauzie — szkic, który stanie się po puszczeniu czasu).</summary>
@@ -171,7 +181,7 @@ namespace Trzewia.Aplikacja
                 case "modl": case "przerwij": szepnij(kto, akcja); break;
                 case "tobolek":
                     // (6.12) mały zapas: okno z procentami
-                    zapasDla = m.ids.ToList(); oknoZapasu = true; oknoOltarza = false;
+                    zapasDla = m.ids.ToList(); oknoZapasu = true; oknoOltarza = false; oknoRacji = false;
                     app.gesty.klik();
                     break;
                 case "upusc":
@@ -199,7 +209,7 @@ namespace Trzewia.Aplikacja
                     if (r.przyjeli > 0) { ui.say(r.przyjeli == 1 ? "Idzie do ołtarza." : $"Idą do ołtarza: {Js.Js.S(r.przyjeli)}.", sim.tick); app.gesty.klik(); }
                     else app.gesty.odmowa();
                     nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "oltarz", przyjeli = r.przyjeli });
-                    oknoOltarza = true;
+                    oknoOltarza = true; oknoRacji = false;
                     nasluch?.Invoke(new ZdarzenieGry { typ = "oltarz", rodzaj = "okno" });
                     break;
                 }
@@ -637,7 +647,7 @@ namespace Trzewia.Aplikacja
                     else { ui.say(r.przyjeli == 1 ? "Idzie do ołtarza." : $"Idą do ołtarza: {Js.Js.S(r.przyjeli)}.", sim.tick); app.gesty.klik(); }
                     nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "oltarz", przyjeli = r.przyjeli });
                 }
-                oknoOltarza = true;
+                oknoOltarza = true; oknoRacji = false;
                 nasluch?.Invoke(new ZdarzenieGry { typ = "oltarz", rodzaj = "okno" });
                 dirty = true;
                 return;
@@ -822,6 +832,15 @@ namespace Trzewia.Aplikacja
                 var wybory = polaWydarzenia.Where(q => !q.pokaz).ToList();
                 var g = wybory[0]; var d = wybory[wybory.Count - 1];
                 if (e.clientX >= g.x - 20 && e.clientX <= g.x + g.w + 20 && e.clientY >= plate.y && e.clientY <= d.y + d.h + 30) return;
+            }
+            if (faza == Faza.dol && !zapiski && polaRacji.Count > 0)
+            {
+                // (7.12) okno racji: dotknięcie racji — ustawia ją (okno się zamyka); poza oknem — zamyka je
+                var b = Enumerable.Reverse(polaRacji).FirstOrDefault(q => e.clientX >= q.x && e.clientX <= q.x + q.w && e.clientY >= q.y && e.clientY <= q.y + q.h);
+                if (b == null || b.akcja == "zamknij") oknoRacji = false;
+                else if (b.akcja == "racja") wybierzRacje(b.racja);
+                dirty = true;
+                return;
             }
             if (faza == Faza.dol && !zapiski && polaZapasu.Count > 0)
             {
@@ -1118,6 +1137,7 @@ namespace Trzewia.Aplikacja
                     if (zapiski) { zapiski = false; break; }
                     if (oknoOltarza) { oknoOltarza = false; break; }
                     if (oknoZapasu) { oknoZapasu = false; break; }
+                    if (oknoRacji) { oknoRacji = false; break; }
                     if (ui.selected != null) { ui.selected = null; break; }
                     if (alarm != null) { alarm = null; break; }
                     if (ui.verb != null) { ui.verb = null; ui.tool = null; break; }

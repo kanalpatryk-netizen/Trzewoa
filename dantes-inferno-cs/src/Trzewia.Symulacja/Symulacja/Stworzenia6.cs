@@ -131,15 +131,18 @@ namespace Trzewia.Symulacja
             }
             if (JS.Hypot(komu.x - c.x, komu.y - c.y) < 1.8)
             {
-                var podal = 0;
+                double podal = 0;
                 while (c.carry > 0 && komu.hunger > 0.1)
                 {
-                    c.carry--; sim.meals++; podal++;
-                    komu.hunger = Math.Max(0, komu.hunger - Mieso.posilek(c.carryTrup == true));
+                    // (7.12) kęs — tyle, ile racja
+                    var ile = Math.Min(c.carry, Racje.kes(sim));
+                    c.carry -= ile; sim.meals++; podal += ile;
+                    komu.hunger = Math.Max(0, komu.hunger - Racje.syci(sim, ile, c.carryTrup == true));
                 }
+                if (c.carry <= 0) c.carry = 0;
                 // (6.12) podane z trupa — obłęd dla tego, kto zjadł
                 if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, komu, podal); if (c.carry <= 0) c.carryTrup = null; }
-                komu.hp = Math.Min(maxHp(sim, komu), komu.hp + K.kesLeczy * leczenieZabytkow(sim));
+                komu.hp = Math.Min(maxHp(sim, komu), komu.hp + K.kesLeczy * leczenieZabytkow(sim) * Racje.leczenie(sim));
                 sim.spark(komu.x, komu.y - 0.5, "spore");
                 c.dostawaDla = null;
                 c.jt = 0;
@@ -222,10 +225,13 @@ namespace Trzewia.Symulacja
                 for (var n = 0; n < 4 && c.hunger > WIADRO.najadaDo; n++)
                 {
                     var m0 = sp.wzietoMiesa;
-                    if (sp.wez(1) <= 0) break;
+                    // (7.12) kęs — tyle, ile racja (Racje.cs)
+                    var k = sp.wez(Racje.kes(sim));
+                    if (k <= 0) break;
                     sim.meals++;
                     // (6.12) mięso syci bardziej
-                    c.hunger = Math.Max(0, c.hunger - Mieso.posilek(sp.wzietoMiesa > m0));
+                    var km = sp.wzietoMiesa - m0;
+                    c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, k - km, false) - Racje.syci(sim, km, true));
                 }
                 Obled.ZjadlTrupa(sim, c, sp.wzietoMiesa - miesa0);
                 sim.spark(c.x, c.y - 0.5, "spore");
@@ -266,11 +272,14 @@ namespace Trzewia.Symulacja
             for (var n = 0; sp != null && n < 4 && (n == 0 || c.hunger > WIADRO.najadaDo); n++)
             {
                 var m0 = sp.wzietoMiesa;
-                if (sp.wez(1) <= 0) break;
+                // (7.12) kęs — tyle, ile racja (Racje.cs)
+                var k = sp.wez(Racje.kes(sim));
+                if (k <= 0) break;
                 sim.meals++;
                 // (6.12) najpierw jabłka, potem mięso — porcja mięsa syci bardziej (Mieso.SYCI)
-                c.hunger = Math.Max(0, c.hunger - Mieso.posilek(sp.wzietoMiesa > m0));
-                c.hp = Math.Min(maxHp(sim, c), c.hp + K.kesLeczy * leczenieZabytkow(sim));
+                var km = sp.wzietoMiesa - m0;
+                c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, k - km, false) - Racje.syci(sim, km, true));
+                c.hp = Math.Min(maxHp(sim, c), c.hp + K.kesLeczy * leczenieZabytkow(sim) * Racje.leczenie(sim));
             }
             // Krąg Trzeci: żarłok — gdy jedzenia w bród, sięga po więcej (obżarstwo)
             if (Krag.Wlaczony && sp != null) Krag.zarloczy(sim, c, glodPrzedPosilkiem, sp.wez);

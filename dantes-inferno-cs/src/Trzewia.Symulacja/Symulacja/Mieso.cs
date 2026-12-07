@@ -333,9 +333,11 @@ namespace Trzewia.Symulacja
                     // głodny odgryza na surowo z tego, co ćwiartuje (raz na chwilę)
                     if (c.hunger > K.idzieJesc && t.mieso > 0 && (sim.tick + c.id) % Nastawy.NastawyWiadro.WIADRO.jedzenieCo == 0)
                     {
-                        t.mieso--; sim.meals++;
-                        c.hunger = Math.Max(0, c.hunger - Mieso.posilek(true));
-                        Obled.ZjadlTrupa(sim, c, 1, true);
+                        // (7.12) kęs — tyle, ile racja
+                        var ile = Math.Min(t.mieso, Racje.kes(sim));
+                        t.mieso -= ile; sim.meals++;
+                        c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, ile, true));
+                        Obled.ZjadlTrupa(sim, c, ile, true);
                     }
                     if (t.postep >= 1) Mieso.skonczCwiartowanie(sim, c, t);
                     return;
@@ -379,9 +381,11 @@ namespace Trzewia.Symulacja
         static void jeZNiesionegoMiesa(Sim sim, Creature c)
         {
             if (!(c.niesieMieso is double n) || n <= 0 || c.hunger <= LUD.zjadaNiesione) return;
-            c.niesieMieso = n - 1; sim.meals++;
-            c.hunger = Math.Max(0, c.hunger - Mieso.posilek(true));
-            Obled.ZjadlTrupa(sim, c, 1);
+            // (7.12) kęs — tyle, ile racja
+            var ile = Math.Min(n, Racje.kes(sim));
+            c.niesieMieso = n - ile; sim.meals++;
+            c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, ile, true));
+            Obled.ZjadlTrupa(sim, c, ile);
             if (c.niesieMieso <= 0) { c.niesieMieso = null; c.rzeznia = null; c.rzezniaWorek = null; c.jt = 0; }
         }
 

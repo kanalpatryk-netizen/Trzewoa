@@ -1,5 +1,30 @@
 # Zmiany
 
+## Dante's Inferno w C#: racje (0,25–2) i mózg w księdze — 7.12
+Prośba użytkownika: „Teraz dodaj system racji, daj go gdzieś w księdze, racje od najmniejszych do największych 0,25 0,50
+1 (normalne) 1,25 1,50, 2. Oraz dodaj do księgi też jakiś rysunek, najlepiej mózg, który będzie się stawał coraz bardziej
+zepsuty, im gorszy jest stan psychiczny”.
+Opis i liczby: [`dantes-inferno-cs/docs/racje.md`](dantes-inferno-cs/docs/racje.md).
+- **Racje** (`Symulacja/Racje.cs`, nowy): ile porcji idzie na kęs.
+  - Kęs racji r syci jak √r zwykłej porcji, więc jedzenia schodzi √r tyle (0,25 to połowa, 2 to ×1,41).
+  - Skutki: siła, szybkość, kopanie i modlitwa od −20% do +10%; leczenie od ×0,3 do ×1,7; każdy przyrost obłędu od
+    ×2,5 do ×0,5.
+  - Przy racji mniejszej od 1 nikt się nie obżera. Racja 1 działa liczbowo jak dawniej.
+  - Racje działają tylko w Kręgu ze zmianami z zapasami. Stan zapisuje się w `StanLudu.racja`, a każda zmiana trafia
+    do kroniki.
+- **W księdze**:
+  - Plakietka „racja 1” przy liczbie jedzenia, z dymkiem ze skutkami. Dotknięcie otwiera **okno racji**
+    (`Rysunek/Interfejs/OknoRacji.cs`): sześć wierszy, a w każdym liczba, nazwa, skutki i miska z kawałkami.
+    Dotknięcie wiersza ustawia rację; Esc albo dotknięcie poza oknem zamyka okno.
+  - **Ramka „Umysł”** z mózgiem (`Rysunek/Interfejs/Mozg.cs`, nowy), czwarta na lewej karcie. Rysuje średnią obłędu
+    ludu z najgorszym i psuje się od różowego do gnijącego z robakami. Pod mózgiem są pasek z progami i stan słowem;
+    dymek pokazuje kto najgorzej, ilu obłąkanych i co robi racja.
+- Boty (rozsadny i speedrun, ziarna 1–4, po 8 partii na rację):
+  - 0,25: 7/8 wygranych (raz śmierć z głodu przy pełnej krypcie), pierwsza wyprawa po 7–10 min, obłęd śr. 0,12–0,25;
+  - 1: 8/8, wyprawa po 3,6–4,1 min, obłęd 0,08–0,11;
+  - 2: 8/8, wyprawa po 2,2–2,5 min, w 6 partiach puste zapasy, obłęd 0,06–0,08.
+- Testy: `RacjeTesty` (7), `KsiegaTesty` z mózgiem i racją.
+
 ## Dante's Inferno w C#: mięso i rzeźnia, kółko „zdobądź mięso”, małe zapasy w worach, groźniejsze wyprawy — 6.12
 Prośba użytkownika: „daj możliwość zrobienia małych zapasów, niech każda jednostka ma mieć opcję zrobienia małych
 zapasów, będzie wtedy okno wyboru wg procentów (5% 15% 20% 30% 40%)… co do brania ludzi z góry na pożywienie — to ma być

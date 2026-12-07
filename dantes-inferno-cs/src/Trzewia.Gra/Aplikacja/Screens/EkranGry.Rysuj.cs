@@ -197,6 +197,10 @@ namespace Trzewia.Aplikacja
             if (sim.ending != null || !Tobolki.Aktywne(sim)) oknoZapasu = false;
             polaZapasu = oknoZapasu && !oknoOltarza && wyd == null && !zapiski && !ukryjHud
                 ? OknoZapasu.rysujOknoZapasu(ctx, plate, sim, teraz, ui.pointer, zapasDla) : new List<PoleZapasu>();
+            // (7.12) okno racji: ile porcji na kęs
+            if (sim.ending != null || !Racje.Aktywne(sim)) oknoRacji = false;
+            polaRacji = oknoRacji && !oknoZapasu && !oknoOltarza && wyd == null && !zapiski && !ukryjHud
+                ? OknoRacji.rysujOknoRacji(ctx, plate, sim, teraz, ui.pointer) : new List<PoleRacji>();
             // (na komputerze bez przycisku menu w rogu — Esc)
             if ((liczby || ustawienia.trybDeweloperski) && !ukryjHud)
             {

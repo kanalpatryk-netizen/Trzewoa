@@ -64,6 +64,8 @@ namespace Trzewia.Symulacja
         public double? oltarzPo;
         public StanBramy? brama;
         public StanBudowySchodow? schody;
+        /// <summary>(7.12, Racje.cs) ile porcji na kęs — null: 1 (zwykła racja).</summary>
+        public double? racja;
     }
 
     /// <summary>Jedna spiżarnia ludu — siedziby albo obozu — z tym, co się z nią robi.</summary>
@@ -240,6 +242,8 @@ namespace Trzewia.Symulacja
             if (Krag.Wlaczony) v *= Krag.mnoznikKregu(sim, c, co);
             // (6.12) obłęd: niespokojny i obłąkany pracuje, chodzi, bije i modli się słabiej
             if (c.obled != null && Obled.Aktywny(sim)) v *= Obled.Mnoznik(c, co);
+            // (7.12) racje: niedojadający słabną, dobrze karmieni mają więcej sił (Racje.cs)
+            if (r != null && Racje.Aktywne(sim)) v *= Racje.mnoznik(sim, co);
             return v;
         }
 
@@ -346,6 +350,12 @@ namespace Trzewia.Symulacja
                     : st == 2
                         ? new StanPostaci { nazwa = $"obłąkany ({proc})", skutek = $"{kara}; co chwilę napad — staje, krzyczy, nie słucha", dobry = false, kiedy = "ukojenie przy ołtarzu" }
                         : new StanPostaci { nazwa = $"w pełnym obłędzie ({proc})", skutek = $"{kara}; częste napady — rani się i może się zabić", dobry = false, kiedy = "ukojenie przy ołtarzu" });
+            }
+            // (7.12) racje (Racje.cs) — inne niż zwykłe
+            if (Racje.Aktywne(sim) && rolaPostaci(c) != null && Racje.racja(sim) != 1)
+            {
+                var rr = Racje.racja(sim);
+                @out.Add(new StanPostaci { nazwa = $"racja {Racje.napis(rr)} ({Racje.nazwa(rr)})", skutek = Racje.opisSkutkow(rr), dobry = rr > 1, kiedy = "racje ustawia się w księdze, przy jedzeniu" });
             }
             if (c.okaleczony == true)
             {

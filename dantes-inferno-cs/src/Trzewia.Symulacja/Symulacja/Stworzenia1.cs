@@ -95,12 +95,14 @@ namespace Trzewia.Symulacja
             if (REMAKE && c.carry > 0 && c.hunger > LUD.zjadaNiesione && rolaPostaci(c) != null)
             {
                 // (6.12) niesione mięso syci bardziej (Mieso.SYCI)
-                c.carry--; sim.meals++; c.hunger = Math.Max(0, c.hunger - Mieso.posilek(c.carryTrup == true));
-                if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, c, 1); if (c.carry <= 0) c.carryTrup = null; }
-                if (c.carry == 0) { c.dostawaDla = null; c.doObozu = null; }
+                // (7.12) kęs — tyle, ile racja (Racje.cs)
+                var ile = Math.Min(c.carry, Racje.kes(sim));
+                c.carry -= ile; sim.meals++; c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, ile, c.carryTrup == true));
+                if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, c, ile); if (c.carry <= 0) c.carryTrup = null; }
+                if (c.carry <= 0) { c.carry = 0; c.dostawaDla = null; c.doObozu = null; }
             }
             if (c.hunger > K.glodZabija) { c.hp -= K.glodObrazenia; c.rana = "glod"; }
-            else if (c.hunger < K.najedzonyLeczy && c.hp < maxHp(sim, c)) c.hp = Math.Min(maxHp(sim, c), c.hp + K.leczenieNaTik * leczenieZabytkow(sim));
+            else if (c.hunger < K.najedzonyLeczy && c.hp < maxHp(sim, c)) c.hp = Math.Min(maxHp(sim, c), c.hp + K.leczenieNaTik * leczenieZabytkow(sim) * Racje.leczenie(sim));
             if (c.age > d.lifespan * m.zycie && !sim.spokojnySwiat && (LUD.starzejeSie || rolaPostaci(c) == null)) { c.hp -= K.starosc; c.rana = "starosc"; }
             c.fear *= K.wygasanieStrachu;
 
