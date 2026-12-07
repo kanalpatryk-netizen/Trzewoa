@@ -51,14 +51,23 @@ cztery kęsy. W botach zdarzyło się to w 1 partii na 8.
   nazwę, skutki i miskę z tyloma kawałkami, ile ćwiartek porcji ma racja. Bieżąca racja ma złotą ramkę.
   - Dotknięcie racji ją ustawia, wypisuje komunikat i zamyka okno.
   - Okno zamyka też dotknięcie poza nim, krzyżyk albo Esc. Czas biegnie dalej.
-- **Ramka „Umysł”** (`Rysunek/Interfejs/Mozg.cs`) to czwarta, szersza ramka na lewej karcie, obok grabarzy, mnichów
-  i rycerza (`Przyciski.ukladKsiegi(…, umysl: true)`).
-  - **Co pokazuje:** mózg ludu z boku. Pod nim jest pasek z kreskami progów niepokoju (0,3) i obłędu (0,6) oraz stan
-    słowem (spokojny, zmącony, niespokojny, obłąkany, w rozpadzie).
-  - **Co rysuje:** średnią obłędu żywych z obłędem najgorszego, więc jeden obłąkany też psuje obraz. Obraz zmienia się
-    płynnie, więc ukojenie przy ołtarzu nie przeskakuje z gnijącego mózgu na zdrowy.
-  - **Dymek:** stan, obłęd średnio i najgorzej (kto), liczba obłąkanych i podpowiedź o ukojeniu przy ołtarzu oraz
-    to, jak bieżąca racja zmienia obłęd.
+- **Nowa strona księgi** (`Ksiega.cs`, sekcja „strony księgi”). Użytkownik poprawił pierwszą wersję: „Mózg nie ma
+  być w karcie potępionych… Dodaj możliwość otwarcia nowej strony w tej księdze i dodaj animacje tego, i tam daj ten
+  mózg — to ma być mała ikonka i bez napisów”.
+  - **Róg kartki:** na dole prawej karty jest zagięty róg. Pod wskaźnikiem zagina się mocniej i lekko faluje.
+    Kliknięcie przewraca kartkę, a na nowej stronie róg na dole lewej karty przewraca ją z powrotem. Rogu nie ma
+    tam, gdzie nie ma obłędu (`Obled.Aktywny`); wtedy księga zawsze jest na pierwszej stronie.
+  - **Animacja (620 ms, z dźwiękiem kartki):** kartka obraca się wokół grzbietu. Z przodu ma „Zasoby”, z tyłu nową
+    stronę. Z boku widać ją coraz węższą, w pół obrotu ciemnieje i lekko się unosi, a na karty pod spodem rzuca
+    cień. W trakcie ruchu księga nie reaguje na mysz.
+  - **Nowa strona:** na środku lewej karty jest mały mózg ludu (`Rysunek/Interfejs/Mozg.cs`, najwyżej 64 px
+    szerokości), bez ramki i bez napisów. Prawa karta jest na razie pusta.
+  - **Co rysuje mózg:** średnią obłędu żywych z obłędem najgorszego, więc jeden obłąkany też psuje obraz. Obraz
+    zmienia się płynnie, więc ukojenie przy ołtarzu nie przeskakuje z gnijącego mózgu na zdrowy. Pod mózgiem jest
+    ledwie widoczna poświata: ciepła, gdy jest zdrowy, a trupio zielonkawa, gdy gnije.
+  - **Dymek** (tylko pod wskaźnikiem): stan, obłęd średnio i najgorzej (kto), liczba obłąkanych z podpowiedzią
+    o ukojeniu przy ołtarzu oraz to, jak bieżąca racja zmienia obłęd.
+  - Nowa gra zawsze zaczyna na pierwszej stronie (`Ksiega.ustawStrone(0)`).
 
 ### Jak psuje się mózg (z: 0…1)
 
@@ -101,5 +110,8 @@ i najspokojniejszy.
   - skutki na siłę, leczenie i obłęd (wstrząs bez mnożnika);
   - ten sam świat przez 3 minuty: przy 0,25 zjadają 10 porcji, przy 1 — 25, przy 2 — 29;
   - stany mózgu słowem.
-- `KsiegaTesty`: arkusz z mózgiem w obłędzie przy głodowej racji i z dymkiem nad racją. Plakietka „racje” jest tylko
-  tam, gdzie są racje.
+- `KsiegaTesty`: arkusz z dymkiem nad głodową racją oraz z kartką przewróconą kliknięciem w róg na nową stronę
+  (mózg w obłędzie, dymek) i z powrotem.
+  - Po 1,8 s zegara kartka leży.
+  - Na nowej stronie nie ma ról ani racji.
+  - Róg kartki jest tylko przy obłędzie, a plakietka „racje” tylko tam, gdzie są racje.

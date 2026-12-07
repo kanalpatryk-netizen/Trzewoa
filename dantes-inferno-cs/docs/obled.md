@@ -28,7 +28,7 @@ głodnemu, ten „zaraża” obłędem jedzącego (niesione porcje pamiętają, 
 
 **Racje (7.12):** każdy przyrost obłędu mnoży się przez skutek racji: przy 0,25 ×2,5, przy 0,50 ×1,6, przy 1 bez
 zmian, przy 1,25 ×0,85, przy 1,50 ×0,7, przy 2 ×0,5. Bez mnożnika jest tylko wstrząs z panelu dewelopera. Stan
-umysłu ludu widać w księdze jako mózg w ramce „Umysł”. Szczegóły: [`racje.md`](racje.md).
+umysłu ludu widać w księdze jako mały mózg na nowej stronie (za zagiętym rogiem kartki). Szczegóły: [`racje.md`](racje.md).
 
 ## Progi i skutki
 

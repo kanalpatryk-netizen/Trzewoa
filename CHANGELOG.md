@@ -16,14 +16,20 @@ Opis i liczby: [`dantes-inferno-cs/docs/racje.md`](dantes-inferno-cs/docs/racje.
   - Plakietka „racja 1” przy liczbie jedzenia, z dymkiem ze skutkami. Dotknięcie otwiera **okno racji**
     (`Rysunek/Interfejs/OknoRacji.cs`): sześć wierszy, a w każdym liczba, nazwa, skutki i miska z kawałkami.
     Dotknięcie wiersza ustawia rację; Esc albo dotknięcie poza oknem zamyka okno.
-  - **Ramka „Umysł”** z mózgiem (`Rysunek/Interfejs/Mozg.cs`, nowy), czwarta na lewej karcie. Rysuje średnią obłędu
-    ludu z najgorszym i psuje się od różowego do gnijącego z robakami. Pod mózgiem są pasek z progami i stan słowem;
-    dymek pokazuje kto najgorzej, ilu obłąkanych i co robi racja.
+  - **Nowa strona księgi** z animacją. Poprawka po uwadze użytkownika: „Mózg nie ma być w karcie potępionych…
+    dodaj możliwość otwarcia nowej strony w tej księdze i dodaj animacje tego, i tam daj ten mózg — to ma być mała
+    ikonka i bez napisów”.
+    - Zagięty róg na dole prawej karty (na nowej stronie — lewej) przewraca kartkę. Kartka obraca się wokół
+      grzbietu przez 620 ms, z cieniem i dźwiękiem kartki.
+    - Na nowej stronie jest mały mózg ludu (`Rysunek/Interfejs/Mozg.cs`, nowy), bez ramki i bez napisów. Rysuje
+      średnią obłędu ludu z najgorszym i psuje się od różowego do gnijącego z robakami. Dymek pod wskaźnikiem
+      pokazuje, kto najgorzej, ilu jest obłąkanych i co robi racja.
+    - Na karcie „Twoi potępieni” zostały trzy ramki ról, jak dawniej.
 - Boty (rozsadny i speedrun, ziarna 1–4, po 8 partii na rację):
   - 0,25: 7/8 wygranych (raz śmierć z głodu przy pełnej krypcie), pierwsza wyprawa po 7–10 min, obłęd śr. 0,12–0,25;
   - 1: 8/8, wyprawa po 3,6–4,1 min, obłęd 0,08–0,11;
   - 2: 8/8, wyprawa po 2,2–2,5 min, w 6 partiach puste zapasy, obłęd 0,06–0,08.
-- Testy: `RacjeTesty` (7), `KsiegaTesty` z mózgiem i racją.
+- Testy: `RacjeTesty` (7), `KsiegaTesty` z racją, przewracaniem kartki i nową stroną.
 
 ## Dante's Inferno w C#: mięso i rzeźnia, kółko „zdobądź mięso”, małe zapasy w worach, groźniejsze wyprawy — 6.12
 Prośba użytkownika: „daj możliwość zrobienia małych zapasów, niech każda jednostka ma mieć opcję zrobienia małych

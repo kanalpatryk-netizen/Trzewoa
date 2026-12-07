@@ -503,43 +503,27 @@ namespace Trzewia.Rysunek
             z < 0.15 ? (206, 214, 176) : z < 0.3 ? (222, 198, 140) : z < 0.6 ? (232, 162, 92) : z < 0.9 ? CZERWIEN_JASNA : (214, 58, 44);
 
         /// <summary>
-        /// Ramka „Umysł”: mózg ludu (Mozg.cs), tym bardziej zepsuty, im gorzej z obłędem (średnia z najgorszym — jeden
-        /// obłąkany też psuje obraz); pod nim pasek z kreskami progów niepokoju i obłędu, stan słowem, pod ramką podpis.
+        /// (7.12) Nowa strona księgi: mały mózg ludu na środku lewej karty — bez ramki i bez napisów (użytkownik: „to ma
+        /// być mała ikonka i bez napisów”). Psuje się z obłędem (średnia z najgorszym — jeden obłąkany też psuje obraz),
+        /// płynnie — ukojenie nie przeskakuje z obrazu na obraz. Pod wskaźnikiem lekko rośnie i pokazuje dymek.
         /// </summary>
-        static void ramkaUmyslu(IPlotno ctx, (double x, double y, double rx, double ry) m, UmyslLudu um, bool pod, double naglowek, double czas)
+        static void stronaUmyslu(IPlotno ctx, Karta K)
         {
-            double x0 = m.x - m.rx, y0 = m.y - m.ry, w = m.rx * 2, h = m.ry * 2;
-            // płynnie: ukojenie albo nagły wstrząs nie przeskakują z obrazu na obraz
+            var L = K.u.lewa;
+            var um = umyslLudu(K.sim);
+            var szer = Math.Max(34, Math.Min(64, Math.Min(L.w * 0.3, L.h * 0.62 / 0.84)));
+            double cx = L.x + L.w / 2, cy = L.y + L.h / 2;
+            var pod = Math.Abs(K.kursor.x - cx) <= szer * 0.55 + 4 && Math.Abs(K.kursor.y - cy) <= szer * 0.45 + 4;
             var z = Nastroj.plynnie("ksiega-umysl", um.z, 900);
             ctx.save();
-            zaokraglony(ctx, x0, y0, w, h, 5);
-            ctx.fillStyle = um.ilu > 0 ? "#2e221a" : "#2c211a"; ctx.fill();
-            ctx.save();
-            zaokraglony(ctx, x0, y0, w, h, 5); ctx.clip();
-            // poświata za mózgiem: ciepła, gdy zdrowy, trupio zielonkawa, gdy gnije
-            var cyM = y0 + h * 0.36;
-            var g = ctx.createRadialGradient(m.x, cyM, 1, m.x, cyM, w * 0.62);
-            g.addColorStop(0, z < 0.5 ? Barwa.Rgba(150, 84, 70, 0.32 * (1 - z)) : Barwa.Rgba(132, 140, 74, 0.2 + 0.36 * (z - 0.5)));
+            // ledwie widoczna poświata pod mózgiem: ciepła, gdy zdrowy, trupio zielonkawa, gdy gnije
+            var g = ctx.createRadialGradient(cx, cy, 1, cx, cy, szer * 0.9);
+            g.addColorStop(0, z < 0.5 ? Barwa.Rgba(150, 84, 70, 0.28 * (1 - z)) : Barwa.Rgba(156, 166, 96, 0.22 + 0.5 * (z - 0.5)));
             g.addColorStop(1, Barwa.Rgba(0, 0, 0, 0));
-            ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
-            if (um.ilu > 0)
-            {
-                var szer = Math.Min(w * 0.86, h * 0.56 / 0.84);
-                Mozg.rysuj(ctx, m.x, y0 + h * 0.08 + 0.82 * szer / 2, szer, z, czas);
-            }
-            // pasek obłędu z kreskami progów (niepokój, obłęd)
-            double bx = x0 + w * 0.13, bw = w * 0.74, bh = Math.Max(3, h * 0.035), by = y0 + h * 0.74;
-            ctx.fillStyle = "#1a110b"; ctx.fillRect(bx, by, bw, bh);
-            if (z > 0.004) { ctx.fillStyle = rgbA(barwaUmyslu(z), 1); ctx.fillRect(bx, by, bw * Math.Min(1, z), bh); }
-            ctx.fillStyle = rgbA(TEKST, 0.55);
-            foreach (var prog in new[] { Obled.NIEPOKOJ, Obled.OBLED }) ctx.fillRect(bx + bw * prog - 0.5, by - 1.5, 1, bh + 3);
+            ctx.fillStyle = g; ctx.fillRect(cx - szer, cy - szer, szer * 2, szer * 2);
             ctx.restore();
-            napis(ctx, um.ilu > 0 ? Mozg.stan(z) : "—", m.x, y0 + h * 0.91, Math.Max(10.5, naglowek * 0.6), rgbA(barwaUmyslu(z), 1), Ink.SERIF, "center", w * 0.94, "600");
-            zaokraglony(ctx, x0, y0, w, h, 5);
-            ctx.strokeStyle = pod ? "#b08a62" : um.oblakanych > 0 ? "#8e3a26" : "#7d6148"; ctx.lineWidth = pod ? 1.6 : 1.2;
-            ctx.stroke();
-            ctx.restore();
-            napis(ctx, "Umysł", m.x, y0 + h + naglowek * 1.0, Math.Max(12, naglowek * 0.72), rgbA(um.ilu > 0 ? TEKST : TEKST_SLABY, um.ilu > 0 ? 1 : 0.7), Ink.SERIF, "center", w * 1.4);
+            if (um.ilu > 0) Mozg.rysuj(ctx, cx, cy, szer * (pod ? 1.06 : 1), z, K.czas);
+            if (pod) dymekUmyslu(ctx, K.sim, cx, K.k.y - K.oprawa - 40, um, Math.Max(13, K.u.naglowek * 0.78));
         }
 
         static string proc(double v) => $"{S(Math.Round(v * 100))}%";
@@ -660,18 +644,165 @@ namespace Trzewia.Rysunek
 
         // ------------------------------------------------------------------ księga
 
-        /// <summary>Rysuje księgę i zwraca pola do kliknięcia (ramki ról, pieczęć Nakarm).</summary>
+        // ------------------------------------------------------------------ (7.12) strony księgi
+
+        /// <summary>
+        /// (7.12, prośba użytkownika: „dodaj możliwość otwarcia nowej strony w tej księdze i dodaj animacje tego, i tam daj
+        /// ten mózg”) Rozkładówka: 0 — „Twoi potępieni” i „Zasoby”, 1 — nowa strona z mózgiem ludu. Zagięty róg kartki
+        /// (na dole prawej karty, a na nowej stronie — lewej) przewraca kartkę: obraca się wokół grzbietu (KARTKA_MS),
+        /// ciemnieje w pół obrotu i rzuca cień. Nowa strona jest tylko tam, gdzie jest obłęd (Obled.Aktywny).
+        /// </summary>
+        public static int Strona { get; private set; }
+        static bool prosbaKartki;
+        static double kartkaOd = double.NaN;
+        static int kartkaZ;
+        /// <summary>Tyle trwa przewrócenie kartki (ms).</summary>
+        public const double KARTKA_MS = 620;
+        /// <summary>Kartka jest w ruchu.</summary>
+        public static bool Przewraca => !double.IsNaN(kartkaOd);
+        /// <summary>Przewraca kartkę — animacja rusza przy najbliższym rysunku księgi.</summary>
+        public static void przewroc() => prosbaKartki = true;
+        /// <summary>Ustawia stronę od razu, bez animacji (nowa gra, testy).</summary>
+        public static void ustawStrone(int s) { Strona = s; kartkaOd = double.NaN; prosbaKartki = false; }
+
+        /// <summary>To, czego potrzebuje rysunek jednej karty.</summary>
+        sealed class Karta
+        {
+            public Sim sim = null!; public UkladKsiegi u = null!; public Obszar k; public double oprawa, czas;
+            public (double x, double y) kursor; public IReadOnlyCollection<double> zaznaczeni = null!; public Urobki urobki = null!;
+            public List<PoleKsiegi> pola = null!;
+            /// <summary>Ta sama karta bez wskaźnika i pól — rysunek przewracanej kartki nie reaguje na mysz.</summary>
+            public Karta bezDotyku() => new Karta { sim = sim, u = u, k = k, oprawa = oprawa, czas = czas, kursor = (-1e9, -1e9), zaznaczeni = zaznaczeni, urobki = urobki, pola = new List<PoleKsiegi>() };
+        }
+
+        static Obszar kartaL(Obszar k) => new Obszar(k.x, k.y, k.w / 2 - 1, k.h);
+        static Obszar kartaP(Obszar k) => new Obszar(k.x + k.w / 2 + 1, k.y, k.w / 2 - 1, k.h);
+
+        /// <summary>Gołe tło karty (jak w okładce — Ksiega.okladka).</summary>
+        static void tloKarty(IPlotno ctx, Obszar r)
+        {
+            zaokraglony(ctx, r.x, r.y, r.w, r.h, 3);
+            ctx.fillStyle = "#35261a"; ctx.fill();
+            ctx.strokeStyle = "#4b3727"; ctx.lineWidth = 1; ctx.stroke();
+        }
+
+        /// <summary>Treść jednej karty: strona 0 — lud (lewa) i zasoby (prawa), strona 1 — mózg (lewa), prawa pusta.</summary>
+        static void rysujKarte(IPlotno ctx, Karta K, int strona, bool lewa)
+        {
+            if (strona == 0) { if (lewa) stronaLudu(ctx, K); else stronaZasobow(ctx, K); }
+            else if (lewa) stronaUmyslu(ctx, K);
+        }
+
+        /// <summary>
+        /// Przewracana kartka (t: 0…1, z — strona, z której się przewraca). Pod spodem lewa karta strony 0 i prawa strony 1
+        /// (te kartka odkrywa i zakrywa); kartka ma z przodu prawą kartę strony 0, z tyłu lewą strony 1. Obraca się wokół
+        /// grzbietu: z boku widać ją coraz węższą (cos kąta), w pół obrotu jest najciemniejsza i lekko „unosi się” (wyższa).
+        /// </summary>
+        static void przewracanaKartka(IPlotno ctx, Karta K, int z, double t)
+        {
+            var k = K.k; var grzbiet = k.x + k.w / 2; var cy = k.y + k.h / 2;
+            Obszar L = kartaL(k), P = kartaP(k);
+            var e = t * t * (3 - 2 * t);
+            var kat = Math.PI * (z == 0 ? e : 1 - e);   // 0 — kartka leży na prawej, π — na lewej
+            var c = Math.Cos(kat); var sn = Math.Sin(kat);
+            var f = Math.Max(0.002, Math.Abs(c)); var naPrawej = c > 0;
+            var R = naPrawej ? P : L;
+            rysujKarte(ctx, K, 0, true);
+            rysujKarte(ctx, K, 1, false);
+            ctx.save();
+            // cień kartki: po jej stronie — od krawędzi kartki w głąb karty pod spodem; po drugiej — przy grzbiecie
+            var kraw = naPrawej ? grzbiet + R.w * f : grzbiet - R.w * f;
+            var dl = Math.Max(10, R.w * 0.35 * sn);
+            var g1 = ctx.createLinearGradient(kraw, 0, kraw + (naPrawej ? dl : -dl), 0);
+            g1.addColorStop(0, Barwa.Rgba(0, 0, 0, 0.45 * sn)); g1.addColorStop(1, Barwa.Rgba(0, 0, 0, 0));
+            ctx.fillStyle = g1;
+            ctx.fillRect(naPrawej ? kraw : kraw - dl, k.y, dl, k.h);
+            var druga = naPrawej ? L : P;
+            var g2 = ctx.createLinearGradient(grzbiet, 0, naPrawej ? druga.x : druga.x + druga.w, 0);
+            g2.addColorStop(0, Barwa.Rgba(0, 0, 0, 0.3 * sn)); g2.addColorStop(0.35, Barwa.Rgba(0, 0, 0, 0));
+            ctx.fillStyle = g2; ctx.fillRect(druga.x, druga.y, druga.w, druga.h);
+            // kartka
+            ctx.translate(grzbiet, cy);
+            ctx.scale(f, 1 + 0.05 * sn);
+            ctx.translate(-grzbiet, -cy);
+            tloKarty(ctx, R);
+            zaokraglony(ctx, R.x, R.y, R.w, R.h, 3); ctx.clip();
+            rysujKarte(ctx, K, naPrawej ? 0 : 1, !naPrawej);
+            // światło: przy grzbiecie cień, w pół obrotu cała kartka ciemnieje (stoi bokiem do lampki)
+            var g = ctx.createLinearGradient(grzbiet, 0, naPrawej ? R.x + R.w : R.x, 0);
+            g.addColorStop(0, Barwa.Rgba(0, 0, 0, 0.5 * (1 - f) + 0.12 * sn));
+            g.addColorStop(1, Barwa.Rgba(0, 0, 0, 0.3 * (1 - f)));
+            ctx.fillStyle = g; ctx.fillRect(R.x, R.y, R.w, R.h);
+            ctx.restore();
+            // jasna krawędź kartki na zewnątrz
+            if (f > 0.02)
+            {
+                ctx.save();
+                ctx.strokeStyle = Barwa.Rgba(150, 118, 84, 0.35 + 0.4 * sn); ctx.lineWidth = 1.2;
+                double hk = k.h * (1 + 0.05 * sn);
+                ctx.beginPath(); ctx.moveTo(kraw, cy - hk / 2 + 2); ctx.lineTo(kraw, cy + hk / 2 - 2); ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        /// <summary>
+        /// Zagięty róg kartki: na stronie 0 — prawy dolny róg prawej karty (dalej), na stronie 1 — lewy dolny róg lewej
+        /// (z powrotem). Pod wskaźnikiem zagina się mocniej i lekko faluje. Bez napisu.
+        /// </summary>
+        static void rogKartki(IPlotno ctx, Karta K, bool dalej)
+        {
+            var R = dalej ? kartaP(K.k) : kartaL(K.k);
+            double x = dalej ? R.x + R.w : R.x, y = R.y + R.h, kier = dalej ? -1 : 1;
+            const double POLE = 34;
+            double px = dalej ? x - POLE : x;
+            var pod = K.kursor.x >= px && K.kursor.x <= px + POLE && K.kursor.y >= y - POLE && K.kursor.y <= y + 4;
+            var s = Nastroj.plynnie(dalej ? "ksiega-rog-p" : "ksiega-rog-l", pod ? 21 : 13, 160) + (pod ? 1.2 * Math.Sin(K.czas * 0.009) : 0);
+            ctx.save();
+            // pod zagiętym rogiem — następna kartka w cieniu
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + kier * s, y); ctx.lineTo(x, y - s); ctx.closePath();
+            ctx.fillStyle = "#24180f"; ctx.fill();
+            // zagięty róg: odwrotna strona kartki, jaśniejsza, z cieniem na karcie
+            ctx.beginPath(); ctx.moveTo(x + kier * s, y); ctx.lineTo(x, y - s); ctx.lineTo(x + kier * s, y - s); ctx.closePath();
+            ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 5; ctx.shadowOffsetX = kier * 1.5; ctx.shadowOffsetY = -1.5;
+            var g = ctx.createLinearGradient(x, y, x + kier * s, y - s);
+            g.addColorStop(0, pod ? "#8a6a4a" : "#6a5038"); g.addColorStop(1, pod ? "#5c4430" : "#46331f");
+            ctx.fillStyle = g; ctx.fill();
+            ctx.shadowColor = "rgba(0,0,0,0)"; ctx.shadowBlur = 0;
+            ctx.strokeStyle = pod ? "#d0a878" : "#7d6148"; ctx.lineWidth = pod ? 1.3 : 1; ctx.stroke();
+            ctx.restore();
+            K.pola.Add(new PoleKsiegi { akcja = "kartka", x = px, y = y - POLE, w = POLE, h = POLE + 4 });
+        }
+
+        // ------------------------------------------------------------------ księga
+
+        /// <summary>Rysuje księgę i zwraca pola do kliknięcia (ramki ról, pieczęć Nakarm, racje, róg kartki).</summary>
         public static List<PoleKsiegi> rysujKsiege(IPlotno ctx, Sim sim, Plate p, double vh, IReadOnlyCollection<double> zaznaczeni, (double x, double y) kursor, double czas, Urobki urobki)
         {
             // oprawa (etap 2, flaga ZwinietaKsiega): w walce z bossem księga zwinięta do wąskiego paska
             if (Przyciski.KsiegaZwinieta) return rysujZwinietaKsiege(ctx, sim, p, vh, zaznaczeni, kursor, czas, urobki);
-            var ud = Przyciski.ukladDolu(p, vh); var k = ud.ksiega; var oprawa = ud.oprawa;
-            // (7.12) przy obłędzie na lewej karcie czwarta ramka — mózg ludu
-            var u = Przyciski.ukladKsiegi(ud, Obled.Aktywny(sim));
-            var pola = new List<PoleKsiegi>();
-            okladkaZCieniem(ctx, k, oprawa);
+            var ud = Przyciski.ukladDolu(p, vh);
+            var K = new Karta { sim = sim, u = Przyciski.ukladKsiegi(ud), k = ud.ksiega, oprawa = ud.oprawa, czas = czas, kursor = kursor, zaznaczeni = zaznaczeni, urobki = urobki, pola = new List<PoleKsiegi>() };
+            okladkaZCieniem(ctx, K.k, K.oprawa);
+            // (7.12) nowa strona — tylko przy obłędzie
+            var druga = Obled.Aktywny(sim);
+            if (!druga && (Strona != 0 || Przewraca || prosbaKartki)) ustawStrone(0);
+            if (prosbaKartki) { prosbaKartki = false; if (!Przewraca) { kartkaZ = Strona; kartkaOd = czas; } }
+            if (Przewraca)
+            {
+                var t = (czas - kartkaOd) / KARTKA_MS;
+                if (t >= 0 && t < 1) { przewracanaKartka(ctx, K.bezDotyku(), kartkaZ, t); return K.pola; }
+                Strona = 1 - kartkaZ; kartkaOd = double.NaN;
+            }
+            if (Strona == 0) { stronaLudu(ctx, K); stronaZasobow(ctx, K); }
+            else stronaUmyslu(ctx, K);
+            if (druga) rogKartki(ctx, K, Strona == 0);
+            return K.pola;
+        }
 
-            // ---- lewa karta: Twoi potępieni
+        /// <summary>Lewa karta strony 0: „Twoi potępieni” — ramki ról.</summary>
+        static void stronaLudu(IPlotno ctx, Karta K)
+        {
+            var sim = K.sim; var u = K.u; var kursor = K.kursor; var zaznaczeni = K.zaznaczeni; var czas = K.czas; var pola = K.pola;
             naglowekKarty(ctx, Krag.T("Twój lud", "Twoi potępieni"), u.lewa.x + u.lewa.w / 2, u.lewa.y + u.naglowek * 0.95, u.naglowek, u.lewa.w);
             foreach (var m in u.medaliony)
             {
@@ -680,16 +811,12 @@ namespace Trzewia.Rysunek
                 ramkaRoli(ctx, sim, m, lud, zazn, zaznaczeni, pod, u.naglowek, czas);
                 pola.Add(new PoleKsiegi { akcja = "rola", rola = m.rola, x = m.x - m.rx - 6, y = m.y - m.ry - 6, w = m.rx * 2 + 12, h = m.ry * 2 + 12 + u.naglowek * 1.3 });
             }
-            (double x, double y, double rx, double ry)? podMozgiem = null; UmyslLudu? umysl = null;
-            if (u.mozg is { } mz)
-            {
-                umysl = umyslLudu(sim);
-                var podM = kursor.x >= mz.x - mz.rx - 4 && kursor.x <= mz.x + mz.rx + 4 && kursor.y >= mz.y - mz.ry - 4 && kursor.y <= mz.y + mz.ry + u.naglowek * 1.3;
-                ramkaUmyslu(ctx, mz, umysl, podM, u.naglowek, czas);
-                if (podM) podMozgiem = mz;
-            }
+        }
 
-            // ---- prawa karta: Zasoby
+        /// <summary>Prawa karta strony 0: „Zasoby” — liczby, pieczęć Nakarm, racje, dymki.</summary>
+        static void stronaZasobow(IPlotno ctx, Karta K)
+        {
+            var sim = K.sim; var u = K.u; var kursor = K.kursor; var czas = K.czas; var pola = K.pola; var urobki = K.urobki; var k = K.k; var oprawa = K.oprawa;
             naglowekKarty(ctx, "Zasoby", u.prawa.x + u.prawa.w / 2, u.prawa.y + u.naglowek * 0.95, u.naglowek, u.prawa.w);
             var R = OLTARZ.rytualy;
             double krewMax = GORA.krewMax, naRytual = new[] { R.modlitwa.krew, R.szal.krew, R.wskrzeszenie.krew, R.ofiaraKrwi.krew, R.ofiaraZycia.krew }.Where(x => x > 0).Min();
@@ -785,8 +912,6 @@ namespace Trzewia.Rysunek
                     }, Math.Max(13, u.naglowek * 0.78));
                 }
             }
-            // (7.12) dymek nad mózgiem: stan umysłu ludu, kto najgorzej, co robią racje
-            if (podMozgiem is { } pm && umysl is { } um) dymekUmyslu(ctx, sim, pm.x, k.y - oprawa - 40, um, Math.Max(13, u.naglowek * 0.78));
             // dymek nad oddaniem: ile wierzy najwierniejsza nacja i od ilu rusza pielgrzymka
             if (obszarOddania is { } oo && kursor.x >= oo.x && kursor.x <= oo.x + oo.w && kursor.y >= oo.y && kursor.y <= oo.y + oo.h)
             {
@@ -807,7 +932,6 @@ namespace Trzewia.Rysunek
                     (pelna ? "pełna — nadmiar przepada" : malo ? $"za mało na rytuał ({S(naRytual)})" : "płynie z każdej śmierci", pelna || malo ? CZERWIEN : ATRAMENT),
                 }, Math.Max(13, u.naglowek * 0.78));
             }
-            return pola;
         }
     }
 }

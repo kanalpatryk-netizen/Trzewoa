@@ -79,6 +79,8 @@ namespace Trzewia.Aplikacja
                 if (k.akcja == "rola" && k.rola != null) zaznaczRole(k.rola, e.shiftKey);
                 else if (k.akcja == "nakarm") nakarmTeraz();
                 else if (k.akcja == "racje") { oknoRacji = !oknoRacji; if (oknoRacji) { oknoZapasu = false; oknoOltarza = false; } app.gesty.klik(); }
+                // (7.12) zagięty róg — przewraca kartkę księgi (nowa strona z mózgiem ludu i z powrotem)
+                else if (k.akcja == "kartka") { Ksiega.przewroc(); app.gesty.kartka(); }
                 dirty = true;
                 return true;
             }

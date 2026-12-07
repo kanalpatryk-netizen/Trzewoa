@@ -264,6 +264,8 @@ namespace Trzewia.Aplikacja
             Visual.Cutscena.Nowa();
             // (oprawa, etap 7b: bez przerywnika ścięcia głowy z poprzedniej)
             Visual.PrzerywnikGlowy.Nowa();
+            // (7.12) księga otwiera się na pierwszej stronie; okno racji zamknięte
+            Ksiega.ustawStrone(0); oknoRacji = false;
             endingObsluzone = false;
             // (1.12: postać spod sterowania należała do starej góry)
             wylaczSterowanie(); trzymaneKierunki.Clear();
