@@ -1,7 +1,8 @@
 // Oprawa, etap 7d: ANIMACJE nowej postaci (Postac.cs) — poza i rekwizyty w każdej klatce każdej animacji arkuszy gry.
 // Nazwy, liczby klatek i sterowniki zostają jak w starych arkuszach (narzedzia/duszki/lud.ts) — gra wybiera klatki tymi
 // samymi regułami (Rysunek/Duszki/DuszkiLudu.cs). Co robi każda animacja — jak w rysunku TS (alpha-1/src/render/lud/
-// ruch.ts): grabarz w drodze niesie kilof na ramieniu i latarnię w dalszej dłoni, mnich kostur z krzyżem, rycerz miecz.
+// ruch.ts): grabarz w drodze niesie kilof na ramieniu i pochodnię (do 8.12: latarnię) w dalszej dłoni, mnich kostur z krzyżem
+// i pochodnię, rycerz miecz i pochodnię.
 // Ruch: chód i bieg ze stopą stojącą na ziemi (odwrotna kinematyka nogi — stopa nie ślizga się), ręce sięgające do celu
 // (odwrotna kinematyka ręki — np. obie dłonie na jednym trzonku), pozy kluczowe z łagodnym przejściem między nimi.
 // `u` — faza pętli (0…1, klatka w środku przedziału) albo postęp przebiegu (0…1) — tak, jak piekarnia próbkuje arkusz.
@@ -267,7 +268,7 @@ namespace Trzewia.Rysunek.Ludzie
             return p;
         }
 
-        /// <summary>Rekwizyty roli w drodze i w spoczynku: kilof na ramieniu i latarnia (grabarz), kostur (mnich), miecz (rycerz).</summary>
+        /// <summary>Rekwizyty roli w drodze i w spoczynku: kilof na ramieniu i pochodnia (grabarz), kostur (mnich), miecz (rycerz) — pochodnię mnicha i rycerza dokłada Pochodnia().</summary>
         static Rekwizyty WDrodze(Stroj s) => s.rola switch
         {
             "robotnik" => new Rekwizyty { wP = Narzedzie.Kilof, lampa = 1 },
@@ -293,11 +294,14 @@ namespace Trzewia.Rysunek.Ludzie
                 case "pobozny":
                     Siegnij(ref p, true, 0.12 + 0.05 * ruch * Math.Cos(q), 0.2 - 0.02 * ruch);
                     Trzyma(ref p, true, Math.PI - 0.04 - 0.1 * ruch * Math.Cos(q));
+                    // 8.12: dalsza dłoń niesie pochodnię przed sobą, na wysokości piersi
+                    Siegnij(ref p, false, 0.13 + 0.025 * ruch * Math.Sin(q + Math.PI), 0.19 - 0.01 * ruch);
                     break;
                 case "rycerz":
                     Siegnij(ref p, true, 0.1 + 0.03 * ruch * Math.Cos(q), 0.24 - 0.02 * ruch);
                     Trzyma(ref p, true, 0.95 + 0.1 * ruch);
                     if (s.Tarcza) Siegnij(ref p, false, 0.14 - 0.02 * ruch * Math.Cos(q), 0.17);
+                    else Siegnij(ref p, false, 0.12 + 0.025 * ruch * Math.Sin(q + Math.PI), 0.2 - 0.01 * ruch);      // 8.12: pochodnia
                     break;
             }
         }
@@ -338,7 +342,33 @@ namespace Trzewia.Rysunek.Ludzie
                 default: k = Rycerz(s, n, u); break;
             }
             if (niesie) Niesie(ref k, n);
+            Pochodnia(ref k, s, n);
             return k;
+        }
+
+        /// <summary>
+        /// 8.12 (prośba użytkownika: „niech każda postać ma pochodnię, która daje małą ilość światła”): grabarz niesie
+        /// pochodnię tam, gdzie dawniej latarnię (w dalszej dłoni, wbitą w ziemię przy pracy, za pasem przy wspinaczce);
+        /// mnich i rycerz — w dalszej dłoni w drodze i w spoczynku, wbitą w ziemię obok, gdy modli się, je, śpi albo
+        /// czyta, za pasem na plecach w walce, przy wspinaczce i przy pracy obiema rękami. Rycerz z tarczą z kuźni ma
+        /// dalszą dłoń w tarczy — pochodnia za pasem.
+        /// </summary>
+        static void Pochodnia(ref KlatkaPostaci k, Stroj s, string n)
+        {
+            if (s.rola != "pobozny" && s.rola != "rycerz") return;      // grabarz (i inni) — jak latarnia dotąd
+            switch (n)
+            {
+                case "stoi": case "stoi-gest": case "idzie": case "biegnie": case "schody-gora": case "schody-dol":
+                case "kuca-stoi": case "kuca-idzie": case "odmawia":
+                    k.r.lampa = s.rola == "rycerz" && s.Tarcza && k.r.tarcza != false ? 3 : 1;
+                    break;
+                case "modli": case "modli-wznosi": case "je": case "spi": case "czyta": case "czyta-trwa": case "buduje": case "kopie": case "kreci":
+                    k.r.lampa = 2; k.r.lampaX = n == "spi" ? -0.2 : -0.24;
+                    break;
+                default:
+                    k.r.lampa = 3;
+                    break;
+            }
         }
 
         // ── spoczynek ────────────────────────────────────────────────────────────────────────────────────────
@@ -421,9 +451,11 @@ namespace Trzewia.Rysunek.Ludzie
                     break;
                 case "pobozny":
                     Siegnij(ref p, true, 0.22, 0.1); Trzyma(ref p, true, 1.75);
+                    Siegnij(ref p, false, 0.2, 0.14);                   // 8.12: pochodnia nisko przed sobą
                     break;
                 case "rycerz":
                     Siegnij(ref p, true, 0.18, 0.16); Trzyma(ref p, true, 1.6);
+                    if (!s.Tarcza) Siegnij(ref p, false, 0.2, 0.14);    // 8.12: pochodnia
                     break;
             }
             return new KlatkaPostaci(p, r);

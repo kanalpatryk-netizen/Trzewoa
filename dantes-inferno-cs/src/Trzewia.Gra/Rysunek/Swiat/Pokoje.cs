@@ -373,15 +373,15 @@ namespace Trzewia.Rysunek
                 var przy = pracujacy(sim, pom);
                 if (pom.rodzaj == "kuznia")
                 {
-                    // ogień paleniska: zawsze się tli, przy pracy bucha
+                    // ogień paleniska: zawsze się tli, przy pracy bucha (8.12, Ciemnosc: bez pracy wygasa)
                     double hx = u.palenisko.x, hy = u.yp - z * 0.35;
                     var migot = ruch ? 0.75 + 0.25 * JsM.Sin(teraz * 0.013) * JsM.Sin(teraz * 0.0071 + 1) : 0.85;
-                    var moc = (przy.Count > 0 ? 1 : 0.45) * migot;
+                    var moc = (przy.Count > 0 ? 1 : Ciemnosc.TylkoPochodnie ? 0 : 0.45) * migot;
                     var R = z * (2 + moc);
                     var g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
                     g.addColorStop(0, Barwa.Rgba(255, 170, 70, 0.55 * moc)); g.addColorStop(1, "rgba(255,120,40,0)");
-                    ctx.fillStyle = g; ctx.fillRect(hx - R, hy - R, R * 2, R * 2);
-                    for (int i = 0; i < 5; i++)
+                    if (moc > 0) { ctx.fillStyle = g; ctx.fillRect(hx - R, hy - R, R * 2, R * 2); }
+                    if (moc > 0) for (int i = 0; i < 5; i++)
                     {
                         var f = ruch ? (teraz * 0.004 + i * 0.21) % 1 : 0.4;
                         double fx = hx + (los(i * 13) - 0.5) * z * 0.5, fh = z * 0.7 * (1 - f) * moc;
@@ -410,7 +410,8 @@ namespace Trzewia.Rysunek
                         var migot = ruch ? 0.8 + 0.2 * JsM.Sin(teraz * 0.009) : 0.9;
                         var g = ctx.createRadialGradient(t0.x, t0.y, 0, t0.x, t0.y, z * 1.4);
                         g.addColorStop(0, Barwa.Rgba(255, 214, 110, 0.6 * migot)); g.addColorStop(1, "rgba(255,190,80,0)");
-                        ctx.fillStyle = g; ctx.fillRect(t0.x - z * 1.4, t0.y - z * 1.4, z * 2.8, z * 2.8);
+                        // (8.12, Ciemnosc: złoto jarzy się tylko przy pracy — bez niej tygiel stygnie w mroku)
+                        if (!Ciemnosc.TylkoPochodnie || przy.Count > 0) { ctx.fillStyle = g; ctx.fillRect(t0.x - z * 1.4, t0.y - z * 1.4, z * 2.8, z * 2.8); }
                         ctx.fillStyle = Barwa.Rgba(255, 226, 130, migot);
                         ctx.beginPath(); ctx.ellipse(t0.x, t0.y, z * 0.25, z * 0.07, 0, 0, Math.PI * 2); ctx.fill();
                         // krzyż na stole złoci się od dołu z postępem
@@ -431,14 +432,17 @@ namespace Trzewia.Rysunek
                 }
                 else if (pom.rodzaj == "sypialnia")
                 {
-                    // płomyk świecy i „z z z” nad śpiącymi
+                    // płomyk świecy i „z z z” nad śpiącymi (8.12, Ciemnosc: świeca zgaszona — śpią w mroku)
                     var s = u.swieca;
                     var m = ruch ? 0.8 + 0.2 * JsM.Sin(teraz * 0.011) : 0.9;
-                    var g = ctx.createRadialGradient(s.x, s.y - z * 0.4, 0, s.x, s.y - z * 0.4, z * 1.8);
-                    g.addColorStop(0, Barwa.Rgba(255, 214, 140, 0.45 * m)); g.addColorStop(1, "rgba(255,200,120,0)");
-                    ctx.fillStyle = g; ctx.fillRect(s.x - z * 1.8, s.y - z * 2.2, z * 3.6, z * 3.6);
-                    ctx.fillStyle = Barwa.Rgba(255, 230, 150, m);
-                    ctx.beginPath(); ctx.ellipse(s.x, s.y - z * 0.4, z * 0.06, z * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+                    if (!Ciemnosc.TylkoPochodnie)
+                    {
+                        var g = ctx.createRadialGradient(s.x, s.y - z * 0.4, 0, s.x, s.y - z * 0.4, z * 1.8);
+                        g.addColorStop(0, Barwa.Rgba(255, 214, 140, 0.45 * m)); g.addColorStop(1, "rgba(255,200,120,0)");
+                        ctx.fillStyle = g; ctx.fillRect(s.x - z * 1.8, s.y - z * 2.2, z * 3.6, z * 3.6);
+                        ctx.fillStyle = Barwa.Rgba(255, 230, 150, m);
+                        ctx.beginPath(); ctx.ellipse(s.x, s.y - z * 0.4, z * 0.06, z * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+                    }
                     foreach (var c in sim.creatures)
                     {
                         if (c.dead || c.czynnosc != "spi" || c.polecenie?.pom != pom.id) continue;
@@ -690,6 +694,10 @@ namespace Trzewia.Rysunek
             rysujCzesc(ctx, id, x, y, z * (0.42 + 0.08 * lot), "rgba(196,202,214,0.98)", TUSZ);
             ctx.globalAlpha = 1;
         }
+
+        /// <summary>8.12: czy ktoś pracuje w tym pomieszczeniu (ogień kuźni i żar na ścianach palą się tylko wtedy).</summary>
+        public static bool ktosPracuje(Sim sim, Pomieszczenie pom) =>
+            sim.creatures.Any(c => !c.dead && c.czynnosc == "buduje" && c.polecenie?.typ == "praca" && c.polecenie.pom == pom.id);
 
         /// <summary>Ci, którzy stoją przy stole albo kowadle tego pomieszczenia.</summary>
         static List<Creature> pracujacy(Sim sim, Pomieszczenie pom) =>

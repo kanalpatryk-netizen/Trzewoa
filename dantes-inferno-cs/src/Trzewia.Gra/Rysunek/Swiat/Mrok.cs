@@ -1,6 +1,7 @@
 // Port: alpha-1/src/render/mrok.ts — ciemność w górze: świat jest widoczny tylko w świetle lampek robotników, aureol
 // pobożnych, siedziby, obozów, rdzenia i Cudu. Reszta tonie w mroku (pamięć zostaje, tylko przygaszona). Liczona
 // w mniejszej rozdzielczości (MROK.skala) na osobnym płótnie: czerń, z której plamy światła wycinają („destination-out”).
+// 8.12 (Ciemnosc.TylkoPochodnie): światło tylko na tarasie, w krypcie startowej (dzień z szybu) i z pochodni ludu.
 using System;
 using Trzewia.Plotna;
 using Trzewia.Symulacja;
@@ -14,7 +15,7 @@ namespace Trzewia.Rysunek
     public static class RysMrok
     {
         static IPlotno? warstwa;
-        static IPlotno? plamka;
+        static IPlotno? plamka, pasTarasu;
         /// <summary>Kiedy (czas klatki) mrok narysowano ostatnio — warstwę z innej klatki pomija się (schody).</summary>
         static double narysowanyT = double.NaN;
 
@@ -40,6 +41,19 @@ namespace Trzewia.Rysunek
             return plamka = c;
         }
 
+        /// <summary>Pionowe przejście 4×64 (biel u góry, przezroczystość u dołu): dzień z tarasu gaśnie pod powierzchnią.</summary>
+        static IPlotno przejscieTarasu()
+        {
+            if (pasTarasu != null) return pasTarasu;
+            var c = Plotno.Nowe(4, 64);
+            var gr = c.createLinearGradient(0, 0, 0, 64);
+            gr.addColorStop(0, "rgba(255,255,255,1)");
+            gr.addColorStop(1, "rgba(255,255,255,0)");
+            c.fillStyle = gr;
+            c.fillRect(0, 0, 4, 64);
+            return pasTarasu = c;
+        }
+
         public static void rysujMrok(IPlotno ctx, Sim sim, Camera cam, double teraz, bool pauza)
         {
             if (!MROK.wlaczony) return;
@@ -55,7 +69,8 @@ namespace Trzewia.Rysunek
             g.globalAlpha = 1;
             g.clearRect(0, 0, W, H);
             // suwak jasności rozjaśnia też mrok
-            var ciemnosc = (pauza ? MROK.ciemnoscPauza : MROK.ciemnosc) / Math.Max(1, ustawienia.jasnosc);
+            var tylko = Ciemnosc.TylkoPochodnie;
+            var ciemnosc = (tylko ? (pauza ? Ciemnosc.KryciePauza : Ciemnosc.Krycie) : (pauza ? MROK.ciemnoscPauza : MROK.ciemnosc)) / Math.Max(1, ustawienia.jasnosc);
             g.fillStyle = Barwa.Rgba(6, 3, 2, ciemnosc);
             g.fillRect(0, 0, W, H);
             // 6.11: loch, przedproże i komnata z kotłem — mrok gęstszy (granatowo-brązowy, nie czarny), światło tylko z ognia
@@ -88,13 +103,28 @@ namespace Trzewia.Rysunek
             }
 
             var w = sim.world;
-            var klan = Symulacja.Lud.klanLudu(sim);
-            if (klan != null) swiec(klan.hx + 0.5, klan.hy + 0.5, S.siedziba * (0.96 + 0.06 * Fresk.migotLampy(teraz)));
-            foreach (var o in sim.lud.obozy) swiec(o.x + 0.5, o.y + 0.5, S.oboz);
-            foreach (var s in sim.lud.spizarnie) swiec(s.x + 0.5, s.y + 0.5, S.oboz * 0.8);
-            // wiadro z jedzeniem świeci ciepło (pełne mocniej) — widać je w ciemności
-            foreach (var wd in Wiadro.wiadra(sim)) if (wd.faza != "zapowiedz") swiec(wd.x + 0.5, wd.y + 0.3, S.oboz * (wd.porcje > 0 ? 0.75 : 0.4));
-            swiec(w.coreX + 0.5, w.coreY + 0.5, S.rdzen);
+            if (tylko)
+            {
+                // taras: pełny dzień nad powierzchnią, pod nią gaśnie przez kilka kafli
+                double syP = cam.toScreenY(World.SURFACE_Y + 0.6) * k, pp = Ciemnosc.PrzejscieTarasu * z;
+                if (syP + pp > 0)
+                {
+                    g.globalAlpha = 1;
+                    g.fillStyle = "rgb(255,255,255)";
+                    if (syP > 0) g.fillRect(0, 0, W, Math.Min(H, syP));
+                    g.drawImage(przejscieTarasu(), 0, syP, W, pp);
+                }
+            }
+            else
+            {
+                var klan = Symulacja.Lud.klanLudu(sim);
+                if (klan != null) swiec(klan.hx + 0.5, klan.hy + 0.5, S.siedziba * (0.96 + 0.06 * Fresk.migotLampy(teraz)));
+                foreach (var o in sim.lud.obozy) swiec(o.x + 0.5, o.y + 0.5, S.oboz);
+                foreach (var s in sim.lud.spizarnie) swiec(s.x + 0.5, s.y + 0.5, S.oboz * 0.8);
+                // wiadro z jedzeniem świeci ciepło (pełne mocniej) — widać je w ciemności
+                foreach (var wd in Wiadro.wiadra(sim)) if (wd.faza != "zapowiedz") swiec(wd.x + 0.5, wd.y + 0.3, S.oboz * (wd.porcje > 0 ? 0.75 : 0.4));
+                swiec(w.coreX + 0.5, w.coreY + 0.5, S.rdzen);
+            }
             // Alpha, etap 3d: świece na ołtarzu i smuga światła dziennego z szybu nad nim
             if (w.salaOltarza.x1 >= 0)
             {
@@ -120,12 +150,13 @@ namespace Trzewia.Rysunek
                 var wx = w.szybWiadraX + SWIAT.warstwy.szybWiadra.szer / 2;
                 for (var y = World.SURFACE_Y + 0.5; y <= w.szybWiadraDol; y += 1.4) swiec(wx, y, S.szybWiadra, 0.4);
             }
-            // latarnia konwoju z jedzeniem — świeci, gdy wóz jedzie albo stoi przy koźle
-            var lat = Konwoj.latarniaKonwoju(sim, x => World.SURFACE_Y - Grzbiet.wysokoscGrzbietu(w, x));
+            // latarnia konwoju z jedzeniem — świeci, gdy wóz jedzie albo stoi przy koźle (8.12: na tarasie i tak dzień)
+            var lat = tylko ? null : Konwoj.latarniaKonwoju(sim, x => World.SURFACE_Y - Grzbiet.wysokoscGrzbietu(w, x));
             if (lat != null) swiec(lat.Value.x, lat.Value.y, S.latarnia * (0.95 + 0.07 * Fresk.migotLampy(teraz + 4127)));
+            // błysk Cudu trwa chwilę — świeci i w pełnej ciemności
             foreach (var e in sim.efekty) if (e.rodzaj == "cud") swiec(e.x, e.y, S.cud * (1 - e.t / e.max * 0.5));
-            // 6.11: kocioł, pochodnie przy bramie, kosze ognia w lochu, runy bramy
-            RysLoch.swiatlaLochu(sim, swiec, teraz);
+            // 6.11: kocioł, pochodnie przy bramie, kosze ognia w lochu, runy bramy (8.12: zgaszone)
+            if (!tylko) RysLoch.swiatlaLochu(sim, swiec, teraz);
             // jasna sala: cała w świetle, nie tylko krąg wokół ołtarza — to tu lud odpoczywa i tu wraca
             var so = w.salaOltarza;
             if (so.x1 >= 0)
@@ -133,8 +164,9 @@ namespace Trzewia.Rysunek
                 var cy = (so.y0 + so.y1) / 2 + 1;
                 for (var x = so.x0 + 3; x <= so.x1 - 2; x += S.salaKrok) swiec(x + 0.5, cy, S.sala);
             }
-            // gotowe pomieszczenia: kuźnia jaśnieje ogniem, warsztat świecą, sypialnia ledwo (korytarz i szyb — nic)
-            foreach (var p in sim.pomieszczenia)
+            // gotowe pomieszczenia: kuźnia jaśnieje ogniem, warsztat świecą, sypialnia ledwo (korytarz i szyb — nic);
+            // 8.12: zgaszone — w pomieszczeniu widać tyle, ile niosą pochodnie pracujących
+            if (!tylko) foreach (var p in sim.pomieszczenia)
             {
                 if (!p.gotowe || !S.pomieszczenia.TryGetValue(p.rodzaj, out var zp) || zp == 0) continue;
                 var r = Math.Max(p.w, p.h) / 2 + zp;
@@ -147,18 +179,20 @@ namespace Trzewia.Rysunek
                 if (c.dead || c.straznik == true) continue;
                 var r = Symulacja.Lud.rolaPostaci(c);
                 if (r == null) continue;
-                var pr = r == "robotnik" ? S.robotnik : r == "rycerz" ? S.rycerz
+                // 8.12: każdy niesie pochodnię — mały krąg światła, ten sam dla grabarza, mnicha i rycerza
+                var pr = tylko ? Ciemnosc.Pochodnia : r == "robotnik" ? S.robotnik : r == "rycerz" ? S.rycerz
                     : (c.job == Job.PRAY || c.job == Job.PIELGRZYM || c.modliPrzyObozie == true) ? S.pobozny_modli : S.pobozny;
-                var migot = 0.92 + 0.1 * Fresk.migotLampy(teraz + c.id * 977);
-                swiec(c.x + 0.5, c.y + 0.5, pr * migot);
+                var migot = tylko ? 0.94 + 0.06 * Duszki.DuszkiLudu.MigotPochodni(teraz, c.id) : 0.92 + 0.1 * Fresk.migotLampy(teraz + c.id * 977);
+                swiec(c.x + 0.5, c.y + (tylko ? 0.2 : 0.5), pr * migot);
             }
             g.globalAlpha = 1;
             g.globalCompositeOperation = "source-over";
             ctx.drawImage(warstwa, 0, 0, cam.vw, cam.vh);
             narysowanyT = teraz;
-            // żar kuźni na ścianach: ciepła, pomarańczowa poświata nad mrokiem (drga razem z ogniem)
+            // żar kuźni na ścianach: ciepła, pomarańczowa poświata nad mrokiem (drga razem z ogniem); 8.12: tylko przy pracy
             foreach (var p in sim.pomieszczenia)
             {
+                if (tylko && !Pokoje.ktosPracuje(sim, p)) continue;
                 if (!p.gotowe || p.rodzaj != "kuznia") continue;
                 var R = MROK.zarKuzniPromien * cam.zoom;
                 double sx = cam.toScreenX(p.x + p.w / 2), sy = cam.toScreenY(p.y + p.h * 0.7);

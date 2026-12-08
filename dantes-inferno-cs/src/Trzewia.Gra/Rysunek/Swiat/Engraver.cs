@@ -422,13 +422,15 @@ namespace Trzewia.Rysunek
                     var hh = H(wlasny);
                     angle[k] = (float)(hh != null ? hh.ang : 1.36);
                     double e = 0;
+                    // (8.12, Ciemnosc.TylkoPochodnie: świeci tylko magma i Znak — kuźnia, rdzeń, grzybnia, kryształ i kapliczka gasną)
+                    var bezLamp = Ciemnosc.TylkoPochodnie;
                     if (magmaA[i] > 0) e = 0.4 + magmaA[i] / 8.0 * 0.32;
-                    else if (t == T.FORGE) e = 0.85;
+                    else if (t == T.FORGE && !bezLamp) e = 0.85;
                     else if (t == T.GLYPH) e = 0.8;
-                    else if (t == T.CORE) e = 0.5;
-                    else if (t == T.FUNGUS) e = 0.3;
-                    else if (t == T.CRYSTAL) e = 0.12;
-                    else if (t == T.SHRINE) e = 0.12;
+                    else if (t == T.CORE && !bezLamp) e = 0.5;
+                    else if (t == T.FUNGUS && !bezLamp) e = 0.3;
+                    else if (t == T.CRYSTAL && !bezLamp) e = 0.12;
+                    else if (t == T.SHRINE && !bezLamp) e = 0.12;
                     else if (wy < 16) e = Math.Max(e, 0.22 - wy * 0.012);
                     if (e > L[k]) L[k] = (float)e;
                 }

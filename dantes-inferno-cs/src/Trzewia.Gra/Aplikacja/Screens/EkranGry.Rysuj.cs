@@ -155,7 +155,7 @@ namespace Trzewia.Aplikacja
             Plyta.drawSmoke(ctx, plate, sim, teraz);
             Plyta.drawEyelid(ctx, plate, sim, teraz);
             Plyta.drawFrame(ctx, plate, teraz, oddech, ui.pointer);
-            if (ustawienia.skalaGlebokosci && !plate.waski && !plate.niski && !ukryjHud) Minimapa.rysujMinimape(ctx, sim, cam, plate, teraz);
+            // (8.12: minimapa usunięta — „zrobimy ją w przyszłości od nowa”; płyta zajęła jej kolumnę)
             // Alpha 1 (komputer): pod płytą księga (lud i zasoby), okno postaci w rogu płyty, „Budowa” obok księgi
             // (telefon: tła HUD, pasek drużyny, dłonie oddania — pominięte)
             // oprawa (etap 4): w przerywniku cały HUD pod płytą (i przyciski, i karty) chowa się za pasami kinowymi —

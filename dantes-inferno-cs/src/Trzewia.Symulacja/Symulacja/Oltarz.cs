@@ -15,7 +15,8 @@ using JS = Trzewia.Js.Js;
 
 namespace Trzewia.Symulacja
 {
-    /// <summary>Trwający rytuał przy ołtarzu (rodzaj: 'modlitwa' | 'szal' | 'wskrzeszenie' | 'ofiaraKrwi' | 'ofiaraZycia').</summary>
+    /// <summary>Trwający rytuał przy ołtarzu (rodzaj: 'modlitwa' | 'szal' | 'wskrzeszenie' | 'ofiaraKrwi' | 'ofiaraZycia';
+    /// 8.12: Cuda.RYTUAL — modlitwa o cud).</summary>
     public sealed class RytualOltarza
     {
         public string rodzaj = "modlitwa";
@@ -41,6 +42,8 @@ namespace Trzewia.Symulacja
         public RytualOltarza? rytual;
         /// <summary>ile rytuałów odprawiono (kronika, atlas)</summary>
         public double? odprawionych;
+        /// <summary>(8.12) modlitwy o cud: ile odmówiono, ile niebo wysłuchało (szczęście — tylko dla gry), ile dało cud</summary>
+        public double? modlitwOCud, wysluchanych, cudow;
     }
 
     /// <summary>Zdarzenie dla rysunku (nie idzie do zapisu): rytuał ruszył, skończył się albo go przerwano.</summary>
@@ -68,11 +71,12 @@ namespace Trzewia.Symulacja
             "szal" => (O.rytualy.szal.krew, O.rytualy.szal.tikow),
             "wskrzeszenie" => (O.rytualy.wskrzeszenie.krew, O.rytualy.wskrzeszenie.tikow),
             "ofiaraKrwi" => (O.rytualy.ofiaraKrwi.krew, O.rytualy.ofiaraKrwi.tikow),
+            Cuda.RYTUAL => (Cuda.KREW, Cuda.TIKOW),
             _ => (O.rytualy.ofiaraZycia.krew, O.rytualy.ofiaraZycia.tikow),
         };
 
         /// <summary>Nazwa rytuału (z nastaw; dawne ukojenie obłędu — z Obled.cs, bo nastawy są generowane).</summary>
-        public static string nazwaRytualu(string rodzaj) => rodzaj == Obled.RYTUAL ? Obled.NAZWA_RYTUALU : NAZWA_RYTUALU[rodzaj] ?? rodzaj;
+        public static string nazwaRytualu(string rodzaj) => rodzaj == Obled.RYTUAL ? Obled.NAZWA_RYTUALU : rodzaj == Cuda.RYTUAL ? Cuda.NAZWA : NAZWA_RYTUALU[rodzaj] ?? rodzaj;
 
         /// <summary>Kafel ołtarza (stoi na nim; pod nim kamienny kopczyk).</summary>
         public static XY kafelOltarza(Sim sim) => sim.world.oltarz;
@@ -191,8 +195,9 @@ namespace Trzewia.Symulacja
             sim.lud.oltarz!.rytual = null;
             zdarzenie(sim, new ZdarzenieOltarza { rodzaj = r.rodzaj, faza = "przerwany", kto = r.kto, cel = r.cel, tik = sim.tick });
             var o = sim.world.oltarz;
-            var przerwana = r.rodzaj == Obled.RYTUAL || r.rodzaj == "modlitwa" ? "przerwana" : r.rodzaj == "wskrzeszenie" || r.rodzaj == "ofiaraKrwi" || r.rodzaj == "ofiaraZycia" ? "przerwane" : "przerwany";
-            sim.gdzie(o.x + 0.5, o.y).log($"{nazwaRytualu(r.rodzaj)} przy ołtarzu {przerwana} — {czemu}. {(r.wiaraZaplacona != null ? "Krew i wiara wróciły." : "Krew wróciła.")}", "wiara");
+            var przerwana = r.rodzaj == Obled.RYTUAL || r.rodzaj == "modlitwa" || r.rodzaj == Cuda.RYTUAL ? "przerwana" : r.rodzaj == "wskrzeszenie" || r.rodzaj == "ofiaraKrwi" || r.rodzaj == "ofiaraZycia" ? "przerwane" : "przerwany";
+            var zwrot = r.wiaraZaplacona != null ? " Krew i wiara wróciły." : r.krew > 0 ? " Krew wróciła." : "";
+            sim.gdzie(o.x + 0.5, o.y).log($"{nazwaRytualu(r.rodzaj)} przy ołtarzu {przerwana} — {czemu}.{zwrot}", "wiara");
         }
 
         /// <summary>Co tik: trwający rytuał — wiara z modlitwy, a na koniec jego skutek.</summary>
@@ -268,6 +273,10 @@ namespace Trzewia.Symulacja
                     sim.krew += LUD.okaleczenieKrew;
                     sim.efekt(c.x, c.y, "mysl", $"+{JS.S(LUD.okaleczenieKrew)} krwi");
                     tu.log($"{Krag.T("Pobożny upuścił krwi do misy: +", "Mnich upuścił krwi do misy: +")}{JS.S(LUD.okaleczenieKrew)} krwi. Słabnie, póki nie wyśpi się w sypialni.", "krew");
+                    break;
+                case Cuda.RYTUAL:
+                    // (8.12) czy niebo wysłuchało — ze szczęścia, które widzi tylko gra; cudów na razie nie ma
+                    Cuda.Wysluchaj(sim, c, tu);
                     break;
                 case "ofiaraZycia":
                     sim.krew += LUD.ofiaraKrew;

@@ -26,6 +26,18 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Ciemność, pochodnie i modlitwa o cud** (od 8.12):
+  - Światło jest tylko na tarasie kręgu i w krypcie startowej (dzień wpada tam z góry przez szyb nad ołtarzem). Reszta
+    trzewi jest ciemna.
+  - Każda postać niesie pochodnię, która daje mały, migoczący krąg światła. Pochodnia jest w dłoni, wbita w ziemię przy
+    pracy albo za pasem.
+  - Siedziba, obozy, spiżarnie, ogień lochu i świecące kafle zgasły. Kuźnia, tygiel i świeca sypialni palą się tylko
+    przy pracy.
+  - **Minimapy nie ma** (będzie zrobiona od nowa), a płyta zajmuje całą prawą kolumnę.
+  - Przy ołtarzu pobożny może się modlić o cud (za darmo, 20 s). Czy niebo go wysłucha, zależy od ukrytego szczęścia,
+    które widzi tylko gra. Cudów jeszcze nie ma, więc niebo na razie milczy.
+
+  Szczegóły: [`docs/ciemnosc-i-cuda.md`](docs/ciemnosc-i-cuda.md).
 - **Księga z nadpalonego pergaminu** (od 7.12): otwarta księga w skórzanej oprawie, z widoczną grubością bloku kart
   i kartami wygiętymi w rynnę grzbietu. Karty z poniszczonego pergaminu mają poszarpane, osmalone brzegi, plamy
   i zaschniętą krew. Pismo jest atramentem i czerwienią rubryk, postacie ról narysowane wprost na karcie, odznaki
@@ -79,7 +91,8 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
   Alpha 1 w C# to osobna gra w [`../trzewia-cs/`](../trzewia-cs/).
 - **Światło** (etap 1): mapa świateł, błyski zdarzeń, jasna krawędź postaci od ognia; w ustawieniach „Mniej błysków”.
 - **Czytelność walki** (etap 2): etykiety nad postaciami nie nachodzą na siebie, kamera bliżej w walce z Cerberem,
-  postać za Cerberem prześwituje przez niego na szaro, czytelniejsza minimapa, bez systemowych emoji w napisach.
+  postać za Cerberem prześwituje przez niego na szaro, czytelniejsza minimapa (od 8.12 minimapy nie ma), bez
+  systemowych emoji w napisach.
 - **„Uderzenie”** (etap 3): krótkie zatrzymanie przy mocnych trafieniach i ścięciach, wstrząs kamery (suwak siły
   w ustawieniach), iskry, krew, pył, lot ściętej głowy, jedzenie, wiara i krew lecą do licznika w księdze.
 - **Przerywniki** (etapy 4 i 7b): wejście Cerbera z pieczęci, osobny film przy każdym ścięciu głowy, konanie Cerbera

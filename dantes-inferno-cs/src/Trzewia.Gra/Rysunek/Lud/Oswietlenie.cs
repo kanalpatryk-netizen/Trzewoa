@@ -27,6 +27,9 @@ namespace Trzewia.Rysunek.Lud
 
         static SwiatloOtoczenia? biezace;
 
+        /// <summary>8.12: rysuje się właśnie mapa (Figury.rysujStworzenia), nie portret w interfejsie — pochodnie migoczą.</summary>
+        public static bool NaMapie;
+
         /// <summary>Światło postaci rysowanej właśnie na mapie; null — portret w interfejsie (bez światła otoczenia).</summary>
         public static void ustawSwiatlo(SwiatloOtoczenia? s) { biezace = s; }
         public static SwiatloOtoczenia? swiatloOtoczenia() => biezace;
@@ -48,30 +51,36 @@ namespace Trzewia.Rysunek.Lud
                 vx += (dx / d) * f; vy += (dy / d) * f;
                 r += barwa[0] * f; g += barwa[1] * f; b += barwa[2] * f; waga += f;
             }
+            // 8.12 (Ciemnosc.TylkoPochodnie): z dawnych świateł zostaje dzień nad ołtarzem i pochodnie sąsiadów
+            var tylko = Ciemnosc.TylkoPochodnie;
             // lampa siedziby wisi nad gniazdem, nie leży na podłodze
-            foreach (var k in sim.clans) if (!k.dead && k.pop > 0) dodaj(k.hx + 0.5, k.hy - 2, S.siedziba * 0.8, SWIECA, 0.8);
+            if (!tylko) foreach (var k in sim.clans) if (!k.dead && k.pop > 0) dodaj(k.hx + 0.5, k.hy - 2, S.siedziba * 0.8, SWIECA, 0.8);
             if (w.salaOltarza.x1 >= 0) dodaj(w.oltarz.x + 0.5, w.oltarz.y - 0.6, S.oltarz * 1.6, DZIEN, 1.1);
-            foreach (var p in sim.pomieszczenia)
+            if (!tylko) foreach (var p in sim.pomieszczenia)
             {
                 if (!p.gotowe || !S.pomieszczenia.TryGetValue(p.rodzaj, out var z) || !JS.Tak(z)) continue;
                 var ogien = p.rodzaj == "kuznia";
                 dodaj(p.x + p.w / 2, p.y + p.h * 0.6, Math.Max(p.w, p.h) / 2 + z, ogien ? OGIEN : SWIECA, ogien ? 1.2 : p.rodzaj == "sypialnia" ? 0.4 : 0.8);
             }
-            foreach (var o in sim.lud.obozy) dodaj(o.x + 0.5, o.y + 0.5, S.oboz, SWIECA, 0.8);
-            // lampka sąsiada (robotnicy noszą oliwne lampki) — słabsza, za to blisko
-            foreach (var o in sim.creatures)
+            if (!tylko) foreach (var o in sim.lud.obozy) dodaj(o.x + 0.5, o.y + 0.5, S.oboz, SWIECA, 0.8);
+            // lampka sąsiada (robotnicy noszą oliwne lampki) — słabsza, za to blisko; 8.12: pochodnia sąsiada, każdego
+            // (gdy oprawa zbiera źródła tej klatki, pochodnie są na jej liście — niżej)
+            var ileZ = Visual.SwiatloOprawy.Ile;
+            if (!(tylko && ileZ > 0)) foreach (var o in sim.creatures)
             {
-                if (ReferenceEquals(o, c) || o.dead || Symulacja.Lud.rolaPostaci(o) != "robotnik") continue;
+                var rolaO = ReferenceEquals(o, c) || o.dead ? null : Symulacja.Lud.rolaPostaci(o);
+                if (rolaO == null || (!tylko && rolaO != "robotnik")) continue;
                 if (Math.Abs(o.x - cx) > 4 || Math.Abs(o.y - c.y) > 4) continue;
-                dodaj(o.x, o.y + 1 - wys * 0.5, 3.6, SWIECA, 0.55);
+                dodaj(o.x, o.y + 1 - wys * 0.5, tylko ? Ciemnosc.Pochodnia : 3.6, tylko ? OGIEN : SWIECA, 0.55);
             }
             // oprawa walki (etap 1): ogień lochu, piec (komora bossa), aura modlących się i żar bossa — ze wspólnej listy
             // źródeł tej klatki (Visual/SwiatloOprawy.cs); bez oprawy lista jest pusta i nic się nie zmienia
-            var ileZ = Visual.SwiatloOprawy.Ile;
             for (int i = 0; i < ileZ; i++)
             {
                 ref readonly var z = ref Visual.SwiatloOprawy.Zrodlo(i);
                 if (z.rodzaj == Visual.RodzajSwiatla.Lampa) continue;
+                // własna pochodnia się nie liczy (jak dawna lampka) — świeci z miejsca postaci
+                if (tylko && Math.Abs(z.x - (c.x + 0.5)) < 0.05 && Math.Abs(z.y - (c.y + 0.1)) < 0.05) continue;
                 // własna aura modlącego się się nie liczy (jak własna lampka) — świeci z jego miejsca
                 if (z.rodzaj == Visual.RodzajSwiatla.Aura && Math.Abs(z.x - (c.x + 0.5)) < 0.05 && Math.Abs(z.y - (c.y + 0.2)) < 0.05) continue;
                 var barwa = z.rodzaj == Visual.RodzajSwiatla.Piec ? Visual.VisualConfig.Swiatla.BarwaPieca

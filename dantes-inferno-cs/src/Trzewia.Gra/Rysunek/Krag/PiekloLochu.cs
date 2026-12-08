@@ -198,6 +198,8 @@ namespace Trzewia.Rysunek
         {
             var w = sim.world; var z = cam.zoom; var l = w.loch;
             if (l.x1 < l.x0) return;
+            // (8.12, Ciemnosc: kosze ognia zgaszone — bez żaru i iskier)
+            if (Ciemnosc.TylkoPochodnie) return;
             var t = Nastroj.wolnoRuszac() ? czas / 1000 : 0;
             ctx.save();
             ctx.globalCompositeOperation = "lighter";

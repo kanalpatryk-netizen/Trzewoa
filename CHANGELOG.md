@@ -1,5 +1,38 @@
 # Zmiany
 
+## Dante's Inferno w C#: ciemność, pochodnie, bez minimapy, modlitwa o cud — 8.12
+Prośba użytkownika: „Niech każda postać ma pochodnie, która daje mała ilość światła. Usuń minimapę kompletnie zrobimy ja
+w przyszłości od nowa. Światła na mapie nie ma w ogóle oprócz tarasu i startowego pomiessczenia do którego światło trafia
+z góry przez dziurę, pobożni mogą przy ołtarzu modlić o cuda, cudów dodamy dużo później. A to czy zostanie pobożny
+wysłuchany będzie zależeć od poziomu szczęścia którym też zajmiemy się później bo będzie skomplikowany i nie będzie się
+dało go podejrzeć, będzie go widzieć tylko gra”. Opis i liczby: [`dantes-inferno-cs/docs/ciemnosc-i-cuda.md`](dantes-inferno-cs/docs/ciemnosc-i-cuda.md).
+- **Minimapa usunięta.** Płyta świata zajmuje całą prawą kolumnę. Strzałka do celu poza kadrem i znacznik ludu zostały
+  (`Interfejs/Znaczniki.cs`).
+- **Ciemność** (`Rysunek/Swiat/Ciemnosc.cs`; nastawy z Alphy 1 bez zmian). Światło jest tylko na tarasie (z miękkim
+  przejściem w mrok) i w krypcie startowej: dzień z szybu nad ołtarzem, snop z szybu kosza, świece ołtarza.
+  - Mrok kryje mocniej: 0,93 (było 0,58), w pauzie 0,75.
+  - Zgasły:
+    - siedziba, obozy, spiżarnie, wiadra i rdzeń;
+    - ogień lochu (świece, pochodnie przedproża, kosze, latarnia przy dźwigni);
+    - świecące kafle ryciny.
+  - Kuźnia, tygiel i świeca sypialni palą się tylko przy pracy.
+  - Zostały rzeczy krótkie albo groźne: błyski Cudu, iskry kruszcu, magma, znak w skale, pieczęć i Cerber.
+- **Pochodnie:**
+  - każda postać ma mały krąg światła (3,3 kafla; grabarz miał dotąd 7,6), który migocze;
+  - sąsiad z pochodnią rozjaśnia postać obok;
+  - pochodnię rysuje model póz: w dłoni, wbita w ziemię przy pracy i modlitwie albo za pasem w walce i na linie;
+  - 24 arkusze ludzi wypieczone na nowo, a dawna latarnia grabarza zmieniła się w pochodnię.
+- **Modlitwa o cud** (`Symulacja/Cuda.cs`):
+  - nowy rytuał ołtarza, za darmo, trwa 20 s;
+  - na koniec gra losuje z ukrytego **szczęścia** (`Symulacja/Szczescie.cs`, `internal`: interfejs go nie widzi; poziom
+    0..1, na start 0,35), czy niebo wysłuchało;
+  - lista cudów jest pusta, więc na razie zawsze: „Niebo milczy” (tak samo dla wysłuchanego i niewysłuchanego);
+  - boty się nie modlą, więc ich partie się nie zmieniły.
+- Testy (`CudaTesty`): koszt i czas, „Niebo milczy”, przerwanie bez zwrotu, wysłuchanie zależne od szczęścia, szczęście
+  ukryte i w zapisie, boty się nie modlą.
+- Testy ryciny: w ciemności świecą tylko pochodnie; porównanie z wzorcem TS idzie z dawnymi światłami (wyłącznik
+  `Ciemnosc.TylkoPochodnie`). Pełny zestaw: 307 testów, wszystkie przechodzą.
+
 ## Dante's Inferno w C#: balans obłędu — niższe progi — 7.12
 Prośba użytkownika: „Dobrze więc popraw balans”, po tym, jak przy przyrostach ×0,35 i dawnych progach nikt w zwykłej
 partii nie dochodził nawet do niepokoju. Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.md).

@@ -328,6 +328,7 @@ namespace Trzewia.Rysunek
             // oprawa (etap 2): postacie przy bossie — czy boss już stoi na płycie w tej kolejności
             var czytelnosc = Visual.Czytelnosc.WKlatce;
             var bossJuz = false;
+            Lud.Oswietlenie.NaMapie = true;      // 8.12: pochodnie na mapie migoczą (portrety — nie)
 
             foreach (var wpis in doRysowania)
             {
@@ -506,6 +507,7 @@ namespace Trzewia.Rysunek
                     ctx.fill();
                 }
             }
+            Lud.Oswietlenie.NaMapie = false;
         }
 
         /// <summary>

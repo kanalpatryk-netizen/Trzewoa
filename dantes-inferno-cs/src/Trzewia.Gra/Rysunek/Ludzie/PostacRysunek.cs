@@ -333,10 +333,12 @@ namespace Trzewia.Rysunek.Ludzie
             ctx.lineJoin = "round"; ctx.lineCap = "round";
             bool gora = rany.polowa != "dol", dol = rany.polowa != "gora";
             var tarcza = r.tarcza ?? s.Tarcza;
-            // na ziemi: latarnia (grabarz przy pracy), świeca (modlitwa)
-            if (r.lampa == 2) q.lampa = Latarnia(P, (r.lampaX * h, 0), true);
+            // na ziemi: pochodnia wbita obok (przy pracy, modlitwie, śnie — 8.12, dawniej latarnia grabarza), świeca (modlitwa)
+            if (r.lampa == 2) q.lampa = Pochodnia(P, (r.lampaX * h, 0), -0.1, 0, 0.36);
             if (r.swieca) q.swieca = Swieca(P, (r.swiecaX * h, 0));
             if (s.rola == "rycerz" && gora) Plaszcz(P, q, p, b);
+            // za pasem na plecach (wspinaczka, upadek, walka, praca obiema rękami): drzewce skośnie w tył, płomień za barkiem
+            if (gora && (r.lampa == 3 || (r.lampa == 1 && rany.bezRekiL))) q.lampa = Pochodnia(P, WTulowiu(q, h, 0.32, -0.075), KatTulowia(q) - 0.42, 0.13, 0.2);
             if (gora && r.worek) Worek(P, q, p, b);
             if (gora) { if (rany.bezRekiL) Kikut(P, q.barkL, q.lokiecL, 0.06, b, 0.8); else Reka(P, q, p, s, b, false, r); }
             if (gora && tarcza) Tarcza(P, q, p, b);
@@ -349,9 +351,8 @@ namespace Trzewia.Rysunek.Ludzie
             if (rany.polowa == "gora") Rozdarcie(P, q, b, false);
             if (gora && !rany.bezGlowy) Glowa(P, q, p, s, b);
             else if (gora) Kikut(P, q.kark, q.glowa, 0.055, b, 1);
-            // latarnia w dalszej dłoni: wisi pod dłonią, przed postacią; albo u pasa (wspina się, wisi, spada)
-            if (gora && r.lampa == 1 && !rany.bezRekiL) q.lampa = Latarnia(P, q.dlonL, false);
-            if (gora && r.lampa == 3) q.lampa = Latarnia(P, WTulowiu(q, h, 0.1, 0.075), false);
+            // pochodnia w dalszej dłoni, przed postacią (8.12: zamiast latarni) — drzewce prawie pionowo, płomień w górę
+            if (gora && r.lampa == 1 && !rany.bezRekiL) q.lampa = Pochodnia(P, q.dlonL, 0.12, 0.07, 0.17);
             if (gora && !rany.bezRekiP)
             {
                 var katP = KatPrzedramienia(p, true) + p.dlonP + r.katP;
@@ -1082,32 +1083,54 @@ namespace Trzewia.Rysunek.Ludzie
             return c;
         }
 
-        /// <summary>Latarnia: żelazna klatka z płomieniem; `gora` — punkt zaczepienia (dłoń) albo środek podstawy na ziemi. Zwraca środek światła.</summary>
-        static (double x, double y) Latarnia(Pedzel P, (double x, double y) gora, bool naZiemi)
+        /// <summary>Kąt tułowia od pionu (+ — pochylony w przód, ku twarzy), z biodra do karku.</summary>
+        static double KatTulowia(in PunktyPostaci q) => Math.Atan2(q.kark.x - q.biodro.x, q.biodro.y - q.kark.y);
+
+        /// <summary>
+        /// 8.12: pochodnia — drzewce ze smolną, owiniętą głowicą i płomień nad nią (zawsze w górę, niezależnie od drzewca).
+        /// `chwyt` — gdzie się ją trzyma (dłoń, pas, ziemia); `kat` — odchylenie drzewca od pionu (+ w przód); `pod`, `nad` —
+        /// ile drzewca (ułamki wzrostu) pod chwytem i nad nim. Zwraca środek płomienia (tam stoi światło klatki).
+        /// </summary>
+        static (double x, double y) Pochodnia(Pedzel P, (double x, double y) chwyt, double kat, double pod, double nad)
         {
             var ctx = P.ctx; var h = P.h;
-            double w = 0.045 * h, wy = 0.07 * h;
-            // na ziemi stoi podstawą na (x, 0); w dłoni wisi na kabłąku pod dłonią
-            double x = gora.x, y0 = naZiemi ? gora.y - wy : gora.y + 0.025 * h;
-            if (!naZiemi)
-            {
-                ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(0.6, P.lw);
-                ctx.beginPath(); ctx.moveTo(x, gora.y); ctx.lineTo(x, y0); ctx.stroke();
-            }
-            var c = (x, y0 + wy * 0.55);
-            // poświata płomienia w szybkach
-            var g = ctx.createRadialGradient(c.Item1, c.Item2, 0, c.Item1, c.Item2, w * 0.75);
-            g.addColorStop(0, Barwa.Rgba(255, 236, 170)); g.addColorStop(0.5, Barwa.Rgba(255, 170, 70)); g.addColorStop(1, Barwa.Rgba(150, 70, 20));
+            double ux = Math.Sin(kat), uy = -Math.Cos(kat);
+            double x0 = chwyt.x - ux * pod * h, y0 = chwyt.y - uy * pod * h;
+            double x1 = chwyt.x + ux * nad * h, y1 = chwyt.y + uy * nad * h;
+            ctx.save();
+            ctx.lineCap = "round";
+            // drzewce: obrys tuszem i drewno
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(1.2, 0.03 * h);
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            ctx.strokeStyle = Barwa.Rgba(118, 82, 48); ctx.lineWidth = Math.Max(0.6, 0.017 * h);
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            // głowica: szmata nasączona smołą — grubszy, ciemny zwój na końcu drzewca
+            double gx = x1 - ux * 0.045 * h, gy = y1 - uy * 0.045 * h;
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(2, 0.05 * h);
+            ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(x1, y1); ctx.stroke();
+            ctx.strokeStyle = Barwa.Rgba(62, 40, 26); ctx.lineWidth = Math.Max(1.2, 0.036 * h);
+            ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(x1, y1); ctx.stroke();
+            // płomień: poświata, zewnętrzny język (pomarańcz) i jasny rdzeń — zawsze w górę
+            double fx = x1, fy = y1 - 0.012 * h, fw = 0.032 * h, fh = 0.12 * h;
+            var g = ctx.createRadialGradient(fx, fy - fh * 0.35, 0, fx, fy - fh * 0.35, fh * 0.95);
+            g.addColorStop(0, Barwa.Rgba(255, 196, 110, 0.5)); g.addColorStop(1, Barwa.Rgba(255, 120, 40, 0));
             ctx.fillStyle = g;
-            ctx.fillRect(x - w * 0.42, y0 + wy * 0.2, w * 0.84, wy * 0.7);
-            // klatka: daszek, pręty, podstawa
-            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(0.6, P.lw * 1.1);
-            ctx.strokeRect(x - w * 0.42, y0 + wy * 0.2, w * 0.84, wy * 0.7);
-            ctx.fillStyle = Barwa.Rgba(70, 64, 58);
-            ctx.beginPath(); ctx.moveTo(x - w * 0.55, y0 + wy * 0.22); ctx.lineTo(x, y0); ctx.lineTo(x + w * 0.55, y0 + wy * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillRect(x - w * 0.5, y0 + wy * 0.88, w, wy * 0.12);
-            if (P.detal >= 1) { ctx.beginPath(); ctx.moveTo(x, y0 + wy * 0.2); ctx.lineTo(x, y0 + wy * 0.9); ctx.stroke(); }
-            return c;
+            ctx.beginPath(); ctx.arc(fx, fy - fh * 0.35, fh * 0.95, 0, Math.PI * 2); ctx.fill();
+            void jezyk(double sz, double wys, Barwa barwa)
+            {
+                ctx.beginPath();
+                ctx.moveTo(fx, fy - wys);
+                ctx.quadraticCurveTo(fx + sz * 1.25, fy - wys * 0.35, fx + sz * 0.55, fy + sz * 0.25);
+                ctx.quadraticCurveTo(fx, fy + sz * 0.7, fx - sz * 0.55, fy + sz * 0.25);
+                ctx.quadraticCurveTo(fx - sz * 1.25, fy - wys * 0.35, fx, fy - wys);
+                ctx.closePath();
+                ctx.fillStyle = barwa; ctx.fill();
+            }
+            jezyk(fw, fh, Barwa.Rgba(236, 104, 30));
+            jezyk(fw * 0.62, fh * 0.68, Barwa.Rgba(255, 186, 72));
+            jezyk(fw * 0.32, fh * 0.38, Barwa.Rgba(255, 244, 196));
+            ctx.restore();
+            return (fx, fy - fh * 0.35);
         }
 
         /// <summary>Świeca na ziemi z płomieniem; zwraca płomień.</summary>

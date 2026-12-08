@@ -77,7 +77,8 @@ namespace Trzewia.Rysunek.Ludzie
         public double blask, otwarta;
         /// <summary>tarcza na dalszym ramieniu — null: według stroju (rycerz z tarczą z kuźni); false — schowana (np. obie ręce na mieczu)</summary>
         public bool? tarcza;
-        /// <summary>latarnia grabarza: 0 — brak, 1 — w dalszej dłoni, 2 — postawiona na ziemi w (lampaX, 0) (ułamki wzrostu od środka stóp)</summary>
+        /// <summary>pochodnia (8.12; dawniej latarnia grabarza): 0 — brak, 1 — w dalszej dłoni, 2 — wbita w ziemię w (lampaX, 0)
+        /// (ułamki wzrostu od środka stóp), 3 — za pasem na plecach</summary>
         public int lampa;
         public double lampaX;
         /// <summary>świeca postawiona na ziemi w (swiecaX, 0) — modlitwa mnicha</summary>
@@ -113,7 +114,7 @@ namespace Trzewia.Rysunek.Ludzie
         public double rGlowy;
         /// <summary>czubek narzędzia w bliższej dłoni (sztych, ostrze kilofa) — do błysków</summary>
         public (double x, double y) czubek;
-        /// <summary>środek światła latarni, płomień świecy, środek księgi (piksele) — do świateł klatek arkusza</summary>
+        /// <summary>płomień pochodni, płomień świecy, środek księgi (piksele) — do świateł klatek arkusza</summary>
         public (double x, double y) lampa, swieca, ksiega;
     }
 

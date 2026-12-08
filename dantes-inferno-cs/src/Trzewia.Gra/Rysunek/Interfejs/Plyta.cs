@@ -34,14 +34,15 @@ namespace Trzewia.Rysunek
         static Styl ink(double a) => Barwa.Rgba(206, 192, 166, a);
 
         /// <summary>
-        /// Płyta i marginesy (komputer): rama płyty z lewej i u góry, kolumna z prawej. 2.12 (prośba użytkownika: „przy
+        /// Płyta i marginesy (komputer): rama płyty z lewej, z prawej i u góry (do 8.12 z prawej stała kolumna minimapy). 2.12 (prośba użytkownika: „przy
         /// otwartej księdze usuń te przestrzenie”): płyta sięga do samego dołu ekranu, a księga z „Budową” leżą na niej
         /// w pasie u dołu (Plyta.pasDolu) — pustej ściany po bokach księgi już nie ma, jej dolna rama wychodzi poza ekran.
         /// </summary>
         public static Plate computePlate(double vw, double vh)
         {
             var left = EKRAN.ramaPlyty;
-            var right = Math.Max(58, Math.Min(104, vw * 0.075));
+            // 8.12: bez minimapy prawa kolumna jest zbędna — rama z prawej taka sama jak z lewej
+            var right = EKRAN.ramaPlyty;
             var top = EKRAN.ramaPlyty;
             const double bottom = 0;
             return new Plate { x = left, y = top, w = Math.Max(80, vw - left - right), h = Math.Max(80, vh - top - bottom), left = left, right = right, top = top, bottom = bottom, waski = false, niski = false };

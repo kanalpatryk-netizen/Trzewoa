@@ -113,7 +113,11 @@ namespace Trzewia.Rysunek.Duszki
         /// `h` — wysokość postaci w jednostkach rysunku (ta sama, którą dostawał rysunek TS). Światła idą pod duszkiem,
         /// addytywnie — tak jak poświata w render/lud/wspolne.ts.
         /// </summary>
-        public void Rysuj(IPlotno ctx, int klatka, double h, bool zeSwiatlami = true, Lud.SwiatloOtoczenia? otoczenie = null)
+        /// <remarks>
+        /// 8.12: `migot` (≈ 0,8…1,2) — pochodnia (światło w barwie PiekarniaLudzi.POCHODNIA) drga: poświata pod duszkiem
+        /// i drobny, addytywny błysk płomienia nad nim. 1 — bez migotania.
+        /// </remarks>
+        public void Rysuj(IPlotno ctx, int klatka, double h, bool zeSwiatlami = true, Lud.SwiatloOtoczenia? otoczenie = null, double migot = 1)
         {
             if (klatka < 0 || klatka >= klatek || poziomy.Length == 0) return;
             var t = ctx.getTransform();
@@ -126,9 +130,10 @@ namespace Trzewia.Rysunek.Duszki
                 ctx.globalCompositeOperation = "lighter";
                 for (int i = 0; i + 6 < sw.Length; i += 7)
                 {
-                    double x = sw[i] * h, y = sw[i + 1] * h, r = sw[i + 2] * h;
+                    var pochodnia = JestPochodnia(sw, i);
+                    double x = sw[i] * h, y = sw[i + 1] * h, r = sw[i + 2] * h * (pochodnia ? 0.9 + 0.1 * migot : 1);
                     var gr = ctx.createRadialGradient(x, y, 0, x, y, r);
-                    gr.addColorStop(0, Barwa.Rgba(sw[i + 3], sw[i + 4], sw[i + 5], sw[i + 6]));
+                    gr.addColorStop(0, Barwa.Rgba(sw[i + 3], sw[i + 4], sw[i + 5], sw[i + 6] * (pochodnia ? migot : 1)));
                     gr.addColorStop(1, Barwa.Rgba(sw[i + 3], sw[i + 4], sw[i + 5], 0));
                     ctx.fillStyle = gr;
                     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
@@ -155,7 +160,25 @@ namespace Trzewia.Rysunek.Duszki
             // oprawa (etap 2): postać przy bossie — zapis klatki (sylwetka po bossie) albo jasny obrys pod nią
             if (Visual.Czytelnosc.TrybDuszka != 0) Visual.Czytelnosc.Duszek(ctx, obraz, sx, sy, w, wys, dx, dy, w * f, wys * f);
             ctx.drawImage(obraz, sx, sy, w, wys, dx, dy, w * f, wys * f);
+            // 8.12: płomień pochodni żyje — drobny błysk nad upieczonym płomieniem, mocniejszy, gdy migot rośnie
+            if (zeSwiatlami && migot != 1 && klatka < p.swiatla.Length && p.swiatla[klatka] is { } sp)
+                for (int i = 0; i + 6 < sp.Length; i += 7)
+                {
+                    if (!JestPochodnia(sp, i)) continue;
+                    double x = sp[i] * h, y = sp[i + 1] * h, r = h * 0.075 * (0.85 + 0.25 * migot);
+                    ctx.save();
+                    ctx.globalCompositeOperation = "lighter";
+                    var gr = ctx.createRadialGradient(x, y + r * 0.15, 0, x, y + r * 0.15, r);
+                    gr.addColorStop(0, Barwa.Rgba(255, 214, 140, Math.Max(0, Math.Min(0.6, 0.45 * (migot - 0.75)))));
+                    gr.addColorStop(1, Barwa.Rgba(255, 130, 40, 0));
+                    ctx.fillStyle = gr;
+                    ctx.beginPath(); ctx.arc(x, y + r * 0.15, r, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                }
         }
+
+        /// <summary>Czy światło `i` klatki to pochodnia (barwa PiekarniaLudzi.POCHODNIA: 255, 150, 62).</summary>
+        static bool JestPochodnia(float[] sw, int i) => sw[i + 3] == 255 && sw[i + 4] == 150 && sw[i + 5] == 62;
 
         static IPlotno? plotnoKrawedzi;
 

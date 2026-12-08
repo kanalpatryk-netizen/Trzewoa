@@ -3,7 +3,7 @@
 // dane/grafika/duszki-ludzie): te same animacje (nazwy, klatki, sterowniki — przepisane bez zmian), te same poziomy
 // wielkości, klatki narysowane nową postacią w pozach z Animacje.cs. Światła klatek (latarnia grabarza, świeca i aureola
 // mnicha, blask księgi, krzyż kostura) — siła i barwa ze starego arkusza, miejsce z nowej postaci (tam, gdzie teraz
-// jest latarnia czy księga). Głowa w każdej klatce — z nowej postaci. Strony: WebP 90 (alfa bez strat).
+// jest latarnia czy księga). 8.12: zamiast latarni pochodnia — u każdej postaci, z własnym światłem (PiekarniaLudzi.POCHODNIA). Głowa w każdej klatce — z nowej postaci. Strony: WebP 90 (alfa bez strat).
 //   Trzewia --wypiecz-ludzi trzewia-cs/dane/grafika/duszki-ludzie [--tylko nazwa]
 using System;
 using System.Collections.Generic;
@@ -221,18 +221,27 @@ static class PiekarniaLudzi
 
     static double Z(double x) => Math.Round(x, 4);
 
-    /// <summary>Światła klatki: barwa i siła ze starego arkusza, miejsce z nowej postaci (po barwie wiadomo, co świeci).</summary>
+    /// <summary>8.12: światło pochodni — barwa (znak dla gry: DuszkiLudu migocze nim), promień i siła (ułamki wzrostu).</summary>
+    internal static readonly double[] POCHODNIA = { 255, 150, 62 };
+    const double PROMIEN_POCHODNI = 0.5, SILA_POCHODNI = 0.34;
+
+    /// <summary>
+    /// Światła klatki: barwa i siła ze starego arkusza, miejsce z nowej postaci (po barwie wiadomo, co świeci). 8.12: latarni
+    /// grabarza już nie ma — każda postać z pochodnią (q.lampa) dostaje jej światło, z arkuszem czy bez.
+    /// </summary>
     static List<object?> Swiatla(List<object?>? stare, in PunktyPostaci q, double h)
     {
         var w = new List<object?>();
+        if (q.lampa.x != 0 || q.lampa.y != 0)
+            w.Add(new List<object?> { Z(q.lampa.x / h), Z(q.lampa.y / h), PROMIEN_POCHODNI, POCHODNIA[0], POCHODNIA[1], POCHODNIA[2], SILA_POCHODNI });
         if (stare == null) return w;
         foreach (var o in stare)
         {
             if (!(o is List<object?> l) || l.Count < 7) continue;
             double x = (double)l[0]!, y = (double)l[1]!, rr = (double)l[2]!, R = (double)l[3]!, G = (double)l[4]!, B = (double)l[5]!, sila = (double)l[6]!;
+            if ((R, G, B) == (255, 166, 80)) continue;    // dawna latarnia grabarza — teraz pochodnia (wyżej)
             (double x, double y)? gdzie = (R, G, B) switch
             {
-                (255, 166, 80) => q.lampa,            // latarnia grabarza
                 (255, 196, 120) => q.glowa,           // aureola modlącego się
                 (255, 160, 70) => q.swieca,           // świeca przed modlącym się
                 (255, 214, 150) => q.ksiega,          // blask księgi

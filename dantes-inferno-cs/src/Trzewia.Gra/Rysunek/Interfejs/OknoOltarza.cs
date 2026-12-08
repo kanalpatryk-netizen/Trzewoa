@@ -70,6 +70,8 @@ namespace Trzewia.Rysunek
                 @out.Add(new Wiersz { akcja = "rytual", rodzaj = rodzaj, tekst = NAZWA_RYTUALU[rodzaj], cena = cena, daje = daje, skutek = skutki[rodzaj], powod = SOltarz.czemuNie(sim, rodzaj) });
             }
             // (7.12) ukojenia obłędu już nie ma — obłędu nie da się leczyć (Obled.cs)
+            // (8.12) modlitwa o cud — za darmo; czy niebo wysłucha, zależy od szczęścia, którego okno nie pokazuje (Szczescie.cs)
+            @out.Add(new Wiersz { akcja = "rytual", rodzaj = Cuda.RYTUAL, tekst = Cuda.NAZWA, cena = Cuda.KREW > 0 ? $"{Js.Js.S(Cuda.KREW)} krwi" : "za darmo", daje = false, skutek = Cuda.Opis, powod = SOltarz.czemuNie(sim, Cuda.RYTUAL) });
             return @out;
         }
 

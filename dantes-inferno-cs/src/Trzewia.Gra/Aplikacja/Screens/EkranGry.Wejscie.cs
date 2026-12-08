@@ -928,17 +928,6 @@ namespace Trzewia.Aplikacja
 
             if (faza == Faza.dol)
             {
-                // tylko gdy pasek naprawdę jest na ekranie — ukryty przerzucał kamerę po kliknięciu w pustkę
-                var mm = ustawienia.skalaGlebokosci && !plate.waski && !plate.niski ? Minimapa.miejsceZMinimapy(sim, plate, e.clientX, e.clientY) : null;
-                if (mm != null)
-                {
-                    przejmijKamere();
-                    cam.x = camTarget.x = mm.Value.x;
-                    cam.y = camTarget.y = mm.Value.y;
-                    cam.clamp(sim.world.w, sim.world.h);
-                    dirty = true;
-                    return;
-                }
                 pointers[e.pointerId] = new Palec { x = e.clientX, y = e.clientY, sx = e.clientX, sy = e.clientY, moved = false, interfejs = false, przycisk = e.button, mysz = e.pointerType == "mouse" };
                 if (pointers.Count > 1) { painting = false; ciagniecie = null; return; }
                 if (sim.ending != null) return;

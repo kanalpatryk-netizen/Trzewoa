@@ -71,6 +71,11 @@ namespace Trzewia.Symulacja
         /// zmiany progów, przeliczany w pierwszym kroku), 2 — obecne.
         /// </summary>
         public double? obledProgi;
+        /// <summary>
+        /// (8.12) Ukryty poziom szczęścia 0..1 (Szczescie.cs; null — początkowy). Od niego zależy, czy niebo wysłucha modlitwy
+        /// o cud. Gracz go nie widzi — nie pokazuje go ani księga, ani okno ołtarza, ani panel dewelopera.
+        /// </summary>
+        public double? szczescie;
     }
 
     /// <summary>Jedna spiżarnia ludu — siedziby albo obozu — z tym, co się z nią robi.</summary>

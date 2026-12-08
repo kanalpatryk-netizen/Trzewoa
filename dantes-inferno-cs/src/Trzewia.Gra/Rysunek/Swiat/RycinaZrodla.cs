@@ -14,6 +14,15 @@ namespace Trzewia.Rysunek
         {
             var SR = SWIATLO_RYCINY;
             var z = new List<double>();
+            // 8.12 (Ciemnosc.TylkoPochodnie): bez pomieszczeń, siedziby i obozów — tylko pochodnie ludu (jasną salę i szyby
+            // dnia rycina dokłada sama, Engraver.swiatloLudu)
+            if (Ciemnosc.TylkoPochodnie)
+            {
+                foreach (var c in sim.creatures)
+                    if (!c.dead && c.straznik != true && Symulacja.Lud.rolaPostaci(c) != null)
+                        z.AddRange(new[] { c.x + 0.5, c.y + 0.3, Ciemnosc.PochodniaRyciny, Ciemnosc.MocPochodniRyciny, double.PositiveInfinity });
+                return z.ToArray();
+            }
             foreach (var p in sim.pomieszczenia)
             {
                 if (!p.gotowe) continue;

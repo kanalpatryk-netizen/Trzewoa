@@ -686,8 +686,9 @@ namespace Trzewia.Rysunek
             var k = w.kociol;
             if (Dzwignia.Aktywna)
             {
+                // (8.12, Ciemnosc: latarnia przy dźwigni zgaszona)
                 var (lxw, lyw) = LatarniaDzwigni(sim);
-                if (widziany(sim, k.x, k.y)) plomien(ctx, cam.toScreenX(lxw), cam.toScreenY(lyw) + z * 0.05, z * 0.2, czas, lxw * 5);
+                if (!Ciemnosc.TylkoPochodnie && widziany(sim, k.x, k.y)) plomien(ctx, cam.toScreenX(lxw), cam.toScreenY(lyw) + z * 0.05, z * 0.2, czas, lxw * 5);
             }
             else if (widziany(sim, k.x, k.y) && wKadrze(cam, new Prost(k.x - 6, k.x + 6, k.y - 6, k.y + 1)) != null)
             {
@@ -758,11 +759,11 @@ namespace Trzewia.Rysunek
                         }
                 }
             }
-            // --- ogarki świec w niszach starej komnaty
-            foreach (var (px, py) in swieceKomnaty(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) plomien(ctx, cam.toScreenX(px), cam.toScreenY(py), z * 0.22, czas, px * 3);
+            // --- ogarki świec w niszach starej komnaty, płomienie pochodni i koszy ognia (8.12, Ciemnosc: zgaszone)
+            if (!Ciemnosc.TylkoPochodnie) foreach (var (px, py) in swieceKomnaty(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) plomien(ctx, cam.toScreenX(px), cam.toScreenY(py), z * 0.22, czas, px * 3);
             // --- płomienie pochodni i koszy ognia
-            foreach (var (px, py) in pochodnie(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) plomien(ctx, cam.toScreenX(px), cam.toScreenY(py) - z * 0.15, z * 0.42, czas, px);
-            foreach (var (px, py) in koszeOgnia(sim)) if (widziany(sim, px, py)) plomien(ctx, cam.toScreenX(px + 0.5), cam.toScreenY(py + 1) - z * 1.12, z * 0.62, czas, px);
+            if (!Ciemnosc.TylkoPochodnie) foreach (var (px, py) in pochodnie(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) plomien(ctx, cam.toScreenX(px), cam.toScreenY(py) - z * 0.15, z * 0.42, czas, px);
+            if (!Ciemnosc.TylkoPochodnie) foreach (var (px, py) in koszeOgnia(sim)) if (widziany(sim, px, py)) plomien(ctx, cam.toScreenX(px + 0.5), cam.toScreenY(py + 1) - z * 1.12, z * 0.62, czas, px);
             // --- runy na nadprożu bramy: zapalają się kolejno, ile otwarta
             var b = w.brama;
             if (b.x1 >= b.x0 && (widziany(sim, b.x0 - 1, b.y1) || widziany(sim, b.x1 + 1, b.y1)) && st.otwarcie > 0.001)

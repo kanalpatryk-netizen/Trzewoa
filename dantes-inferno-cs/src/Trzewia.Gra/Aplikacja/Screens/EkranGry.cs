@@ -168,7 +168,7 @@ namespace Trzewia.Aplikacja
         {
             this.app = app;
             sim = new Sim(Math.Floor(los.NextDouble() * 1e9));
-            plyta.oltarz.onZdarzenie = z => app.dzwiek.rytual(z.faza, z.rodzaj != "modlitwa" && z.rodzaj != "wskrzeszenie");
+            plyta.oltarz.onZdarzenie = z => app.dzwiek.rytual(z.faza, z.rodzaj != "modlitwa" && z.rodzaj != "wskrzeszenie" && z.rodzaj != Cuda.RYTUAL);
             urobki.onDolot = rodzaj => { if (rodzaj == "krew") app.dzwiek.kropla(); else app.dzwiek.kruszec(rodzaj != "zelazo"); };
             // etap 4: „napraw linę” z karty postaci
             ui.naprawa = id => naprawLine(new List<double> { id });
@@ -515,7 +515,8 @@ namespace Trzewia.Aplikacja
             if (oknoOltarza) odkrycia.odkryj("oltarz");
             if (sim.tick > 1200 && w.ever[w.idx(o.x, o.y)] != 0) cicho("oltarz");
             var rt = Oltarz.rytualOltarza(sim);
-            if (rt != null) odkrycia.odkryj(rt.rodzaj == "modlitwa" ? "rytual-modlitwa" : rt.rodzaj == "szal" ? "rytual-szal" : rt.rodzaj == "wskrzeszenie" ? "rytual-wskrzeszenie"
+            // (8.12: modlitwa o cud nie ma jeszcze tablicy w atlasie)
+            if (rt != null && rt.rodzaj != Cuda.RYTUAL) odkrycia.odkryj(rt.rodzaj == "modlitwa" ? "rytual-modlitwa" : rt.rodzaj == "szal" ? "rytual-szal" : rt.rodzaj == "wskrzeszenie" ? "rytual-wskrzeszenie"
                 : rt.rodzaj == "ofiaraKrwi" ? "rytual-ofiara-krwi" : "rytual-ofiara-zycia");
             if (szablon == "lina" || (sim.lud.liny ?? 0) > 0) odkrycia.odkryj("lina");
             // etap 3e: ruiny — gdy ktoś je zobaczy; zabytki — przy pierwszym odkryciu

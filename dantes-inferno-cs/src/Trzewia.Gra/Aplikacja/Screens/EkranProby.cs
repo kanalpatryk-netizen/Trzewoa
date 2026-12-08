@@ -270,7 +270,7 @@ public sealed class EkranProby : Ekran
             plyta.tajemnica.brzegi(ctx, pr, oddech);
             if (ustawienia.skalaGlebokosci) plyta.tajemnica.skala(ctx, pr, sim, cam, oddech);
         }
-        // (rama płyty, minimapa, ryty i przyciski — ekran gry, etap 4; tu cienka rama zastępcza)
+        // (rama płyty, ryty i przyciski — ekran gry, etap 4; tu cienka rama zastępcza)
         ctx.strokeStyle = "rgba(224,176,104,0.5)";
         ctx.lineWidth = 2;
         ctx.strokeRect(plX, plY, plW, plH);
