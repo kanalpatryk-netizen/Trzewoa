@@ -21,7 +21,8 @@ Plan od użytkownika (16.11), zapisany na gałęzi pracy i odhaczany etapami. Ra
 
 ## Decyzje użytkownika (26.11, po raporcie etapu 7d)
 
-- Napisy końcowe — „zrobimy dużo później” (tekst zostaje „[do uzupełnienia]”).
+- Napisy końcowe — „zrobimy dużo później” (tekst zostaje „[do uzupełnienia]”). **10.12: treść i wygląd od użytkownika** —
+  [`napisy-koncowe.md`](napisy-koncowe.md).
 - Przerywniki ścięcia głów: długość i granie za każdym razem — zostają. Ziarno 35 (bez rycerza przegrana po ~30 min) — zostaje.
 - Nowy pełny film z dźwiękiem — tak. Animacje Cerbera — na razie bez zmian; użytkownik wskaże je po obejrzeniu filmu.
 - Styl nowych ludzi — „jak uważasz” (zostaje: czysta kreska, kreskowanie w cieniu, barwy ziemi).
@@ -570,6 +571,8 @@ i dłoni). Rysunek klatki walki (procesorem, zrzuty ziarna 3): 497 ms przed, 499
    filmów (test na ziarnach 3 i 7). Podgląd bez grania: `--zrzuty-walki KATALOG --krag --podglad-przerywnikow`.
 4. *Napisy końcowe* (`Aplikacja/Screens/EkranNapisow.cs`, treść w `Aplikacja/NapisyKoncowe.cs`): po wygranej w Kręgu
    między śmiercią Cerbera a kroniką; na razie działy z „[do uzupełnienia]”; ok. 25 s, Esc / spacja / klik pomija.
+   Od 10.12 treść od użytkownika, czarne tło, Arial pogrubiony, plansza muzyki z logo Pillow Bleach, ok. 34 s —
+   [`napisy-koncowe.md`](napisy-koncowe.md).
 
 ### 7c — wstęp (film i scena wejścia)
 - [x] 0:08 — lewitujące postacie i kamienie.

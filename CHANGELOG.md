@@ -1,5 +1,31 @@
 # Zmiany
 
+## Dante's Inferno w C#: napisy końcowe — 10.12
+Prośba użytkownika: „napisy końcowe mają być czarne i z z czcionka Arial pogrubioną. Inicjator - Patryk Brych. Muzyka:
+Bartosz Gąsior, Milan Wieczorek, Paweł Gierczyński. Podłożenie głosu: Mnich - Paweł Gierczyński, Rycerz - Milan
+Wieczorek. Grafika: Robert Sadło, Oliwia Latko, Robert Tomala. Obliczenia i balans: Patryk Brych, Martyna Sadło. (…)
+Sekcja muzyka ma mieć kolor czarni biały i daj tam gdzieś lgoo tego pillow Bleach, mają być mocno wyróżnieni”.
+Opis: [`dantes-inferno-cs/docs/napisy-koncowe.md`](dantes-inferno-cs/docs/napisy-koncowe.md).
+- **Treść od użytkownika** zamiast działów „[do uzupełnienia]”:
+  - Inicjator, Muzyka, Podłożenie głosu (rola po lewej, osoba po prawej), Grafika, Obliczenia i balans;
+  - na początku „TRZEWIA” i „Dante's Inferno”, a na końcu „Koniec”.
+- **Wygląd:**
+  - czarne tło (bez czerwonej łuny);
+  - wszystkie napisy Arialem pogrubionym;
+  - nazwiska białe, nagłówki szare, wersalikami i rozstrzelone.
+- **Arial:**
+  - na Windowsie i macOS jest z systemu;
+  - tam, gdzie go nie ma (Linux), gra używa Liberation Sans Bold: ten sam układ i miary, licencja SIL OFL 1.1, plik
+    i licencja w `dane/czcionki`;
+  - samego Ariala nie wolno dołączać do gry.
+- **Muzyka — czarno-biała plansza:**
+  - biały pas przez całą szerokość ekranu;
+  - po lewej logo Pillow Bleach na czarno (ten sam plik co w menu) z nazwą zespołu, po prawej „MUZYKA” i trzy nazwiska,
+    większe niż w reszcie napisów;
+  - przewijanie zwalnia, gdy plansza mija środek ekranu, więc stoi tam 8 s zamiast 5,4 s;
+  - całe napisy trwają ok. 34 s.
+- Test: krój o miarach Ariala, czarne tło, plansza z czarnym logo, zwolnienie, przejście do kroniki.
+
 ## Dante's Inferno w C#: ciemność, pochodnie, bez minimapy, modlitwa o cud — 8.12
 Prośba użytkownika: „Niech każda postać ma pochodnie, która daje mała ilość światła. Usuń minimapę kompletnie zrobimy ja
 w przyszłości od nowa. Światła na mapie nie ma w ogóle oprócz tarasu i startowego pomiessczenia do którego światło trafia

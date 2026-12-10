@@ -26,6 +26,10 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Napisy końcowe** (od 10.12): po wygranej lecą na czarnym tle, Arialem pogrubionym (gdzie Ariala nie ma —
+  Liberation Sans o tych samych miarach). Działy: Inicjator, Muzyka, Podłożenie głosu, Grafika, Obliczenia i balans.
+  Muzyka to biała plansza przez cały ekran z czarnym logo Pillow Bleach i dużymi nazwiskami, a przewijanie przy niej
+  zwalnia. Szczegóły: [`docs/napisy-koncowe.md`](docs/napisy-koncowe.md).
 - **Ciemność, pochodnie i modlitwa o cud** (od 8.12):
   - Światło jest tylko na tarasie kręgu i w krypcie startowej (dzień wpada tam z góry przez szyb nad ołtarzem). Reszta
     trzewi jest ciemna.
@@ -96,7 +100,7 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 - **„Uderzenie”** (etap 3): krótkie zatrzymanie przy mocnych trafieniach i ścięciach, wstrząs kamery (suwak siły
   w ustawieniach), iskry, krew, pył, lot ściętej głowy, jedzenie, wiara i krew lecą do licznika w księdze.
 - **Przerywniki** (etapy 4 i 7b): wejście Cerbera z pieczęci, osobny film przy każdym ścięciu głowy, konanie Cerbera
-  bez znikania trupa w jednej klatce, miejsce na napisy końcowe po wygranej.
+  bez znikania trupa w jednej klatce, miejsce na napisy końcowe po wygranej (od 10.12 z treścią).
 - **Styl „rycina”** (etap 5, ryciny Doré): Cerber i ludzie przez narzędzie `tools/ink-pipeline`; zlecenie dla grafika
   w `docs/art-brief-cerber.md`.
 - **Walka** (etapy 6a–7b): obrażenia według wzorów użytkownika (`docs/walka/wzory.md`), bez Cieni Żarłoków — walczy się
