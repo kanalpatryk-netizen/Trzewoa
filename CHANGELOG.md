@@ -15,6 +15,8 @@ Opis: [`dantes-inferno-cs/docs/napisy-koncowe.md`](dantes-inferno-cs/docs/napisy
     Almendra, Liberation Sans);
   - przed „Koniec” ostatni wers „Piekła”: „E quindi uscimmo a riveder le stelle.” z polskim przekładem.
 - Napisy trwają teraz ok. 57 s (było ok. 34 s).
+- Film poglądowy całych napisów z muzyką z gry (1080p, 57,6 s), na prośbę użytkownika dołączony do repozytorium:
+  [`dantes-inferno-cs/docs/filmy/napisy-koncowe-podglad.mp4`](dantes-inferno-cs/docs/filmy/napisy-koncowe-podglad.mp4).
 - Test: kolejność działów, osoby w nowych sekcjach, puste Podziękowania, obrazki z menu w danych, logo Dollum na ekranie.
 
 ## Dante's Inferno w C#: napisy końcowe, Muzyka bez białego pasa — 10.12

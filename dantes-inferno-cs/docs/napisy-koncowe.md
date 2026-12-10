@@ -20,6 +20,9 @@ Prośba użytkownika (10.12):
 > Martyna Sadło
 > (…) Sekcja muzyka ma mieć kolor czarni biały i daj tam gdzieś lgoo tego pillow Bleach, mają być mocno wyróżnieni”
 
+Podgląd całych napisów z muzyką z gry (1920×1080, 57,6 s, stan z 10.12):
+[`filmy/napisy-koncowe-podglad.mp4`](filmy/napisy-koncowe-podglad.mp4).
+
 Napisy pojawiają się po wygranej w Kręgu Trzecim, między śmiercią Cerbera a kroniką. Esc, spacja, Enter albo klik
 od razu przechodzą do kroniki.
 
