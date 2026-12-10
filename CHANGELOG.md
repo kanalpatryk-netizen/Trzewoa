@@ -22,7 +22,15 @@ wywoziło ziemię”. Działa przy zmianach Kręgu (wyłącznik `--kopanie wyl`)
   arkuszy w `dane/grafika/duszki-ludzie` (stare klatki bez zmian).
 - **Menu „Budowa”:** szablon „dół na urobek” z ikoną (siedem szablonów w czterech kolumnach), klawisz B, tablica
   atlasu „Urobek i dół”.
-- Testy: `DuszkiTesty` — nowe animacje grabarza w arkuszach; podgląd
+- **Grunt pod nogami** (uwaga użytkownika: „ziemia lata w powietrzu […] robotnicy lewitują”): kupki urobku leżą
+  tylko na litym gruncie — z drabiny, liny i stopni szybu spadają na dno; grabarz pracuje tylko stojąc na gruncie
+  (`KopanieZiemi.stanowisko`), a wiszący na drabinie surowego szybu albo linie najpierw po niej schodzi; kładka nad
+  skrajną kolumną dołu (z niej wysypuje się urobek do komory w ścianie szybu); plan dołu nie do kucia z gruntu bot
+  skreśla. Droga wiernych powstaje przez to średnio ok. pół minuty później.
+- **Droga do wiadra po drabinie:** czas na drogę do jedzenia liczy w górę tempo wspinaczki (`podrozDoWiadra`) — grabarz
+  z dna głębokiego szybu nie odpuszcza już wiadra tuż przed nim i nie umiera z głodu w drodze na dno. Bot wygrywa
+  wszystkie partie na ziarnach 1–20 (przed tymi zmianami 19 z 20).
+- Testy: `DuszkiTesty` — nowe animacje grabarza w arkuszach; podgląd i film z kopania
   `testy/Trzewia.Testy/PodgladKopania.cs` (z `TRZEWIA_PODGLAD=1`).
 
 ## Dante's Inferno w C#: księga prosta i czytelna — bez efektów — 2.12

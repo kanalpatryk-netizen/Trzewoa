@@ -180,6 +180,8 @@ namespace Trzewia.Symulacja
                 {
                     var cz = czoloDrogi(sim);
                     double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
+                    // kopanie ziemi: wisząc w szybie, kuć będzie z dna (tam zejdzie) — zasięg liczy się stamtąd
+                    if (KopanieZiemi.Aktywne && rolaPostaci(c) == "robotnik") cy = KopanieZiemi.dnoPod(sim, cx, cy);
                     bool wZasiegu(double i) => Math.Abs((i % w.w) - cx) <= 1 && Math.Abs(JS.ToInt32(i / w.w) - cy) <= 1;
                     double nast;
                     if (!REMAKE) nast = cz;
@@ -194,11 +196,25 @@ namespace Trzewia.Symulacja
                 return;
             }
             // zasięg po kaflach — sąsiedni kafel, także po skosie (kując plan pomieszczenia — też nad głową)
-            var near = c.polecenie?.typ == "kop" && c.polecenie.pom != null
-                ? siegaPlanu(Math.Floor(c.x), Math.Floor(c.y), c.jx, c.jy)
-                : Math.Abs(c.jx - Math.Floor(c.x)) <= 1 && Math.Abs(c.jy - Math.Floor(c.y)) <= 1;
+            bool siega(double sx, double sy) => c.polecenie?.typ == "kop" && c.polecenie.pom != null
+                ? siegaPlanu(sx, sy, c.jx, c.jy)
+                : Math.Abs(c.jx - sx) <= 1 && Math.Abs(c.jy - sy) <= 1;
+            var near = siega(Math.Floor(c.x), Math.Floor(c.y));
+            // kopanie ziemi: wisi na drabinie w szybie (albo na linie) — nie kuje z powietrza. Idzie dalej swoją drogą (wiedzie
+            // na stanowisko na gruncie); bez drogi schodzi na dno, gdy stamtąd kafel sięga, a gdy nie — szuka stanowiska od nowa
+            if (KopanieZiemi.Aktywne && rolaPostaci(c) == "robotnik" && KopanieZiemi.wisi(sim, Math.Floor(c.x), Math.Floor(c.y)))
+            {
+                if (c.droga != null) idz(sim, c, c.jx, c.jy);
+                else if (siega(Math.Floor(c.x), KopanieZiemi.dnoPod(sim, Math.Floor(c.x), Math.Floor(c.y)))) zejdzNaDno(sim, c);
+                else c.jt = 0;
+                return;
+            }
             // Remake v2: kuje tylko stojąc
             if (near && (!ludRuch(c) || stoi(sim, Math.Floor(c.x), Math.Floor(c.y)))) digTile(sim, c, c.jx, c.jy);
+            // kopanie ziemi: zszedł z drabiny na dno, a stąd czoła drogi nie sięgnie — nie kuje schodów w górę na przełaj,
+            // tylko szuka miejsca przy czole od nowa (rozkaz drogi: stanowisko na gruncie)
+            else if (KopanieZiemi.Aktywne && c.kopieDroge == true && c.droga == null && rolaPostaci(c) == "robotnik"
+                && c.jy < Math.Floor(c.y) - 1 && KopanieZiemi.naGruncie(sim, Math.Floor(c.x), Math.Floor(c.y))) c.jt = 0;
             else idz(sim, c, c.jx, c.jy);
         }
 

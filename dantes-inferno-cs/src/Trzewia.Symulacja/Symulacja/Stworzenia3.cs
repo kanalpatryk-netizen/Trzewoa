@@ -67,6 +67,16 @@ namespace Trzewia.Symulacja
             ZamiarF zamiar = (opis, job, jt) => { c.zamiar = opis; c.job = job; c.jt = jt; c.zamiarDo = sim.tick + jt; };
             DrogaF droga = (cel, limit) => szukajDrogi(sim, c, (_i, x, y) => cel(x, y), limit);
             PodrozF podroz = d => K.noszenieTikow + d.Count * K.tikowNaKafel;
+            // Kopanie ziemi: z dna szybu do wiadra pnie się po drabinie, a wspina się wolniej, niż chodzi (K.wspinanie) — przy
+            // równych 14 tikach na kafel czas kończył się kilkadziesiąt kafli przed wiadrem i grabarz, odprawiony od wiadra,
+            // wracał głodny na dno (ziarno 13: dwaj grabarze i rycerz z głodu przed walką)
+            PodrozF podrozDoWiadra = d =>
+            {
+                if (!KopanieZiemi.Aktywne) return podroz(d);
+                double t = K.noszenieTikow, py = Math.Floor(c.y);
+                foreach (var k in d) { var y = Math.Floor(k / w.w); t += y < py ? K.tikowNaKafel / K.wspinanie : K.tikowNaKafel; py = y; }
+                return Math.Ceiling(t);
+            };
 
             // etap 3d: odprawia rytuał przy ołtarzu — klęczy przy nim, aż skończy
             var rytual = odprawia(sim, c);
@@ -136,7 +146,7 @@ namespace Trzewia.Symulacja
                     foreach (var sp in spizarnieWgOdleglosci(sim, c.x, c.y, true).Where(sp => (!odOgnia || !sim.przyMagmie(sp.x, sp.y, 4)) && !(wFali && wStrefieStraznikow(sim, sp.x, sp.y, STRAZNICY.ucieczkaZapas))).Take(3).ToList())
                     {
                         var d = droga((x, y) => Math.Abs(x - sp.x) <= 1 && Math.Abs(y - sp.y) <= 1, LUD.doSpizarni);
-                        if (d != null) { naDroge(d, sp.x, sp.y); zamiar("idzie jeść do wiadra", Job.ZAPAS, podroz(d)); return; }
+                        if (d != null) { naDroge(d, sp.x, sp.y); zamiar("idzie jeść do wiadra", Job.ZAPAS, podrozDoWiadra(d)); return; }
                     }
                     // Alpha, etap 3d: jedno wiadro właśnie zjeżdża tam, dokąd dojdzie — czeka pod nim
                     foreach (var wd in wiadra(sim).ToList())

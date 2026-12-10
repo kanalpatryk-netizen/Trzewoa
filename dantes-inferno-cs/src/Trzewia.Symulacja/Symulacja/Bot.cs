@@ -330,7 +330,7 @@ namespace Trzewia.Symulacja
         {
             foreach (var d in KopanieZiemi.doly(sim))
             {
-                if (d.gotowe && KopanieZiemi.wolne(d) < zapas) continue;
+                if (d.gotowe && (KopanieZiemi.wolne(d) < zapas || !KopanieZiemi.dostepny(sim, d))) continue;
                 if (Math.Abs(d.x + d.w / 2 - x) + 1.5 * Math.Abs(d.y - y) <= 40) return true;
             }
             return false;
@@ -346,6 +346,8 @@ namespace Trzewia.Symulacja
         static Pomieszczenie? dolNaUrobek(Sim sim)
         {
             var plan = sim.pomieszczenia.FirstOrDefault(p => p.rodzaj == "dol" && !p.gotowe);
+            // plan, którego nie da się już kuć z gruntu (szyb zszedł pod jego wejście) — skreśla i szuka innego miejsca
+            if (plan != null && !KopanieZiemi.daSieKopac(sim, plan)) { skreslPlan(sim, plan); plan = null; }
             if (plan != null) return plan;
             var pam = pamiec(sim);
             if (sim.tick - (pam.nieudany.TryGetValue("dol", out var n) ? n : -1e9) < M / 4) return null;
@@ -367,12 +369,15 @@ namespace Trzewia.Symulacja
             if (miejsce == null) return null;
             double fx = miejsce.Value.x, fy = miejsce.Value.y;
             var sciezka = sim.planDrogi != null ? new HashSet<double>(sim.planDrogi.sciezka) : new HashSet<double>();
+            // podłoga, którą szyb drogi jeszcze wykuje: dół przy niej (komora w ścianie przy dnie szybu) wkrótce zawiśnie
+            // nad szybem — kuć go trzeba od razu, a wysypywać z kładki; lepiej gdzie indziej, jeśli jest gdzie
+            var doWykucia = new HashSet<double>(nieWykopane(sim));
             var kand = new List<KandDolu>();
             for (var y = fy - 10; y <= fy + 10; y++)
             {
                 for (var x = fx - 16; x <= fx + 16; x++)
                 {
-                    if (!w.inb(x, y) || !w.passable(x, y) || !stoi(sim, x, y)) continue;
+                    if (!w.inb(x, y) || !w.passable(x, y) || !stoi(sim, x, y) || !KopanieZiemi.naGruncie(sim, x, y)) continue;
                     foreach (var k in new double[] { 1, -1 })
                     {
                         foreach (var szer in new double[] { 5, 4, 3 })
@@ -385,7 +390,8 @@ namespace Trzewia.Symulacja
                             var zaDolem = x + k * (szer + 1);
                             var przejscie = w.passable(zaDolem, y) && stoi(sim, zaDolem, y) ? 30 : 0;
                             var naSciezce = pr.kafle.Any(i => sciezka.Contains(i)) ? 1000 : 0;
-                            kand.Add(new KandDolu { x = x, y = y, x2 = x + k * szer, ocena = Math.Abs(x - fx) + 1.5 * Math.Abs(y - fy) + 0.35 * doKucia - 2 * szer + przejscie + naSciezce });
+                            var znikaPodloga = w.inb(x, y + 1) && doWykucia.Contains(w.idx(x, y + 1)) ? 12 : 0;
+                            kand.Add(new KandDolu { x = x, y = y, x2 = x + k * szer, ocena = Math.Abs(x - fx) + 1.5 * Math.Abs(y - fy) + 0.35 * doKucia - 2 * szer + przejscie + naSciezce + znikaPodloga });
                             break;
                         }
                     }

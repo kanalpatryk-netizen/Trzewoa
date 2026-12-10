@@ -251,6 +251,46 @@ namespace Trzewia.Rysunek
             }
         }
 
+        /// <summary>
+        /// Kładka nad dołem: gruba deska przez cały kafel (wierzch na wysokości `y` — tu stoją stopy), na dwóch kołkach
+        /// wbitych w skałę za nią, z ukośnymi zastrzałami pod spodem; z deski zwisa lina dołu.
+        /// </summary>
+        static void kladka(IPlotno ctx, Camera cam, double x, double y, double ziarno)
+        {
+            var z = cam.zoom;
+            double x0 = cam.toScreenX(x) - z * 0.04, x1 = cam.toScreenX(x + 1) + z * 0.04, sy = cam.toScreenY(y);
+            var gr = Math.Max(2, z * 0.13);
+            // zastrzały: od spodu deski skośnie w dół, do kołków w skale za kładką
+            ctx.strokeStyle = "rgb(74,52,32)"; ctx.lineWidth = Math.Max(1.2, z * 0.07); ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(x0 + z * 0.16, sy + gr); ctx.lineTo(x0 + z * 0.34, sy + z * 0.42);
+            ctx.moveTo(x1 - z * 0.16, sy + gr); ctx.lineTo(x1 - z * 0.34, sy + z * 0.42);
+            ctx.stroke();
+            ctx.fillStyle = "rgb(36,26,18)";
+            foreach (var px in new[] { x0 + z * 0.34, x1 - z * 0.34 }) { ctx.beginPath(); ctx.arc(px, sy + z * 0.42, Math.Max(1, z * 0.045), 0, Math.PI * 2); ctx.fill(); }
+            // deska
+            ctx.fillStyle = "rgb(118,84,52)";
+            ctx.fillRect(x0, sy, x1 - x0, gr);
+            if (z >= 10)
+            {
+                // słoje
+                ctx.strokeStyle = "rgba(60,40,24,0.6)"; ctx.lineWidth = Math.Max(0.6, z * 0.018);
+                ctx.beginPath();
+                for (int i = 0; i < 2; i++)
+                {
+                    var yy = sy + gr * (0.35 + 0.3 * i);
+                    var xa = x0 + (x1 - x0) * (0.1 + 0.3 * los(ziarno + i));
+                    ctx.moveTo(xa, yy); ctx.lineTo(Math.Min(x1 - z * 0.05, xa + (x1 - x0) * (0.3 + 0.3 * los(ziarno + i * 5 + 1))), yy);
+                }
+                ctx.stroke();
+            }
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(1, z * 0.04);
+            ctx.strokeRect(x0, sy, x1 - x0, gr);
+            // gwoździe
+            ctx.fillStyle = "rgb(30,26,24)";
+            foreach (var px in new[] { x0 + z * 0.12, x1 - z * 0.12 }) { ctx.beginPath(); ctx.arc(px, sy + gr * 0.5, Math.Max(0.7, z * 0.022), 0, Math.PI * 2); ctx.fill(); }
+        }
+
         /// <summary>Dół na urobek: w najniższym nie zasypanym rzędzie warstwa wysypanej ziemi, przy wejściu wał z ziemi z dołu.</summary>
         static void rysujDol(IPlotno ctx, Sim sim, Camera cam, Pomieszczenie d)
         {
@@ -292,6 +332,10 @@ namespace Trzewia.Rysunek
                     ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(0.7, z * 0.025); ctx.stroke();
                 }
             }
+            // kładki nad skrajnymi kolumnami gotowego dołu (KopanieZiemi.naKladce): z nich się wysypuje urobek
+            if (d.gotowe)
+                foreach (var kx in d.w > 1 ? new[] { d.x, d.x + d.w - 1 } : new[] { d.x })
+                    if (w.passable(kx, d.y) && w.passable(kx, d.y + 1)) kladka(ctx, cam, kx, d.y + 1, d.id * 7 + kx);
             // wał przy wejściu: ziemia wykopana z samego dołu
             var wal = d.wal ?? 0;
             var wx = KopanieZiemi.wejscie(d);

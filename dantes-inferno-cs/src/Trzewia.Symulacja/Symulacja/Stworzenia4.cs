@@ -60,7 +60,7 @@ namespace Trzewia.Symulacja
                 p.x = cz % w.w; p.y = JS.ToInt32(cz / w.w);
                 double fx = p.x, fy = p.y;
                 // miejsce tuż przy czole, na którym da się stać — kuje się na podłodze, nie wisząc
-                bool obok(double x, double y) => (Math.Abs(x - fx) + Math.Abs(y - fy) == 1 || (Math.Abs(x - fx) == 1 && Math.Abs(y - fy) == 1)) && stoi(sim, x, y);
+                bool obok(double x, double y) => (Math.Abs(x - fx) + Math.Abs(y - fy) == 1 || (Math.Abs(x - fx) == 1 && Math.Abs(y - fy) == 1)) && KopanieZiemi.stanowisko(sim, x, y);
                 if (budzetDrog() <= 0) return brakCzasu();
                 var d = droga(obok, LUD.dostawaLimit);
                 if (d != null) { naDroge(d); c.jx = fx; c.jy = fy; c.dig = 0; c.kopieDroge = true; zamiar("kopie drogę wiernych — tak kazałeś", Job.DIG, podroz(d) + Z); p.prob = 0; return true; }
@@ -71,7 +71,7 @@ namespace Trzewia.Symulacja
                     for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) if ((dx != 0 || dy != 0) && w.inb(x + dx, y + dy) && reszta.Contains(w.idx(x + dx, y + dy))) return w.idx(x + dx, y + dy);
                     return -1;
                 }
-                var d2 = reszta.Count > 0 ? droga((x, y) => stoi(sim, x, y) && kafelObok(x, y) >= 0, LUD.dostawaLimit) : null;
+                var d2 = reszta.Count > 0 ? droga((x, y) => KopanieZiemi.stanowisko(sim, x, y) && kafelObok(x, y) >= 0, LUD.dostawaLimit) : null;
                 if (d2 != null)
                 {
                     var k = d2.Count > 0 ? d2[d2.Count - 1] : w.idx(cx, cy);
@@ -169,14 +169,14 @@ namespace Trzewia.Symulacja
                 if (w.hardness(p.x, p.y) <= 0) { c.polecenie = null; odmow(sim, c, "tej skały nie ruszę"); return false; }
                 var plan = pomieszczenieId(sim, p.pom);
                 bool siega(double x, double y, double tx, double ty) => plan != null ? siegaPlanu(x, y, tx, ty) : Math.Abs(x - tx) <= 1 && Math.Abs(y - ty) <= 1;
-                if (siega(cx, cy, p.x, p.y) && stoi(sim, cx, cy))
+                if (siega(cx, cy, p.x, p.y) && KopanieZiemi.stanowisko(sim, cx, cy))
                 {
                     c.jx = p.x; c.jy = p.y; c.dig = 0; c.droga = null;
                     zamiar(plan != null ? $"kuje plan: {NAZWA_POMIESZCZENIA[plan.rodzaj]} — tak kazałeś"
                         : p.zyla != null ? $"kuje żyłę {(p.zyla == "zelazo" ? "żelaza" : "złota")} — tak kazałeś" : "kuje tam, gdzie kazałeś", Job.DIG, Z);
                     return true;
                 }
-                bool obok(double x, double y) => siega(x, y, p.x, p.y) && stoi(sim, x, y);
+                bool obok(double x, double y) => siega(x, y, p.x, p.y) && KopanieZiemi.stanowisko(sim, x, y);
                 if (budzetDrog() <= 0) return brakCzasu();
                 var d = droga(obok, POLECENIA.szukanieDrogi);
                 if (d != null) { naDroge(d); zamiar(plan != null ? $"idzie kuć plan: {NAZWA_POMIESZCZENIA[plan.rodzaj]}" : "idzie kuć tam, gdzie kazałeś", Job.WANDER, podroz(d)); p.prob = 0; return true; }
@@ -187,7 +187,7 @@ namespace Trzewia.Symulacja
                     {
                         if (x == p.x && y == p.y) continue;
                         if (budzetDrog() <= 0) return brakCzasu();
-                        var d2 = droga((sx, sy) => siega(sx, sy, x, y) && stoi(sim, sx, sy), POLECENIA.szukanieDrogi);
+                        var d2 = droga((sx, sy) => siega(sx, sy, x, y) && KopanieZiemi.stanowisko(sim, sx, sy), POLECENIA.szukanieDrogi);
                         if (d2 != null) { p.x = x; p.y = y; naDroge(d2); zamiar($"idzie kuć plan: {NAZWA_POMIESZCZENIA[plan.rodzaj]}", Job.WANDER, podroz(d2)); p.prob = 0; return true; }
                     }
                 }
@@ -198,7 +198,7 @@ namespace Trzewia.Symulacja
                     {
                         if (x == p.x && y == p.y) continue;
                         if (budzetDrog() <= 0) return brakCzasu();
-                        var d2 = droga((sx, sy) => siega(sx, sy, x, y) && stoi(sim, sx, sy), POLECENIA.szukanieDrogi);
+                        var d2 = droga((sx, sy) => siega(sx, sy, x, y) && KopanieZiemi.stanowisko(sim, sx, sy), POLECENIA.szukanieDrogi);
                         if (d2 != null) { p.x = x; p.y = y; naDroge(d2); zamiar("idzie kuć tam, gdzie kazałeś", Job.WANDER, podroz(d2)); p.prob = 0; return true; }
                     }
                 }

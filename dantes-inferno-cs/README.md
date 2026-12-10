@@ -94,13 +94,32 @@ będzie musiał zbudować dół, do którego będzie się wywoziło ziemię”.
   wskazani grabarze (przy krawędziach wiszą liny). Gotowy dół mieści 8 miar na kafel; pełne rzędy zasypują się od dna,
   a pełny dół znika — trzeba wykopać nowy. Bez dołu grabarze nie mają gdzie wysypać urobku: stają przy przodku
   i czekają, a kronika przypomina o dole. Bot sam wyznacza dół przy drodze wiernych. Tablica atlasu „Urobek i dół”.
+- **Grunt pod nogami** (uwaga użytkownika po pierwszym filmie: „Dlaczego ziemia lata w powietrzu? Ona ma mieć cały
+  system swojej fizyki. I tak samo robotnicy? Dlaczego lewitują?”). W surowym szybie drogi (zanim staną stopnie)
+  symulacja pozwala stać w każdym kafelku — to drabina — więc kupki i grabarze zostawali w powietrzu. Teraz:
+  - urobek leży tylko na litym gruncie: z drabiny, liny i stopni szybu spada na dno, a gdy spod kupki wykuć kafel —
+    zsypuje się niżej;
+  - grabarz kuje, ładuje, wysypuje, szykuje narzędzia i wiesza latarnię tylko stojąc na gruncie (dno szybu, podłoga,
+    postawione stopnie, kładka nad dołem — `KopanieZiemi.stanowisko`); kto wisi na drabinie albo linie (bo np. drugi
+    wykuł mu kafel spod nóg), schodzi po niej na dno; stanowiska przy czole drogi i przy planach wyznacza się tylko
+    na gruncie; kto w przejściu jeszcze uderzy z drabiny, rysuje się na drabinie, a nie w powietrzu z kilofem;
+  - nad skrajnymi kolumnami gotowego dołu leży kładka na kołkach — z niej wysypuje się urobek, także do komory
+    w ścianie szybu, pod którą szyb zszedł już w dół (wchodzi się na nią z drabiny);
+  - dół zaczyna się przy gruncie; plan dołu, którego nie da się już kuć z gruntu, bot skreśla i wyznacza nowy.
 - **Balans:** kucie z kilofem idzie 2,4 × szybciej, bo wynoszenie urobku to teraz osobna praca (dawniej „kucie”
-  liczyło w sobie wszystko). Partia bota i tak trwa trochę dłużej: na ziarnach 3, 7, 10, 11, 12, 47 i 56 ok. 15–17
-  minut zamiast 13–14,5 (droga wiernych gotowa po 7,5–10 minutach) — i bot wygrywa na każdym z nich.
+  liczyło w sobie wszystko). Partia bota i tak trwa dłużej niż dawniej (13–14,5 minuty): na ziarnach 1–20 droga
+  wiernych jest gotowa po 8,3–11,2 minutach, a partia kończy się po 15–19 minutach — bot wygrywa wszystkie 20. Grunt
+  pod nogami (zejścia po drabinie na dno) dokłada do drogi średnio ok. pół minuty.
+- **Droga do wiadra po drabinie:** z dna głębokiego szybu do wiadra pnie się po drabinie, a wspina się wolniej, niż
+  chodzi (`K.wspinanie`). Czas na tę drogę liczy się więc kafel po kaflu — w górę w tempie wspinaczki
+  (`Stworzenia3`: `podrozDoWiadra`). Dawniej czas kończył się kilkadziesiąt kafli przed wiadrem, grabarz odpuszczał
+  wiadro i wracał głodny na dno (ziarno 13: dwaj grabarze i rycerz umierali z głodu przed walką z Cerberem).
 - **Wyłącznik:** `--kopanie wyl` (albo `--krag-zmiany wyl`) — dawne kucie kaflami; bez zmian Kręgu nowe pola stanu
   zostają puste, więc zgodność z TS (zapis, skrót stanu, ryciny piksel w piksel) jest jak dawniej.
 - Podgląd (`TRZEWIA_PODGLAD=1 dotnet test --filter PodgladKopania`): zrzuty z gry `testy/wyniki/kopanie-*.png`, bryły
-  z bliska `bryly-*.png`, arkusz póz `pozy-kopania.png`, menu `menu-budowy.png`.
+  z bliska `bryly-*.png`, arkusz póz `pozy-kopania.png`, menu `menu-budowy.png`. Film z całego cyklu (kamera za
+  grabarzem, podpisy faz, nudne odcinki przyspieszone): `TRZEWIA_PODGLAD=1 TRZEWIA_FILM=KATALOG dotnet test --filter
+  PodgladKopania.Film`, potem `ffmpeg -framerate 30 -i KATALOG/k%05d.jpg -c:v libx264 -pix_fmt yuv420p film.mp4`.
 
 ### Sterowanie postacią (1.12)
 

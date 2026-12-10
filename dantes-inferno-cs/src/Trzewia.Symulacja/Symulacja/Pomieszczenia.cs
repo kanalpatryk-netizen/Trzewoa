@@ -142,6 +142,9 @@ namespace Trzewia.Symulacja
                 // niż podłoga musi być lity grunt, a pod dnem — skała.
                 if (!w.passable(x, y) || !stoi(sim, x, y))
                     return zle(new ProbaPlanu { ok = false, rodzaj = rodzaj, x = x, y = y, w = 1, h = 1, kafle = new List<double>() }, "dół zaczyna się obok miejsca, gdzie lud stoi");
+                // urobek wysypuje się, stojąc na gruncie — nie z drabiny w szybie ani z liny
+                if (!KopanieZiemi.naGruncie(sim, x, y))
+                    return zle(new ProbaPlanu { ok = false, rodzaj = rodzaj, x = x, y = y, w = 1, h = 1, kafle = new List<double>() }, "dół zaczyna się przy gruncie, nie przy drabinie — stąd nie byłoby skąd wysypać urobku");
                 double k = x2 >= x ? 1 : -1;
                 var n = Math.Max(KopanieZiemi.DOL_MIN, Math.Min(KopanieZiemi.DOL_MAKS, Math.Abs(x2 - x)));
                 var D = KopanieZiemi.DOL_GLEBOKOSC;

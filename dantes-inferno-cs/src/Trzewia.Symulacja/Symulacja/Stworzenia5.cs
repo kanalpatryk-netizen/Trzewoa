@@ -287,6 +287,10 @@ namespace Trzewia.Symulacja
             if (REMAKE && rolaPostaci(c) != null && podDroga(sim, w.idx(x, y))) { c.dig = 0; c.jt = 0; c.droga = null; return; }
             // blok pod wiadrem — tylko na wyraźny rozkaz (droga.ts: blokWiadra)
             if (REMAKE && rolaPostaci(c) != null && w.idx(x, y) == blokWiadra(sim)) { c.dig = 0; c.jt = 0; c.droga = null; return; }
+            // kopanie ziemi: kafla, który jest celem roboty, nikt nie kuje z drabiny w surowym szybie ani z liny — wisząc
+            // w powietrzu, najpierw schodzi na dno (kucie po drodze — przejście przez skałę — zostaje jak było)
+            if (KopanieZiemi.Aktywne && rolaPostaci(c) == "robotnik" && kopieZRozkazu(c) && x == c.jx && y == c.jy
+                && KopanieZiemi.wisi(sim, Math.Floor(c.x), Math.Floor(c.y))) { zejdzNaDno(sim, c); return; }
             // kopanie ziemi (prośba z 10.12): najpierw narzędzia i pochodnia na ścianie, urobek przy przodku trzeba wynieść
             if (KopanieZiemi.Aktywne && !przedKuciem(sim, c, x, y)) return;
             // rysunek: kuje właśnie ten kafel

@@ -142,8 +142,92 @@ namespace Trzewia.Symulacja
 
         public static IEnumerable<Pomieszczenie> doly(Sim sim) => sim.pomieszczenia.Where(p => p.rodzaj == "dol");
 
-        /// <summary>Gotowe doły, w których jest jeszcze miejsce.</summary>
-        public static List<Pomieszczenie> dolyZMiejscem(Sim sim) => doly(sim).Where(p => p.gotowe && wolne(p) > 1e-6).ToList();
+        /// <summary>Gotowe doły, w których jest jeszcze miejsce i przy których jest skąd wysypać urobek (grunt albo kładka).</summary>
+        public static List<Pomieszczenie> dolyZMiejscem(Sim sim) => doly(sim).Where(p => p.gotowe && wolne(p) > 1e-6 && dostepny(sim, p)).ToList();
+
+        /// <summary>Czy przy dole jest miejsce, z którego da się wysypać urobek, stojąc na gruncie.</summary>
+        public static bool dostepny(Sim sim, Pomieszczenie p)
+        {
+            for (var x = p.x - 1; x <= p.x + p.w; x++) if (miejsceWysypu(sim, p, x, rzadNadDolem(p))) return true;
+            return false;
+        }
+
+        /// <summary>Stąd się wysypuje urobek do dołu: rząd nad dołem, na gruncie albo na kładce (nie z liny ani z drabiny).</summary>
+        public static bool miejsceWysypu(Sim sim, Pomieszczenie p, double x, double y) => nadDolem(sim, p, x, y) && stanowisko(sim, x, y);
+
+        /// <summary>
+        /// Czy plan dołu da się jeszcze kuć: przy którymś jego litym kaflu jest miejsce na gruncie, z którego się go sięga
+        /// (Pomieszczenia.siegaPlanu). Komora w ścianie szybu, pod której wejściem szyb poszedł już w dół, zanim ją wykuto,
+        /// zawisła — z drabiny nikt jej nie kuje.
+        /// </summary>
+        public static bool daSieKopac(Sim sim, Pomieszczenie p)
+        {
+            var w = sim.world;
+            foreach (var i in p.kafle)
+            {
+                double tx = i % w.w, ty = JS.ToInt32(i / w.w);
+                if (!w.solid(tx, ty)) continue;
+                for (var sy = ty - 1; sy <= ty + Trzewia.Nastawy.NastawyPomieszczenia.POMIESZCZENIA.zasiegWGore; sy++)
+                    for (var sx = tx - 1; sx <= tx + 1; sx++)
+                        if (w.inb(sx, sy) && w.passable(sx, sy) && Pomieszczenia.siegaPlanu(sx, sy, tx, ty) && stanowisko(sim, sx, sy)) return true;
+            }
+            return false;
+        }
+
+        // ------------------------------------------------------------------------------------------------ grunt pod nogami
+
+        /// <summary>
+        /// Lity grunt pod (x, y) — tu się pracuje: kuje, ładuje, wysypuje, wiesza latarnię. Także postawione już stopnie
+        /// schodów drogi i woda, w której się brodzi. Drabina w surowym szybie drogi (kafle `schody`, zanim staną stopnie)
+        /// i lina dają się przejść, ale przy robocie nikt na nich nie wisi w powietrzu.
+        /// </summary>
+        public static bool naGruncie(Sim sim, double x, double y)
+        {
+            var w = sim.world;
+            if (!w.inb(x, y + 1)) return true;
+            if (w.solid(x, y + 1) || w.water[w.idx(x, y + 1)] >= 4) return true;
+            return naStopniach(sim, x, y) || naKladce(sim, x, y);
+        }
+
+        /// <summary>
+        /// Kładka nad gotowym dołem: deska na kołkach nad skrajną kolumną (tam, skąd zwisa lina), w rzędzie nad dołem.
+        /// Z niej się wysypuje urobek, także do komory w ścianie szybu, pod którą szyb poszedł już w dół — wchodzi się
+        /// na nią z drabiny.
+        /// </summary>
+        public static bool naKladce(Sim sim, double x, double y)
+        {
+            foreach (var p in sim.pomieszczenia)
+                if (p.rodzaj == "dol" && p.gotowe && y == rzadNadDolem(p) && (x == p.x || x == p.x + p.w - 1)) return true;
+            return false;
+        }
+
+        /// <summary>Na postawionych stopniach schodów drogi (budowa albo gotowe — od najwyższego stopnia w dół).</summary>
+        static bool naStopniach(Sim sim, double x, double y)
+        {
+            var w = sim.world;
+            if (!w.inb(x, y) || w.schody[w.idx(x, y)] != 1) return false;
+            var n = BudowaSchodow.numerOdcinka(sim, x, y);
+            if (n < 0 || BudowaSchodow.etapOdcinka(sim, n) == "kopanie") return false;
+            return y + 1 >= BudowaSchodow.wysokoscSzczytu(sim, n) - 0.01;
+        }
+
+        /// <summary>
+        /// Miejsce pracy grabarza: da się tu stać (Droga.stoi) — a przy kopaniu ziemi tylko na gruncie (bez kopania ziemi
+        /// tak jak dawniej, bit w bit).
+        /// </summary>
+        public static bool stanowisko(Sim sim, double x, double y) => stoi(sim, x, y) && (!Aktywne || naGruncie(sim, x, y));
+
+        /// <summary>Wisi nad pustką na drabinie surowego szybu albo na linie — stąd się nie pracuje, najpierw schodzi się na dno.</summary>
+        public static bool wisi(Sim sim, double x, double y) =>
+            Aktywne && sim.world.inb(x, y + 1) && sim.world.passable(x, y + 1) && stoi(sim, x, y) && !naGruncie(sim, x, y);
+
+        /// <summary>Dno pod (x, y): gdzie stanie ten, kto zejdzie po drabinie albo linie (rząd; bez zejścia — y).</summary>
+        public static double dnoPod(Sim sim, double x, double y)
+        {
+            var yy = y;
+            while (yy - y < 60 && wisi(sim, x, yy)) yy++;
+            return yy;
+        }
 
         /// <summary>Dół (gotowy albo plan), do którego należy kafel — albo null.</summary>
         public static Pomieszczenie? dolKafla(Sim sim, double i)
@@ -164,17 +248,23 @@ namespace Trzewia.Symulacja
             return null;
         }
 
-        /// <summary>Podłoga pod (x, y): pierwszy pusty kafel w dół, na którym się stoi (albo null — pod spodem przepaść).</summary>
+        /// <summary>
+        /// Podłoga pod (x, y): pierwszy pusty kafel w dół, pod którym jest lity grunt (albo null — pod spodem przepaść).
+        /// Na drabinie, linie i schodach szybu urobek się nie trzyma — spada na dno.
+        /// </summary>
         static (double x, double y)? podloga(Sim sim, double x, double y)
         {
             var w = sim.world;
             for (double yy = y, n = 0; n < 40 && w.inb(x, yy); yy++, n++)
             {
                 if (!w.passable(x, yy)) return null;
-                if (stoi(sim, x, yy)) return (x, yy);
+                if (naPodlodze(sim, x, yy)) return (x, yy);
             }
             return null;
         }
+
+        /// <summary>Czy kupka na (x, y) leży na litym gruncie (drabina, lina i stopnie szybu jej nie utrzymają).</summary>
+        static bool naPodlodze(Sim sim, double x, double y) => !sim.world.inb(x, y + 1) || sim.world.solid(x, y + 1);
 
         /// <summary>Dosypuje urobku do kupki na podłodze pod (x, y).</summary>
         public static void dosyp(Sim sim, double x, double y, double ile, bool kamien)
@@ -319,7 +409,7 @@ namespace Trzewia.Symulacja
                 foreach (var k in st.kupki.ToList())
                 {
                     if (ile(k) <= 1e-6 || !w.inb(k.x, k.y) || !w.passable(k.x, k.y)) { st.kupki.Remove(k); continue; }
-                    if (!stoi(sim, k.x, k.y)) przesyp(sim, k);
+                    if (!naPodlodze(sim, k.x, k.y)) przesyp(sim, k);
                 }
             }
             foreach (var d in doly(sim).ToList())
@@ -490,9 +580,19 @@ namespace Trzewia.Symulacja
                 return false;
             }
             c.narzedziaT = sim.tick;
-            var trwa = sim.tick - (c.kopFazaOd ?? sim.tick);
             var w = sim.world;
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
+            // praca na miejscu (narzędzia, latarnia, łopata, kosz, czekanie) tylko na gruncie: kto wisi na drabinie w szybie
+            // albo na linie (ktoś wykuł mu spod nóg kafel), ten schodzi na dno i zaczyna od nowa
+            if (c.kopFaza is "przygotowuje" or "wiesza" or "zdejmuje" or "laduje" or "wysypuje" or "czeka" && KopanieZiemi.wisi(sim, cx, cy))
+            {
+                if (c.kopFaza == "wysypuje") { fazaKopacza(sim, c, "niesie"); return true; }
+                if (c.kopFaza == "zdejmuje") { fazaKopacza(sim, c, "po-pochodnie"); return true; }
+                zejdzNaDno(sim, c);
+                c.kopFazaOd = sim.tick;
+                return true;
+            }
+            var trwa = sim.tick - (c.kopFazaOd ?? sim.tick);
             switch (c.kopFaza)
             {
                 case "przygotowuje":
@@ -557,10 +657,10 @@ namespace Trzewia.Symulacja
                 {
                     var doly = KopanieZiemi.dolyZMiejscem(sim);
                     if (doly.Count == 0) { fazaKopacza(sim, c, "czeka", "nie ma gdzie wysypać urobku — trzeba wykopać dół"); return true; }
-                    var jest = idzDoFazy(sim, c, (x, y) => doly.Any(d => KopanieZiemi.nadDolem(sim, d, x, y)), trwa);
+                    var jest = idzDoFazy(sim, c, (x, y) => doly.Any(d => KopanieZiemi.miejsceWysypu(sim, d, x, y)), trwa);
                     if (jest == true)
                     {
-                        var d = doly.FirstOrDefault(q => KopanieZiemi.nadDolem(sim, q, cx, cy));
+                        var d = doly.FirstOrDefault(q => KopanieZiemi.miejsceWysypu(sim, q, cx, cy));
                         if (d == null) { c.droga = null; return true; }
                         c.dolId = d.id;
                         c.face = d.x + d.w / 2 >= c.x ? 1 : -1;
@@ -613,13 +713,14 @@ namespace Trzewia.Symulacja
         {
             var w = sim.world;
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
-            if (cel(cx, cy) && stoi(sim, cx, cy)) { c.droga = null; return true; }
+            // na miejscu — stojąc na gruncie (z drabiny w szybie ani z liny się nie wysypuje i nie zdejmuje latarni)
+            if (cel(cx, cy) && KopanieZiemi.stanowisko(sim, cx, cy)) { c.droga = null; return true; }
             if (trwa > KopanieZiemi.CHODZI_MAKS) return null;
             if (c.droga == null)
             {
                 if (!stoi(sim, cx, cy)) { trzymajSieNaMiejscu(sim, c); return false; }
                 if (budzetDrog() <= 0) return false;
-                var d = szukajDrogi(sim, c, (_i, x, y) => cel(x, y) && stoi(sim, x, y), 9000);
+                var d = szukajDrogi(sim, c, (_i, x, y) => cel(x, y) && KopanieZiemi.stanowisko(sim, x, y), 9000);
                 if (d == null) return null;
                 if (d.Count == 0) return true;
                 c.droga = d; c.drogaI = 0; c.drogaKopie = false;
@@ -628,6 +729,21 @@ namespace Trzewia.Symulacja
             }
             idz(sim, c, c.kopCelX ?? cx, c.kopCelY ?? cy, false);
             return false;
+        }
+
+        /// <summary>
+        /// Wisi na drabinie surowego szybu albo na linie, a ma pracować: schodzi po niej o krok w dół, ku dnu (rysunek:
+        /// wspina się po drabinie). Kafel niżej musi być przechodni (KopanieZiemi.wisi to sprawdza).
+        /// </summary>
+        internal static void zejdzNaDno(Sim sim, Creature c)
+        {
+            var w = sim.world;
+            double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
+            c.droga = null; c.drogaKopie = false;
+            c.vy = 0;
+            // rysunek: po ostatnim uderzeniu nie zjeżdża w pozie kucia (kuje „teraz” przez 24 tiki od uderzenia)
+            if (c.kujeT != null && sim.tick - c.kujeT < 24) c.kujeT = sim.tick - 24;
+            krok(sim, c, w.idx(cx, cy + 1));
         }
 
         /// <summary>W którą stronę kuje (przodek): ostatnio kuty kafel, a bez niego — tam, gdzie patrzy.</summary>

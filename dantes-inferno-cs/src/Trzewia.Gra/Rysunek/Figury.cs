@@ -136,7 +136,8 @@ namespace Trzewia.Rysunek
             var wspina = (sim.tick - (c.wspina ?? -99)) < 4 && !w.solid(Math.Floor(c.x), Math.Floor(c.y) + 1);
             if (wspina && !naSchodach) return "wspina";
             // Alpha: na linie (nie na podłodze pod nią) — wisi na rękach i wspina się, ręka za ręką
-            if (w.inb(lx, ly) && w.lina[w.idx(lx, ly)] == 1 && !w.solid(lx, ly + 1)) return "wspina";
+            // (kopanie ziemi: na kładce nad dołem, skąd zwisa lina, się stoi)
+            if (w.inb(lx, ly) && w.lina[w.idx(lx, ly)] == 1 && !w.solid(lx, ly + 1) && !(KopanieZiemi.Aktywne && KopanieZiemi.naKladce(sim, lx, ly))) return "wspina";
             bool przy(double x, double y, double d) => Math.Abs(x + 0.5 - c.x) <= d && Math.Abs(y + 0.5 - c.y) <= d + 0.6;
             var stoi = r.v < 0.6;
             // Alpha, etap 3c: przy stole albo kowadle — z młotkiem; w sypialni — leży na posłaniu
