@@ -27,7 +27,9 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
 - **Napisy końcowe** (od 10.12): po wygranej lecą na czarnym tle, Arialem pogrubionym (gdzie Ariala nie ma —
-  Liberation Sans o tych samych miarach). Działy: Inicjator, Muzyka, Podłożenie głosu, Grafika, Obliczenia i balans.
+  Liberation Sans o tych samych miarach). Na początku logo Dollum („przedstawia”) i tytuł „na motywach Boskiej
+  komedii”. Działy: Inicjator (z podpisem), Muzyka, Programowanie, Podłożenie głosu, Efekty dźwiękowe, Grafika,
+  Obliczenia i balans, Testerzy, Narzędzia, Kroje pisma, Podziękowania (na razie puste). Na końcu ostatni wers „Piekła”.
   W sekcji Muzyka jedynym białym akcentem jest plama wybielacza z kroplami, a w niej czarne logo Pillow Bleach. Obok są
   duże białe nazwiska, a przewijanie przy tej sekcji zwalnia. Szczegóły: [`docs/napisy-koncowe.md`](docs/napisy-koncowe.md).
 - **Ciemność, pochodnie i modlitwa o cud** (od 8.12):

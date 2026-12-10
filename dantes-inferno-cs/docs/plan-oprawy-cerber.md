@@ -572,7 +572,7 @@ i dłoni). Rysunek klatki walki (procesorem, zrzuty ziarna 3): 497 ms przed, 499
 4. *Napisy końcowe* (`Aplikacja/Screens/EkranNapisow.cs`, treść w `Aplikacja/NapisyKoncowe.cs`): po wygranej w Kręgu
    między śmiercią Cerbera a kroniką; na razie działy z „[do uzupełnienia]”; ok. 25 s, Esc / spacja / klik pomija.
    Od 10.12 treść od użytkownika, czarne tło, Arial pogrubiony, sekcja muzyki z białą plamą i czarnym logo Pillow
-   Bleach, ok. 34 s — [`napisy-koncowe.md`](napisy-koncowe.md).
+   Bleach; potem nowe działy, logo Dollum i wers Dantego, ok. 57 s — [`napisy-koncowe.md`](napisy-koncowe.md).
 
 ### 7c — wstęp (film i scena wejścia)
 - [x] 0:08 — lewitujące postacie i kamienie.

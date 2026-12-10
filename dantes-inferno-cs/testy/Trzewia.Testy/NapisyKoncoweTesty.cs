@@ -112,7 +112,7 @@ public class NapisyKoncoweTesty
         var trwaly = (teraz - od) / 1000;
         wyj.WriteLine($"napisy trwały {trwaly:F1} s");
         Assert.Equal("kronika", app.aktywny?.nazwa);
-        Assert.InRange(trwaly, 12, 60);
+        Assert.InRange(trwaly, 12, 90);
     }
 
     [Fact]
@@ -214,7 +214,65 @@ public class NapisyKoncoweTesty
         Assert.Equal("kronika", app.aktywny?.nazwa);
         Assert.InRange(plamaNajwieksza, H * 0.2, H * 0.45);
         Assert.True(naSrodku > bezZwolnienia + 1.2, $"sekcja muzyki nie zwalnia: {naSrodku:F1} s");
-        Assert.InRange(trwaly, 12, 60);
+        Assert.InRange(trwaly, 12, 90);
+    }
+
+    /// <summary>
+    /// Sekcje dodane 10.12 (użytkownik: Programowanie, Testerzy, Efekty dźwiękowe, Podziękowania na razie puste, i dawne
+    /// propozycje): są w treści w tej kolejności, obrazki z menu są w danych, a logo Dollum widać na początku napisów
+    /// (brązowa beczka w środku ekranu).
+    /// </summary>
+    [Fact]
+    public void NoweSekcjeIObrazkiZMenu()
+    {
+        var t = NapisyKoncowe.TEKST;
+        int Dzial(string n) => Array.FindIndex(t, w => w.rodzaj == NapisyKoncowe.Rodzaj.Dzial && w.tekst == n);
+        string[] Pod(string n)
+        {
+            var i = Dzial(n) + 1;
+            var l = new List<string>();
+            for (; i < t.Length && t[i].rodzaj is NapisyKoncowe.Rodzaj.Linijka or NapisyKoncowe.Rodzaj.Drobna; i++) l.Add(t[i].tekst);
+            return l.ToArray();
+        }
+        var kolejnosc = new[] { "Inicjator", "Programowanie", "Podłożenie głosu", "Efekty dźwiękowe", "Grafika", "Obliczenia i balans", "Testerzy", "Narzędzia", "Kroje pisma", "Podziękowania" };
+        var miejsca = kolejnosc.Select(Dzial).ToArray();
+        Assert.All(miejsca, m => Assert.True(m >= 0));
+        Assert.Equal(miejsca.OrderBy(m => m), miejsca);
+        Assert.Equal(new[] { "Patryk Brych" }, Pod("Programowanie"));
+        Assert.Equal(new[] { "Patryk Brych" }, Pod("Efekty dźwiękowe"));
+        Assert.Equal(new[] { "Patryk Brych", "Martyna Sadło", "Oliwia Latko", "Anastazja Shutko" }, Pod("Testerzy"));
+        Assert.Empty(Pod("Podziękowania"));
+        Assert.Contains(t, w => w.rodzaj == NapisyKoncowe.Rodzaj.Cytat && w.tekst.Contains("riveder le stelle"));
+        Assert.Equal(NapisyKoncowe.Rodzaj.Ostatnia, t[^1].rodzaj);
+
+        przygotuj();
+        var obrazki = t.Where(w => w.rodzaj == NapisyKoncowe.Rodzaj.Obraz).Select(w => w.tekst).ToArray();
+        Assert.Equal(2, obrazki.Length);
+        Assert.All(obrazki, o => Assert.True(Zasoby.Istnieje(o), $"brak {o}"));
+
+        using var _ = new WKregu();
+        const int W = 1280, H = 720;
+        using var p = new PlotnoSkia(W, H);
+        var app = new Kontekst { ctx = p, w = W, h = H };
+        app.zarejestruj(new EkranNapisow(app));
+        app.zarejestruj(new EkranKroniki(app));
+        app.idz("napisy", Skonczona("uwolnienie:Pobożni"));
+        double teraz = 5000, od = teraz;
+        var brazu = 0;
+        while (teraz - od < 9000)
+        {
+            teraz += 1000.0 / 30;
+            app.aktywny!.krok(1000.0 / 30, teraz);
+            p.setTransform(1, 0, 0, 1, 0, 0);
+            app.aktywny.rysuj(p, W, H, teraz);
+            var px = Piksele(p, W, H);
+            var tu = 0;
+            for (int i = 0; i < px.Length; i += 4)
+                if (px[i] > 70 && px[i] > px[i + 1] + 25 && px[i + 1] > px[i + 2] + 10) tu++;
+            if (tu > brazu) { brazu = tu; Assert.True(p.ZapiszPng(Path.Combine(Sciezka.Testy, "wyniki", "napisy-dollum.png"))); }
+        }
+        wyj.WriteLine($"beczka Dollum: najwięcej {brazu} brązowych pikseli");
+        Assert.True(brazu > 300, $"nie widać logo Dollum na początku napisów ({brazu})");
     }
 
     [Fact]

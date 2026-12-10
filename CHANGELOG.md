@@ -1,5 +1,22 @@
 # Zmiany
 
+## Dante's Inferno w C#: napisy końcowe, nowe sekcje — 10.12
+Prośba użytkownika: „Dodaj sekcje te z twoich wcześniejszych propozycji. Programowani Patryk Brych. Testerzy Patryk Brych
+Martyna Sadło Oliwia Latko Anastazja Shutko. Efekty dźwiękowe Patryk Brych. Podziękowania narazie zostawiamy puste ale
+będą później. I punktt których tu nie wymienilem ale dałeś jako propozycje też dodaj”.
+Opis: [`dantes-inferno-cs/docs/napisy-koncowe.md`](dantes-inferno-cs/docs/napisy-koncowe.md#treść).
+- **Nowe działy:** Programowanie (Patryk Brych), Efekty dźwiękowe (Patryk Brych), Testerzy (Patryk Brych, Martyna
+  Sadło, Oliwia Latko, Anastazja Shutko), Podziękowania (na razie sam nagłówek).
+- **Dawne propozycje:**
+  - na początku logo Dollum z menu i „przedstawia”;
+  - pod tytułem dopisek „na motywach „Boskiej komedii” Dantego Alighieri”;
+  - podpis Brycha z menu pod „Inicjatorem”;
+  - Narzędzia (.NET, SkiaSharp, HarfBuzz, SDL3, ANGLE, NLayer) i Kroje pisma (EB Garamond, Cormorant Garamond,
+    Almendra, Liberation Sans);
+  - przed „Koniec” ostatni wers „Piekła”: „E quindi uscimmo a riveder le stelle.” z polskim przekładem.
+- Napisy trwają teraz ok. 57 s (było ok. 34 s).
+- Test: kolejność działów, osoby w nowych sekcjach, puste Podziękowania, obrazki z menu w danych, logo Dollum na ekranie.
+
 ## Dante's Inferno w C#: napisy końcowe, Muzyka bez białego pasa — 10.12
 Uwaga użytkownika: „Te białe tło dla pillowbleach jest strasznie brzydkie wygląda jakby było zrobione przez przypadek jak
 błąd, mają być małe akcenty białe np jakieś kółko plama albo coś a nie cały prostokąt na cała szerokość”.

@@ -11,7 +11,10 @@
 // prostokąt na całą szerokość”): sekcja muzyki jest na czarnym tle jak reszta. Jedyny biały akcent to plama wybielacza
 // (jak na nazwie zespołu): nieregularna, z miękkim brzegiem i kilkoma kroplami wokół, a w niej logo na czarno. Obok
 // nagłówek i nazwiska — białe, większe niż w reszcie napisów.
+// Ten sam dzień, nowe sekcje (docs/napisy-koncowe.md): obrazki z menu (logo Dollum na początku, podpis Brycha pod
+// Inicjatorem) w swoich barwach, małe dopiski, drobne spisy (narzędzia, kroje) i wers Dantego przed „Koniec”.
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Trzewia.Plotna;
 using Trzewia.Rdzen;
@@ -66,6 +69,8 @@ namespace Trzewia.Aplikacja
         double od = -1, koniecMs;
         bool poszlo;
         IObraz? logo;
+        /// <summary>Obrazki z linijek Rodzaj.Obraz (plik → obrazek), wczytane przy wejściu.</summary>
+        readonly Dictionary<string, IObraz> obrazki = new Dictionary<string, IObraz>();
         readonly IKontekst app;
 
         public EkranNapisow(IKontekst app) { this.app = app; }
@@ -78,6 +83,8 @@ namespace Trzewia.Aplikacja
             sim = dane as Sim;
             od = -1; koniecMs = 0; poszlo = false;
             logo ??= Plotno.Wczytaj(NapisyKoncowe.LOGO_ZESPOLU);
+            foreach (var wp in NapisyKoncowe.TEKST)
+                if (wp.rodzaj == R.Obraz && !obrazki.ContainsKey(wp.tekst)) obrazki[wp.tekst] = Plotno.Wczytaj(wp.tekst);
             app.muzyka.ustawScene("koniec");
             app.muzyka.ustawNapiecie(0.2);
         }
@@ -108,14 +115,23 @@ namespace Trzewia.Aplikacja
         static (double litera, double odstep) miara(R rodzaj) => rodzaj switch
         {
             R.Tytul => (3.0, 3.6),
-            R.Podtytul => (1.35, 3.2),
+            R.Podtytul => (1.35, 2.2),
+            R.Dopisek => (0.9, 1.6),
             R.Dzial => (0.9, 1.7),
             R.Linijka or R.Rola => (1.25, 1.9),
+            R.Drobna => (0.95, 1.6),
+            R.Cytat => (1.5, 2.3),
             R.Ostatnia => (1.9, 0),
             _ => (0, 2.0),
         };
 
         /// <summary>Arial pogrubiony tej wielkości (tam, gdzie Ariala nie ma — Liberation Sans, te same miary).</summary>
+        /// <summary>Odstęp od linijki do następnej (w „r”): obrazek — jego wysokość i trochę oddechu.</summary>
+        static double Odstep(NapisyKoncowe.Wpis wp) => wp.rodzaj == R.Obraz ? wp.wys + 1.5 : miara(wp.rodzaj).odstep;
+
+        /// <summary>Obrazek linijki, gdy już jest wczytany i ma wymiary.</summary>
+        IObraz? Obrazek(string plik) => obrazki.TryGetValue(plik, out var o) && o.complete && o.width > 0 && o.height > 0 ? o : null;
+
         static string Arial(double px) => $"bold {JS.S(px)}px {Fonts.KROJ_ARIAL}";
 
         static double Do01(double v) => Math.Max(0, Math.Min(1, v));
@@ -307,7 +323,7 @@ namespace Trzewia.Aplikacja
                     doPlanszy = y0; iPlanszy = i;
                     y0 += pl.wys + 1.2 * r;
                 }
-                else y0 += miara(rodzaj).odstep * r;
+                else y0 += Odstep(tekst[i]) * r;
             }
             if (doOstatniej < 0) doOstatniej = y0;
 
@@ -346,6 +362,18 @@ namespace Trzewia.Aplikacja
                     if (i == iPlanszy && y < h && y + pl.wys > 0) RysujPlansze(ctx, w, h, y, r, pl, wp.tekst);
                     continue;
                 }
+                if (wp.rodzaj == R.Obraz)
+                {
+                    // obrazek od pół linijki nad swoim miejscem w dół, wyśrodkowany; wchodzi z ciemności jak linijki
+                    var o = Obrazek(wp.tekst);
+                    var oh = wp.wys * r;
+                    var yg = y - r * 0.5;
+                    if (o == null || yg > h || yg + oh < 0) continue;
+                    var ow = oh * o.width / o.height;
+                    ctx.globalAlpha = Wejscie(yg + oh / 2, h);
+                    if (ctx.globalAlpha > 0) ctx.drawImage(o, w / 2 - ow / 2, yg, ow, oh);
+                    continue;
+                }
                 if (wp.tekst.Length == 0 || y < -r * 4 || y > h + r * 4) continue;
                 // brzegi ekranu: linijki wchodzą i schodzą z ciemności
                 var al = Wejscie(y, h);
@@ -366,6 +394,7 @@ namespace Trzewia.Aplikacja
                         Rozstrzel(ctx, wp.tekst.ToUpperInvariant(), w / 2, y, px, ROZSTRZEL, true);
                         break;
                     case R.Podtytul:
+                    case R.Dopisek:
                         ctx.fillStyle = SZAROSC; ctx.textAlign = "center";
                         ctx.fillText(wp.tekst, w / 2, y);
                         break;
