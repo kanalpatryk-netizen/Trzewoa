@@ -48,6 +48,8 @@ public class KragTesty
         var krag = ts["krag"]!.AsObject();
         krag["SCIECIE_GLOW"] = sg.DeepClone();
         krag["SCIECIE_GLOWY"] = ruch.DeepClone();
+        // numer wersji w rogu menu: w przeglądarce beta 1.0, w C# od 10.12 beta 2.0 (prośba użytkownika „jako beta 2”)
+        ts["wyglad-menu"]!["MENU"]!["wersja"] = "Dante's Inferno · beta 2.0";
         var wzorzec = JsonDocument.Parse(ts.ToJsonString()).RootElement;
         int porownan = 0;
         using (new WTrybieKregu())

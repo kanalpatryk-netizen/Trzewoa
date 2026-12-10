@@ -1,10 +1,11 @@
-# TRZEWIA — Dante's Inferno w C# (najnowsza wersja)
+# TRZEWIA — Dante's Inferno beta 2.0 (C#, najnowsza wersja)
 
 **Dante's Inferno** to gra w trzecim kręgu piekła Dantego, kręgu żarłoków (zbudowana na Alphie 1, ale samej Alphy 1
 w niej nie ma): film na początek, lej piekła w burzy,
 setki potępionych w błocie, Cerber z trzema paskami życia (po jednym na głowę — wygrywa się, ścinając wszystkie trzy).
 W tym folderze jest ta gra przeniesiona na C# (.NET 10, SkiaSharp, SDL3) jako program na Windows i Linuksa — razem ze
-wszystkim, co zrobiono w niej po przeniesieniu (etapy 1–8, 16–26.11). To najnowsza wersja Dante's Inferno.
+wszystkim, co zrobiono w niej po przeniesieniu (etapy 1–8, 16–26.11, i dalsze zmiany do 10.12). To najnowsza wersja
+Dante's Inferno: **beta 2.0** (10.12; w rogu menu „Dante's Inferno · beta 2.0”).
 Wersja w przeglądarce (TypeScript), od której wszystko się zaczęło: [`../dantes-inferno-beta-1.0/`](../dantes-inferno-beta-1.0/).
 
 Skąd: gałąź `oprawa/cerber` (commit `d8f70cd`, 26.11), folder `trzewia-cs/` — przeniesiony tu 30.11 (prośba
@@ -277,7 +278,7 @@ Jak jest teraz:
 ### Zmiany przy przenosinach do tego folderu (30.11)
 
 - Nazwa jak w wersji TS z 29.11: „Krąg Trzeci” → „Dante's Inferno” — podtytuł pod logo, napis w rogu menu
-  („Dante's Inferno · beta 1.0”), plansza tytułowa filmu, napisy końcowe i tytuł okna.
+  („Dante's Inferno · beta 1.0”, od 10.12 „beta 2.0”), plansza tytułowa filmu, napisy końcowe i tytuł okna.
 - Gra startuje od Dante's Inferno (wcześniej od Alphy 1).
 - Krój zapasowy z `dane/czcionki`, gdy system nie ma pliku domyślnego kroju (poprawka z `trzewia-cs/` na `main`, 29.11).
 - Paczka, zip i folder gry nazywają się `Trzewia-Dantes-Inferno`, żeby nie mieszały się z Alphą 1 w C#.

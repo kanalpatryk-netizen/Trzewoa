@@ -1,5 +1,15 @@
 # Zmiany
 
+## Dante's Inferno beta 2.0 (C#) — na `main` — 10.12
+Prośba użytkownika: „Wbij wszystko na main jako beta 2”.
+- Cała praca z gałęzi `claude/serene-hawking-8vvvqu` (od 8.12) jest na `main`: ciemność i pochodnie, bez minimapy,
+  modlitwa o cud, napisy końcowe z nowymi sekcjami i film poglądowy napisów.
+- Numer wersji: w rogu menu i na planszy tytułowej filmu „Dante's Inferno · beta 2.0” (było „beta 1.0”, jak
+  w przeglądarce). Test nastaw porównuje z wersją z przeglądarki wszystko poza tym numerem.
+- Strona główna i [`dantes-inferno-cs/README.md`](dantes-inferno-cs/README.md): Dante's Inferno w C# to beta 2.0, z listą
+  nowości. Opis nie mówi już o leczeniu obłędu przy ołtarzu (usunięte 7.12) ani o płaskiej księdze (jest pergamin).
+- Paczki na Windowsa i Linuksa buduje automat po wejściu na `main` (wydanie `dantes-inferno-cs`, te same linki co dotąd).
+
 ## Dante's Inferno w C#: napisy końcowe, nowe sekcje — 10.12
 Prośba użytkownika: „Dodaj sekcje te z twoich wcześniejszych propozycji. Programowani Patryk Brych. Testerzy Patryk Brych
 Martyna Sadło Oliwia Latko Anastazja Shutko. Efekty dźwiękowe Patryk Brych. Podziękowania narazie zostawiamy puste ale
