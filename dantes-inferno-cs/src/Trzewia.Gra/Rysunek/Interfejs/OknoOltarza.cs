@@ -69,6 +69,9 @@ namespace Trzewia.Rysunek
                 }
                 @out.Add(new Wiersz { akcja = "rytual", rodzaj = rodzaj, tekst = NAZWA_RYTUALU[rodzaj], cena = cena, daje = daje, skutek = skutki[rodzaj], powod = SOltarz.czemuNie(sim, rodzaj) });
             }
+            // (7.12) ukojenia obłędu już nie ma — obłędu nie da się leczyć (Obled.cs)
+            // (8.12) modlitwa o cud — za darmo; czy niebo wysłucha, zależy od szczęścia, którego okno nie pokazuje (Szczescie.cs)
+            @out.Add(new Wiersz { akcja = "rytual", rodzaj = Cuda.RYTUAL, tekst = Cuda.NAZWA, cena = Cuda.KREW > 0 ? $"{Js.Js.S(Cuda.KREW)} krwi" : "za darmo", daje = false, skutek = Cuda.Opis, powod = SOltarz.czemuNie(sim, Cuda.RYTUAL) });
             return @out;
         }
 
@@ -78,7 +81,7 @@ namespace Trzewia.Rysunek
         static string stanOltarza(Sim sim)
         {
             var r = SOltarz.rytualOltarza(sim);
-            if (r != null) return $"Trwa rytuał: {NAZWA_RYTUALU[r.rodzaj].ToLowerInvariant()} — {R0(Math.Min(1, (sim.tick - r.od) / Math.Max(1, r.@do - r.od)) * 100)}%. {Krag.T("Pobożny", "Mnich")} klęczy przy ołtarzu.";
+            if (r != null) return $"Trwa rytuał: {SOltarz.nazwaRytualu(r.rodzaj).ToLowerInvariant()} — {R0(Math.Min(1, (sim.tick - r.od) / Math.Max(1, r.@do - r.od)) * 100)}%. {Krag.T("Pobożny", "Mnich")} klęczy przy ołtarzu.";
             var n = SOltarz.pobozniPrzyOltarzu(sim).Count;
             if (n > 0) return $"Przy ołtarzu stoi {(n > 1 ? $"{n} pobożnych" : Krag.T("pobożny", "mnich"))}. Wybierz rytuał — zapłacisz krwią (masz {Js.Js.S(Math.Floor(sim.krew))}).";
             return Krag.T("Przy ołtarzu nie stoi żaden pobożny. Przywołaj go albo zaznacz pobożnego i dotknij ołtarza.", "Przy ołtarzu nie stoi żaden mnich. Przywołaj go albo zaznacz mnicha i dotknij ołtarza.");

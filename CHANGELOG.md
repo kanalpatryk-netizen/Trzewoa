@@ -1,5 +1,40 @@
 # Zmiany
 
+## Dante's Inferno beta 2.0 z kopaniem ziemi — na `main` — 10.12
+Prośba użytkownika: „Dodaj ten system kopania do main do najnowszej wersji beta 2”. Gałąź kopania
+(`claude/busy-davinci-fe4ngs`) scalona z beta 2.0; opis: `dantes-inferno-cs/README.md`, „Kopanie ziemi”.
+- **Pochodnia zamiast latarni:** w beta 2.0 każdy nosi pochodnię, więc grabarz osadza ją w żelaznym uchwycie na ścianie
+  (drzewce odchylone od ściany, smolna głowica, płomień jak u postaci; zostawiona dopala się — płomień maleje, kopeć na
+  ścianie) zamiast latarni na haku (`Rysunek/Swiat/RysKopanie.cs`). Światło pochodni na ścianie w trybie „tylko
+  pochodnie” — tym samym promieniem i migotaniem co pochodnie postaci (mrok, światło oprawy, rycina, oświetlenie ludzi).
+  Arkusze grabarzy wypieczone na nowo z kodem beta 2.0 (pochodnia w zwykłych ruchach, warianty „-kosz” bez niej).
+- **Jedzenie:** czas drogi do jedzenia z dna szybu liczy `CzasDoJedzenia` z beta 2.0 (ze wspinaczką) — poprawka
+  `podrozDoWiadra` z gałęzi kopania odpadła.
+- **Balans:** z liczbami z gałęzi kopania partia trwała za długo na skończone zapasy w krypcie (bot, styl rozsądny,
+  ziarna 1–20: droga wiernych średnio 15,3 min zamiast 8,3, wygrane 18 z 20 — głód przy pomniku, partie bez końca).
+  Teraz kilof 4 × (było 2,4), łopata 6 miar na rzut (było 4), szykowanie narzędzi 1 s (było 1,5 s), kosz i pełny
+  przodek 48 miar (było 16), dół 24 miary na kafel (było 8). Bot na ziarnach 1–20 (w nawiasie beta 2.0 bez kopania):
+  rozsądny — droga średnio 8,6 min (8,3), 19 z 20 (20; przegraną na ziarnie 2 zrobiła dłoń z otchłani, zabierając obu
+  pobożnych); budowniczy — 8,8 (8,4), 19 z 20; speedrun — 8,9 (8,3), 19 z 20. Na nieużytych przy strojeniu ziarnach
+  21–40 (rozsądny): droga 8,8 (7,8), partia 19,0 min (17,6), 19 z 20 — jak beta 2.0 bez kopania.
+- **Bot:** miejsce na dół na urobek wybiera spośród 40 najlepszych zamiast 8 (na ziarnie 6 wszystkie 8 leżały w jaskiniach
+  bez dojścia — dół nie powstawał, grabarze czekali i umierali z głodu); kopiący dół nie zajmuje miejsca przy drodze;
+  ostatni robotnik kopie drogę sam (przy kopaniu ziemi — bez niego bot gra jak w beta 2.0).
+- **Zapis w Kręgu ze zmianami** (`Symulacja/Zapis.cs`, `Sim.przeliczPoWczytaniu`): wczytana partia rozjeżdżała się z tą,
+  z której zapisano, już w pierwszym tiku — także w samej beta 2.0 (test `ZapasyTesty.ZapisIWczytanieZTrupami`
+  przechodził tam przypadkiem, a po scaleniu już nie). Zapis nie miał dróg postaci (wyznaczone na nowo bywały inne)
+  ani planu drogi wiernych (do najbliższego odświeżenia bot brał drogę za gotową i słał grabarza do dźwigni bramy),
+  a dominacja z census() była po wczytaniu zerowa (inny dochód wiary z modlitw). Teraz zapis w Kręgu ze zmianami
+  ma drogi i plan, a dominacja i pojemności liczą się przy wczytaniu — wczytana partia idzie dalej tik w tik tak samo
+  (sprawdzone na 1200 tikach po 8 minutach gry). Zapis bez zmian Kręgu (zgodny z TS) bez zmian.
+- **Testy:** dwa testy z beta 2.0 sprawdzają dokładny przebieg partii bota na wybranych ziarnach, a kopanie zmienia
+  tempo partii, więc ziarna wybrano na nowo tak samo jak wtedy (pierwsze, na których zachodzi to, co test opisuje):
+  `ZapasyTesty.GrabarzeZnosząTrupyACerberMozePozrec` — rozsądny 1, budowniczy 5, speedrun 1 zamiast 5, 2, 6 (test
+  wymaga dokładnie jednego pożartego; na dawnych Cerber pożerał dwóch albo nikogo); `ObledTesty.BalansNiepokoj…` —
+  budowniczy 1 i speedrun 1 zamiast 2 i 2 (na dawnych partia kończy się po ok. 16 min, a najbardziej niespokojny ma
+  27–29%, tuż pod progiem niepokoju 30%). Rozsądny 4 przechodzi bez zmian.
+- Strona główna i README: kopanie ziemi wśród nowości beta 2.0.
+
 ## Dante's Inferno w C#: kopanie ziemi — skała kawałkami, urobek, dół na urobek, latarnia na ścianie — 10.12
 Prośba użytkownika: „Zajmij się systemem kopania, usuń system bloków — ma to być rzeczywisty system kamieni i ziemi,
 który się wykopuje kawałek po kawałku, ale nie w takich kostkach jak teraz, dodatkowo dodaj cały system animacji
@@ -32,6 +67,335 @@ wywoziło ziemię”. Działa przy zmianach Kręgu (wyłącznik `--kopanie wyl`)
   wszystkie partie na ziarnach 1–20 (przed tymi zmianami 19 z 20).
 - Testy: `DuszkiTesty` — nowe animacje grabarza w arkuszach; podgląd i film z kopania
   `testy/Trzewia.Testy/PodgladKopania.cs` (z `TRZEWIA_PODGLAD=1`).
+
+## Dante's Inferno beta 2.0 (C#) — na `main` — 10.12
+Prośba użytkownika: „Wbij wszystko na main jako beta 2”.
+- Cała praca z gałęzi `claude/serene-hawking-8vvvqu` (od 8.12) jest na `main`: ciemność i pochodnie, bez minimapy,
+  modlitwa o cud, napisy końcowe z nowymi sekcjami i film poglądowy napisów.
+- Numer wersji: w rogu menu i na planszy tytułowej filmu „Dante's Inferno · beta 2.0” (było „beta 1.0”, jak
+  w przeglądarce). Test nastaw porównuje z wersją z przeglądarki wszystko poza tym numerem.
+- Strona główna i [`dantes-inferno-cs/README.md`](dantes-inferno-cs/README.md): Dante's Inferno w C# to beta 2.0, z listą
+  nowości. Opis nie mówi już o leczeniu obłędu przy ołtarzu (usunięte 7.12) ani o płaskiej księdze (jest pergamin).
+- Paczki na Windowsa i Linuksa buduje automat po wejściu na `main` (wydanie `dantes-inferno-cs`, te same linki co dotąd).
+
+## Dante's Inferno w C#: napisy końcowe, nowe sekcje — 10.12
+Prośba użytkownika: „Dodaj sekcje te z twoich wcześniejszych propozycji. Programowani Patryk Brych. Testerzy Patryk Brych
+Martyna Sadło Oliwia Latko Anastazja Shutko. Efekty dźwiękowe Patryk Brych. Podziękowania narazie zostawiamy puste ale
+będą później. I punktt których tu nie wymienilem ale dałeś jako propozycje też dodaj”.
+Opis: [`dantes-inferno-cs/docs/napisy-koncowe.md`](dantes-inferno-cs/docs/napisy-koncowe.md#treść).
+- **Nowe działy:** Programowanie (Patryk Brych), Efekty dźwiękowe (Patryk Brych), Testerzy (Patryk Brych, Martyna
+  Sadło, Oliwia Latko, Anastazja Shutko), Podziękowania (na razie sam nagłówek).
+- **Dawne propozycje:**
+  - na początku logo Dollum z menu i „przedstawia”;
+  - pod tytułem dopisek „na motywach „Boskiej komedii” Dantego Alighieri”;
+  - podpis Brycha z menu pod „Inicjatorem”;
+  - Narzędzia (.NET, SkiaSharp, HarfBuzz, SDL3, ANGLE, NLayer) i Kroje pisma (EB Garamond, Cormorant Garamond,
+    Almendra, Liberation Sans);
+  - przed „Koniec” ostatni wers „Piekła”: „E quindi uscimmo a riveder le stelle.” z polskim przekładem.
+- Napisy trwają teraz ok. 57 s (było ok. 34 s).
+- Film poglądowy całych napisów z muzyką z gry (1080p, 57,6 s), na prośbę użytkownika dołączony do repozytorium:
+  [`dantes-inferno-cs/docs/filmy/napisy-koncowe-podglad.mp4`](dantes-inferno-cs/docs/filmy/napisy-koncowe-podglad.mp4).
+- Test: kolejność działów, osoby w nowych sekcjach, puste Podziękowania, obrazki z menu w danych, logo Dollum na ekranie.
+
+## Dante's Inferno w C#: napisy końcowe, Muzyka bez białego pasa — 10.12
+Uwaga użytkownika: „Te białe tło dla pillowbleach jest strasznie brzydkie wygląda jakby było zrobione przez przypadek jak
+błąd, mają być małe akcenty białe np jakieś kółko plama albo coś a nie cały prostokąt na cała szerokość”.
+Opis: [`dantes-inferno-cs/docs/napisy-koncowe.md`](dantes-inferno-cs/docs/napisy-koncowe.md#sekcja-muzyki).
+- **Biały pas przez cały ekran usunięty.** Sekcja Muzyka jest na czarnym tle, jak reszta napisów.
+- **Biel tylko jako akcent — plama wybielacza** (jak w nazwie zespołu):
+  - nieregularna, z miękkim brzegiem i dwoma bryzgami kropel;
+  - w niej logo Pillow Bleach na czarno, pod nią nazwa zespołu białymi wersalikami;
+  - po prawej „MUZYKA” i trzy duże białe nazwiska.
+- **Wyróżnienie zostało:** przewijanie dalej zwalnia przy tej sekcji. Plama jest przy środku ekranu przez 5,3 s, a przy
+  stałej prędkości byłaby 2,7 s. Całe napisy trwają ok. 34 s.
+- Test: w żadnej klatce nie ma białego pasa (brzegi ekranu zawsze czarne, żaden wiersz nie jest w połowie biały); gdy
+  plama jest na ekranie, biel zajmuje 1–8% obrazu, plama ma 20–45% wysokości ekranu, a w niej są czarne kreski logo.
+- Naprawiony test zależny od kolejności. `OprawaTesty.NapisPoF9` wczytywał kroje bez folderu danych, a kroje wczytują się
+  raz na cały przebieg. Gdy xunit puścił go pierwszego, Liberation Sans nie wczytywał się już wcale i test napisów
+  padał (3 przebiegi na 6). Teraz ten test najpierw ustawia folder `dane`.
+
+## Dante's Inferno w C#: napisy końcowe — 10.12
+Prośba użytkownika: „napisy końcowe mają być czarne i z z czcionka Arial pogrubioną. Inicjator - Patryk Brych. Muzyka:
+Bartosz Gąsior, Milan Wieczorek, Paweł Gierczyński. Podłożenie głosu: Mnich - Paweł Gierczyński, Rycerz - Milan
+Wieczorek. Grafika: Robert Sadło, Oliwia Latko, Robert Tomala. Obliczenia i balans: Patryk Brych, Martyna Sadło. (…)
+Sekcja muzyka ma mieć kolor czarni biały i daj tam gdzieś lgoo tego pillow Bleach, mają być mocno wyróżnieni”.
+Opis: [`dantes-inferno-cs/docs/napisy-koncowe.md`](dantes-inferno-cs/docs/napisy-koncowe.md).
+- **Treść od użytkownika** zamiast działów „[do uzupełnienia]”:
+  - Inicjator, Muzyka, Podłożenie głosu (rola po lewej, osoba po prawej), Grafika, Obliczenia i balans;
+  - na początku „TRZEWIA” i „Dante's Inferno”, a na końcu „Koniec”.
+- **Wygląd:**
+  - czarne tło (bez czerwonej łuny);
+  - wszystkie napisy Arialem pogrubionym;
+  - nazwiska białe, nagłówki szare, wersalikami i rozstrzelone.
+- **Arial:**
+  - na Windowsie i macOS jest z systemu;
+  - tam, gdzie go nie ma (Linux), gra używa Liberation Sans Bold: ten sam układ i miary, licencja SIL OFL 1.1, plik
+    i licencja w `dane/czcionki`;
+  - samego Ariala nie wolno dołączać do gry.
+- **Muzyka — czarno-biała plansza:**
+  - biały pas przez całą szerokość ekranu;
+  - po lewej logo Pillow Bleach na czarno (ten sam plik co w menu) z nazwą zespołu, po prawej „MUZYKA” i trzy nazwiska,
+    większe niż w reszcie napisów;
+  - przewijanie zwalnia, gdy plansza mija środek ekranu, więc stoi tam 8 s zamiast 5,4 s;
+  - całe napisy trwają ok. 34 s.
+- Test: krój o miarach Ariala, czarne tło, plansza z czarnym logo, zwolnienie, przejście do kroniki.
+
+## Dante's Inferno w C#: ciemność, pochodnie, bez minimapy, modlitwa o cud — 8.12
+Prośba użytkownika: „Niech każda postać ma pochodnie, która daje mała ilość światła. Usuń minimapę kompletnie zrobimy ja
+w przyszłości od nowa. Światła na mapie nie ma w ogóle oprócz tarasu i startowego pomiessczenia do którego światło trafia
+z góry przez dziurę, pobożni mogą przy ołtarzu modlić o cuda, cudów dodamy dużo później. A to czy zostanie pobożny
+wysłuchany będzie zależeć od poziomu szczęścia którym też zajmiemy się później bo będzie skomplikowany i nie będzie się
+dało go podejrzeć, będzie go widzieć tylko gra”. Opis i liczby: [`dantes-inferno-cs/docs/ciemnosc-i-cuda.md`](dantes-inferno-cs/docs/ciemnosc-i-cuda.md).
+- **Minimapa usunięta.** Płyta świata zajmuje całą prawą kolumnę. Strzałka do celu poza kadrem i znacznik ludu zostały
+  (`Interfejs/Znaczniki.cs`).
+- **Ciemność** (`Rysunek/Swiat/Ciemnosc.cs`; nastawy z Alphy 1 bez zmian). Światło jest tylko na tarasie (z miękkim
+  przejściem w mrok) i w krypcie startowej: dzień z szybu nad ołtarzem, snop z szybu kosza, świece ołtarza.
+  - Mrok kryje mocniej: 0,93 (było 0,58), w pauzie 0,75.
+  - Zgasły:
+    - siedziba, obozy, spiżarnie, wiadra i rdzeń;
+    - ogień lochu (świece, pochodnie przedproża, kosze, latarnia przy dźwigni);
+    - świecące kafle ryciny.
+  - Kuźnia, tygiel i świeca sypialni palą się tylko przy pracy.
+  - Zostały rzeczy krótkie albo groźne: błyski Cudu, iskry kruszcu, magma, znak w skale, pieczęć i Cerber.
+- **Pochodnie:**
+  - każda postać ma mały krąg światła (3,3 kafla; grabarz miał dotąd 7,6), który migocze;
+  - sąsiad z pochodnią rozjaśnia postać obok;
+  - pochodnię rysuje model póz: w dłoni, wbita w ziemię przy pracy i modlitwie albo za pasem w walce i na linie;
+  - 24 arkusze ludzi wypieczone na nowo, a dawna latarnia grabarza zmieniła się w pochodnię.
+- **Modlitwa o cud** (`Symulacja/Cuda.cs`):
+  - nowy rytuał ołtarza, za darmo, trwa 20 s;
+  - na koniec gra losuje z ukrytego **szczęścia** (`Symulacja/Szczescie.cs`, `internal`: interfejs go nie widzi; poziom
+    0..1, na start 0,35), czy niebo wysłuchało;
+  - lista cudów jest pusta, więc na razie zawsze: „Niebo milczy” (tak samo dla wysłuchanego i niewysłuchanego);
+  - boty się nie modlą, więc ich partie się nie zmieniły.
+- Testy (`CudaTesty`): koszt i czas, „Niebo milczy”, przerwanie bez zwrotu, wysłuchanie zależne od szczęścia, szczęście
+  ukryte i w zapisie, boty się nie modlą.
+- Testy ryciny: w ciemności świecą tylko pochodnie; porównanie z wzorcem TS idzie z dawnymi światłami (wyłącznik
+  `Ciemnosc.TylkoPochodnie`). Pełny zestaw: 307 testów, wszystkie przechodzą.
+
+## Dante's Inferno w C#: balans obłędu — niższe progi — 7.12
+Prośba użytkownika: „Dobrze więc popraw balans”, po tym, jak przy przyrostach ×0,35 i dawnych progach nikt w zwykłej
+partii nie dochodził nawet do niepokoju. Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.md).
+- **Progi 0,1 / 0,25 / 0,45** (było 0,3 / 0,6 / 0,95). Przyrosty zostają ×0,35, leczenia dalej nie ma.
+  - Niepokój przychodzi pod koniec zwykłej partii (najgorszy z ludu ok. 15.–18. minuty).
+  - Obłąkanie i napady pojawiają się dopiero w długiej grze (ok. 35.–40. minuty przy racji 1).
+  - Pełny obłęd przychodzi po ok. godzinie.
+  - Głodowe racje i jedzenie na surowo przyspieszają obłęd, obfite go spowalniają.
+- **Skala gracza** (`Obled.Skala`): okno postaci, dymek i mózg w księdze oraz panel dewelopera pokazują stopień na
+  dawnej skali (niepokój od 30%, obłąkanie od 60%, pełny obłęd od 95%), więc mózg psuje się w tych samych miejscach.
+  „Obłęd +30%” w panelu też liczy na tej skali.
+- **Stare zapisy** (liczone na dawnych progach) przeliczają się raz po wczytaniu. Każdy ma ten sam stopień i procent, więc
+  obłąkany nie wpada nagle w pełny obłęd.
+- **Boty:** racja 1 — 24/24 wygrane, w 13 partiach pod koniec ktoś niespokojny, bez obłąkanych i napadów. Racja 0,25 —
+  obłąkani tylko w partiach trwających 45 minut (koło 42. minuty), bez zgonów z obłędu.
+- Testy: progi na skali gracza, przeliczenie starego zapisu, balans na 3 partiach botów.
+
+## Dante's Inferno w C#: obłęd o 65% słabszy i bez leczenia — 7.12
+Prośba użytkownika: „Zmniejsz jeszcze o 65% otrzymywane obrażenia psychiczne i usuń leczenie ich”.
+Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.md).
+- **Każdy przyrost obłędu ×0,35** (`Obled.SLABIEJ`):
+  - minuta w trzewiach +0,00175 (było 0,005);
+  - porcja mięsa +0,0028 (było 0,008);
+  - kęs trupa na surowo +0,00525 (było 0,015);
+  - połknięty przez Cerbera +0,00875 dla każdego (było 0,025).
+
+  Mnożnik racji działa dalej, a progi i napady się nie zmieniły.
+- **Obłędu nie da się uleczyć:**
+  - rytuał ukojenia przy ołtarzu zniknął: nie ma go w oknie ołtarza, w rysunku ani u botów;
+  - ołtarz odpowiada „obłędu nie da się uleczyć”, a ten sam dopisek mają stan postaci i dymek mózgu w księdze;
+  - ukojenie trwające w zapisie sprzed zmiany przerywa się po wczytaniu, a krew i wiara wracają.
+- **Boty** (24 partie: 8 ziaren × 3 style) wygrywają wszystkie. Pod koniec partii najgorszy obłęd to 0,07–0,13, więc nikt
+  nie dochodzi do progu „niespokojny” (0,3).
+- Testy: przyrosty ×0,35, ołtarz odmawia ukojenia i nic nie pobiera, obłęd pod botem nie spada, ukojenie ze starego
+  zapisu przerywa się ze zwrotem.
+
+## Dante's Inferno w C#: księga z nadpalonego pergaminu — 7.12
+Prośba użytkownika: „Ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną, z pergaminu.
+Jak najbardziej ma oddawać mroczny kontekst tej gry”. Opis: [`dantes-inferno-cs/docs/racje.md`](dantes-inferno-cs/docs/racje.md)
+(„Księga z nadpalonego pergaminu”).
+- **Otwarta księga leżąca na stole** (`Rysunek/Interfejs/KsiegaPergamin.cs`, nowy). Poprawka po uwadze użytkownika:
+  „wygląda jakby była położona na jakiejś płycie i ma wgłębienia przy postaciach. Absolutnie nie wygląda to
+  realistycznie”. Zamiast szerokiej ramki z okuciami i ściegiem spod kart wystają tylko brzegi desek w ciemnej,
+  przetartej skórze. Widać grubość bloku kart (cienkie, nadpalone warstwy), a karty wyginają się w rynnę grzbietu
+  (opadający górny brzeg, głęboki cień i jaśniejszy grzbiet fali). Przy grzbiecie są kapitałki, a pod księgą miękki cień.
+- **Karty z pergaminu:** plamy, włókna, rdzawe kropki, pofalowanie, zaciek, zagięcie, brud od palców, zeskrobane
+  pismo, zaschnięta krew na marginesie (krople, zaciek z górnego brzegu, odcisk palca). Brzegi poszarpane i nadpalone, z brązowym osmaleniem, czarną
+  obwódką, sadzą i pęknięciami; przy grzbiecie prosto, z cieniem.
+- **Pismo atramentem**, nagłówki czerwienią rubryk, ciemne barwy liczb. Postacie ról narysowane wprost na pergaminie,
+  bez ciemnych pól (cień pod stopami, cienka podwójna ramka atramentem; zaznaczona rola — złocona). Odznaki ról
+  z czerwonego wosku, plakietka racji obwiedziona atramentem. Zagięty róg to odwrotna strona pergaminu.
+- **Przewracana kartka** ma te same nadpalone brzegi przez cały obrót (z tyłu jest lewą kartą nowej strony).
+- **Okruchy kruszców** i loty zasobów na nowej stronie wpadają pod zagięty róg, a nie na pustą kartę.
+
+## Dante's Inferno w C#: racje (0,25–2) i mózg w księdze — 7.12
+Prośba użytkownika: „Teraz dodaj system racji, daj go gdzieś w księdze, racje od najmniejszych do największych 0,25 0,50
+1 (normalne) 1,25 1,50, 2. Oraz dodaj do księgi też jakiś rysunek, najlepiej mózg, który będzie się stawał coraz bardziej
+zepsuty, im gorszy jest stan psychiczny”.
+Opis i liczby: [`dantes-inferno-cs/docs/racje.md`](dantes-inferno-cs/docs/racje.md).
+- **Racje** (`Symulacja/Racje.cs`, nowy): ile porcji idzie na kęs.
+  - Kęs racji r syci jak √r zwykłej porcji, więc jedzenia schodzi √r tyle (0,25 to połowa, 2 to ×1,41).
+  - Skutki: siła, szybkość, kopanie i modlitwa od −20% do +10%; leczenie od ×0,3 do ×1,7; każdy przyrost obłędu od
+    ×2,5 do ×0,5.
+  - Przy racji mniejszej od 1 nikt się nie obżera. Racja 1 działa liczbowo jak dawniej.
+  - Racje działają tylko w Kręgu ze zmianami z zapasami. Stan zapisuje się w `StanLudu.racja`, a każda zmiana trafia
+    do kroniki.
+- **W księdze**:
+  - Plakietka „racja 1” przy liczbie jedzenia, z dymkiem ze skutkami. Dotknięcie otwiera **okno racji**
+    (`Rysunek/Interfejs/OknoRacji.cs`): sześć wierszy, a w każdym liczba, nazwa, skutki i miska z kawałkami.
+    Dotknięcie wiersza ustawia rację; Esc albo dotknięcie poza oknem zamyka okno.
+  - **Nowa strona księgi** z animacją. Poprawka po uwadze użytkownika: „Mózg nie ma być w karcie potępionych…
+    dodaj możliwość otwarcia nowej strony w tej księdze i dodaj animacje tego, i tam daj ten mózg — to ma być mała
+    ikonka i bez napisów”.
+    - Zagięty róg na dole prawej karty (na nowej stronie — lewej) przewraca kartkę. Kartka obraca się wokół
+      grzbietu przez 620 ms, z cieniem i dźwiękiem kartki.
+    - Na nowej stronie jest mały mózg ludu (`Rysunek/Interfejs/Mozg.cs`, nowy), bez ramki i bez napisów. Rysuje
+      średnią obłędu ludu z najgorszym i psuje się od różowego do gnijącego z robakami. Dymek pod wskaźnikiem
+      pokazuje, kto najgorzej, ilu jest obłąkanych i co robi racja.
+    - Na karcie „Twoi potępieni” zostały trzy ramki ról, jak dawniej.
+- Boty (rozsadny i speedrun, ziarna 1–4, po 8 partii na rację):
+  - 0,25: 7/8 wygranych (raz śmierć z głodu przy pełnej krypcie), pierwsza wyprawa po 7–10 min, obłęd śr. 0,12–0,25;
+  - 1: 8/8, wyprawa po 3,6–4,1 min, obłęd 0,08–0,11;
+  - 2: 8/8, wyprawa po 2,2–2,5 min, w 6 partiach puste zapasy, obłęd 0,06–0,08.
+- Testy: `RacjeTesty` (7), `KsiegaTesty` z racją, przewracaniem kartki i nową stroną.
+
+## Dante's Inferno w C#: mięso i rzeźnia, kółko „zdobądź mięso”, małe zapasy w worach, groźniejsze wyprawy — 6.12
+Prośba użytkownika: „daj możliwość zrobienia małych zapasów, niech każda jednostka ma mieć opcję zrobienia małych
+zapasów, będzie wtedy okno wyboru wg procentów (5% 15% 20% 30% 40%)… co do brania ludzi z góry na pożywienie — to ma być
+pełna animacja tego, jak bierze się go na dół, kładzie na ziemi i przyrządza. Obłęd ma następować dużo wolniej…
+w workach ma się pojawiać mięso, które syci bardziej. Branie ludzi ma być bardziej niebezpieczne… daj też komendę (jako
+kółko na dole na lewo od książki), która nakazuje zdobyć mięso. I jeden człowiek ma dawać 16 pożywienia”, potem: „gdy
+nie ma już jabłek, ikonka jedzenia w księdze też ma się zmienić na mięso”.
+Opis i liczby: [`dantes-inferno-cs/docs/zapasy-i-trupy.md`](dantes-inferno-cs/docs/zapasy-i-trupy.md) (ostatni rozdział).
+- **Rzeźnia** (`Symulacja/Mieso.cs`, nowy): grabarz znosi trupa po linie, kładzie go na ziemi w krypcie (płynna
+  animacja z ramienia na ziemię), klęczy i ćwiartuje (15 s, krew, trup ubywa, rośnie kupka mięsa), niesie mięso do
+  worka i wkłada. Z człowieka 16 porcji mięsa; porcja syci 1,6 × bardziej niż jabłko. Jabłek nie przybywa — w workach
+  jest mięso (na rysunku czerwone kawałki). Z pojemnika je się najpierw jabłka, potem mięso. Trup w rzeźni można gryźć
+  na surowo; głodny rzeźnik nie porzuca trupa.
+- **Kółko „zdobądź mięso”** na lewo od księgi: zleca wyprawę po trupa (do 3 naraz, liczba w znaczku, pierścień w czasie
+  wyprawy); prawy przycisk albo Shift — odwołuje.
+- **Ikona jedzenia w księdze**: jabłko, a gdy jabłek nie ma — mięso.
+- **Groźniejsze wyprawy**: zarzucenie trupa 2,5 s zamiast 0,75 s i słychać je o 12 kafli dalej, z trupem 0,5 × chodu
+  (było 0,65), Cerber biega 0,084 (było 0,074 — szybciej niż niosący trupa), widzi z 24 kafli (20), goni do 38 (32)
+  i dłużej. Po trupy idą wcześniej — poniżej 6 porcji na głowę (było 4).
+- **Obłęd wolniej**: minuta 0,005 (było 0,014), porcja mięsa 0,008 (0,024), kęs na surowo 0,015 (0,04), połknięty
+  0,025 (0,05).
+- **Małe zapasy** (`Symulacja/Tobolki.cs`, okno `Rysunek/Interfejs/OknoZapasu.cs`): w oknie postaci „Zrób mały zapas” —
+  okno 5/15/20/30/40% jedzenia z worów i wiader (porcje, ilu poniesie). Jeden niesie 10 porcji; przy większym zapasie
+  bierze do pomocy innych, idą za nim. Niosący je z wora (nie wraca do krypty) i karmi głodnych obok. „Upuść wór” kładzie
+  mały zapas na ziemi gdziekolwiek (je z niego każdy), „Weź wór” podnosi go znowu. Wór zmarłego zostaje na ziemi.
+- Boty (24 partie, ziarna 1–8 × 3 style): **24/24 wygranych**, z głodu 0, pożartych 11, trupów zniesionych 8–14 na partię.
+- **Poprawki**: wór (i mięso z rzeźni) zmarłego nie przepada, gdy ten zginie w tiku, w którym martwi znikają z listy
+  (`Tobolki.zostaw` z `Sim.step`); idąc „po gruzie” zasypanej drogi wiernych lud nie celuje już w pojedynczy dołek
+  wśród gruzu (`Stworzenia6.poGruzie`) — rycerz w walce z Cerberem stał nad takim dołkiem i kręcił się w miejscu
+  przez ponad dwie minuty (ziarno 11: 82 obroty na minutę, po poprawce 4).
+- Testy: `MiesoTesty` (nowe, 11); nowe ziarna w `ZapasyTesty.GrabarzeZnosząTrupyACerberMozePozrec` (rozsądny 5, budowniczy 2, speedrun 6 — dokładnie jeden pożarty).
+
+## Dante's Inferno w C#: obłęd ludu, ukojenie przy ołtarzu, nieśmiertelność i siła 4 w panelu — 6.12
+Prośba użytkownika: „dodaj system obrażeń psychicznych. Im dłużej się gra, a szczególnie przez jedzenie innych ludzi,
+jednostki mogą popaść w obłęd. Mnich będzie mógł ich leczyć modlitwą przy ołtarzu, co będzie drogie (dodaj również
+w panelu deweloperskim możliwość ustawienia jednostki nieśmiertelnej i ustawienia poziomu siły na 4 od razu)”.
+Opis i liczby: [`dantes-inferno-cs/docs/obled.md`](dantes-inferno-cs/docs/obled.md).
+- **Obłęd** (`Symulacja/Obled.cs`, nowy): każda postać ludu ma obłęd 0…1, który sam nie mija. Rośnie z czasem
+  (+0,014 na minutę), z każdą porcją trupa zjedzoną w krypcie (+0,024), z kęsem gryzionym na surowo na tarasie albo
+  z pleców (+0,04) i gdy Cerber połknie kogoś z ludu (+0,05 dla wszystkich). Jabłka nic nie dają. Kto poda głodnemu
+  porcje z trupa, przenosi na niego obłęd.
+- **Skutki**: od 0,3 niespokojny (−8% szybkości, kopania i modlitwy), od 0,6 obłąkany (−25%, −10% siły ciosu, co 45–90 s
+  napad: staje, dygocze, krzyczy, nie słucha przez 6–10 s), od 0,95 pełny obłęd (napady co 18–36 s, w napadzie −4
+  życia i 8% szans, że się zabije — zgon „obłęd”). Stan w oknie postaci, nad głową spirala (szara / fioletowa /
+  krwawa), wpisy w kronice.
+- **Ukojenie** — nowy rytuał przy ołtarzu (`Oltarz.cs`, okno ołtarza): mnich modli się 20 s za obłąkanego; kosztuje
+  **40 krwi i 25 wiary** (wracają, gdy przerwany); obłęd schodzi do zera, a mnich bierze na siebie odrobinę. W oknie
+  osobne pole dla każdego z trzech najciężej obłąkanych. Na ekranie strużka światła od krzyża do leczonego i chłodna
+  poświata nad nim. Bot koi tego w pełnym obłędzie od razu, obłąkanego — gdy krwi starcza z zapasem, i odkłada na to
+  wiarę.
+- **Panel dewelopera**: w inspektorze śledzonej postaci — „nieśmiertelny” (zamiast śmierci wstaje z pełnym życiem;
+  Cerber ją wypluwa), „siła 4” (od razu 4. poziom, tyle trzeba do dźwigni), „obłęd +30%” i „obłęd 0”; w Narzędziach
+  „siła 4 — cały lud” i „nieśmiertelni”. Inspektor pokazuje obłęd, siłę i nieśmiertelność.
+- Boty (24 partie, 8 ziaren × 3 style): **24/24 wygranych** (bez obłędu też 24/24), 35 ukojeń, 257 napadów, 1 zgon z obłędu; obłąkani pojawiają się koło 12. minuty, pod koniec partii średni obłęd 0,4–0,65. Partie trwają średnio o ok. minutę dłużej.
+- Czas do jedzenia (`CzasDoJedzenia`) wlicza w drogę napady obłąkanego (`Obled.CzasNapadow`) — obłąkany wcześniej rusza do wiadra.
+- Testy: `ObledTesty` (nowe, 8). Nowe ziarna w `ZapasyTesty.GrabarzeZnosząTrupyACerberMozePozrec` (dokładnie jeden pożarty)
+  i w `PrzerywnikGlowyTesty` (na ziarnie 3 rycerz po obłędzie chybia po drugim filmie). Tylko Krąg ze zmianami — bez nich
+  obłędu nie ma, zapis jak dawniej.
+
+## Dante's Inferno w C#: trudny teren tarasu, dopracowane kręgi w tle, niebo przy przybliżeniu — 6.12
+Prośba użytkownika: „znacznie dopracuj wygląd planszy, poruszanie się tam ma być wyzwaniem, i dopracuj wygląd kręgów
+z tyłu; dodatkowo jeśli gracz chce przybliżyć najwyższy punkt, to niebo źle się renderuje (chmury) i kręgi ten 2 i 1
+też się przycinają”. Plansza = taras kręgu (powierzchnia, po której chodzą grabarze i Cerber).
+- **Teren tarasu** (`Symulacja/TerenTarasu.cs`, nowy): na tarasie leżą na przemian grzęzawiska (lud idzie w nich z 0,38
+  szybkości po ubitym błocie, Cerber z 0,7), rumowiska głazów (0,5 × / 0,82 ×) i pokoty ciał (0,7 × / 0,9 ×);
+  między nimi 5–11 kafli ubitego błota, przy szybach równy plac. Układ zależy tylko od ziarna świata. Cerber —
+  wielki — brodzi i przestępuje łatwiej niż lud, więc ucieczka przez grzęzawisko to ryzyko.
+- **Wyprawy po trupy liczą teren** (`Symulacja/Zapasy.cs`): czas drogi tam i z powrotem, przewidywany ruch Cerbera
+  i miejsce ludu w czasie — wszystko po prawdziwym terenie. Z głodu ryzykują więcej (odstęp od Cerbera 15 zamiast 25,
+  dalej niż 55 kafli — do 90), a po trupy idą wcześniej (poniżej 4 porcji na głowę zamiast 3).
+- **Rysunek terenu** (`Rysunek/Krag/TerenKregu.cs`, nowy): grzęzawisko to rozlewisko w głąb tarasu — tłusta tafla
+  z odbitą łuną, daleki brzeg, opar, bąble, kręgi od deszczu, toną w nim żarłocy (głowy i ręce wynurzają się
+  i znikają); kto w nie wejdzie, grzęźnie po kolana (błoto zakrywa nogi), wokół faluje. Rumowisko: łupane, mokre
+  głazy oświetlone czerwonym niebem, między nimi kości i czaszki. Pokot: zwał błota i ciał w trzech warstwach, któryś
+  pełznie. Przy szybach kładka z desek. Postacie, tłum i Cerber stoją na terenie (wyżej na głazach i ciałach, niżej
+  w błocie); grzbiet w grzęzawiskach schodzi do poziomu (`Grzbiet.rowneW`).
+- **Kręgi w tle** (`KragSwiat.rysujLej`): każdy rząd ma posadzkę półki (rząd czyta się jak taras amfiteatru);
+  przy najwyższym płynie Acheron z łodzią Charona i latarnią, na brzegu tłum czeka na przewóz; w Otchłani zamek
+  o siedmiu schodzących murach z basztami, wieżą, bramą i oknami, w miękkiej półkuli światła, przed nim rzeczka
+  i cienie mędrców; krąg II — ciemny pas wichru, trzy trąby powietrzne z duszami krążącymi spiralą i stado ciał
+  przygaszonych łuną. Wszystko przypięte do leja (jedzie z paralaksą).
+- **Niebo i przycięte kręgi przy przybliżeniu na szczyt**: wygięcie misy liczone w kaflach leja (`ZAKRZYWIENIE`),
+  a nie od szerokości ekranu — przy przybliżeniu rzędy I i II nie stają już dęba w strome „V” i nie uciekają za górną
+  krawędź; chmury i zasłony deszczu mierzą się najwyżej do 55% ekranu (dawniej puchły z wysokością nieba), drugi pas
+  chmur ma miękką górę (bez prostokątów), zasłony deszczu — miękkie brzegi.
+- Boty (36 partii): 36/36 wygranych, z głodu 0, pożarci przez Cerbera 13 (w 13 partiach po jednym), partia
+  13,9–19,4 min. Test `GrabarzeZnosząTrupyACerberMozePozrec`: speedrun na ziarnie 5 (na 9 nikt już nie ginie);
+  nowe testy `TerenTarasuTesty`.
+- Tylko Krąg ze zmianami (z zapasami) — bez zmian kręgu taras płaski, kręgi w tle jak dawniej.
+
+## Dante's Inferno w C#: potępieni tylko na tarasie — 6.12
+Prośba użytkownika: „usuń potępionych z każdego miejsca oprócz samego tarasu”.
+- **Tłum potępionych** (`Rysunek/Krag/Potepieni.cs`): rysują się tylko ci z tarasu kręgu; w trzewiach (jaskinie, ruiny,
+  sala, krypta, przy pieczęci na dnie) nikogo.
+- **Ciała w ścianach** (`KragSwiat.rysujCialaWScianach`): bez żarłoków wciągniętych w ściany i posadzki trzewi.
+- Zostają: tłum na tarasie, zabójstwa Cerbera i ich szczątki (na tarasie), trupy zniesione do krypty jako jedzenie
+  (zapasy) i drobne dusze innych kręgów na półkach leja w tle.
+- Czysto rysunek (symulacja bez zmian); tylko Krąg ze zmianami — bez zmian kręgu jak dawniej.
+
+## Dante's Inferno w C#: zapasy w krypcie i trupy potępionych; wolniejszy i większy Cerber; bez konwoju — 6.12
+Prośba użytkownika: „będzie domyślnie postawione w naszej krypcie parę (około 6) wiader i worków z jabłkami, będą to
+zapasy, nie będą się odnawiać, nie będzie można kupić więcej jedzenia […] gdy się skończą, trzeba będzie wyjść na
+powierzchnię i brać na dół potępionych, którzy nie żyją, i ich jeść. Co będzie ryzykowne, bo może nas wtedy zjeść
+Cerber; dodatkowo spowolnij jego ruchy — na powierzchni jest stanowczo za szybki (oraz za mały). I usuń konwój
+z jedzeniem (zapisz to roboczo)”. Notatka robocza: `dantes-inferno-cs/docs/zapasy-i-trupy.md`.
+- **Zapasy** (`Symulacja/Zapasy.cs`): na start w krypcie 3 wiadra (po 13) i 3 worki (po 11) jabłek; nic się nie
+  odnawia. Konwój wyłączony roboczo (kod rysunku zostaje — `Konwoj.stan`), „Nakarm” odmawia, bez pieczęci w księdze,
+  bez kart wydarzeń, które za krew dają jedzenie („głód”, „wymiera”).
+- **Cerber na tarasie ze stanem:** idzie 3 × wolniej, przy postoju zabija potępionego i zostawia trupa (porcje wg
+  sposobu zabicia, leży 3 min); kogo z ludu zobaczy na tarasie (20 kafli), goni i połyka w całości; odpuszcza po
+  20 s albo gdy ofiara zejdzie do szybu. Rysunek 1,6 × większy.
+- **Wyprawy po trupy** (`WyprawaPoTrupa.cs`): poniżej 3 porcji na głowę (przed walką — 9) grabarz wspina się liną
+  z kozła, wybiera trupa z dala od przewidzianej drogi Cerbera, niesie go na plecach do krypty; zawraca przed Cerberem,
+  goniony rzuca trupa; odcięty i głodny je z trupa w błocie.
+- **Rysunek** (`Rysunek/Krag/ZapasyKrypty.cs`): wiadra i worki z jabłkami, obgryzane trupy w krypcie, lina z węzłami
+  w szybie kosza, trup przerzucony przez ramię; lud na tarasie stoi na grzbiecie.
+- **Teksty:** atlas („Zapasy w krypcie”, nowa tablica „Trupy potępionych”, bez „Nakarm” i „Przeciętej liny”),
+  podpowiedź o głodzie.
+- **Boty (36 partii):** 36 wygranych, 15–21 min, 1 śmierć z głodu, pożarci przez Cerbera w 6 partiach.
+- Tylko Krąg ze zmianami i poza samouczkiem (`Zapasy.Aktywne`); bez zmian kręgu — jak w TS (testy zgodności bez zmian).
+- Testy: `ZapasyTesty`; `PanelDolnyTesty` i `KsiegaTesty` bez pieczęci „Nakarm”.
+
+## Dante's Inferno w C#: przeliczenie, kiedy iść po jedzenie; smród obżarstwa nad głową — 5.12
+Prośba użytkownika: „stwórz system przeliczenia, kiedy jednostka musi iść po jedzenie, bo teraz jest to po prostu
+błędne i jednostki umierają po drodze do jedzenia (oczywiście ma być w tym margines błędu)” i „popraw, żeby nie
+wyglądało jak czupryna” (zielone falki obżarstwa).
+- **Przyczyna śmierci w drodze:** stały próg głodu (0,6) bez względu na odległość i czas na drogę po 14 tików na kafel,
+  gdy prawdziwy chód bywa ponad 2 × wolniejszy (schody, rycerz, obżarstwo, ulewa) — czas kończył się tuż przed wiadrem,
+  postać odpuszczała jedzenie na 10 s i umierała z głodu.
+- **Nowe `CzasDoJedzenia.cs`:** czas drogi do najbliższego jedzenia po prawdziwej drodze i tempem postaci, czas do
+  głodu; rusza, gdy czas do głodu ≤ droga × 1,5 + 10 s (margines z pomiaru 1049 dróg: 99% ≤ 1,26 ×). Przerywa zajęcie
+  (poza walką rycerza i niesieniem jedzenia), mnich odchodzi od wroga, pielgrzym wraca z krypty; na drogę ma tyle samo
+  czasu; gdy nie zdąży — szuka drogi znów po sekundzie; odciętemu od jedzenia niosą je kurierzy.
+- **Wynik (boty, 90 partii):** śmierci z głodu 43 → 3, wygrane 84 → 90, partia dłuższa o ok. 1 min.
+- Tylko Krąg ze zmianami (bez zmian — jak w TS; testy zgodności bez zmian).
+- **Smród obżarstwa** (`RysKrag.cs`): falki nad czubkiem głowy zamiast na niej, cieńsze, półprzezroczyste, wyłaniają
+  się i gasną.
+- Testy: `CzasDoJedzeniaTesty`.
 
 ## Dante's Inferno w C#: księga prosta i czytelna — bez efektów — 2.12
 Prośba użytkownika (o piekielnym grymuarze niżej): „nie, książka ma być łatwa w odczycie, prosta, bez dużej ilości

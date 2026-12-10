@@ -86,7 +86,7 @@ public class PodgladKopania
 
     /// <summary>
     /// Film z kopania (klatki JPEG do złożenia ffmpegiem): menu „Budowa” z dołem na urobek, a potem kamera idzie za
-    /// pracującym grabarzem — narzędzia, latarnia na ścianie, kucie, łopata, kosz, dół — z podpisem, co robi. Nudne
+    /// pracującym grabarzem — narzędzia, pochodnia na ścianie, kucie, łopata, kosz, dół — z podpisem, co robi. Nudne
     /// odcinki (chodzenie, jedzenie) lecą szybciej. Tylko z TRZEWIA_PODGLAD=1 i TRZEWIA_FILM=katalog (klatki k00000.jpg…);
     /// TRZEWIA_FILM_MIN — ile minut gry (domyślnie 6).
     /// </summary>
@@ -160,22 +160,22 @@ public class PodgladKopania
             var dol = kuje && kto.kujeX != null && kto.kujeY != null ? KopanieZiemi.dolKafla(sim, sim.world.idx(kto.kujeX.Value, kto.kujeY.Value)) : null;
             var (podpis, tempo) = faza switch
             {
-                "przygotowuje" => ("Przygotowuje narzędzia: odkłada latarnię, bierze kosz na plecy, kilof i łopatę", 1.0),
-                "wiesza" => ("Wiesza latarnię na haku w ścianie — od teraz świeci latarnia, a nie on", 1.0),
+                "przygotowuje" => ("Przygotowuje narzędzia: wbija pochodnię w ziemię, bierze kosz na plecy, kilof i łopatę", 1.0),
+                "wiesza" => ("Osadza pochodnię w żelaznym uchwycie na ścianie — od teraz świeci ona, a nie on", 1.0),
                 "laduje" => ($"Ładuje urobek łopatą do kosza ({Math.Floor(kto.kosz ?? 0)} z {KopanieZiemi.KOSZ} miar)", 1.0),
                 "niesie" => ("Niesie pełny kosz do dołu na urobek", 3.0),
                 "wysypuje" => ("Wysypuje urobek z kosza do dołu", 1.0),
-                "wraca" => (poprzednia == "zdejmuje" || (poprzednia?.StartsWith("Niesie latarnię") ?? false) ? "Niesie latarnię bliżej przodka" : "Wraca z pustym koszem do przodka", 3.0),
-                "po-pochodnie" => ("Światło latarni nie sięga już przodka — wraca po nią", 3.0),
-                "zdejmuje" => ("Zdejmuje latarnię ze ściany", 1.0),
+                "wraca" => (poprzednia == "zdejmuje" || (poprzednia?.StartsWith("Niesie pochodnię") ?? false) ? "Niesie pochodnię bliżej przodka" : "Wraca z pustym koszem do przodka", 3.0),
+                "po-pochodnie" => ("Światło pochodni nie sięga już przodka — wraca po nią", 3.0),
+                "zdejmuje" => ("Wyjmuje pochodnię z uchwytu na ścianie", 1.0),
                 "czeka" => ("Nie ma gdzie wysypać urobku — czeka, aż będzie dół", 4.0),
                 _ when dol != null => ("Kopie dół na urobek — ziemia z samego dołu idzie na wał przy krawędzi", kucieKlatek < 240 ? 1.0 : 3.0),
                 _ when kuje => ("Kuje — skała odpada bryłami, kawałek po kawałku, a urobek sypie się pod nogi", kucieKlatek < 360 ? 1.0 : 3.0),
                 _ when kto.job == Job.DIG => ("Idzie do przodka", 4.0),
                 _ => (string.IsNullOrEmpty(kto.zamiar) ? "…" : char.ToUpperInvariant(kto.zamiar[0]) + kto.zamiar[1..], 12.0),
             };
-            if (faza == "wraca" && poprzednia != null && (poprzednia.StartsWith("Zdejmuje") || poprzednia.StartsWith("Niesie latarnię"))) podpis = "Niesie latarnię bliżej przodka";
-            // kamera: łagodnie za nim, trochę nad nim (żeby było widać ścianę z latarnią)
+            if (faza == "wraca" && poprzednia != null && (poprzednia.StartsWith("Zdejmuje") || poprzednia.StartsWith("Niesie pochodnię"))) podpis = "Niesie pochodnię bliżej przodka";
+            // kamera: łagodnie za nim, trochę nad nim (żeby było widać ścianę z pochodnią)
             kx += (kto.x - kx) * 0.05; ky += (kto.y - 0.4 - ky) * 0.05;
             licznik++;
             var klatkaFilmu = licznik >= 2 * tempo;

@@ -94,11 +94,15 @@ namespace Trzewia.Symulacja
             // Remake v1: kto niesie jedzenie i już słabnie z głodu, zjada swój ładunek
             if (REMAKE && c.carry > 0 && c.hunger > LUD.zjadaNiesione && rolaPostaci(c) != null)
             {
-                c.carry--; sim.meals++; c.hunger = Math.Max(0, c.hunger - LUD.posilek);
-                if (c.carry == 0) { c.dostawaDla = null; c.doObozu = null; }
+                // (6.12) niesione mięso syci bardziej (Mieso.SYCI)
+                // (7.12) kęs — tyle, ile racja (Racje.cs)
+                var ile = Math.Min(c.carry, Racje.kes(sim));
+                c.carry -= ile; sim.meals++; c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, ile, c.carryTrup == true));
+                if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, c, ile); if (c.carry <= 0) c.carryTrup = null; }
+                if (c.carry <= 0) { c.carry = 0; c.dostawaDla = null; c.doObozu = null; }
             }
             if (c.hunger > K.glodZabija) { c.hp -= K.glodObrazenia; c.rana = "glod"; }
-            else if (c.hunger < K.najedzonyLeczy && c.hp < maxHp(sim, c)) c.hp = Math.Min(maxHp(sim, c), c.hp + K.leczenieNaTik * leczenieZabytkow(sim));
+            else if (c.hunger < K.najedzonyLeczy && c.hp < maxHp(sim, c)) c.hp = Math.Min(maxHp(sim, c), c.hp + K.leczenieNaTik * leczenieZabytkow(sim) * Racje.leczenie(sim));
             if (c.age > d.lifespan * m.zycie && !sim.spokojnySwiat && (LUD.starzejeSie || rolaPostaci(c) == null)) { c.hp -= K.starosc; c.rana = "starosc"; }
             c.fear *= K.wygasanieStrachu;
 
@@ -128,6 +132,8 @@ namespace Trzewia.Symulacja
 
             // Remake v2: na linie wiadra (sim/wiadro.ts)
             if (c.naLinie != null && krokNaLinie(sim, c)) return;
+            // (Krąg ze zmianami, 6.12) na linie w szybie kosza i na tarasie kręgu — wyprawa po trupa (Zapasy.cs)
+            if (c.poTrupa != null && Zapasy.krokWyprawy(sim, c)) return;
             // Alpha, etap 4: skleja przeciętą linę wiadra (sim/lina-wiadra.ts)
             if (c.naprawia != null && krokNaprawy(sim, c)) return;
             // Alpha, etap 5b: w dłoni z otchłani albo ciśnięty przez nią (sim/dlon-demona.ts)
@@ -308,6 +314,9 @@ namespace Trzewia.Symulacja
             if (REMAKE && c.carry == 0 && c.hunger > LUD.glodSam && (sim.tick + c.id) % 120 == 0 && rolaPostaci(c) != null
                 && (c.job == Job.STOI || c.job == Job.WARTA || c.job == Job.DIG || c.job == Job.PRAY || c.job == Job.BUILD)
                 && najblizszaSpizarnia(sim, c.x, c.y, true) != null) c.jt = 0;
+            // (Krąg ze zmianami, 5.12) przeliczenie drogi do jedzenia: kto z marginesem błędu nie zdąży już później,
+            // przerywa zajęcie i idzie jeść teraz (Symulacja/CzasDoJedzenia.cs)
+            if (CzasDoJedzenia.przerwacDlaJedzenia(sim, c)) c.jt = 0;
 
             // kopanie ziemi (prośba z 10.12): grabarz przygotowuje narzędzia, przenosi pochodnię, wynosi urobek
             if (KopanieZiemi.Aktywne && krokKopacza(sim, c)) { if (ludRuch(c)) rozstaw(sim, c); return; }
@@ -338,6 +347,8 @@ namespace Trzewia.Symulacja
                 case Job.DOSTAWA: doDostawa(sim, c); break;
                 case Job.STOI: doStoi(sim, c); break;
                 case Job.LINA: doLina(sim, c); break;
+                case Job.TRUP: doTrup(sim, c); break;
+                case Job.TOBOLEK: doTobolek(sim, c); break;
                 default: doWander(sim, c); break;
             }
             // Alpha: lud nie stoi jeden w drugim — rozsuwa się i dopasowuje krok

@@ -30,8 +30,8 @@ namespace Trzewia.Symulacja
     /// </summary>
     public static class Trupy
     {
-        /// <summary>Śmierci, po których nie zostaje ciało.</summary>
-        static readonly HashSet<string> BEZ_CIALA = new HashSet<string> { "otchlan" };
+        /// <summary>Śmierci, po których nie zostaje ciało („zjedzony” — pożarł go Cerber na tarasie, Zapasy.cs).</summary>
+        static readonly HashSet<string> BEZ_CIALA = new HashSet<string> { "otchlan", "zjedzony" };
 
         /// <summary>Wołane z sim.kill: zostawia ciało postaci ludu. Zwraca true, gdy ciało zostało.</summary>
         public static bool zostawTrupa(Sim sim, Creature c, string tag)

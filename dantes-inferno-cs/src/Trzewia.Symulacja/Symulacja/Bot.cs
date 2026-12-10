@@ -399,7 +399,9 @@ namespace Trzewia.Symulacja
             }
             JS.Sort(kand, (a, b) => a.ocena - b.ocena);
             var piechur = kopacz ?? zRola(sim, "robotnik").FirstOrDefault();
-            foreach (var k in kand.Take(8))
+            // (najlepiej ocenione bywają w jaskiniach obok szybu, do których lud nie dojdzie — szuka dalej, aż znajdzie
+            // osiągalne; samych 8 pierwszych nie wystarczało: na ziarnie 6 dół nie powstawał wcale, a grabarze czekali)
+            foreach (var k in kand.Take(40))
             {
                 if (k.ocena >= 1000) break;
                 if (piechur != null && droga(sim, piechur, (x, y) => x == k.x && y == k.y && stoi(sim, x, y), 9000) == null) continue;
@@ -479,9 +481,19 @@ namespace Trzewia.Symulacja
             if (poDrodze && war != null && styl != "speedrun" && sim.zloto < 3) potrzeby.Add("zloto");
             var podPomnikiem = zRola(sim, "pobozny").Any(c => c.job == Job.PIELGRZYM || wStrefieStraznikow(sim, c.x, c.y));
             var limit = Math.Max(0, rob.Count - (podPomnikiem && czoloDrogi(sim) < 0 ? 2 : 1));
+            // (kopanie ziemi) ostatni robotnik kopie drogę sam — „jeden wolny” zostawiał drogę niedokopaną do końca partii
+            // (ziarno 13: dwaj grabarze pożarci na tarasie w 5. minucie); bez kopania ziemi bot gra jak dawniej
+            if (KopanieZiemi.Aktywne && rob.Count == 1 && czoloDrogi(sim) >= 0) limit = 1;
             var ile = new Dictionary<string, double>();
             var zajetych = 0;
-            foreach (var c in rob) { var z = zajecie(sim, c); if (z != null) { ile[z] = (ile.TryGetValue(z, out var v) ? v : 0) + 1; zajetych++; } }
+            foreach (var c in rob)
+            {
+                var z = zajecie(sim, c);
+                if (z == null) continue;
+                // (kopanie ziemi) kto kopie dół na urobek, nie zabiera miejsca przy drodze — dół to krótka praca na boku
+                if (c.polecenie?.pom is double pid && pomieszczenieId(sim, pid)?.rodzaj == "dol") continue;
+                ile[z] = (ile.TryGetValue(z, out var v) ? v : 0) + 1; zajetych++;
+            }
             var chce = new Dictionary<string, double>();
             foreach (var z in potrzeby) chce[z] = (chce.TryGetValue(z, out var v) ? v : 0) + 1;
             var zyly = rob.Where(c => !string.IsNullOrEmpty(c.polecenie?.zyla)).Select(c => (c.polecenie!.x, c.polecenie!.y)).ToList();
@@ -867,7 +879,7 @@ namespace Trzewia.Symulacja
                 {
                     p.odprawia = new Odprawia { kto = ten.id, rodzaj = rodzaj };
                     if (rodzaj == "modlitwa" || rodzaj == "szal" || rodzaj == "wskrzeszenie") p.wydalKrewT = sim.tick;
-                    mysl(sim, $"{NAZWA_RYTUALU[rodzaj]} przy ołtarzu — {potrzeba.czemu}");
+                    mysl(sim, $"{nazwaRytualu(rodzaj)} przy ołtarzu — {potrzeba.czemu}");
                 }
                 return;
             }
@@ -880,7 +892,7 @@ namespace Trzewia.Symulacja
             {
                 p.wezwany = kto.id; p.wezwanyCo = rodzaj; p.wezwanyOd = sim.tick;
                 mysl(sim, rodzaj == "szal" && potrzeba == null ? $"{imie(kto)}{Krag.T(" idzie do ołtarza — czeka z szałem krwi na demona", " idzie do ołtarza — czeka z szałem krwi na Cerbera")}"
-                    : $"{imie(kto)} idzie do ołtarza: {NAZWA_RYTUALU[rodzaj].ToLowerInvariant()}");
+                    : $"{imie(kto)} idzie do ołtarza: {nazwaRytualu(rodzaj).ToLowerInvariant()}");
             }
         }
 

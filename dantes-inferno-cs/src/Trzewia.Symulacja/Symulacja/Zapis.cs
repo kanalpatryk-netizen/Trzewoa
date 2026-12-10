@@ -95,10 +95,15 @@ namespace Trzewia.Symulacja
                 klany.Add(k);
             }
             o["clans"] = klany;
-            // droga to rachunek na chwilę — po wczytaniu i tak wyznaczy się na nowo
+            // droga to rachunek na chwilę — po wczytaniu i tak wyznaczy się na nowo (zapis zgodny z TS). W Kręgu ze zmianami
+            // zapis idzie z drogami: wyznaczona na nowo bywa inna niż ta, którą szedł, i wczytana partia rozjeżdżała się
+            // z tą, z której zapisano, już w pierwszym tiku
             var stworzenia = new List<object?>();
-            foreach (var c in sim.creatures) if (!c.dead) stworzenia.Add(Obiekt(c, BEZ_DROGI));
+            foreach (var c in sim.creatures) if (!c.dead) stworzenia.Add(Obiekt(c, ZmianyKregu.Aktywne ? null : BEZ_DROGI));
             o["creatures"] = stworzenia;
+            // Krąg ze zmianami: plan drogi wiernych też (jest stały — wyznaczony na nowo z wykopanej już góry bywał inny,
+            // a do najbliższego odświeżenia go nie było: bot brał drogę za gotową i słał grabarza do dźwigni bramy)
+            if (ZmianyKregu.Aktywne && sim.planDrogi != null) o["planDrogi"] = DoJson(sim.planDrogi);
             o["tile"] = toB64(w.tile.d); o["water"] = toB64(w.water.d); o["magma"] = toB64(w.magma.d);
             o["mem"] = toB64(w.mem.d); o["ever"] = toB64(w.ever.d); o["lastSeen"] = toB64(w.lastSeen.d); o["slad"] = toB64(w.slad.d);
             // liny (w zapisach z 3d pole nazywało się „drabina” — szczeble wczytują się jako liny)
@@ -191,6 +196,13 @@ namespace Trzewia.Symulacja
             applyTaints(sim);
             schodyDrogi(sim);       // schody drogi wiernych liczy się z mapy — nie ma ich w zapisie
             w.countUnknown(sim.tick);
+            // Krąg ze zmianami: plan drogi wiernych z zapisu, dominacja i pojemności z census() (nie ma ich w zapisie) — od razu,
+            // nie przy najbliższym odświeżeniu
+            if (ZmianyKregu.Aktywne)
+            {
+                if (Pole(data, "planDrogi") is Dictionary<string, object?> plan) sim.planDrogi = (PlanDrogi)ZJson(plan, typeof(PlanDrogi))!;
+                sim.przeliczPoWczytaniu();
+            }
             return sim;
         }
 

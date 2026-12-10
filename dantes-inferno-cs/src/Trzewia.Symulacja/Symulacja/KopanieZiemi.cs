@@ -9,7 +9,7 @@
 //     kopiącym: rośnie kupka ziemi albo kamieni (Kupka). Kafel znika dopiero, gdy postęp dojdzie do końca, ale rysunek
 //     (Engraver) odłupuje z niego kawałki po drodze, więc skała nie znika kostkami.
 //   - Grabarz, zanim zacznie kuć, przygotowuje narzędzia (kilof, łopata, kosz na plecy), potem wiesza pochodnię na ścianie
-//     przy sobie (na rysunku to jego latarnia na haku). Pochodnia wisi tam (StanKopania.pochodnie), a nie w jego ręce —
+//     przy sobie (na rysunku: w żelaznym uchwycie). Pochodnia tkwi tam (StanKopania.pochodnie), a nie w jego ręce —
 //     świeci ona, nie on; gdy przodek odejdzie od niej dalej, niż sięga jej światło, grabarz wraca po nią, zdejmuje ją
 //     i wiesza bliżej. (Jeśli zostawił ją bardzo daleko albo nie ma do niej drogi — zostawia ją, niech się dopala, i zapala
 //     nową. Tak samo, gdy porzuci kopanie na dłużej.)
@@ -83,20 +83,24 @@ namespace Trzewia.Symulacja
 
         // ------------------------------------------------------------------------------------------------ liczby (tiki: 120 na sekundę)
 
-        /// <summary>Przygotowanie narzędzi: kilof, łopata, kosz na plecy.</summary>
-        public const double PRZYGOTOWANIE = 180;
+        /// <summary>Przygotowanie narzędzi: kilof, łopata, kosz na plecy (od scalenia z beta 2.0 1 s — było 1,5 s).</summary>
+        public const double PRZYGOTOWANIE = 120;
         /// <summary>Zapalenie i powieszenie pochodni na ścianie.</summary>
         public const double WIESZANIE = 110;
         /// <summary>Zdjęcie pochodni ze ściany.</summary>
         public const double ZDEJMOWANIE = 80;
         /// <summary>Ile urobku bierze jedna łopata i ile tików trwa zamach.</summary>
-        public const double LOPATA = 4, LOPATA_TIKOW = 60;
-        /// <summary>Ile urobku mieści kosz (urobek liczy się w kaflach: wykuty kafel daje 1).</summary>
-        public const double KOSZ = 16;
+        public const double LOPATA = 6, LOPATA_TIKOW = 60;
+        /// <summary>
+        /// Ile urobku mieści kosz (urobek liczy się w kaflach: wykuty kafel daje 1). Miara jest umowna — od scalenia
+        /// z beta 2.0 (skończone zapasy w krypcie) kosz, przodek i dół mieszczą 3 × więcej niż na początku (16, 16, 8),
+        /// żeby noszenie nie wydłużało partii ponad to, na co starcza jedzenia.
+        /// </summary>
+        public const double KOSZ = 48;
         /// <summary>Wysypanie kosza do dołu.</summary>
         public const double WYSYPYWANIE = 100;
         /// <summary>Tyle urobku przy przodku — dalej nie kuje, póki go nie wyniesie.</summary>
-        public const double PELNO = 16;
+        public const double PELNO = 48;
         /// <summary>„Przy przodku”: kupki najwyżej tyle kafli od miejsca, gdzie stoi kopiący.</summary>
         public const double PRZY_PRZODKU = 3;
         /// <summary>Jak daleko (kafle) sięga światło pochodni na ścianie — dalej grabarz ją przenosi.</summary>
@@ -110,12 +114,14 @@ namespace Trzewia.Symulacja
         /// <summary>Faza chodzenia (po pochodnię, z koszem, z powrotem) trwa najwyżej tyle — dłużej: nie dojdzie.</summary>
         public const double CHODZI_MAKS = 120 * 40;
         /// <summary>Dół: ile ma rzędów (od rzędu, w którym stoi lud, w dół), szerokość od–do, ile urobku mieści kafel dołu.</summary>
-        public const double DOL_GLEBOKOSC = 3, DOL_MIN = 2, DOL_MAKS = 8, DOL_NA_KAFEL = 8;
+        public const double DOL_GLEBOKOSC = 3, DOL_MIN = 2, DOL_MAKS = 8, DOL_NA_KAFEL = 24;
         /// <summary>
         /// Grabarz z przygotowanym kilofem kuje tyle razy szybciej: kucie i wynoszenie to teraz dwie osobne prace (dawniej
         /// „kucie” liczyło w sobie wszystko), więc samo kucie idzie sprawniej — a partia nie trwa dwa razy dłużej.
+        /// (Na gałęzi kopania 2,4; od scalenia z beta 2.0 — 4, a łopata bierze 6 miar zamiast 4: droga wiernych gotowa
+        /// średnio po niecałych 9 min, ok. minutę później niż bez kopania.)
         /// </summary>
-        public const double KILOF = 2.4;
+        public const double KILOF = 4;
         /// <summary>Kronika przypomina o braku dołu najwyżej co tyle tików.</summary>
         public const double BRAK_DOLU_CO = 7200;
 
@@ -177,7 +183,7 @@ namespace Trzewia.Symulacja
         // ------------------------------------------------------------------------------------------------ grunt pod nogami
 
         /// <summary>
-        /// Lity grunt pod (x, y) — tu się pracuje: kuje, ładuje, wysypuje, wiesza latarnię. Także postawione już stopnie
+        /// Lity grunt pod (x, y) — tu się pracuje: kuje, ładuje, wysypuje, osadza pochodnię. Także postawione już stopnie
         /// schodów drogi i woda, w której się brodzi. Drabina w surowym szybie drogi (kafle `schody`, zanim staną stopnie)
         /// i lina dają się przejść, ale przy robocie nikt na nich nie wisi w powietrzu.
         /// </summary>
@@ -397,8 +403,8 @@ namespace Trzewia.Symulacja
                     if (p.porzuconaOd != null) continue;
                     var c = sim.creatureById(p.kto);
                     if (c == null || c.dead || c.pochodnia != p.id) { p.porzuconaOd = sim.tick; continue; }
-                    // odszedł od roboty (jeść, spać, na inny rozkaz) — latarnia zostaje na ścianie i się dopala, a on
-                    // bierze nową (przy postaci znów świeci jego latarnia)
+                    // odszedł od roboty (jeść, spać, na inny rozkaz) — pochodnia zostaje na ścianie i się dopala, a on
+                    // bierze nową (przy postaci znów świeci jego pochodnia)
                     if (c.kopFaza == null && c.job != Job.DIG && c.job != Job.DESCEND && sim.tick - (c.kujeT ?? -1e9) > 600)
                     {
                         p.porzuconaOd = sim.tick;
@@ -475,7 +481,7 @@ namespace Trzewia.Symulacja
         {
             if (c.kopFaza == null) c.kopRozkaz = c.polecenie?.od ?? -1;
             c.kopFaza = faza; c.kopFazaOd = sim.tick;
-            // latarnię wiesza na ścianie za plecami (nie na skale, którą zaraz rozkuje) — odwraca się do niej
+            // pochodnię osadza na ścianie za plecami (nie na skale, którą zaraz rozkuje) — odwraca się do niej
             if (faza == "wiesza") c.face = -kierunekPrzodka(sim, c);
             c.droga = null; c.drogaKopie = false;
             if (zamiar != null) { c.zamiar = zamiar; c.zamiarDo = sim.tick + 240; }
@@ -582,7 +588,7 @@ namespace Trzewia.Symulacja
             c.narzedziaT = sim.tick;
             var w = sim.world;
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
-            // praca na miejscu (narzędzia, latarnia, łopata, kosz, czekanie) tylko na gruncie: kto wisi na drabinie w szybie
+            // praca na miejscu (narzędzia, pochodnia, łopata, kosz, czekanie) tylko na gruncie: kto wisi na drabinie w szybie
             // albo na linie (ktoś wykuł mu spod nóg kafel), ten schodzi na dno i zaczyna od nowa
             if (c.kopFaza is "przygotowuje" or "wiesza" or "zdejmuje" or "laduje" or "wysypuje" or "czeka" && KopanieZiemi.wisi(sim, cx, cy))
             {
@@ -713,7 +719,7 @@ namespace Trzewia.Symulacja
         {
             var w = sim.world;
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
-            // na miejscu — stojąc na gruncie (z drabiny w szybie ani z liny się nie wysypuje i nie zdejmuje latarni)
+            // na miejscu — stojąc na gruncie (z drabiny w szybie ani z liny się nie wysypuje i nie wyjmuje pochodni)
             if (cel(cx, cy) && KopanieZiemi.stanowisko(sim, cx, cy)) { c.droga = null; return true; }
             if (trwa > KopanieZiemi.CHODZI_MAKS) return null;
             if (c.droga == null)
@@ -763,7 +769,7 @@ namespace Trzewia.Symulacja
             // na ścianie przed nim, nie na skale, którą zaraz rozkuje
             var kier = c.face >= 0 ? -1 : 1;
             double strona = 0, px = sx + 0.5 - kier * 0.32, py = sy - 0.15;
-            // ściana tuż za plecami, na wysokości głowy — tam pochodnia wisi na haku
+            // ściana tuż za plecami, na wysokości głowy — tam pochodnia tkwi w uchwycie
             if (w.solid(sx - kier, sy - 1) || w.solid(sx - kier, sy))
             {
                 strona = -kier;
@@ -776,7 +782,7 @@ namespace Trzewia.Symulacja
             st.pochodnie.Add(p);
             c.pochodnia = p.id;
             c.face = kier;
-            zapisz(sim, "praca", $"{kto(sim, c)} wiesza pochodnię na ścianie ({JS.S(sx)}, {JS.S(sy)})", sx, sy);
+            zapisz(sim, "praca", $"{kto(sim, c)} osadza pochodnię w uchwycie na ścianie ({JS.S(sx)}, {JS.S(sy)})", sx, sy);
         }
     }
 }

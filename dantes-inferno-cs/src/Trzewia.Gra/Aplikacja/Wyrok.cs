@@ -231,7 +231,6 @@ namespace Trzewia.Aplikacja
                 if (m is { } mm) dodaj($"ryt:{id}", new Obszar(mm.x - mm.hw, mm.y - mm.hh, mm.hw * 2, mm.hh * 2));
             }
             foreach (var b in przyciski) dodaj($"przycisk:{b.akcja}", kolo(b.x, b.y, b.r));
-            if (ustawienia.skalaGlebokosci && !p.waski && !p.niski) dodaj("minimapa", Minimapa.obszarMinimapy(p));
             dodaj("droga", droga);
             dodaj("rada", rada);
             return @out;

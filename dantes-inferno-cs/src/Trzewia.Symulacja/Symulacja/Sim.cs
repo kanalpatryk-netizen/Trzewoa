@@ -49,6 +49,9 @@ namespace Trzewia.Symulacja
         public double naprawLin, darow;
         /// <summary>Alpha, etap 5b: ile razy dłoń cisnęła rycerzem i zawaliła strop w walce z demonem.</summary>
         public double rzutow, zawalow;
+        /// <summary>(6.12, Obled.cs) napady obłędu i ukojenia przy ołtarzu — null, gdy obłęd nie działa (zapis jak dawniej);
+        /// 7.12: ukojenia już nie ma — `ukojen` zostaje tylko dla zapisów i wyników sprzed zmiany.</summary>
+        public double? napadowObledu, ukojen;
     }
 
     public sealed class Skupisko { public double x, y, w, h; }
@@ -508,6 +511,14 @@ namespace Trzewia.Symulacja
         public void kill(Creature c, string why, string tag = "inne")
         {
             if (c.dead) return;
+            // (6.12, panel dewelopera) nieśmiertelny: nie umiera — wstaje z pełnym życiem, syty
+            if (c.niesmiertelny == true)
+            {
+                c.hp = Lud.maxHp(this, c); c.hunger = Math.Min(c.hunger, 0.3); c.rana = null;
+                efekt(c.x, c.y - 0.6, "mysl", "nie dziś");
+                zapisz(this, "zgon", $"{kto(this, c)} uniknął śmierci (nieśmiertelny): {why}", c.x, c.y);
+                return;
+            }
             c.dead = true;
             zapisz(this, "zgon", $"{kto(this, c)} umiera: {why}", c.x, c.y);
             var klucz = tag + ":" + RACES[c.race].@short;
@@ -780,7 +791,11 @@ namespace Trzewia.Symulacja
             }
         }
 
-        void census()
+        /// <summary>
+        /// Ludność ras, dominacja i pojemności — liczby, które census() liczy co jakiś czas i których nie ma w zapisie.
+        /// Zwraca ludność bez grzybni.
+        /// </summary>
+        double ludnosc()
         {
             var G = GORA;
             popByRace.fill(0);
@@ -794,9 +809,23 @@ namespace Trzewia.Symulacja
                 if (popByRace[r] > max) { max = popByRace[r]; mr = r; }
             }
             dominance = total > 0 ? max / total : 1;
-            if (total > stat.szczyt) stat.szczyt = total;
             domRace = mr;
             capacities();
+            return total;
+        }
+
+        /// <summary>
+        /// Po wczytaniu zapisu (Zapis.restore, Krąg ze zmianami): dominacja i pojemności od razu takie jak w partii, z której
+        /// zapisano — bez tego do najbliższego census() dochód z modlitw liczył się z dominacją 0 i wczytana partia
+        /// rozjeżdżała się z tamtą już w pierwszym tiku.
+        /// </summary>
+        public void przeliczPoWczytaniu() => ludnosc();
+
+        void census()
+        {
+            var G = GORA;
+            var total = ludnosc();
+            if (total > stat.szczyt) stat.szczyt = total;
             var senPrzed = sen;
             var nadmiar = Math.Max(0, dominance - G.senOdDominacji) / G.senZakresDominacji;
             var pustka = total < G.senPustkaPonizej ? 1 - total / G.senPustkaPonizej : 0;
@@ -1266,7 +1295,7 @@ namespace Trzewia.Symulacja
 
             if (tick % 16 == 0)
             {
-                creatures = creatures.Where(c => { if (c.dead) byId.delete(c.id); return !c.dead; }).ToList();
+                creatures = creatures.Where(c => { if (c.dead) { Tobolki.zostaw(this, c); byId.delete(c.id); } return !c.dead; }).ToList();
             }
 
             for (var i = efekty.Count - 1; i >= 0; i--)

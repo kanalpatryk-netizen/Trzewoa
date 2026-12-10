@@ -131,17 +131,20 @@ namespace Trzewia.Visual
             start();
             ile = 0; Zebrane = true;
             var w = sim.world; var S = MROK.swiatlo;
-            var klan = SLud.klanLudu(sim);
+            // 8.12 (Ciemnosc.TylkoPochodnie): bez siedziby, obozów, rdzenia, pomieszczeń i ognia lochu — krypta startowa,
+            // pochodnie ludu, Cud, boss i piec
+            var tylko = Rysunek.Ciemnosc.TylkoPochodnie;
+            var klan = tylko ? null : SLud.klanLudu(sim);
             if (klan != null) dodaj(klan.hx + 0.5, klan.hy + 0.5, S.siedziba, 1, RodzajSwiatla.Lampa);
-            foreach (var o in sim.lud.obozy) dodaj(o.x + 0.5, o.y + 0.5, S.oboz, 1, RodzajSwiatla.Lampa);
-            dodaj(w.coreX + 0.5, w.coreY + 0.5, S.rdzen, 1, RodzajSwiatla.Lampa);
+            if (!tylko) foreach (var o in sim.lud.obozy) dodaj(o.x + 0.5, o.y + 0.5, S.oboz, 1, RodzajSwiatla.Lampa);
+            if (!tylko) dodaj(w.coreX + 0.5, w.coreY + 0.5, S.rdzen, 1, RodzajSwiatla.Lampa);
             if (w.salaOltarza.x1 >= 0)
             {
                 dodaj(w.oltarz.x + 0.5, w.oltarz.y - 0.6, S.oltarz, 1, RodzajSwiatla.Lampa);
                 var so = w.salaOltarza; var cy = (so.y0 + so.y1) / 2 + 1;
                 for (var x = so.x0 + 3; x <= so.x1 - 2; x += S.salaKrok) dodaj(x + 0.5, cy, S.sala, 0.8, RodzajSwiatla.Lampa);
             }
-            foreach (var p in sim.pomieszczenia)
+            if (!tylko) foreach (var p in sim.pomieszczenia)
             {
                 if (!p.gotowe || !S.pomieszczenia.TryGetValue(p.rodzaj, out var zp) || zp == 0) continue;
                 var r = Math.Max(p.w, p.h) / 2 + zp;
@@ -151,7 +154,7 @@ namespace Trzewia.Visual
             foreach (var e in sim.efekty) if (e.rodzaj == "cud") dodaj(e.x, e.y, S.cud * (1 - e.t / e.max * 0.5), 1, RodzajSwiatla.Lampa);
 
             // ogień lochu: kocioł, świece komnaty, pochodnie przedproża, kosze ognia — jak w mroku, tylko widziane kafle
-            if (w.loch.x1 >= w.loch.x0)
+            if (!tylko && w.loch.x1 >= w.loch.x0)
             {
                 odswiezLoch(sim);
                 var k = w.kociol;
@@ -171,6 +174,9 @@ namespace Trzewia.Visual
                 if (c.straznik == true) continue;
                 var rola = SLud.rolaPostaci(c);
                 if (rola == null) continue;
+                // 8.12: każdy niesie pochodnię — mały, migoczący ogień (bez aury modlących się i lampek)
+                // (kopanie ziemi: pochodnia grabarza wisi na ścianie — przy nim ledwo widać, gdzie stoi)
+                if (tylko) { dodaj(c.x + 0.5, c.y + 0.1, Rysunek.Ciemnosc.PochodniaOprawy * (rola == "robotnik" ? RysKopanie.lampa(c) : 1), Rysunek.Ciemnosc.MocPochodni * Rysunek.Duszki.DuszkiLudu.MigotPochodni(teraz, c.id), RodzajSwiatla.Ogien); continue; }
                 var modli = rola == "pobozny" && (c.job == Job.PRAY || c.job == Job.PIELGRZYM || c.modliPrzyObozie == true);
                 if (modli) dodaj(c.x + 0.5, c.y + 0.2, C.PromienAury, C.MocAury * (0.94 + 0.06 * Math.Sin(teraz * 0.004 + c.id)), RodzajSwiatla.Aura);
                 else if (rola == "robotnik" && RysKopanie.lampa(c) < 1) continue;     // świeci mu pochodnia na ścianie
@@ -178,7 +184,10 @@ namespace Trzewia.Visual
             }
             // pochodnie powieszone przez grabarzy na ścianach
             foreach (var (px, py, moc, id) in RysKopanie.pochodnie(sim))
-                dodaj(px, py, S.robotnik * (0.6 + 0.45 * moc) * C.PromienOgnia, 0.95 * migot(teraz, id * 0.53), RodzajSwiatla.Ogien);
+            {
+                if (tylko) dodaj(px, py, Rysunek.Ciemnosc.PochodniaOprawy * (0.6 + 0.45 * moc), Rysunek.Ciemnosc.MocPochodni * Rysunek.Duszki.DuszkiLudu.MigotPochodni(teraz, id), RodzajSwiatla.Ogien);
+                else dodaj(px, py, S.robotnik * (0.6 + 0.45 * moc) * C.PromienOgnia, 0.95 * migot(teraz, id * 0.53), RodzajSwiatla.Ogien);
+            }
 
             // piec: komora pomnika (bossa) — żarzy się tym mocniej, im bliżej wyjścia bossa
             if (POMNIK.wlaczony)
@@ -345,11 +354,13 @@ namespace Trzewia.Visual
             int W = (int)Math.Max(1, Math.Ceiling(vw * k)), H = (int)Math.Max(1, Math.Ceiling(vh * k));
 
             // 1. mapa: otoczenie + światła addytywnie (niebo i powierzchnia bez przyciemnienia)
-            if (otoczenieDla != C.Otoczenie)
+            // 8.12 (Ciemnosc): ciemniej tam, gdzie nie sięga żadne światło — „bez ciemności” (tryb deweloperski) jak dawniej
+            var otoczenie = Rysunek.Ciemnosc.TylkoPochodnie && !(Symulacja.Dziennik.DEV.bezMroku && ustawienia.trybDeweloperski) ? Rysunek.Ciemnosc.Otoczenie : C.Otoczenie;
+            if (otoczenieDla != otoczenie)
             {
-                otoczenieDla = C.Otoczenie;
-                var o = C.Otoczenie; var bo = C.BarwaOtoczenia;
-                stylOtoczenia = $"rgb({(int)Math.Round(255 * Math.Min(1, o * bo[0]))},{(int)Math.Round(255 * Math.Min(1, o * bo[1]))},{(int)Math.Round(255 * Math.Min(1, o * bo[2]))})";
+                otoczenieDla = otoczenie;
+                var bo = C.BarwaOtoczenia;
+                stylOtoczenia = $"rgb({(int)Math.Round(255 * Math.Min(1, otoczenie * bo[0]))},{(int)Math.Round(255 * Math.Min(1, otoczenie * bo[1]))},{(int)Math.Round(255 * Math.Min(1, otoczenie * bo[2]))})";
             }
             var g = przygotuj(ref mapa, W, H);
             g.fillStyle = stylOtoczenia;

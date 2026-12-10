@@ -39,8 +39,10 @@ public class PrzerywnikGlowyTesty
         if (sim.tick % Bot.BOT_CO == 0) { Bot.ruchBota(sim, "rozsadny"); if (sim.wydarzenia.biezace != null) Bot.kartaBota(sim, "rozsadny"); }
     }
 
+    // (6.12, obłęd zmienia przebieg partii: na ziarnie 3 rycerz po drugim filmie chybia — Cerber wychodzi z zasięgu
+    // w skoku; film rusza przy wybiciu, więc wtedy cięcia nie ma. Na 1, 2, 4–10 wszystkie trzy trafiają.)
     [Theory]
-    [InlineData(3)]
+    [InlineData(1)]
     [InlineData(7)]
     public void FilmPrzyKazdymScieciuRycerzaGraRuszaOdSkoku(double ziarno)
     {

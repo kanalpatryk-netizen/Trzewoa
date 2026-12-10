@@ -72,6 +72,15 @@ namespace Trzewia.Symulacja
             sim.gdzie(c.x, c.y).log($"{Nazwa(c)} nabiera siły — teraz ma {JS.S(poziom)}.", "swiat", "sila");
         }
 
+        /// <summary>(6.12, panel dewelopera) Od razu co najmniej `poziom` siły (punkty do następnego — od zera).</summary>
+        public static void Ustaw(Sim sim, Creature c, double poziom)
+        {
+            if (c.dead || Lud.rolaPostaci(c) == null) return;
+            c.poziomSily = Math.Max(Poziom(c), poziom);
+            c.punktySily = 0;
+            sim.efekt(c.x, c.y - 0.6, "mysl", $"siła {JS.S(c.poziomSily.Value)}!");
+        }
+
         /// <summary>Nazwa w kronice: „Grabarz #12 nabiera siły…”.</summary>
         static string Nazwa(Creature c)
         {

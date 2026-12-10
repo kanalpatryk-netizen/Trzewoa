@@ -137,6 +137,10 @@ namespace Trzewia.Symulacja
             c.modliPrzyObozie = false;
             c.posterunek = null;
             c.budowa = null; c.bezczynnyOd = null;
+            // (6.12) odchodzi od ćwiartowanego trupa (leży dalej); kto kładł trupa — kładzie go od razu
+            Mieso.porzuc(sim, c);
+            // (6.12) kto pakował mały zapas albo szedł z worem za kimś — niesie swój wór sam
+            Tobolki.przerwij(sim, c);
             c.droga = null; c.drogaKopie = false;
             c.jt = 0; c.zamiarDo = sim.tick;
         }

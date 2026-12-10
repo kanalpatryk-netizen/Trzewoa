@@ -44,7 +44,7 @@ public class PanelDolnyTesty
         t.klatka(true);
         // płyta do samego dołu ekranu; z przycisków pod płytą zostały tylko „Budowa” i „odwołaj rozkaz”
         Assert.Equal(H, gra.plate.y + gra.plate.h, 3);
-        Assert.NotNull(gra.miejscePolaKsiegi("nakarm"));
+        Assert.NotNull(gra.miejscePolaKsiegi("rola"));  // (6.12: przy zapasach w krypcie księga nie ma pieczęci „Nakarm”)
         Assert.NotNull(gra.miejscePolaDruzyny("pomieszczenia"));
         foreach (var a in new[] { "atlas", "kamera", "zapiski", "zapis", "legenda", "pauza" }) Assert.Null(gra.miejscePrzycisku(a));
         // atlas pod klawiszem T
@@ -94,11 +94,11 @@ public class PanelDolnyTesty
         Assert.True(gra.sterujesz);
         // w połowie jazdy panel nie przyjmuje kliknięć
         t.klatki(12, true);
-        Assert.Null(gra.miejscePolaKsiegi("nakarm"));
+        Assert.Null(gra.miejscePolaKsiegi("rola"));
         Assert.Null(gra.miejscePolaDruzyny("pomieszczenia"));
         // po jeździe: z panelu nic, płyta bez zmian (zawsze do dołu ekranu), widok stoi, medalion sam na dole ekranu
         t.klatki(30, true);
-        Assert.Null(gra.miejscePolaKsiegi("nakarm"));
+        Assert.Null(gra.miejscePolaKsiegi("rola"));
         Assert.Equal(h0, gra.plate.h);
         Assert.Equal(gornaKrawedz, gra.cam.toWorldY(0), 1);
         var zs = gra.zakladkaKsiegi!.Value;
@@ -115,7 +115,7 @@ public class PanelDolnyTesty
         kliknij(t, zs);
         Assert.False(gra.panelDolnySchowany);
         t.klatki(40, true);
-        Assert.NotNull(gra.miejscePolaKsiegi("nakarm"));
+        Assert.NotNull(gra.miejscePolaKsiegi("rola"));  // (6.12: przy zapasach w krypcie księga nie ma pieczęci „Nakarm”)
         Assert.NotNull(gra.miejscePolaDruzyny("pomieszczenia"));
         Assert.Equal(z.y, gra.zakladkaKsiegi!.Value.y, 1);
         Assert.True(gra.sterujesz);
@@ -139,7 +139,7 @@ public class PanelDolnyTesty
         t.klatki(40, true);
         Assert.False(gra.panelDolnySchowany);
         Assert.Equal(z.y, gra.zakladkaKsiegi!.Value.y, 1);
-        Assert.NotNull(gra.miejscePolaKsiegi("nakarm"));
+        Assert.NotNull(gra.miejscePolaKsiegi("rola"));  // (6.12: przy zapasach w krypcie księga nie ma pieczęci „Nakarm”)
     }
 
     [Fact]

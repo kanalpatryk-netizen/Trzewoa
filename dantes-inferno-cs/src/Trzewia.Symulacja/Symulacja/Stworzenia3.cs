@@ -51,6 +51,8 @@ namespace Trzewia.Symulacja
             var Z = LUD.zamiarTikow;
             // z pustymi rękami nikomu nic nie niesie
             if (c.carry == 0) { c.dostawaDla = null; c.doObozu = null; }
+            // (Krąg ze zmianami, 6.12) trupa na tarasie wybiera się od nowa przy każdym planie (Zapasy.cs)
+            if (c.poTrupa == null) c.trupCel = null;
             var kopal = c.kopieDroge == true;
             c.kopieDroge = false;
             c.modliPrzyObozie = false;
@@ -67,20 +69,19 @@ namespace Trzewia.Symulacja
             ZamiarF zamiar = (opis, job, jt) => { c.zamiar = opis; c.job = job; c.jt = jt; c.zamiarDo = sim.tick + jt; };
             DrogaF droga = (cel, limit) => szukajDrogi(sim, c, (_i, x, y) => cel(x, y), limit);
             PodrozF podroz = d => K.noszenieTikow + d.Count * K.tikowNaKafel;
-            // Kopanie ziemi: z dna szybu do wiadra pnie się po drabinie, a wspina się wolniej, niż chodzi (K.wspinanie) — przy
-            // równych 14 tikach na kafel czas kończył się kilkadziesiąt kafli przed wiadrem i grabarz, odprawiony od wiadra,
-            // wracał głodny na dno (ziarno 13: dwaj grabarze i rycerz z głodu przed walką)
-            PodrozF podrozDoWiadra = d =>
-            {
-                if (!KopanieZiemi.Aktywne) return podroz(d);
-                double t = K.noszenieTikow, py = Math.Floor(c.y);
-                foreach (var k in d) { var y = Math.Floor(k / w.w); t += y < py ? K.tikowNaKafel / K.wspinanie : K.tikowNaKafel; py = y; }
-                return Math.Ceiling(t);
-            };
 
             // etap 3d: odprawia rytuał przy ołtarzu — klęczy przy nim, aż skończy
             var rytual = odprawia(sim, c);
             if (rytual != null) { klecz(sim, c, rytual, naDroge, zamiar, droga, podroz); return; }
+            // (Krąg ze zmianami, 6.12) zszedł z tarasu z trupem potępionego na plecach — kładzie go w krypcie (Zapasy.cs)
+            if (planujZniesienieTrupa(sim, c, naDroge, zamiar, droga, podroz)) return;
+
+            // (Krąg ze zmianami, 5.12) czy z marginesem błędu musi już iść jeść — droga do wiadra liczona po prawdziwej
+            // drodze i z szybkością tej postaci (Symulacja/CzasDoJedzenia.cs); null — syty albo bez przeliczenia
+            var ocenaGlodu = c.carry == 0 ? CzasDoJedzenia.ocen(sim, c) : null;
+            var musiJesc = ocenaGlodu?.musi == true;
+            // limit czasu na drogę do jedzenia: z przeliczeniem — czas drogi z marginesem (nie mniej niż dawniej)
+            PodrozF podrozDoJedzenia = d => CzasDoJedzenia.Aktywny ? Math.Max(podroz(d), CzasDoJedzenia.limitWedrowki(CzasDoJedzenia.czasDrogi(sim, c, d))) : podroz(d);
 
             // etap 3: zwykła fala Strażników — kto nie jest rycerzem, odchodzi spod rdzenia
             var glodnyBezpieczny = c.hunger > LUD.glodSam && !zywiStraznicy(sim).Any(s => JS.Hypot(s.x - c.x, s.y - c.y) < STRAZNICY.glodnyNieUciekaOd);
@@ -98,7 +99,7 @@ namespace Trzewia.Symulacja
                 if (d != null) { naDroge(d); zamiar(czeka ? $"czeka na towarzyszy — na bossa ruszą, gdy będzie ich {JS.S(STRAZNICY.rycerzyNaBossa)}" : "odchodzi z krypty przed Strażnikami Snu", Job.WANDER, podroz(d)); return; }
             }
             // pielgrzym trzyma się wyprawy, aż dojdzie (albo aż ty ją przerwiesz)
-            if ((c.job == Job.PIELGRZYM || c.wyprawa == true) && sim.tick >= (c.bezModlitwyDo ?? 0) && c.hunger < LUD.glodSam)
+            if ((c.job == Job.PIELGRZYM || c.wyprawa == true) && sim.tick >= (c.bezModlitwyDo ?? 0) && c.hunger < LUD.glodSam && !musiJesc)
             {
                 if (drogaNiegotowa(sim, c) || falaZwykla(sim))
                 {
@@ -130,6 +131,11 @@ namespace Trzewia.Symulacja
             var spizarniaObok = spB != null && JS.Hypot(spB.x - c.x, spB.y - c.y) <= LUD.spizarniaObok;
             var glodny = rola == "robotnik" ? c.hunger > progRobotnika
                 : c.hunger > LUD.glodSam || (robotnikow == 0 && c.hunger > K.idzieJesc) || (spizarniaObok && c.hunger > LUD.glodDostawy);
+            if (musiJesc) glodny = true;
+            // (6.12) niesie wór z małym zapasem — je z niego (Tobolki.tik), do jedzenia nigdzie nie idzie
+            if (Tobolki.maJedzenie(c)) glodny = false;
+            // (6.12) w rzeźni: dokańcza, co zaczął (ćwiartuje, niesie mięso do worka) — głodny odchodzi od trupa (Mieso.cs)
+            if (planujRzeznie(sim, c, rola, glodny, naDroge, zamiar, droga, podroz, false)) return;
             var odOgnia = sim.tick - (c.odOgnia ?? -1e9) < Z;   // świeżo uciekł od ognia — nie wraca w jego stronę
             // Remake v2: skrajnie głodny nie czeka, aż wiadro zjedzie — biegnie pod jego linę i wspina się do niego
             if (c.hunger >= WIADRO.wspinaczkaOd && c.carry == 0)
@@ -146,15 +152,16 @@ namespace Trzewia.Symulacja
                     foreach (var sp in spizarnieWgOdleglosci(sim, c.x, c.y, true).Where(sp => (!odOgnia || !sim.przyMagmie(sp.x, sp.y, 4)) && !(wFali && wStrefieStraznikow(sim, sp.x, sp.y, STRAZNICY.ucieczkaZapas))).Take(3).ToList())
                     {
                         var d = droga((x, y) => Math.Abs(x - sp.x) <= 1 && Math.Abs(y - sp.y) <= 1, LUD.doSpizarni);
-                        if (d != null) { naDroge(d, sp.x, sp.y); zamiar("idzie jeść do wiadra", Job.ZAPAS, podrozDoWiadra(d)); return; }
+                        if (d != null) { naDroge(d, sp.x, sp.y); zamiar("idzie jeść do wiadra", Job.ZAPAS, podrozDoJedzenia(d)); return; }
                     }
                     // Alpha, etap 3d: jedno wiadro właśnie zjeżdża tam, dokąd dojdzie — czeka pod nim
                     foreach (var wd in wiadra(sim).ToList())
                     {
-                        if (wd.porcje <= 0 || (wd.faza != "zapowiedz" && wd.faza != "zjezdza") || JS.Hypot(wd.x - c.x, wd.cel - c.y) > 30) continue;
+                        // (Krąg ze zmianami: kto musi iść jeść, idzie pod zjeżdżające wiadro i z daleka)
+                        if (wd.porcje <= 0 || (wd.faza != "zapowiedz" && wd.faza != "zjezdza") || (JS.Hypot(wd.x - c.x, wd.cel - c.y) > 30 && !musiJesc)) continue;
                         if (wFali && wStrefieStraznikow(sim, wd.x, wd.cel, STRAZNICY.ucieczkaZapas)) continue;
                         var d = droga((x, y) => Math.Abs(x - wd.x) <= 1 && Math.Abs(y - wd.cel) <= 1, LUD.doSpizarni);
-                        if (d != null) { naDroge(d, wd.x, wd.cel); zamiar("głodny — czeka na wiadro, które zjeżdża", Job.STOI, podroz(d) + 120); return; }
+                        if (d != null) { naDroge(d, wd.x, wd.cel); zamiar("głodny — czeka na wiadro, które zjeżdża", Job.STOI, podrozDoJedzenia(d) + 120); return; }
                     }
                 }
             }
@@ -195,6 +202,13 @@ namespace Trzewia.Symulacja
                     }
                 }
             }
+
+            // (Krąg ze zmianami, 6.12) zapasy się kończą — po trupa potępionego na taras kręgu, przed rozkazem i pracą
+            // (6.12) mały zapas: pakuje do wora, niesie go za przewodnikiem, dosypuje, bierze wór z ziemi (Tobolki.cs)
+            if (planujTobolek(sim, c, naDroge, zamiar, droga, podroz)) return;
+            // (6.12) trup leży w rzeźni i nikt go nie ćwiartuje — wolny grabarz się za niego bierze
+            if (planujRzeznie(sim, c, rola, glodny, naDroge, zamiar, droga, podroz, true)) return;
+            if (planujWyprawePoTrupa(sim, c, rola, naDroge, zamiar, droga)) return;
 
             // Alpha: rozkaz gracza — przed zwykłymi zajęciami
             if (c.polecenie != null && planPolecenia(sim, c, rola, naDroge, zamiar, droga, podroz)) return;

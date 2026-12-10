@@ -34,6 +34,13 @@ namespace Trzewia.Symulacja
         public const int LINA = 22;
         /// <summary>6.11: robotnik buduje schody drogi wiernych (sim/budowa-schodow.ts).</summary>
         public const int SCHODY = 23;
+        /// <summary>
+        /// Krąg ze zmianami (6.12, Symulacja/Zapasy.cs): zapasy w krypcie się kończą — idzie po linę w szybie kosza, wspina
+        /// się na taras kręgu po trupa potępionego i znosi go do krypty.
+        /// </summary>
+        public const int TRUP = 24;
+        /// <summary>(6.12, Symulacja/Tobolki.cs) mały zapas: pakuje worek w krypcie, niesie go za prowadzącym, podnosi z ziemi.</summary>
+        public const int TOBOLEK = 25;
     }
 
     /// <summary>Myśl, którą wkładasz stworzeniu do głowy. Znika, gdy zostanie wykonana.</summary>
@@ -194,6 +201,13 @@ namespace Trzewia.Symulacja
         public double? naLinie;
         public bool? naWiadrze;
         /// <summary>
+        /// Krąg ze zmianami (6.12, Symulacja/Zapasy.cs) — wyprawa po trupa potępionego: faza ruchu po linie i po tarasie
+        /// kręgu, poza zwykłą fizyką („w_gore”, „idzie”, „bierze”, „wraca”, „w_dol”; null — chodzi jak zwykle), od kiedy
+        /// trwa, po którego trupa idzie (id na tarasie), ile porcji niesie w trupie i jaki to trup (wariant zabicia).
+        /// </summary>
+        public string? poTrupa;
+        public double? poTrupaOd, trupCel, niesieTrup, trupWariant;
+        /// <summary>
         /// Etap 8 (Krąg, ZmianyKregu — Symulacja/Sila.cs): poziom siły (null — jeszcze nie urósł: tyle, ile daje rola),
         /// punkty zebrane ku następnemu poziomowi i gdzie postać stała tik temu (z tego liczy się chód).
         /// </summary>
@@ -215,6 +229,29 @@ namespace Trzewia.Symulacja
         public double? kopX, kopY, kopCelX, kopCelY;
         /// <summary>Rozkaz, przy którym zaczęła się faza (tik wydania; -1 — bez rozkazu): inny rozkaz przerywa fazę.</summary>
         public double? kopRozkaz;
+        /// <summary>
+        /// (6.12, Krąg ze zmianami — Symulacja/Obled.cs) obłęd 0…1 (null — jeszcze nic), do kiedy trwa napad, kiedy następny;
+        /// czy niesione porcje są z trupa (kto je zje, dostaje obłędu jak przy wiadrze z trupem).
+        /// </summary>
+        public double? obled, obledNapadDo, obledNastepny;
+        public bool? carryTrup;
+        /// <summary>(6.12, panel dewelopera) nieśmiertelny: Sim.kill go nie zabija — wstaje z pełnym życiem.</summary>
+        public bool? niesmiertelny;
+        /// <summary>
+        /// (6.12, Krąg ze zmianami — Symulacja/Mieso.cs) rzeźnia w krypcie: „kladzie” (zdejmuje trupa z pleców na ziemię),
+        /// „cwiartuje” (klęczy przy nim i ćwiartuje), „doWorka” (niesie mięso do worka), „wklada” (wkłada je do worka);
+        /// od kiedy, przy którym trupie (TrupWKrypcie.id), ile porcji mięsa niesie i do którego worka.
+        /// </summary>
+        public string? rzeznia;
+        public double? rzezniaOd, rzezniaTrup, niesieMieso, rzezniaWorek;
+        /// <summary>
+        /// (6.12, Krąg ze zmianami — Symulacja/Tobolki.cs) mały zapas: ile porcji niesie w worku (i ile z nich to mięso),
+        /// co robi z workiem („po” — idzie do zapasów, „pakuje”, „niesie”, „za” — niesie swój za prowadzącym, „do” — idzie
+        /// dorzucić go do worka na ziemi, „bierze” — idzie podnieść worek z ziemi), ile ma spakować, za kim idzie, przy
+        /// którym pojemniku albo worku (WiadroJedzenia.id) i od kiedy.
+        /// </summary>
+        public double? tobolek, tobolekMieso, tobolekIle, tobolekZa, tobolekCel, tobolekOd;
+        public string? tobolekStan;
 
         /// <summary>{ ...c } z JS — płytka kopia (np. pozorny wędrowiec z przedsionka w powrotSpodRdzenia).</summary>
         public Creature Kopia() => (Creature)MemberwiseClone();

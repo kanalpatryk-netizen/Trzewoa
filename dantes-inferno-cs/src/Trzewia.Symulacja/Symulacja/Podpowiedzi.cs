@@ -98,7 +98,14 @@ namespace Trzewia.Symulacja
             double glodni = 0, zywi = 0;
             foreach (var c in sim.creatures) { if (c.dead) continue; zywi++; if (c.hunger > 0.7) glodni++; }
             if (zywi > 0 && glodni / zywi > 0.45)
-                kandydaci.Add(new Podpowiedz { tekst = "Większość twoich mieszkańców głoduje. Nakarm ich — dotknij miejsca, gdzie stoją, a zjedzie tam wiadro.", waga = 70 });
+                kandydaci.Add(new Podpowiedz
+                {
+                    // (Krąg ze zmianami, 6.12) z góry nic nie zjedzie — jest tylko to, co w krypcie, i trupy na tarasie
+                    tekst = Zapasy.Aktywne(sim)
+                        ? "Większość twoich mieszkańców głoduje. Zapasy w krypcie się kończą — grabarze muszą znosić z tarasu trupy potępionych. Trzymaj ich z dala od Cerbera."
+                        : "Większość twoich mieszkańców głoduje. Nakarm ich — dotknij miejsca, gdzie stoją, a zjedzie tam wiadro.",
+                    waga = 70,
+                });
 
             // 5. Wiara wysycha — brak ołtarzy
             double oltarze = 0;

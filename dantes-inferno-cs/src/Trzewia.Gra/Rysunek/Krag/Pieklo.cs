@@ -84,7 +84,8 @@ namespace Trzewia.Rysunek
         // ---------------------------------------------------------------- chmury
 
         const int CHM_W = 512, CHM_H = 176;
-        static IObraz? chmuryC;
+        static IObraz? chmuryC, chmuryMiekkieC;
+        static double[]? chmuryD;
 
         /// <summary>
         /// Burzowy strop: gęsty u góry, w dół rwie się na wymiona i strzępy. Spody podświetlone łuną z dołu, wierzchy sine.
@@ -138,14 +139,32 @@ namespace Trzewia.Rysunek
                     d[i + 3] = Math.Round(255 * a * (0.86 + 0.14 * wnetrze), MidpointRounding.AwayFromZero);
                 }
             }
+            chmuryD = d;
             return chmuryC = zPikseli(CHM_W, CHM_H, d);
         }
 
+        /// <summary>
+        /// (Krąg ze zmianami, 6.12) Ta sama tekstura z miękką górą — strzępy chmur pod stropem nie mają ostrej górnej krawędzi
+        /// (dawniej drugi pas chmur zaczynał się prostą linią i przy przybliżeniu wyglądał jak prostokątne płaty).
+        /// </summary>
+        public static IObraz teksturaChmurMiekka()
+        {
+            if (chmuryMiekkieC != null) return chmuryMiekkieC;
+            teksturaChmur();
+            var d = (double[])chmuryD!.Clone();
+            for (int y = 0; y < CHM_H; y++)
+            {
+                var k = gladko(0, 0.42, (double)y / CHM_H);
+                for (int x = 0; x < CHM_W; x++) d[(y * CHM_W + x) * 4 + 3] = Math.Round(d[(y * CHM_W + x) * 4 + 3] * k, MidpointRounding.AwayFromZero);
+            }
+            return chmuryMiekkieC = zPikseli(CHM_W, CHM_H, d);
+        }
+
         /// <summary>Rysuje pas chmur: `y0`…`y1` na ekranie, przesunięcie `dx` (piksele, płynie), skala pozioma `sx`, krycie `a`.</summary>
-        public static void pasChmur(IPlotno ctx, double W, double y0, double y1, double dx, double sx, double a)
+        public static void pasChmur(IPlotno ctx, double W, double y0, double y1, double dx, double sx, double a, bool miekko = false)
         {
             if (y1 <= y0 || a <= 0) return;
-            var t = teksturaChmur();
+            var t = miekko ? teksturaChmurMiekka() : teksturaChmur();
             var h = y1 - y0;
             var w = (CHM_W * h / CHM_H) * sx;
             var x = -(((dx % w) + w) % w);

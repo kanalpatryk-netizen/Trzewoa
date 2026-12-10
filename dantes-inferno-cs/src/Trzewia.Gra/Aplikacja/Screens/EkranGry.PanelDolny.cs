@@ -111,6 +111,9 @@ namespace Trzewia.Aplikacja
             // młotek tuż obok księgi po prawej, „odwołaj rozkaz” tuż obok niej po lewej (prośba użytkownika: „ikona usunięcia
             // rozkazu ma być po lewo od książki”)
             double xMlotka = cx + R + 8 + R, xOdwolaj = cx - R - 8 - r;
+            // (6.12, prośba użytkownika: „kółko na dole na lewo od książki, które nakazuje zdobyć mięso”) — za „odwołaj”
+            double xMiesa = xOdwolaj - r - 8 - r;
+            var miesoWidac = Zapasy.Aktywne(sim);
             if (zjazd < 1)
             {
                 var dy = zjazd * (h - gornaPasa);
@@ -121,6 +124,8 @@ namespace Trzewia.Aplikacja
                 var maRozkaz = zaznaczeniZywi().Exists(c => c.polecenie != null);
                 ZakladkaKsiegi.rysujMlotek(ctx, xMlotka, yGora, ZakladkaKsiegi.trafia(xMlotka, yGora, kursor.x, kursor.y), menuBudowy && naMiejscu, teraz);
                 ZakladkaKsiegi.rysujOdwolaj(ctx, xOdwolaj, yGora, ZakladkaKsiegi.trafia(xOdwolaj, yGora, kursor.x, kursor.y, r), maRozkaz);
+                if (miesoWidac)
+                    ZakladkaKsiegi.rysujMieso(ctx, xMiesa, yGora, ZakladkaKsiegi.trafia(xMiesa, yGora, kursor.x, kursor.y, r), Mieso.zlecenia(sim), Zapasy.naWyprawie(sim) > 0, teraz);
                 var poleMlotka = ZakladkaKsiegi.pole(xMlotka, yGora, R);
                 var budowa = new List<PoleBudowy>
                 {
@@ -128,6 +133,11 @@ namespace Trzewia.Aplikacja
                 };
                 var poleOdwolaj = ZakladkaKsiegi.pole(xOdwolaj, yGora, r);
                 budowa.Add(new PoleBudowy { akcja = "odwolaj", x = poleOdwolaj.x, y = poleOdwolaj.y, w = poleOdwolaj.w, h = poleOdwolaj.h });
+                if (miesoWidac)
+                {
+                    var poleMiesa = ZakladkaKsiegi.pole(xMiesa, yGora, r);
+                    budowa.Add(new PoleBudowy { akcja = "mieso", x = poleMiesa.x, y = poleMiesa.y, w = poleMiesa.w, h = poleMiesa.h });
+                }
                 if (naMiejscu)
                 {
                     var cena = Pomieszczenia.cenaLiny(sim);

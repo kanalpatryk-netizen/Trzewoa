@@ -155,7 +155,7 @@ namespace Trzewia.Aplikacja
             Plyta.drawSmoke(ctx, plate, sim, teraz);
             Plyta.drawEyelid(ctx, plate, sim, teraz);
             Plyta.drawFrame(ctx, plate, teraz, oddech, ui.pointer);
-            if (ustawienia.skalaGlebokosci && !plate.waski && !plate.niski && !ukryjHud) Minimapa.rysujMinimape(ctx, sim, cam, plate, teraz);
+            // (8.12: minimapa usunięta — „zrobimy ją w przyszłości od nowa”; płyta zajęła jej kolumnę)
             // Alpha 1 (komputer): pod płytą księga (lud i zasoby), okno postaci w rogu płyty, „Budowa” obok księgi
             // (telefon: tła HUD, pasek drużyny, dłonie oddania — pominięte)
             // oprawa (etap 4): w przerywniku cały HUD pod płytą (i przyciski, i karty) chowa się za pasami kinowymi —
@@ -193,6 +193,14 @@ namespace Trzewia.Aplikacja
             if (sim.ending != null) oknoOltarza = false;
             polaOltarza = oknoOltarza && wyd == null && !zapiski && !ukryjHud
                 ? OknoOltarza.rysujOknoOltarza(ctx, plate, sim, teraz, ui.pointer, (plate.x + cam.toScreenX(sim.world.oltarz.x + 0.5), cam.zoom * 2.6)) : new List<PoleOltarza>();
+            // (6.12) okno małego zapasu: procent jedzenia z worów i wiader do wora
+            if (sim.ending != null || !Tobolki.Aktywne(sim)) oknoZapasu = false;
+            polaZapasu = oknoZapasu && !oknoOltarza && wyd == null && !zapiski && !ukryjHud
+                ? OknoZapasu.rysujOknoZapasu(ctx, plate, sim, teraz, ui.pointer, zapasDla) : new List<PoleZapasu>();
+            // (7.12) okno racji: ile porcji na kęs
+            if (sim.ending != null || !Racje.Aktywne(sim)) oknoRacji = false;
+            polaRacji = oknoRacji && !oknoZapasu && !oknoOltarza && wyd == null && !zapiski && !ukryjHud
+                ? OknoRacji.rysujOknoRacji(ctx, plate, sim, teraz, ui.pointer) : new List<PoleRacji>();
             // (na komputerze bez przycisku menu w rogu — Esc)
             if ((liczby || ustawienia.trybDeweloperski) && !ukryjHud)
             {

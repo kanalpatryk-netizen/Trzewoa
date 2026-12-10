@@ -174,6 +174,9 @@ namespace Trzewia.Aplikacja
             stanSwiata = string.Join("\n", linie);
         }
 
+        /// <summary>Śledzona postać, jeśli żyje (albo null).</summary>
+        Creature? sledzonyZywy() => DEV.sledzony >= 0 ? sim().creatures.FirstOrDefault(q => q.id == DEV.sledzony && !q.dead) : null;
+
         /// <summary>Inspektor: śledzona postać i kafel pod kursorem.</summary>
         void pokazInspektor(Sim s)
         {
@@ -187,6 +190,9 @@ namespace Trzewia.Aplikacja
                     string p(double v) => $"{JS.S(round(v * 100))}%";
                     linie.Add($"{kto(s, c)}{(c.straznik == true ? Krag.T(" · Strażnik Snu", " · Cień Żarłoka") : "")}");
                     linie.Add($"życie {JS.S(round(c.hp))} · głód {p(c.hunger)} · wiara {p(c.devotion)} · szał {p(c.mad)} · strach {p(c.fear)}");
+                    // (6.12) obłęd, siła, nieśmiertelność
+                    if (SLud.rolaPostaci(c) != null)
+                        linie.Add($"obłęd {p(Obled.Skala(Obled.Poziom(c)))}{(Obled.WNapadzie(s, c) ? " (napad)" : "")} · siła {JS.S(Sila.Poziom(c))} ({p(Sila.Postep(c))} do następnej){(c.niesmiertelny == true ? " · NIEŚMIERTELNY" : "")}");
                     if (!string.IsNullOrEmpty(c.zamiar)) linie.Add($"zamiar: {c.zamiar}{(c.zamiarDo != null && c.zamiarDo > s.tick ? $" (jeszcze {JS.S(Math.Ceiling((c.zamiarDo.Value - s.tick) / 120))} s)" : "")}");
                     var praca = c.job >= 0 && c.job < OPIS_PRACY.Length ? OPIS_PRACY[c.job] : "zajęcie " + JS.S(c.job);
                     linie.Add($"{praca} → ({JS.S(c.jx)}, {JS.S(c.jy)}) · jest ({JS.S(Math.Floor(c.x))}, {JS.S(Math.Floor(c.y))}){(c.droga != null ? $" · droga {JS.S(c.droga.Count - (c.drogaI ?? 0))} kafli" : "")} · stoi {JS.S(c.stall)} tików");
@@ -789,6 +795,21 @@ namespace Trzewia.Aplikacja
                 pole(ctx, "kamera za nim", () => DEV.sledz, v => DEV.sledz = v),
                 przycisk(ctx, "puść", () => DEV.sledzony = -1, "przestań śledzić"),
             };
+            // (6.12) śledzona postać ludu: nieśmiertelność, siła 4 od razu, obłęd do prób
+            var sl = sledzonyZywy();
+            if (sl != null && SLud.rolaPostaci(sl) != null)
+            {
+                inspGora.Add(pole(ctx, "nieśmiertelny", () => sledzonyZywy()?.niesmiertelny == true, v => { var q = sledzonyZywy(); if (q != null) q.niesmiertelny = v ? true : (bool?)null; },
+                    opis: "nie umiera: rany, głód, Cerber i obłęd go nie zabiją"));
+                inspGora.Add(przycisk(ctx, "siła 4", () => { var q = sledzonyZywy(); if (q != null) Sila.Ustaw(sim(), q, 4); }, "od razu 4. poziom siły (tyle trzeba do dźwigni)", Sila.Poziom(sl) >= 4));
+                inspGora.Add(przycisk(ctx, "obłęd +30%", () =>
+                {
+                    // +30% na skali gracza (Obled.Skala): od zera — próg niepokoju, dwa razy — obłąkanie
+                    var q = sledzonyZywy();
+                    if (q != null) Obled.Wstrzas(sim(), q, Obled.ZeSkali(Obled.Skala(Obled.Poziom(q)) + 0.3) - Obled.Poziom(q));
+                }, "do prób napadów"));
+                inspGora.Add(przycisk(ctx, "obłęd 0", () => { var q = sledzonyZywy(); if (q != null) { q.obled = Obled.Poziom(q) > 0 ? 0 : q.obled; q.obledNapadDo = null; q.obledNastepny = null; } }, "zdejmij obłęd bez rytuału"));
+            }
             yi += flex(ctx, inspGora, xl, yi, wew, 6, 0, rysuj) + 4;
             ctx.font = FONT;
             var linieInsp = zawin(ctx, inspektor, wew);
@@ -813,6 +834,10 @@ namespace Trzewia.Aplikacja
                 przycisk(ctx, "sen → 0", () => sim().sen = 0, "powieka podnosi się"),
                 przycisk(ctx, "pęknij pomnik", () => Rytual.wymusPekniecie(sim()), "etap 5: +20% — jedno pełne odmodlenie"),
                 przycisk(ctx, "rozbij pomnik", () => pokazWynik(Pomnik.devRozbijPomnik(sim())), Krag.T("etap 5: pomnik w gruz, z gruzów wstaje demon", "etap 5: pomnik w gruz, z gruzów wstaje Cerber")),
+                // (6.12) cały lud naraz
+                przycisk(ctx, "siła 4 — cały lud", () => { var s0 = sim(); foreach (var q in s0.creatures) if (!q.dead && SLud.rolaPostaci(q) != null) Sila.Ustaw(s0, q, 4); }, "każdy z ludu od razu ma 4. poziom siły"),
+                przycisk(ctx, "nieśmiertelni", () => { var s0 = sim(); var wszyscy = s0.creatures.Where(q => !q.dead && SLud.rolaPostaci(q) != null).ToList(); var na = wszyscy.Any(q => q.niesmiertelny != true); foreach (var q in wszyscy) q.niesmiertelny = na ? true : (bool?)null; },
+                    "cały lud nieśmiertelny (drugi raz — zdejmuje)"),
             };
             y = sekcja(ctx, nar, xl, y, wew, szer, x0, rysuj);
 

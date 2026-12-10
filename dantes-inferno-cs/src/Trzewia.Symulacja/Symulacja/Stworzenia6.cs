@@ -80,12 +80,17 @@ namespace Trzewia.Symulacja
                     var s0 = najblizszaSpizarnia(sim, o.x, o.y, false);
                     kopaczDaleko = s0 != null && JS.Hypot(najblizszaSpizarnia(sim, o.x, o.y, false)!.x - o.x, najblizszaSpizarnia(sim, o.x, o.y, false)!.y - o.y) > LUD.daleko;
                 }
-                if (o.dead || o.clan != c.clan || !(stacjonuje(o) || kopaczDaleko) || obslugiwani.Contains(o.id)) continue;
+                // (Krąg ze zmianami, 5.12) odcięty od jedzenia — nie ma do niego drogi (np. w lochu za opuszczoną kratą),
+                // a z przeliczenia wychodzi, że musi już jeść: jedzenie niesie mu kurier (Symulacja/CzasDoJedzenia.cs)
+                // (liczone tylko dla tych, którym dawniej nikt by nie niósł — szukanie drogi jest drogie)
+                if (o.dead || o.clan != c.clan || obslugiwani.Contains(o.id)) continue;
+                var odciety = !(stacjonuje(o) || kopaczDaleko) && CzasDoJedzenia.odcietyGlodny(sim, o, c);
+                if (!(stacjonuje(o) || kopaczDaleko || odciety)) continue;
                 // 6.11: za zamkniętą kratą — póki w koszu przy kracie leży jedzenie, nikt nie niesie więcej
                 if (zaKrata(sim, o) && (sim.lud.brama?.kosz ?? 0) >= 2) continue;
                 var spO = najblizszaSpizarnia(sim, o.x, o.y, true);
                 var prog = spO == null || JS.Hypot(spO.x - o.x, spO.y - o.y) > LUD.daleko ? LUD.glodDostawyDaleko : LUD.glodDostawy;
-                if (o.hunger < prog) continue;
+                if (o.hunger < prog && !odciety) continue;
                 var d = JS.Hypot(o.x - c.x, o.y - c.y);
                 if (d < bd) { bd = d; best = o; }
             }
@@ -126,12 +131,18 @@ namespace Trzewia.Symulacja
             }
             if (JS.Hypot(komu.x - c.x, komu.y - c.y) < 1.8)
             {
+                double podal = 0;
                 while (c.carry > 0 && komu.hunger > 0.1)
                 {
-                    c.carry--; sim.meals++;
-                    komu.hunger = Math.Max(0, komu.hunger - LUD.posilek);
+                    // (7.12) kęs — tyle, ile racja
+                    var ile = Math.Min(c.carry, Racje.kes(sim));
+                    c.carry -= ile; sim.meals++; podal += ile;
+                    komu.hunger = Math.Max(0, komu.hunger - Racje.syci(sim, ile, c.carryTrup == true));
                 }
-                komu.hp = Math.Min(maxHp(sim, komu), komu.hp + K.kesLeczy * leczenieZabytkow(sim));
+                if (c.carry <= 0) c.carry = 0;
+                // (6.12) podane z trupa — obłęd dla tego, kto zjadł
+                if (c.carryTrup == true) { Obled.ZjadlTrupa(sim, komu, podal); if (c.carry <= 0) c.carryTrup = null; }
+                komu.hp = Math.Min(maxHp(sim, komu), komu.hp + K.kesLeczy * leczenieZabytkow(sim) * Racje.leczenie(sim));
                 sim.spark(komu.x, komu.y - 0.5, "spore");
                 c.dostawaDla = null;
                 c.jt = 0;
@@ -226,14 +237,32 @@ namespace Trzewia.Symulacja
             // (Alpha, jedno wiadro: najpierw sam się najada)
             if (sp != null && c.hunger > LUD.kurierNajadaOd)
             {
-                for (var n = 0; n < 4 && c.hunger > WIADRO.najadaDo && sp.wez(1) > 0; n++)
+                var miesa0 = sp.wzietoMiesa;
+                for (var n = 0; n < 4 && c.hunger > WIADRO.najadaDo; n++)
                 {
+                    var m0 = sp.wzietoMiesa;
+                    // (7.12) kęs — tyle, ile racja (Racje.cs)
+                    var k = sp.wez(Racje.kes(sim));
+                    if (k <= 0) break;
                     sim.meals++;
-                    c.hunger = Math.Max(0, c.hunger - LUD.posilek);
+                    // (6.12) mięso syci bardziej
+                    var km = sp.wzietoMiesa - m0;
+                    c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, k - km, false) - Racje.syci(sim, km, true));
                 }
+                Obled.ZjadlTrupa(sim, c, sp.wzietoMiesa - miesa0);
                 sim.spark(c.x, c.y - 0.5, "spore");
             }
-            if (sp != null) c.carry += sp.wez(LUD.przenoszenie);
+            if (sp != null)
+            {
+                var mial = c.carry;
+                var miesa1 = sp.wzietoMiesa;
+                var wzial = sp.wez(LUD.przenoszenie);
+                c.carry += wzial;
+                // (6.12) niesie mięso (syci bardziej, obłęd) — pamiętają to; z pustymi rękami po jabłka — znacznik znika
+                // (carry bywa zerowane gdzie indziej)
+                if (wzial > 0 && sp.wzietoMiesa > miesa1) c.carryTrup = true;
+                else if (wzial > 0 && mial <= 0) c.carryTrup = null;
+            }
             c.carryT = 0;
             c.jt = 0;
         }
@@ -246,21 +275,32 @@ namespace Trzewia.Symulacja
         {
             if (Math.Abs(c.jx - Math.Floor(c.x)) > 2 || Math.Abs(c.jy - Math.Floor(c.y)) > 2)
             {
-                if (c.jt <= 1) c.bezSpizarniDo = sim.tick + LUD.spizarniaPrzerwa;   // nie doszedł — na chwilę odpuszcza to wiadro
+                // nie doszedł — na chwilę odpuszcza to wiadro. (Krąg ze zmianami, 5.12: gdy głód pilny, szuka drogi znów
+                // po chwili — dawniej odpuszczał jedzenie na 10 s kafel przed wiadrem i wracał do pracy umrzeć z głodu)
+                if (c.jt <= 1) c.bezSpizarniDo = sim.tick + (CzasDoJedzenia.Aktywny && (c.hunger > LUD.glodSam || CzasDoJedzenia.musiIscJesc(sim, c)) ? CzasDoJedzenia.PONOW_PO : LUD.spizarniaPrzerwa);
                 idz(sim, c, c.jx, c.jy);
                 return;
             }
             var sp = spizarniaW(sim, c.jx, c.jy);
             var glodPrzedPosilkiem = c.hunger;
+            var miesaPrzed = sp?.wzietoMiesa ?? 0;
             // Alpha, etap 3: je do syta (porcja za porcją)
-            for (var n = 0; sp != null && n < 4 && (n == 0 || c.hunger > WIADRO.najadaDo) && sp.wez(1) > 0; n++)
+            for (var n = 0; sp != null && n < 4 && (n == 0 || c.hunger > WIADRO.najadaDo); n++)
             {
+                var m0 = sp.wzietoMiesa;
+                // (7.12) kęs — tyle, ile racja (Racje.cs)
+                var k = sp.wez(Racje.kes(sim));
+                if (k <= 0) break;
                 sim.meals++;
-                c.hunger = Math.Max(0, c.hunger - LUD.posilek);
-                c.hp = Math.Min(maxHp(sim, c), c.hp + K.kesLeczy * leczenieZabytkow(sim));
+                // (6.12) najpierw jabłka, potem mięso — porcja mięsa syci bardziej (Mieso.SYCI)
+                var km = sp.wzietoMiesa - m0;
+                c.hunger = Math.Max(0, c.hunger - Racje.syci(sim, k - km, false) - Racje.syci(sim, km, true));
+                c.hp = Math.Min(maxHp(sim, c), c.hp + K.kesLeczy * leczenieZabytkow(sim) * Racje.leczenie(sim));
             }
             // Krąg Trzeci: żarłok — gdy jedzenia w bród, sięga po więcej (obżarstwo)
             if (Krag.Wlaczony && sp != null) Krag.zarloczy(sim, c, glodPrzedPosilkiem, sp.wez);
+            // (6.12) mięso z worka w krypcie — obłęd za każdą porcję
+            if (sp != null) Obled.ZjadlTrupa(sim, c, sp.wzietoMiesa - miesaPrzed);
             c.jt = 0;
         }
 
@@ -294,6 +334,10 @@ namespace Trzewia.Symulacja
                 double x = sciezka[k] % w.w, y = JS.ToInt32(sciezka[k] / w.w);
                 if (!w.wLochu(x, y) || w.solid(x, y - 1)) return false;
                 if (w.solid(x, y)) continue;
+                // (Krąg ze zmianami, 6.12) pojedynczy wolny kafel wśród gruzu (dołek po jednym kafelku) to nie koniec zasypanego
+                // odcinka — ostrożny lud do niego nie zejdzie i stał nad nim w miejscu (rycerz w walce z Cerberem kręcił się
+                // minutami, póki grabarze nie odkopali kreski). Celem jest dopiero kafel, za którym kreska dalej jest wolna.
+                if (ZmianyKregu.Aktywne && k > 0 && !wolny(k - 1)) continue;
                 var t = k;
                 for (var n = 0; n < 2 && t > 0 && wolny(t - 1); n++) t--;
                 double gx = sciezka[t] % w.w, gy = JS.ToInt32(sciezka[t] / w.w);

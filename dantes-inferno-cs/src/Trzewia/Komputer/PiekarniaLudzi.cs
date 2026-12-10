@@ -3,7 +3,7 @@
 // dane/grafika/duszki-ludzie): te same animacje (nazwy, klatki, sterowniki — przepisane bez zmian), te same poziomy
 // wielkości, klatki narysowane nową postacią w pozach z Animacje.cs. Światła klatek (latarnia grabarza, świeca i aureola
 // mnicha, blask księgi, krzyż kostura) — siła i barwa ze starego arkusza, miejsce z nowej postaci (tam, gdzie teraz
-// jest latarnia czy księga). Głowa w każdej klatce — z nowej postaci. Strony: WebP 90 (alfa bez strat).
+// jest latarnia czy księga). 8.12: zamiast latarni pochodnia — u każdej postaci, z własnym światłem (PiekarniaLudzi.POCHODNIA). Głowa w każdej klatce — z nowej postaci. Strony: WebP 90 (alfa bez strat).
 //   Trzewia --wypiecz-ludzi trzewia-cs/dane/grafika/duszki-ludzie [--tylko nazwa]
 using System;
 using System.Collections.Generic;
@@ -41,7 +41,7 @@ static class PiekarniaLudzi
 
     /// <summary>
     /// Animacja dopisana do starych arkuszy — na końcu, od nowej strony (stare strony wychodzą bajt w bajt te same).
-    /// `swiatlaJak` — światła klatek (latarnia grabarza) barwą i siłą jak w pierwszej klatce tej animacji, miejsce z nowej
+    /// `swiatlaJak` — światła klatek (pochodnia grabarza) barwą i siłą jak w pierwszej klatce tej animacji, miejsce z nowej
     /// postaci ("" — bez świateł); `rola` — tylko arkusze tej roli; `jakRuch` — liczba klatek i sterownik jak w tej
     /// animacji arkusza (wariant ruchu, np. „idzie-kosz” jak „idzie”); `postep` — przebieg 0…1 (nie pętla na zegarze).
     /// </summary>
@@ -49,7 +49,7 @@ static class PiekarniaLudzi
 
     /// <summary>
     /// Etap 8: „ciagnie” — ciągnie linę dźwigni (pętla na zegarze ekranu, 1,1 s na szarpnięcie). Kopanie ziemi (tylko
-    /// grabarz): ruchy z koszem na plecach i bez latarni (wisi na ścianie), szykowanie narzędzi, wieszanie latarni,
+    /// grabarz): ruchy z koszem na plecach i bez pochodni (tkwi na ścianie), szykowanie narzędzi, osadzanie pochodni,
     /// ładowanie łopatą i wysypywanie kosza.
     /// </summary>
     static readonly Dodatkowa[] DODATKOWE =
@@ -269,18 +269,27 @@ static class PiekarniaLudzi
 
     static double Z(double x) => Math.Round(x, 4);
 
-    /// <summary>Światła klatki: barwa i siła ze starego arkusza, miejsce z nowej postaci (po barwie wiadomo, co świeci).</summary>
+    /// <summary>8.12: światło pochodni — barwa (znak dla gry: DuszkiLudu migocze nim), promień i siła (ułamki wzrostu).</summary>
+    internal static readonly double[] POCHODNIA = { 255, 150, 62 };
+    const double PROMIEN_POCHODNI = 0.5, SILA_POCHODNI = 0.34;
+
+    /// <summary>
+    /// Światła klatki: barwa i siła ze starego arkusza, miejsce z nowej postaci (po barwie wiadomo, co świeci). 8.12: latarni
+    /// grabarza już nie ma — każda postać z pochodnią (q.lampa) dostaje jej światło, z arkuszem czy bez.
+    /// </summary>
     static List<object?> Swiatla(List<object?>? stare, in PunktyPostaci q, double h)
     {
         var w = new List<object?>();
+        if (q.lampa.x != 0 || q.lampa.y != 0)
+            w.Add(new List<object?> { Z(q.lampa.x / h), Z(q.lampa.y / h), PROMIEN_POCHODNI, POCHODNIA[0], POCHODNIA[1], POCHODNIA[2], SILA_POCHODNI });
         if (stare == null) return w;
         foreach (var o in stare)
         {
             if (!(o is List<object?> l) || l.Count < 7) continue;
             double x = (double)l[0]!, y = (double)l[1]!, rr = (double)l[2]!, R = (double)l[3]!, G = (double)l[4]!, B = (double)l[5]!, sila = (double)l[6]!;
+            if ((R, G, B) == (255, 166, 80)) continue;    // dawna latarnia grabarza — teraz pochodnia (wyżej)
             (double x, double y)? gdzie = (R, G, B) switch
             {
-                (255, 166, 80) => q.lampa,            // latarnia grabarza
                 (255, 196, 120) => q.glowa,           // aureola modlącego się
                 (255, 160, 70) => q.swieca,           // świeca przed modlącym się
                 (255, 214, 150) => q.ksiega,          // blask księgi

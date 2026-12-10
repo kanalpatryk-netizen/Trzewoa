@@ -3,7 +3,8 @@
 //  - leży twarzą w błocie i drga, klęczy i wyje w deszcz jak pies, żre błoto garściami, grzebie w nim palcami,
 //  - błąka się powoli po kręgu, dwóch szarpie się o resztki.
 // Gdzie: cały taras trzeciego kręgu (powierzchnia), a pod nim w trzewiach — w jaskiniach, ruinach, w sali i przy
-// pieczęci na dnie. Czysto rysunek — nie wchodzą w drogę symulacji. Postacie przy szóstce, Cerberze i szybach są
+// pieczęci na dnie (Krąg ze zmianami, 6.12 — użytkownik: „usuń potępionych z każdego miejsca oprócz samego tarasu”:
+// tylko na tarasie). Czysto rysunek — nie wchodzą w drogę symulacji. Postacie przy szóstce, Cerberze i szybach są
 // pomijane; przy świeżym zabójstwie Cerbera leżą szczątki (Zabijanie.rysujSzczatki).
 // W TS każdy potępiony to stworzenie z makeCreature tylko po to, by mieć położenie, zwrot i numer — tu lekka klasa.
 using System;
@@ -123,15 +124,21 @@ namespace Trzewia.Rysunek
             ostatniCzas = czas;
             var ruch = Nastroj.wolnoRuszac();
             var tik = KragSwiat.WIDOK_tik ?? sim.tick;
-            var cer = Krag.cerberNaPowierzchni(sim, tik);
-            var zabicia = Krag.zabiciaCerbera(sim, tik);
+            // (6.12) przy zapasach Cerber na tarasie ma stan (null — tik gry: stan z symulacji), a jest większy
+            var cer = Krag.cerberNaPowierzchni(sim, KragSwiat.WIDOK_tik);
+            var zabicia = Krag.zabiciaCerbera(sim, KragSwiat.WIDOK_tik);
+            var obokCerbera = 2.6 * (Zapasy.Aktywne(sim) && KragSwiat.WIDOK_tik == null ? Zapasy.SKALA_CERBERA : 1);
             zabicia.RemoveAll(q => !(tik < q.@do));
             lud.Clear();
             foreach (var c in sim.creatures) if (!c.dead && c.race == Race.GOBLIN) lud.Add(c);
             double xL = cam.toWorldX(0) - 2, xP = cam.toWorldX(cam.vw) + 2, yG = cam.toWorldY(0) - 3, yD = cam.toWorldY(cam.vh) + 2;
+            // (Krąg ze zmianami, 6.12 — użytkownik: „usuń potępionych z każdego miejsca oprócz samego tarasu”): w trzewiach
+            // (jaskinie, ruiny, sala, krypta) nikogo — tłum leży tylko na tarasie kręgu
+            var tylkoTaras = ZmianyKregu.Aktywne;
             ctx.save();
             foreach (var p in t.lista)
             {
+                if (tylkoTaras && !p.gora) continue;
                 // błąkający się: krok w tę i z powrotem
                 if (p.typ == Typ.blaka && ruch)
                 {
@@ -141,9 +148,9 @@ namespace Trzewia.Rysunek
                     p.face = p.v > 0 ? 1 : -1;
                 }
                 if (p.x < xL || p.x > xP || p.y < yG || p.y > yD) continue;
-                var yStopy = p.gora ? KragSwiat.gruntKregu(sim, p.x) : p.y + 1;
+                var yStopy = p.gora ? RysTeren.stopa(sim, p.x) : p.y + 1;
                 if (!p.gora && (!w.passable(Math.Floor(p.x), p.y) || w.passable(Math.Floor(p.x), p.y + 1))) continue;
-                if (p.gora && cer.jest && Math.Abs(p.x - cer.x) < 2.6) continue;
+                if (p.gora && cer.jest && Math.Abs(p.x - cer.x) < obokCerbera) continue;
                 var zajety = false;
                 foreach (var c in lud) if (Math.Abs(c.x - p.x) < 0.8 && Math.Abs(c.y - p.y) < 1.5) { zajety = true; break; }
                 if (zajety) continue;
@@ -159,6 +166,9 @@ namespace Trzewia.Rysunek
                 var poza = pozaTlumu(p.typ, tt, p.id);
                 var lezy = Math.Abs(poza.tulow) > 1.1;
                 ctx.save();
+                // (teren tarasu) w grzęzawisku tonie po kolana: pod lustrem nic nie widać
+                var lustro = p.gora ? RysTeren.lustroNaEkranie(sim, cam, p.x, czas) : null;
+                if (lustro is double yl) { ctx.beginPath(); ctx.rect(sx - h * 2, sy - h * 3, h * 4, yl - (sy - h * 3)); ctx.clip(); }
                 // (oprawa, etap 7c: biodro tak wysoko, by stopy i kolana stały na ziemi — nie wisiały nad nią)
                 ctx.translate(sx, sy - h * (lezy ? 0.08 : Ludzik.punkty(1, poza).Dno));
                 ctx.scale(p.face, 1);
@@ -166,7 +176,7 @@ namespace Trzewia.Rysunek
                 ctx.restore();
                 // błoto oblepia stopy (na tarasie — kałuża)
                 ctx.fillStyle = p.gora ? "rgba(44,42,30,0.85)" : "rgba(40,36,28,0.6)";
-                ctx.beginPath(); ctx.ellipse(sx, sy, h * (lezy ? 0.6 : 0.3), h * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(sx, lustro ?? sy, h * (lezy ? 0.6 : 0.3), h * 0.05, 0, 0, Math.PI * 2); ctx.fill();
             }
             // szczątki ofiar Cerbera i kałuże krwi
             foreach (var q in zabicia)
@@ -174,7 +184,7 @@ namespace Trzewia.Rysunek
                 if (tik < q.od + (q.zabite - q.od) * 2.25 || q.x < xL || q.x > xP) continue;
                 var a = Math.Min(1, (q.@do - tik) / 1500);
                 ctx.save();
-                ctx.translate(cam.toScreenX(q.x), cam.toScreenY(KragSwiat.gruntKregu(sim, q.x)));
+                ctx.translate(cam.toScreenX(q.x), cam.toScreenY(RysTeren.stopa(sim, q.x)));
                 ctx.scale(q.zwrot, 1);
                 Zabijanie.rysujSzczatki(ctx, h, q.wariant, a, czas / 1000, q.k);
                 ctx.restore();

@@ -66,6 +66,18 @@ namespace Trzewia.Symulacja
         public StanBudowySchodow? schody;
         /// <summary>Kopanie ziemi (KopanieZiemi): kupki urobku i pochodnie na ścianach.</summary>
         public StanKopania? kopanie;
+        /// <summary>(7.12, Racje.cs) ile porcji na kęs — null: 1 (zwykła racja).</summary>
+        public double? racja;
+        /// <summary>
+        /// (7.12, Obled.cs) progi obłędu, na których liczone są poziomy: null — dawne (0,3 / 0,6 / 0,95; zapis sprzed
+        /// zmiany progów, przeliczany w pierwszym kroku), 2 — obecne.
+        /// </summary>
+        public double? obledProgi;
+        /// <summary>
+        /// (8.12) Ukryty poziom szczęścia 0..1 (Szczescie.cs; null — początkowy). Od niego zależy, czy niebo wysłucha modlitwy
+        /// o cud. Gracz go nie widzi — nie pokazuje go ani księga, ani okno ołtarza, ani panel dewelopera.
+        /// </summary>
+        public double? szczescie;
     }
 
     /// <summary>Jedna spiżarnia ludu — siedziby albo obozu — z tym, co się z nią robi.</summary>
@@ -73,8 +85,15 @@ namespace Trzewia.Symulacja
     {
         public double x, y, ilosc;
         public bool baza;
+        /// <summary>(6.12, Obled.cs) porcje z trupa potępionego — kto je zje, dostaje obłędu.</summary>
+        public bool trup;
+        /// <summary>(6.12, Mieso.cs) ile porcji mięsa wzięto przez `wez` (jabłka idą pierwsze); id pojemnika (WiadroJedzenia).</summary>
+        public double wzietoMiesa;
+        public double? id;
         public Func<double, double> wez = _ => 0;
         public Action<double> odloz = _ => { };
+        /// <summary>(6.12) odkłada porcje mięsa (kurier z porcjami z worka z mięsem); bez osobnego liczenia — jak `odloz`.</summary>
+        public Action<double>? odlozMieso;
     }
 
     /// <summary>Liczba ludu w każdej roli (Record&lt;Rola, number&gt;).</summary>
@@ -233,6 +252,10 @@ namespace Trzewia.Symulacja
             }
             // Krąg Trzeci: ulewa (zimno, błoto) i obżarstwo
             if (Krag.Wlaczony) v *= Krag.mnoznikKregu(sim, c, co);
+            // (6.12) obłęd: niespokojny i obłąkany pracuje, chodzi, bije i modli się słabiej
+            if (c.obled != null && Obled.Aktywny(sim)) v *= Obled.Mnoznik(c, co);
+            // (7.12) racje: niedojadający słabną, dobrze karmieni mają więcej sił (Racje.cs)
+            if (r != null && Racje.Aktywne(sim)) v *= Racje.mnoznik(sim, co);
             return v;
         }
 
@@ -326,6 +349,25 @@ namespace Trzewia.Symulacja
             if (c.szalDo != null && sim.tick < c.szalDo)
             {
                 @out.Add(new StanPostaci { nazwa = "szał krwi", skutek = $"siła ×{JS.S(OLTARZ.rytualy.szal.sila)} (rytuał przy ołtarzu)", dobry = true, @do = c.szalDo });
+            }
+            // (6.12) obłęd
+            if (c.obled != null && Obled.Aktywny(sim) && Obled.Stopien(c) > 0)
+            {
+                var st = Obled.Stopien(c);
+                var proc = $"{JS.S(JS.Round(Obled.Skala(Obled.Poziom(c)) * 100))}%";
+                var kara = $"−{JS.S(JS.Round((1 - (st >= 2 ? Obled.MNOZNIK_OBLED : Obled.MNOZNIK_NIEPOKOJ)) * 100))}% szybkości, kopania i modlitwy"
+                    + (st >= 2 ? $", −{JS.S(JS.Round((1 - Obled.MNOZNIK_SILA_OBLED) * 100))}% siły ciosu" : "");
+                @out.Add(st == 1
+                    ? new StanPostaci { nazwa = $"niespokojny ({proc})", skutek = $"{kara}; mamrocze do siebie", dobry = false, kiedy = "nie mija — " + Obled.BEZ_LECZENIA }
+                    : st == 2
+                        ? new StanPostaci { nazwa = $"obłąkany ({proc})", skutek = $"{kara}; co chwilę napad — staje, krzyczy, nie słucha", dobry = false, kiedy = "nie mija — " + Obled.BEZ_LECZENIA }
+                        : new StanPostaci { nazwa = $"w pełnym obłędzie ({proc})", skutek = $"{kara}; częste napady — rani się i może się zabić", dobry = false, kiedy = "nie mija — " + Obled.BEZ_LECZENIA });
+            }
+            // (7.12) racje (Racje.cs) — inne niż zwykłe
+            if (Racje.Aktywne(sim) && rolaPostaci(c) != null && Racje.racja(sim) != 1)
+            {
+                var rr = Racje.racja(sim);
+                @out.Add(new StanPostaci { nazwa = $"racja {Racje.napis(rr)} ({Racje.nazwa(rr)})", skutek = Racje.opisSkutkow(rr), dobry = rr > 1, kiedy = "racje ustawia się w księdze, przy jedzeniu" });
             }
             if (c.okaleczony == true)
             {

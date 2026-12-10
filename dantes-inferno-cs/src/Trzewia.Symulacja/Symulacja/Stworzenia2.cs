@@ -126,6 +126,9 @@ namespace Trzewia.Symulacja
 
             // wróg w pobliżu
             var foe = sim.nearestCreature(c.x, c.y, K.wrogZasieg, o => sim.hostile(c, o));
+            // (Krąg ze zmianami, 5.12) kto nie jest rycerzem, a musi już iść jeść, nie zostaje przy wrogu — dawniej mnich
+            // w walce z Cerberem co chwilę wracał do „unosi księgę” i umierał z głodu (Symulacja/CzasDoJedzenia.cs)
+            if (foe != null && CzasDoJedzenia.Aktywny && c.carry == 0 && rolaPostaci(c) != null && !walczacy(c) && CzasDoJedzenia.musiIscJesc(sim, c)) foe = null;
             if (foe != null)
             {
                 var scary = RACES[foe.race].strength > d.strength * K.strasznyWrog;

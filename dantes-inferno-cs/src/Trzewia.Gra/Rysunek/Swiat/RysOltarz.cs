@@ -36,6 +36,11 @@ namespace Trzewia.Rysunek
         {
             ["modlitwa"] = new double[] { 255, 226, 150 }, ["szal"] = new double[] { 255, 64, 44 }, ["wskrzeszenie"] = new double[] { 255, 244, 210 },
             ["ofiaraKrwi"] = new double[] { 236, 70, 52 }, ["ofiaraZycia"] = new double[] { 190, 24, 20 },
+            // (6.12) dawne ukojenie obłędu — chłodne, ciche światło (7.12: ukojenia nie ma; barwa zostaje dla przerwanego
+            // rytuału z zapisu sprzed zmiany)
+            [Obled.RYTUAL] = new double[] { 176, 204, 255 },
+            // (8.12) modlitwa o cud — blade, białozłote światło
+            [Cuda.RYTUAL] = new double[] { 255, 246, 214 },
         };
         /// <summary>Rytuały z kręgiem znaków: tylko wskrzeszenie (rytuały krwi mają własne motywy).</summary>
         static readonly string[] Z_KREGIEM = { "wskrzeszenie" };
@@ -175,7 +180,7 @@ namespace Trzewia.Rysunek
                 var a = gladko(pr.p * 5);
                 if (widac)
                 {
-                    if (pr.rodzaj == "modlitwa") promienie(ctx, u, teraz, a, ruch, c, cam);
+                    if (pr.rodzaj == "modlitwa" || pr.rodzaj == Cuda.RYTUAL) promienie(ctx, u, teraz, a, ruch, c, cam);
                     if (Z_KREGIEM.Contains(pr.rodzaj)) kragZnakow(ctx, u, teraz, pr.rodzaj, Math.Min(1, pr.p * 1.25), a, ruch);
                     if (pr.rodzaj == "szal") krewPoKrzyzu(ctx, u, teraz, pr.p, ruch);
                     if (pr.rodzaj == "ofiaraKrwi" && c != null) kroplezReki(ctx, u, cam, c, teraz, ruch);
@@ -306,7 +311,7 @@ namespace Trzewia.Rysunek
                 var kr = KRAG[e.rodzaj]; double r = kr[0], g = kr[1], b = kr[2];
                 var zgas = Math.Max(0, 1 - t / 1.2);
                 if (zgas > 0 && Z_KREGIEM.Contains(e.rodzaj)) kragZnakow(ctx, u, teraz, e.rodzaj, 1, zgas, Nastroj.wolnoRuszac());
-                if (zgas > 0 && e.rodzaj == "modlitwa") promienie(ctx, u, teraz, zgas, Nastroj.wolnoRuszac(), null, cam);
+                if (zgas > 0 && (e.rodzaj == "modlitwa" || e.rodzaj == Cuda.RYTUAL)) promienie(ctx, u, teraz, zgas, Nastroj.wolnoRuszac(), null, cam);
                 if (t < 1.2)
                 {
                     // rozbłysk nad mensą

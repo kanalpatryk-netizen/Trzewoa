@@ -19,7 +19,8 @@ namespace Trzewia.Rysunek
     /// <summary>Jedna możliwość w oknie: kto (`ids`), czy teraz da się (`ok`, inaczej `powod`), koszt, czy pilne (miga czerwienią).</summary>
     public sealed class Mozliwosc
     {
-        /// <summary>'naprawa' | 'cud' | 'modl' | 'przerwij' | 'oltarz' | 'kociol' | 'zaInnych' | 'droga' | 'warsztat' | 'kuznia' | 'zbroja' | 'sen'</summary>
+        /// <summary>'naprawa' | 'cud' | 'modl' | 'przerwij' | 'oltarz' | 'kociol' | 'zaInnych' | 'droga' | 'warsztat' | 'kuznia' | 'zbroja' | 'sen'
+        /// | (6.12) 'tobolek' | 'upusc' | 'wezWor'</summary>
         public string akcja = "", nazwa = "", opis = "";
         public List<double> ids = new List<double>();
         public bool ok;
@@ -91,8 +92,45 @@ namespace Trzewia.Rysunek
             }
             // etap 8 (Krąg ze zmianami): dźwignia zamiast kotła — dla każdego, kogo zaznaczysz
             if (mozliwoscDzwigni(A, M) is { } dz) Q.Add(dz);
+            // (6.12, prośba użytkownika) małe zapasy — każdy może wziąć wór z jedzeniem, upuścić go i wziąć znowu
+            Q.AddRange(mozliwosciWora(A, M));
             if (I("sypialnia") != null) Q.Add(new Mozliwosc { akcja = "sen", nazwa = "Idź spać", opis = "sen w sypialni zdejmuje osłabienia (ok. minuty)", ids = E(M), ok = true });
             return Q;
+        }
+
+        /// <summary>
+        /// (6.12) „Zrób mały zapas” (okno z procentami), „Upuść wór” i „Weź wór” — dla każdego z ludu (Symulacja/Tobolki.cs).
+        /// </summary>
+        static IEnumerable<Mozliwosc> mozliwosciWora(Sim sim, List<Creature> zaznaczeni)
+        {
+            if (!Tobolki.Aktywne(sim) || zaznaczeni.Count == 0) yield break;
+            var niosa = zaznaczeni.Where(c => (c.tobolek ?? 0) > 0 || c.tobolekStan == "po" || c.tobolekStan == "pakuje").ToList();
+            if (niosa.Count > 0)
+                yield return new Mozliwosc
+                {
+                    akcja = "upusc", nazwa = "Upuść wór", ids = niosa.Select(c => c.id).ToList(), ok = true,
+                    opis = "kładzie wór tam, gdzie stoi — zostaje mały zapas, z którego je każdy; pomocnicy dosypią do niego swoje",
+                    koszt = $"{Tobolki.liczbaPorcji(niosa.Sum(c => c.tobolek ?? 0))} porcji",
+                };
+            var wolni = zaznaczeni.Where(Tobolki.wolny).ToList();
+            if (wolni.Count > 0)
+            {
+                var jest = Tobolki.wWorach(sim);
+                yield return new Mozliwosc
+                {
+                    akcja = "tobolek", nazwa = "Zrób mały zapas", ids = wolni.Select(c => c.id).ToList(), ok = jest > 0, powod = "w worach i wiadrach nie ma jedzenia",
+                    opis = $"bierze wór i pakuje do niego jedzenie z worów i wiader (5–40%); jeden unosi {Js.Js.S(Tobolki.UDZWIG)} porcji — przy większym zapasie biorą do pomocy innych. Kto niesie wór, je z niego i nie wraca do krypty",
+                };
+            }
+            var lezy = Tobolki.lezace(sim).Any();
+            var moga = zaznaczeni.Where(c => (c.tobolekStan == null || c.tobolekStan == "niesie") && (c.tobolek ?? 0) < Tobolki.UDZWIG && c.niesieTrup == null && c.poTrupa == null && c.rzeznia == null).ToList();
+            if (lezy && moga.Count > 0)
+                yield return new Mozliwosc
+                {
+                    akcja = "wezWor", nazwa = "Weź wór", ids = moga.Select(c => c.id).ToList(), ok = true,
+                    opis = $"idzie do najbliższego małego zapasu na ziemi i bierze z niego, ile udźwignie ({Js.Js.S(Tobolki.UDZWIG)} porcji)",
+                    koszt = $"leży {Tobolki.liczbaPorcji(Tobolki.lezace(sim).Sum(w => w.porcje))} porcji",
+                };
         }
 
         /// <summary>Stara komnata dostępna: pierwszy odcinek drogi wiernych wykuty aż do jej sklepienia.</summary>

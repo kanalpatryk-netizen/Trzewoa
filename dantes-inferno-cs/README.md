@@ -1,10 +1,11 @@
-# TRZEWIA — Dante's Inferno w C# (najnowsza wersja)
+# TRZEWIA — Dante's Inferno beta 2.0 (C#, najnowsza wersja)
 
 **Dante's Inferno** to gra w trzecim kręgu piekła Dantego, kręgu żarłoków (zbudowana na Alphie 1, ale samej Alphy 1
 w niej nie ma): film na początek, lej piekła w burzy,
 setki potępionych w błocie, Cerber z trzema paskami życia (po jednym na głowę — wygrywa się, ścinając wszystkie trzy).
 W tym folderze jest ta gra przeniesiona na C# (.NET 10, SkiaSharp, SDL3) jako program na Windows i Linuksa — razem ze
-wszystkim, co zrobiono w niej po przeniesieniu (etapy 1–8, 16–26.11). To najnowsza wersja Dante's Inferno.
+wszystkim, co zrobiono w niej po przeniesieniu (etapy 1–8, 16–26.11, i dalsze zmiany do 10.12). To najnowsza wersja
+Dante's Inferno: **beta 2.0** (10.12; w rogu menu „Dante's Inferno · beta 2.0”).
 Wersja w przeglądarce (TypeScript), od której wszystko się zaczęło: [`../dantes-inferno-beta-1.0/`](../dantes-inferno-beta-1.0/).
 
 Skąd: gałąź `oprawa/cerber` (commit `d8f70cd`, 26.11), folder `trzewia-cs/` — przeniesiony tu 30.11 (prośba
@@ -27,9 +28,66 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
 - **Kopanie ziemi** (od 10.12): skała i ziemia nie znikają już kostkami — grabarz odłupuje je kawałek po kawałku,
-  a urobek sypie mu się pod nogi. Przed kuciem przygotowuje kilof, łopatę i kosz, latarnię wiesza na ścianie (nie
-  świeci już z jego ręki) i przenosi ją dopiero, gdy jej światło do niego nie sięga; urobek ładuje łopatą do kosza
+  a urobek sypie mu się pod nogi. Przed kuciem przygotowuje kilof, łopatę i kosz, pochodnię osadza w żelaznym uchwycie
+  na ścianie (nie świeci już z jego ręki) i przenosi ją dopiero, gdy jej światło do niego nie sięga; urobek ładuje łopatą do kosza
   i wynosi do **dołu na urobek**, który gracz wyznacza w menu budowy. Szczegóły niżej, w „Kopanie ziemi”.
+- **Napisy końcowe** (od 10.12): po wygranej lecą na czarnym tle, Arialem pogrubionym (gdzie Ariala nie ma —
+  Liberation Sans o tych samych miarach). Na początku logo Dollum („przedstawia”) i tytuł „na motywach Boskiej
+  komedii”. Działy: Inicjator (z podpisem), Muzyka, Programowanie, Podłożenie głosu, Efekty dźwiękowe, Grafika,
+  Obliczenia i balans, Testerzy, Narzędzia, Kroje pisma, Podziękowania (na razie puste). Na końcu ostatni wers „Piekła”.
+  W sekcji Muzyka jedynym białym akcentem jest plama wybielacza z kroplami, a w niej czarne logo Pillow Bleach. Obok są
+  duże białe nazwiska, a przewijanie przy tej sekcji zwalnia. Szczegóły: [`docs/napisy-koncowe.md`](docs/napisy-koncowe.md).
+- **Ciemność, pochodnie i modlitwa o cud** (od 8.12):
+  - Światło jest tylko na tarasie kręgu i w krypcie startowej (dzień wpada tam z góry przez szyb nad ołtarzem). Reszta
+    trzewi jest ciemna.
+  - Każda postać niesie pochodnię, która daje mały, migoczący krąg światła. Pochodnia jest w dłoni, wbita w ziemię przy
+    pracy albo za pasem.
+  - Siedziba, obozy, spiżarnie, ogień lochu i świecące kafle zgasły. Kuźnia, tygiel i świeca sypialni palą się tylko
+    przy pracy.
+  - **Minimapy nie ma** (będzie zrobiona od nowa), a płyta zajmuje całą prawą kolumnę.
+  - Przy ołtarzu pobożny może się modlić o cud (za darmo, 20 s). Czy niebo go wysłucha, zależy od ukrytego szczęścia,
+    które widzi tylko gra. Cudów jeszcze nie ma, więc niebo na razie milczy.
+
+  Szczegóły: [`docs/ciemnosc-i-cuda.md`](docs/ciemnosc-i-cuda.md).
+- **Księga z nadpalonego pergaminu** (od 7.12): otwarta księga w skórzanej oprawie, z widoczną grubością bloku kart
+  i kartami wygiętymi w rynnę grzbietu. Karty z poniszczonego pergaminu mają poszarpane, osmalone brzegi, plamy
+  i zaschniętą krew. Pismo jest atramentem i czerwienią rubryk, postacie ról narysowane wprost na karcie, odznaki
+  z czerwonego wosku. Szczegóły: [`docs/racje.md`](docs/racje.md) („Księga z nadpalonego pergaminu”).
+- **Racje i mózg w księdze** (od 7.12): przy liczbie jedzenia w księdze plakietka „racja 1” otwiera okno racji:
+  0,25 · 0,50 · 1 (zwykła) · 1,25 · 1,50 · 2 porcji na kęs. Mniejsza racja oszczędza jedzenie (schodzi √r tyle),
+  ale lud słabnie (do −20%), wolniej się goi i łatwiej traci rozum (obłęd ×2,5 przy głodowej). Większa daje odwrotny
+  efekt kosztem zapasów. Zagięty róg kartki przewraca stronę księgi (z animacją). Na nowej stronie jest mały mózg ludu
+  bez napisów, który z obłędem szarzeje, pęka, sinieje, zapada się, cieknie i gnije, aż wychodzą z niego robaki.
+  Szczegóły: [`docs/racje.md`](docs/racje.md).
+- **Mięso, rzeźnia i małe zapasy** (od 6.12): zniesionego trupa grabarz kładzie na ziemi w rzeźni w krypcie,
+  ćwiartuje go (krew, trup ubywa) i wkłada mięso do worka — z człowieka 16 porcji mięsa, które syci 1,6 × bardziej niż
+  jabłko (jabłek nie przybywa). Kółko „zdobądź mięso” na lewo od księgi zleca wyprawę po trupa; gdy jabłek nie ma,
+  ikona jedzenia w księdze zmienia się na mięso. Wyprawy są groźniejsze (Cerber biega szybciej niż niosący trupa,
+  zarzucanie trwa i słychać je dalej), obłęd narasta ok. 2–3 × wolniej. Każda postać może zrobić **mały zapas**: okno
+  5/15/20/30/40% jedzenia z worów, wór na plecy (przy większym zapasie kilka osób), je z niego w drodze, upuszcza
+  i bierze go gdziekolwiek. Szczegóły: [`docs/zapasy-i-trupy.md`](docs/zapasy-i-trupy.md).
+- **Obłęd ludu** (od 6.12): obłęd rośnie z czasem w trzewiach, a mocno od jedzenia trupów i gdy Cerber kogoś połknie.
+  Niespokojny pracuje wolniej, obłąkany ma napady (staje, krzyczy, nie słucha), w pełnym obłędzie rani się i może się
+  zabić. Od 7.12 obłęd narasta o 65% wolniej, ale przy niższych progach (niepokój pod koniec zwykłej partii, obłąkanie
+  i pełny obłęd dopiero w długiej grze), i **nie da się go uleczyć** (ukojenia przy ołtarzu już nie ma). W panelu
+  deweloperskim: nieśmiertelność postaci i siła 4 od razu. Szczegóły: [`docs/obled.md`](docs/obled.md).
+- **Trudny teren tarasu i kręgi w tle** (od 6.12): na tarasie grzęzawiska (lud idzie w nich z 0,38 swojej szybkości),
+  rumowiska głazów (0,5 ×) i pokoty ciał (0,7 ×) — Cerber brodzi łatwiej niż lud, więc wyprawy po trupy są
+  ryzykowniejsze (wyprawy liczą czas drogi po terenie). Kręgi w tle: posadzki półek, Acheron z łodzią Charona, zamek
+  o siedmiu murach, trąby wichru w kręgu II. Przy przybliżeniu na szczyt niebo i kręgi I–II rysują się poprawnie
+  (bez prostokątów chmur, rzędy nie uciekają za krawędź). Szczegóły: [`docs/zapasy-i-trupy.md`](docs/zapasy-i-trupy.md).
+- **Potępieni tylko na tarasie** (od 6.12): tłum potępionych leży i błąka się już tylko na tarasie kręgu — w trzewiach
+  (jaskinie, ruiny, sala, krypta) i w ich ścianach nikogo nie ma. Zostają trupy zniesione do krypty jako jedzenie
+  i drobne dusze innych kręgów na półkach leja w tle.
+- **Zapasy w krypcie i trupy potępionych** (od 6.12): konwoju z jedzeniem i rytu „Nakarm” już nie ma. Na start
+  w krypcie stoi 6 wiader i worków z jabłkami (72 porcje), które się nie odnawiają. Gdy się kończą, grabarze wspinają
+  się liną z kozła na taras kręgu, zarzucają na plecy trupy potępionych zabitych przez Cerbera i znoszą je do krypty —
+  tam się je je. Cerber na tarasie jest wolniejszy (3 ×) i większy (1,6 ×); kogo z ludu zobaczy blisko, goni i połyka
+  w całości. Szczegóły niżej, w „Zapasy w krypcie i trupy potępionych”.
+- **Kiedy iść po jedzenie** (od 5.12): postać liczy, ile zajmie jej droga do wiadra (po prawdziwej drodze, swoim
+  tempem) i ile zostało jej do głodu, i rusza z zapasem (droga × 1,5 + 10 s) — dawniej ruszała przy stałym głodzie
+  i umierała w drodze. Obżarstwo: zielonkawe falki smrodu unoszą się nad głową, a nie na niej. Szczegóły niżej,
+  w „Kiedy iść po jedzenie”.
 - **Księga — prosta i czytelna** (od 2.12): płaska ciemna oprawa, dwie gładkie karty i wyraźne pismo, bez poświat
   i efektów; role w prostych ramkach z liczbą w rogu, zasoby jako płaska ikona, nazwa i liczba, pod krwią pasek
   z progiem rytuału. Szczegóły niżej, w „Księga”.
@@ -44,11 +102,12 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
   Alpha 1 w C# to osobna gra w [`../trzewia-cs/`](../trzewia-cs/).
 - **Światło** (etap 1): mapa świateł, błyski zdarzeń, jasna krawędź postaci od ognia; w ustawieniach „Mniej błysków”.
 - **Czytelność walki** (etap 2): etykiety nad postaciami nie nachodzą na siebie, kamera bliżej w walce z Cerberem,
-  postać za Cerberem prześwituje przez niego na szaro, czytelniejsza minimapa, bez systemowych emoji w napisach.
+  postać za Cerberem prześwituje przez niego na szaro, czytelniejsza minimapa (od 8.12 minimapy nie ma), bez
+  systemowych emoji w napisach.
 - **„Uderzenie”** (etap 3): krótkie zatrzymanie przy mocnych trafieniach i ścięciach, wstrząs kamery (suwak siły
   w ustawieniach), iskry, krew, pył, lot ściętej głowy, jedzenie, wiara i krew lecą do licznika w księdze.
 - **Przerywniki** (etapy 4 i 7b): wejście Cerbera z pieczęci, osobny film przy każdym ścięciu głowy, konanie Cerbera
-  bez znikania trupa w jednej klatce, miejsce na napisy końcowe po wygranej.
+  bez znikania trupa w jednej klatce, miejsce na napisy końcowe po wygranej (od 10.12 z treścią).
 - **Styl „rycina”** (etap 5, ryciny Doré): Cerber i ludzie przez narzędzie `tools/ink-pipeline`; zlecenie dla grafika
   w `docs/art-brief-cerber.md`.
 - **Walka** (etapy 6a–7b): obrażenia według wzorów użytkownika (`docs/walka/wzory.md`), bez Cieni Żarłoków — walczy się
@@ -77,21 +136,22 @@ będzie musiał zbudować dół, do którego będzie się wywoziło ziemię”.
   (w skale kanciaste, w ziemi kruche, grudkowate) od strony korytarza, w miarę postępu kucia; świeża ściana dostaje
   kontur tam, gdzie bryła odpadła, a stary kontur nad wykutą wnęką znika (`Rysunek/Swiat/Odlamki.cs`, `Engraver.cs`).
 - **Urobek.** To, co odpadło, nie znika: sypie się pod nogi kopiącego w kupki ziemi i kamieni (rysowane przy
-  przodku). Gdy przy przodku leży 16 miar urobku (wykuty kafel to jedna miara), grabarz przestaje kuć i go wynosi;
+  przodku). Gdy przy przodku leży 48 miar urobku (wykuty kafel to jedna miara), grabarz przestaje kuć i go wynosi;
   gdy przy tym samym przodku pracuje dwóch, jeden nosi, a drugi kuje dalej. Urobek z kopania samego dołu idzie
   na wał przy jego krawędzi, a gruz, którym Cerber zasypał drogę, grabarz odkopuje bez przerw na wynoszenie.
-- **Cykl pracy grabarza** (`Symulacja/KopanieZiemi.cs`): przygotowuje narzędzia (kładzie latarnię, bierze kosz na
-  plecy, kilof i łopatę) → wiesza latarnię na haku w ścianie za plecami → kuje → przy pełnym przodku łopatą ładuje
-  urobek do kosza (po 4 miary na rzut, kosz mieści 16) → niesie kosz do dołu → wysypuje (strumień ziemi) → wraca. Gdy
-  przodek odejdzie od latarni dalej, niż sięga jej światło (10 kafli), wraca po nią, zdejmuje ją i wiesza bliżej; zbyt
+- **Cykl pracy grabarza** (`Symulacja/KopanieZiemi.cs`): przygotowuje narzędzia (wbija pochodnię w ziemię, bierze kosz
+  na plecy, kilof i łopatę) → osadza pochodnię w żelaznym uchwycie na ścianie za plecami → kuje → przy pełnym przodku łopatą ładuje
+  urobek do kosza (po 6 miar na rzut, kosz mieści 48) → niesie kosz do dołu → wysypuje (strumień ziemi) → wraca. Gdy
+  przodek odejdzie od pochodni dalej, niż sięga jej światło (10 kafli), wraca po nią, wyjmuje ją z uchwytu i osadza bliżej; zbyt
   daleką (albo gdy porzuci kopanie) zostawia — dopala się i gaśnie — i zapala nową. Każda faza ma swoją animację
   (`Rysunek/Ludzie/AnimacjeKopania.cs`, wypiek: nowe strony arkuszy grabarzy w `dane/grafika/duszki-ludzie`; stare
   klatki bez zmian), a kosz na plecach widać też w chodzie, wspinaczce i kuciu.
-- **Światło.** Latarnia wisi na ścianie i to ona świeci (mapa świateł, mrok, rycina) — grabarz z latarnią na haku
-  nie świeci już sam; dopalająca się latarnia słabnie.
+- **Światło.** Pochodnia w uchwycie na ścianie świeci jak pochodnie postaci z beta 2.0 (mapa świateł, mrok, rycina;
+  w ciemności „tylko pochodnie” — tym samym promieniem i migotaniem) — grabarz, którego pochodnia tkwi na ścianie,
+  nie świeci już sam; zostawiona pochodnia dopala się: płomień maleje, głowica czernieje, na ścianie osiada kopeć.
 - **Dół na urobek** — nowy szablon w menu „Budowa” (i pod klawiszem B): przeciągasz go w bok od miejsca, gdzie stoi
   lud, na 2–8 kafli; ma 3 rzędy od tej wysokości w dół — w podłodze sali to dół, w ścianie szybu komora. Kują go
-  wskazani grabarze (przy krawędziach wiszą liny). Gotowy dół mieści 8 miar na kafel; pełne rzędy zasypują się od dna,
+  wskazani grabarze (przy krawędziach wiszą liny). Gotowy dół mieści 24 miary na kafel; pełne rzędy zasypują się od dna,
   a pełny dół znika — trzeba wykopać nowy. Bez dołu grabarze nie mają gdzie wysypać urobku: stają przy przodku
   i czekają, a kronika przypomina o dole. Bot sam wyznacza dół przy drodze wiernych. Tablica atlasu „Urobek i dół”.
 - **Grunt pod nogami** (uwaga użytkownika po pierwszym filmie: „Dlaczego ziemia lata w powietrzu? Ona ma mieć cały
@@ -99,27 +159,97 @@ będzie musiał zbudować dół, do którego będzie się wywoziło ziemię”.
   symulacja pozwala stać w każdym kafelku — to drabina — więc kupki i grabarze zostawali w powietrzu. Teraz:
   - urobek leży tylko na litym gruncie: z drabiny, liny i stopni szybu spada na dno, a gdy spod kupki wykuć kafel —
     zsypuje się niżej;
-  - grabarz kuje, ładuje, wysypuje, szykuje narzędzia i wiesza latarnię tylko stojąc na gruncie (dno szybu, podłoga,
+  - grabarz kuje, ładuje, wysypuje, szykuje narzędzia i osadza pochodnię tylko stojąc na gruncie (dno szybu, podłoga,
     postawione stopnie, kładka nad dołem — `KopanieZiemi.stanowisko`); kto wisi na drabinie albo linie (bo np. drugi
     wykuł mu kafel spod nóg), schodzi po niej na dno; stanowiska przy czole drogi i przy planach wyznacza się tylko
     na gruncie; kto w przejściu jeszcze uderzy z drabiny, rysuje się na drabinie, a nie w powietrzu z kilofem;
   - nad skrajnymi kolumnami gotowego dołu leży kładka na kołkach — z niej wysypuje się urobek, także do komory
     w ścianie szybu, pod którą szyb zszedł już w dół (wchodzi się na nią z drabiny);
   - dół zaczyna się przy gruncie; plan dołu, którego nie da się już kuć z gruntu, bot skreśla i wyznacza nowy.
-- **Balans:** kucie z kilofem idzie 2,4 × szybciej, bo wynoszenie urobku to teraz osobna praca (dawniej „kucie”
-  liczyło w sobie wszystko). Partia bota i tak trwa dłużej niż dawniej (13–14,5 minuty): na ziarnach 1–20 droga
-  wiernych jest gotowa po 8,3–11,2 minutach, a partia kończy się po 15–19 minutach — bot wygrywa wszystkie 20. Grunt
-  pod nogami (zejścia po drabinie na dno) dokłada do drogi średnio ok. pół minuty.
-- **Droga do wiadra po drabinie:** z dna głębokiego szybu do wiadra pnie się po drabinie, a wspina się wolniej, niż
-  chodzi (`K.wspinanie`). Czas na tę drogę liczy się więc kafel po kaflu — w górę w tempie wspinaczki
-  (`Stworzenia3`: `podrozDoWiadra`). Dawniej czas kończył się kilkadziesiąt kafli przed wiadrem, grabarz odpuszczał
-  wiadro i wracał głodny na dno (ziarno 13: dwaj grabarze i rycerz umierali z głodu przed walką z Cerberem).
+- **Balans:** kucie z kilofem idzie 4 × szybciej, bo wynoszenie urobku to teraz osobna praca (dawniej „kucie”
+  liczyło w sobie wszystko); łopata nabiera 6 miar na rzut, szykowanie narzędzi trwa 1 s, kosz mieści 48 miar,
+  przodek jest pełny przy 48, dół mieści 24 miary na kafel (miara umowna: wykuty kafel to jedna). Te liczby ustawiono
+  przy scaleniu z beta 2.0: zapasy w krypcie się kończą, więc partia nie może trwać dużo dłużej niż bez kopania.
+  Z liczbami z gałęzi kopania (kilof 2,4, łopata 4, kosz i przodek 16, dół 8) bot (styl rozsądny, ziarna 1–20) kopał
+  drogę wiernych średnio 15,3 min zamiast 8,3 i wygrywał 18 z 20. Teraz (ziarna 1–20, w nawiasie beta 2.0 bez
+  kopania): rozsądny — droga 6,7–12,8 min, średnio 8,6 (8,3), wygrane 19 z 20 (20; przegrana na ziarnie 2 to dłoń
+  z otchłani, która zabrała obu pobożnych); budowniczy — droga średnio 8,8 (8,4), partia 18,4 min (17,6), 19 z 20 (20);
+  speedrun — droga 8,9 (8,3), partia 18,5 (16,9), 19 z 20 (20). Na ziarnach 21–40, których nie użyto przy strojeniu
+  (rozsądny): droga 8,8 (7,8), partia 19,0 (17,6), wygrane 19 z 20 — tyle samo co beta 2.0 bez kopania. Grunt pod
+  nogami (zejścia po drabinie na dno) dokłada do drogi ok. pół minuty.
+- **Bot a dół na urobek:** miejsce na dół wybiera spośród do 40 najlepiej ocenionych (dawniej 8 — gdy wszystkie były
+  w jaskiniach obok szybu, do których lud nie dojdzie, dół nie powstawał wcale i grabarze czekali do śmierci
+  z głodu); kto kopie dół, nie zabiera miejsca przy drodze; a gdy zostanie jeden robotnik, kopie drogę sam (dotąd bot
+  zawsze zostawiał jednego wolnego, więc droga stawała).
+- **W beta 2.0** (scalenie 10.12, prośba użytkownika: „Dodaj ten system kopania do main do najnowszej wersji beta 2”):
+  grabarz nosi pochodnię jak wszyscy, więc na ścianie zostawia pochodnię w żelaznym uchwycie (dawniej latarnię na
+  haku); arkusze grabarzy wypieczone na nowo (pochodnia w zwykłych ruchach, bez niej — warianty „-kosz”). Czas drogi do
+  jedzenia z dna szybu liczy już `CzasDoJedzenia` z beta 2.0 (ze wspinaczką), więc wcześniejsza poprawka z gałęzi
+  kopania (`podrozDoWiadra`) odpadła.
+- **Zapis** (w Kręgu ze zmianami): drogi postaci i plan drogi wiernych trafiają do zapisu, a dominacja liczy się od razu
+  przy wczytaniu — wczytana partia idzie dalej tik w tik tak, jak szłaby bez zapisu (dotąd rozjeżdżała się od
+  pierwszego tiku, także w samej beta 2.0). Zapis bez zmian Kręgu, zgodny z wersją TS, się nie zmienia.
 - **Wyłącznik:** `--kopanie wyl` (albo `--krag-zmiany wyl`) — dawne kucie kaflami; bez zmian Kręgu nowe pola stanu
   zostają puste, więc zgodność z TS (zapis, skrót stanu, ryciny piksel w piksel) jest jak dawniej.
 - Podgląd (`TRZEWIA_PODGLAD=1 dotnet test --filter PodgladKopania`): zrzuty z gry `testy/wyniki/kopanie-*.png`, bryły
   z bliska `bryly-*.png`, arkusz póz `pozy-kopania.png`, menu `menu-budowy.png`. Film z całego cyklu (kamera za
   grabarzem, podpisy faz, nudne odcinki przyspieszone): `TRZEWIA_PODGLAD=1 TRZEWIA_FILM=KATALOG dotnet test --filter
   PodgladKopania.Film`, potem `ffmpeg -framerate 30 -i KATALOG/k%05d.jpg -c:v libx264 -pix_fmt yuv420p film.mp4`.
+
+### Zapasy w krypcie i trupy potępionych (6.12)
+
+Prośba użytkownika: „będzie domyślnie postawione w naszej krypcie parę (około 6) wiader i worków z jabłkami, będą to
+zapasy, nie będą się odnawiać, nie będzie można kupić więcej jedzenia; gdy się skończą, trzeba będzie wyjść na
+powierzchnię i brać na dół potępionych, którzy nie żyją, i ich jeść. Co będzie ryzykowne, bo może nas wtedy zjeść
+Cerber; dodatkowo spowolnij jego ruchy — na powierzchni jest stanowczo za szybki (oraz za mały). I usuń konwój
+z jedzeniem (zapisz to roboczo)”. Notatka robocza (konwój, liczby, do decyzji): [`docs/zapasy-i-trupy.md`](docs/zapasy-i-trupy.md).
+
+- **Zapasy** (`src/Trzewia.Symulacja/Symulacja/Zapasy.cs`): 3 wiadra po 13 i 3 worki po 11 porcji jabłek w krypcie
+  z ołtarzem; z góry nic nie zjeżdża — konwój jest wyłączony roboczo (kod zostaje, `Konwoj.stan`), „Nakarm” odmawia,
+  pieczęć „+” zniknęła z księgi, a karty wydarzeń nie sprzedają już jedzenia za krew („głód”, „wymiera”).
+- **Cerber na tarasie ma stan:** obchodzi potępionych 3 × wolniej niż dawniej, przy każdym staje i jednego zabija —
+  zostaje trup (do 9 porcji, leży 3 minuty). Kogo z ludu zobaczy na tarasie bliżej niż 20 kafli, goni (wolniej, niż
+  biegnie grabarz, tak samo szybko jak grabarz z trupem) i połyka w całości. Na rysunku jest 1,6 × większy.
+- **Wyprawy po trupy** (`WyprawaPoTrupa.cs`): gdy porcji jest mniej niż 3 na głowę (przed walką — 9), grabarz (bez
+  grabarzy — rycerz, potem mnich) idzie do liny w szybie kosza, wspina się, wybiera trupa, przy którym według
+  przewidywań Cerber będzie daleko, zarzuca go na plecy (idzie wolniej), wraca i kładzie go w krypcie — leży tam jak
+  wiadro, z każdą porcją bardziej obgryziony. Zawraca, gdy Cerber idzie na niego; goniony rzuca trupa i ucieka;
+  przyparty do skraju tarasu ginie.
+- **Rysunek** (`Rysunek/Krag/ZapasyKrypty.cs`): wiadra i worki z jabłkami, trupy w krypcie, lina z węzłami z bloczka
+  kozła do dna krypty, trup przerzucony przez ramię niosącego.
+- **Boty** (36 partii, trzy style × ziarna 1–12): 36 wygranych, partia 15–21 min, 1 śmierć z głodu, Cerber pożarł
+  kogoś w 6 partiach.
+- Testy: `ZapasyTesty`.
+
+### Kiedy iść po jedzenie (5.12)
+
+Prośba użytkownika: „stwórz system przeliczenia, kiedy jednostka musi iść po jedzenie, bo teraz jest to po prostu
+błędne i jednostki umierają po drodze do jedzenia (oczywiście ma być w tym margines błędu)” i o smrodzie obżarstwa:
+„popraw, żeby nie wyglądało jak czupryna”.
+
+- **Co było źle.** Postać ruszała do wiadra przy stałym głodzie (0,6), bez względu na odległość, a na drogę dostawała
+  czas liczony po 14 tików na kafel. Prawdziwy chód jest wolniejszy (rycerz po schodach drogi wiernych ok. 23 tiki
+  na kafel, obżarty w ulewie ponad 35), więc czas kończył się kafel czy dwa przed wiadrem. Postać uznawała, że
+  „nie doszła”, odpuszczała jedzenie na 10 s, wracała do pracy i umierała z głodu. Spod krypty (200–260 kafli)
+  dochodziła do wiadra przy głodzie 0,9–1,0.
+- **Przeliczenie** (`src/Trzewia.Symulacja/Symulacja/CzasDoJedzenia.cs`): co pół sekundy każda postać ludu (głód od
+  0,15) liczy czas drogi do najbliższego jedzenia — po prawdziwej drodze, kafel po kaflu (w bok, wspinaczka, schody,
+  w dół), swoim tempem (rola, zbroja, weteran, obżarstwo, ulewa, woda) — i czas do głodu (aż głód zacznie zjadać
+  życie). Musi ruszyć, gdy czas do głodu ≤ czas drogi × 1,5 + 10 s (**margines błędu**). Wtedy przerywa każde zajęcie
+  poza drogą do jedzenia, niesieniem jedzenia i walką rycerza (temu jedzenie przynoszą kurierzy); mnich nie zostaje
+  przy Cerberze, pielgrzym wraca z krypty.
+- **Na drogę** dostaje tyle samo czasu (droga × 1,5 + 10 s, nie mniej niż dawniej), a gdy mimo to nie zdąży, szuka
+  drogi znów po sekundzie, zamiast odpuszczać jedzenie na 10 s.
+- **Odcięty od jedzenia** (np. w lochu za opuszczoną kratą), który musi już jeść, dostaje jedzenie od kuriera.
+- **Margines z pomiaru** (boty, ziarna 1–12, 1049 dróg do wiadra): prawdziwy czas drogi / wyliczony — mediana 0,97,
+  99% ≤ 1,26, najwięcej 1,32; głód w drodze / wyliczony — najwięcej 1,18 (ulewa w drodze).
+- **Wynik** (boty rozsądny, budowniczy, speedrun, ziarna 1–30, 90 partii): śmierci z głodu 43 → 3, wygrane 84 → 90;
+  partia dłuższa o ok. 1 min (mediana 13,5 → 14,9 min — pobożni wracają z krypty wcześniej, żeby zdążyć).
+- Działa tylko w Kręgu ze zmianami (`--krag-zmiany wyl` — jak w TS). Rozkazu ze sterowania postacią nie przerywa.
+- **Smród obżarstwa** (`RysKrag.rysujZarlokow`): zielonkawe falki zaczynały się na samej głowie i tam były najmocniejsze
+  — wyglądały jak zielone włosy. Teraz unoszą się nad czubkiem głowy (z wysokości postaci i położenia głowy), cieńsze,
+  półprzezroczyste, wyłaniają się i gasną.
+- Testy: `CzasDoJedzeniaTesty`.
 
 ### Sterowanie postacią (1.12)
 
@@ -225,7 +355,7 @@ Jak jest teraz:
 ### Zmiany przy przenosinach do tego folderu (30.11)
 
 - Nazwa jak w wersji TS z 29.11: „Krąg Trzeci” → „Dante's Inferno” — podtytuł pod logo, napis w rogu menu
-  („Dante's Inferno · beta 1.0”), plansza tytułowa filmu, napisy końcowe i tytuł okna.
+  („Dante's Inferno · beta 1.0”, od 10.12 „beta 2.0”), plansza tytułowa filmu, napisy końcowe i tytuł okna.
 - Gra startuje od Dante's Inferno (wcześniej od Alphy 1).
 - Krój zapasowy z `dane/czcionki`, gdy system nie ma pliku domyślnego kroju (poprawka z `trzewia-cs/` na `main`, 29.11).
 - Paczka, zip i folder gry nazywają się `Trzewia-Dantes-Inferno`, żeby nie mieszały się z Alphą 1 w C#.

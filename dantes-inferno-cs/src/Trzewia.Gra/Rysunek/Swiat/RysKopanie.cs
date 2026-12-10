@@ -1,7 +1,7 @@
 // Kopanie ziemi na płycie świata (KopanieZiemi, tylko w Kręgu ze zmianami): kupki urobku pod przodkiem, dół na urobek
-// z warstwą wysypanej ziemi i wałem przy wejściu, latarnie grabarzy powieszone na hakach w ścianach (hak i latarnia —
-// pod mrokiem, blask szybek — nad nim), ziemia sypiąca się z kosza do dołu, i światło latarń dla mroku, ryciny
-// i krawędzi postaci. Grabarz, którego latarnia wisi na ścianie, nie niesie własnego światła — świeci mu ona.
+// z warstwą wysypanej ziemi i wałem przy wejściu, pochodnie grabarzy w żelaznych uchwytach na ścianach (uchwyt
+// i drzewce — pod mrokiem, płomień — nad nim), ziemia sypiąca się z kosza do dołu, i światło pochodni dla mroku, ryciny
+// i krawędzi postaci. Grabarz, którego pochodnia tkwi w uchwycie na ścianie, nie niesie własnego światła — świeci mu ona.
 using System;
 using System.Collections.Generic;
 using Trzewia.Plotna;
@@ -28,22 +28,26 @@ namespace Trzewia.Rysunek
             foreach (var p in st.pochodnie)
             {
                 if (!RysLoch.widziany(sim, p.x, p.y) || wDloni(sim, p)) continue;
-                var moc = p.porzuconaOd == null ? 1 : Math.Max(0.15, 1 - (sim.tick - p.porzuconaOd.Value) / KopanieZiemi.PALI_SIE);
-                yield return (p.px, p.py - 0.22, moc, p.id);
+                var (gx, gy) = glowica(p);
+                yield return (gx, gy - 0.1, moc(sim, p), p.id);
             }
         }
 
-        /// <summary>Lampka grabarza (mnożnik promienia): jego latarnia wisi na ścianie — sam nie świeci, tylko ledwo widać, gdzie stoi.</summary>
+        /// <summary>Moc pochodni (0.15..1): zostawiona dopala się i słabnie.</summary>
+        static double moc(Sim sim, PochodniaScienna p) =>
+            p.porzuconaOd == null ? 1 : Math.Max(0.15, 1 - (sim.tick - p.porzuconaOd.Value) / KopanieZiemi.PALI_SIE);
+
+        /// <summary>Światło grabarza (mnożnik promienia): jego pochodnia tkwi na ścianie — sam nie świeci, tylko ledwo widać, gdzie stoi.</summary>
         public static double lampa(Creature c) => KopanieZiemi.Aktywne && c.pochodnia != null && c.kopFaza != "zdejmuje" ? 0.3 : 1;
 
-        /// <summary>Latarnię właśnie zdejmuje ze ściany jej grabarz — jest już w jego dłoni (animacja), nie na haku.</summary>
+        /// <summary>Pochodnię właśnie zdejmuje ze ściany jej grabarz — jest już w jego dłoni (animacja), nie w uchwycie.</summary>
         static bool wDloni(Sim sim, PochodniaScienna p)
         {
             var c = sim.creatureById(p.kto);
             return c != null && !c.dead && c.pochodnia == p.id && c.kopFaza == "zdejmuje";
         }
 
-        /// <summary>Kupki urobku, dół z wysypaną ziemią i wał, haki i drzewca pochodni — pod mrokiem.</summary>
+        /// <summary>Kupki urobku, dół z wysypaną ziemią i wał, uchwyty i drzewca pochodni — pod mrokiem.</summary>
         public static void rysujPod(IPlotno ctx, Sim sim, Camera cam, double teraz)
         {
             var st = sim.lud.kopanie;
@@ -66,7 +70,7 @@ namespace Trzewia.Rysunek
                 foreach (var p in st.pochodnie)
                 {
                     if (!widac(cam, p.x - 1, p.y - 1, 3, 3) || !RysLoch.widziany(sim, p.x, p.y) || wDloni(sim, p)) continue;
-                    latarniaNaHaku(ctx, cam, p, sim.tick);
+                    pochodniaWUchwycie(ctx, cam, p, moc(sim, p));
                 }
                 // ziemia sypie się z przechylonego kosza do dołu
                 foreach (var c in sim.creatures)
@@ -87,17 +91,10 @@ namespace Trzewia.Rysunek
             foreach (var (x, y, moc, id) in pochodnie(sim))
             {
                 if (!widac(cam, x - 1, y - 1, 2, 2)) continue;
-                // blask szybek latarni: ciepły, drga wolno; dopalająca się — mniejszy i ciemniejszy
-                double sx = cam.toScreenX(x), sy = cam.toScreenY(y + 0.1);
-                var m = Nastroj.wolnoRuszac() ? Fresk.migotLampy(teraz + id * 997) : 0.5;
-                var R = z * (0.55 + 0.1 * m) * (0.5 + 0.5 * moc);
-                var g = ctx.createRadialGradient(sx, sy, 0, sx, sy, R);
-                g.addColorStop(0, Barwa.Rgba(255, 214, 140, (0.42 + 0.08 * m) * (0.4 + 0.6 * moc)));
-                g.addColorStop(0.35, Barwa.Rgba(255, 160, 70, 0.16 * (0.4 + 0.6 * moc)));
-                g.addColorStop(1, "rgba(140,60,20,0)");
-                ctx.fillStyle = g; ctx.fillRect(sx - R, sy - R, R * 2, R * 2);
-                ctx.fillStyle = Barwa.Rgba(255, 236, 180, (0.75 + 0.15 * m) * (0.35 + 0.65 * moc));
-                ctx.beginPath(); ctx.ellipse(sx, sy + z * 0.01, z * 0.035, z * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+                // płomień nad głowicą (światło stoi 0.1 kafla nad nią): drga jak pochodnie postaci, chwieje się w przeciągu
+                var m = Duszki.DuszkiLudu.MigotPochodni(teraz, id);
+                var chwiej = Nastroj.wolnoRuszac() ? 0.5 * Math.Sin(teraz / 1000 * 2.3 + id * 1.3) + 0.25 * Math.Sin(teraz / 1000 * 5.1 + id) : 0;
+                plomien(ctx, cam.toScreenX(x), cam.toScreenY(y + 0.1), z, moc, m, chwiej * 0.4);
             }
             ctx.restore();
         }
@@ -110,57 +107,90 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>
-        /// Latarnia grabarza na haku: hak wbity w ścianę z boku (ramię w poprzek) albo w skałę za plecami (krótki kołek),
-        /// na nim żelazna klatka z szybkami — ta sama latarnia, którą nosi. Świeżo powieszona jeszcze się kołysze.
+        /// Pochodnia grabarza w uchwycie na ścianie (od beta 2.0 każdy nosi pochodnię): żelazne ramię wbite w ścianę z boku
+        /// (albo blaszka z pierścieniem na skale za plecami), w pierścieniu drzewce odchylone od ściany, na górze smolna
+        /// głowica. Płomień rysuje się nad mrokiem (rysujNad). Dopalająca się — głowica zwęglona, kopeć na ścianie.
         /// </summary>
-        static void latarniaNaHaku(IPlotno ctx, Camera cam, PochodniaScienna p, double tick)
+        static void pochodniaWUchwycie(IPlotno ctx, Camera cam, PochodniaScienna p, double moc)
         {
             var z = cam.zoom;
-            double hx = cam.toScreenX(p.px), hy = cam.toScreenY(p.py - 0.32);
-            // hak
-            ctx.strokeStyle = "rgb(34,30,28)"; ctx.lineWidth = Math.Max(1.2, z * 0.06);
+            var (gx, gy) = glowica(p);
+            double rx = cam.toScreenX(p.px), ry = cam.toScreenY(p.py + 0.04);
+            double ux = cam.toScreenX(gx) - rx, uy = cam.toScreenY(gy) - ry;
+            // drzewce: od pierścienia w dół 0.16 kafla, w górę do głowicy
+            double dl = Math.Sqrt(ux * ux + uy * uy);
+            double ex = ux / dl, ey = uy / dl;
+            double x0 = rx - ex * z * 0.16, y0 = ry - ey * z * 0.16;
+            double x1 = rx + ux, y1 = ry + uy;
+            if (p.porzuconaOd != null)
+            {
+                // kopeć osiada na ścianie nad głowicą
+                ctx.fillStyle = Barwa.Rgba(10, 8, 6, 0.3 * (1.15 - moc));
+                ctx.beginPath(); ctx.ellipse(x1, y1 - z * 0.2, z * 0.1, z * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(1.4, z * 0.055);
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            ctx.strokeStyle = Barwa.Rgba(118, 82, 48); ctx.lineWidth = Math.Max(0.7, z * 0.03);
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            // głowica: zwój szmaty nasączonej smołą (dopalająca się — zwęglona, krótsza)
+            var dg = z * (0.05 + 0.03 * moc);
+            double hx = x1 - ex * dg, hy = y1 - ey * dg;
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(2.2, z * 0.085);
+            ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x1, y1); ctx.stroke();
+            ctx.strokeStyle = p.porzuconaOd == null ? Barwa.Rgba(62, 40, 26) : Barwa.Rgba(34, 26, 22); ctx.lineWidth = Math.Max(1.4, z * 0.06);
+            ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x1, y1); ctx.stroke();
+            // uchwyt: ramię z kutego żelaza i pierścień wokół drzewca
+            ctx.strokeStyle = "rgb(34,30,28)"; ctx.lineWidth = Math.Max(1.2, z * 0.05);
             ctx.beginPath();
             if (p.strona != 0)
             {
                 double sx = cam.toScreenX(Math.Floor(p.px) + (p.strona > 0 ? 1 : 0));
-                ctx.moveTo(sx, hy + z * 0.04); ctx.lineTo(hx, hy); ctx.lineTo(hx, hy + z * 0.05);
+                ctx.moveTo(sx, ry + z * 0.06); ctx.lineTo(rx, ry);                       // ramię ze ściany
+                ctx.moveTo(sx, ry + z * 0.16); ctx.lineTo(rx + (sx - rx) * 0.35, ry + z * 0.03);   // podpórka
             }
             else
             {
-                ctx.moveTo(hx - z * 0.05, hy - z * 0.02); ctx.lineTo(hx, hy); ctx.lineTo(hx, hy + z * 0.05);
+                ctx.moveTo(rx - z * 0.07, ry + z * 0.05); ctx.lineTo(rx + z * 0.07, ry + z * 0.05);   // blaszka na skale
             }
             ctx.stroke();
-            // kołysanie po powieszeniu (gaśnie w 2 s)
-            var t = (tick - p.od) / 120;
-            var kat = t < 2 && Nastroj.wolnoRuszac() ? Math.Sin(t * 7) * 0.22 * (1 - t / 2) : 0;
-            ctx.save();
-            ctx.translate(hx, hy + z * 0.05);
-            ctx.rotate(kat);
-            double w = z * 0.17, wy = z * 0.26;
-            // kabłąk
-            ctx.strokeStyle = "rgba(20,12,8,0.95)"; ctx.lineWidth = Math.Max(0.8, z * 0.03);
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, z * 0.05); ctx.stroke();
-            double y0 = z * 0.05;
-            // szybki z płomieniem (dopalająca się — ciemniejsza)
-            var moc = p.porzuconaOd == null ? 1 : 0.55;
-            var g = ctx.createRadialGradient(0, y0 + wy * 0.55, 0, 0, y0 + wy * 0.55, w * 0.75);
-            g.addColorStop(0, Barwa.Rgba(255, 236, 170, moc)); g.addColorStop(0.5, Barwa.Rgba(255, 170, 70, moc)); g.addColorStop(1, Barwa.Rgba(150, 70, 20, 1));
+            ctx.lineWidth = Math.Max(0.9, z * 0.035);
+            ctx.beginPath(); ctx.ellipse(rx, ry, z * 0.055, z * 0.025, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        /// <summary>
+        /// Głowica pochodni na ścianie (kafle): drzewce wychyla się z pierścienia ku górze, od ściany (na skale za plecami —
+        /// prawie pionowo). Nad nią płomień i światło (pochodnie()).
+        /// </summary>
+        static (double x, double y) glowica(PochodniaScienna p)
+        {
+            var kat = p.strona != 0 ? -p.strona * 0.32 : 0.08;
+            return (p.px + Math.Sin(kat) * 0.3, p.py + 0.04 - Math.Cos(kat) * 0.3);
+        }
+
+        /// <summary>Płomień pochodni (jak u postaci: poświata, pomarańczowy język, jasny rdzeń — zawsze w górę), drga i chwieje się.</summary>
+        static void plomien(IPlotno ctx, double fx, double fy, double z, double moc, double migot, double chwiej)
+        {
+            double fw = z * 0.06 * (0.55 + 0.45 * moc), fh = z * 0.24 * (0.45 + 0.55 * moc) * migot;
+            var g = ctx.createRadialGradient(fx, fy - fh * 0.35, 0, fx, fy - fh * 0.35, fh * 1.6);
+            g.addColorStop(0, Barwa.Rgba(255, 196, 110, 0.5 * (0.4 + 0.6 * moc)));
+            g.addColorStop(0.45, Barwa.Rgba(255, 140, 50, 0.16 * (0.4 + 0.6 * moc)));
+            g.addColorStop(1, Barwa.Rgba(255, 120, 40, 0));
             ctx.fillStyle = g;
-            ctx.fillRect(-w * 0.42, y0 + wy * 0.2, w * 0.84, wy * 0.7);
-            // klatka: daszek, pręty, podstawa
-            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(0.7, z * 0.025);
-            ctx.strokeRect(-w * 0.42, y0 + wy * 0.2, w * 0.84, wy * 0.7);
-            ctx.fillStyle = Barwa.Rgba(70, 64, 58);
-            ctx.beginPath(); ctx.moveTo(-w * 0.55, y0 + wy * 0.22); ctx.lineTo(0, y0); ctx.lineTo(w * 0.55, y0 + wy * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillRect(-w * 0.5, y0 + wy * 0.88, w, wy * 0.12);
-            ctx.beginPath(); ctx.moveTo(0, y0 + wy * 0.2); ctx.lineTo(0, y0 + wy * 0.9); ctx.stroke();
-            ctx.restore();
-            if (p.porzuconaOd != null)
+            ctx.beginPath(); ctx.arc(fx, fy - fh * 0.35, fh * 1.6, 0, Math.PI * 2); ctx.fill();
+            void jezyk(double sz, double wys, Barwa barwa)
             {
-                // dopala się: kopeć osiada na ścianie nad latarnią
-                ctx.fillStyle = "rgba(10,8,6,0.3)";
-                ctx.beginPath(); ctx.ellipse(hx, hy - z * 0.18, z * 0.12, z * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+                double tx = fx + chwiej * wys * 0.35;
+                ctx.beginPath();
+                ctx.moveTo(tx, fy - wys);
+                ctx.quadraticCurveTo(fx + sz * 1.25, fy - wys * 0.35, fx + sz * 0.55, fy + sz * 0.25);
+                ctx.quadraticCurveTo(fx, fy + sz * 0.7, fx - sz * 0.55, fy + sz * 0.25);
+                ctx.quadraticCurveTo(fx - sz * 1.25, fy - wys * 0.35, tx, fy - wys);
+                ctx.closePath();
+                ctx.fillStyle = barwa; ctx.fill();
             }
+            jezyk(fw, fh, Barwa.Rgba(236, 104, 30, 0.6 + 0.4 * moc));
+            jezyk(fw * 0.62, fh * 0.68, Barwa.Rgba(255, 186, 72, 0.6 + 0.4 * moc));
+            jezyk(fw * 0.32, fh * 0.38, Barwa.Rgba(255, 244, 196, 0.5 + 0.5 * moc));
         }
 
         /// <summary>Strużka ziemi z kosza do dołu, póki grabarz trzyma kosz wylotem w dół (środek animacji „wysypuje”).</summary>

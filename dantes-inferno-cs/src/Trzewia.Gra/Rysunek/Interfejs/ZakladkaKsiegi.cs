@@ -106,6 +106,37 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>
+        /// (6.12, prośba użytkownika: „daj też komendę — jako kółko na dole na lewo od książki — która nakazuje zdobyć mięso”)
+        /// mały medalion „zdobądź mięso”: surowy płat mięsa z kością; w rogu — ile trupów zleconych (`zlecen`), a gdy ktoś jest
+        /// na wyprawie po trupa (`wyprawa`), ramka pulsuje czerwienią.
+        /// </summary>
+        public static void rysujMieso(IPlotno ctx, double cx, double cy, bool nad, double zlecen, bool wyprawa, double czas)
+        {
+            var r = R_MALY;
+            ctx.save();
+            ctx.translate(cx, cy);
+            tarcza(ctx, r, nad);
+            if (wyprawa)
+            {
+                var puls = 0.5 + 0.5 * Math.Sin(czas * 0.006);
+                ctx.beginPath(); ctx.arc(0, 0, r + 1.5, 0, Math.PI * 2);
+                ctx.strokeStyle = $"rgba(214,72,52,{(0.35 + 0.5 * puls).ToString(System.Globalization.CultureInfo.InvariantCulture)})"; ctx.lineWidth = 2; ctx.stroke();
+            }
+            Ksiega.ikonaZasobu(ctx, "mieso", 0, r * 0.04, r * 1.35, czas);
+            if (zlecen > 0)
+            {
+                double bx = r * 0.72, by = -r * 0.72, br = Math.Max(6.5, r * 0.42);
+                ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
+                ctx.fillStyle = "#b8321f"; ctx.fill();
+                ctx.lineWidth = 1.2; ctx.strokeStyle = OBRYS; ctx.stroke();
+                ctx.fillStyle = "#f6efe2"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.font = $"600 {Js.Js.S(Math.Round(br * 1.35))}px {Ink.SERIF}";
+                ctx.fillText(Js.Js.S(zlecen), bx, by + 0.5);
+            }
+            ctx.restore();
+        }
+
+        /// <summary>
         /// Medalion o środku (cx, cy) z płaską otwartą księgą: czerwona okładka, dwie jasne karty z trzema wierszami pisma,
         /// grzbiet i krótka wstążka — wszystko z ciemnym obrysem. `nad` — kursor nad nim (jaśniejsza tarcza); bez podpisu
         /// (napisy pomocnicze usunięte na prośbę użytkownika).

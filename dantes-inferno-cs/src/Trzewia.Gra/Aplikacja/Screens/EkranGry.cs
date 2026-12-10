@@ -56,6 +56,13 @@ namespace Trzewia.Aplikacja
         /// <summary>Pilnuje klatek w trybie jakości „auto” — przy zadyszce rycina tanieje.</summary>
         readonly StrazKlatek straz = new StrazKlatek();
         bool oknoOltarza;
+        /// <summary>(6.12) okno małego zapasu (procenty) — dla kogo otwarte (pierwszy bierze wór) i jego pola.</summary>
+        bool oknoZapasu;
+        List<double> zapasDla = new List<double>();
+        List<PoleZapasu> polaZapasu = new List<PoleZapasu>();
+        /// <summary>(7.12) Okno racji (z plakietki przy jedzeniu w księdze).</summary>
+        bool oknoRacji;
+        List<PoleRacji> polaRacji = new List<PoleRacji>();
         List<PoleOltarza> polaOltarza = new List<PoleOltarza>();
         /// <summary>Planujesz: szablon pod kursorem (null — nie planujesz).</summary>
         public string? szablon;
@@ -161,7 +168,7 @@ namespace Trzewia.Aplikacja
         {
             this.app = app;
             sim = new Sim(Math.Floor(los.NextDouble() * 1e9));
-            plyta.oltarz.onZdarzenie = z => app.dzwiek.rytual(z.faza, z.rodzaj != "modlitwa" && z.rodzaj != "wskrzeszenie");
+            plyta.oltarz.onZdarzenie = z => app.dzwiek.rytual(z.faza, z.rodzaj != "modlitwa" && z.rodzaj != "wskrzeszenie" && z.rodzaj != Cuda.RYTUAL);
             urobki.onDolot = rodzaj => { if (rodzaj == "krew") app.dzwiek.kropla(); else app.dzwiek.kruszec(rodzaj != "zelazo"); };
             // etap 4: „napraw linę” z karty postaci
             ui.naprawa = id => naprawLine(new List<double> { id });
@@ -257,6 +264,8 @@ namespace Trzewia.Aplikacja
             Visual.Cutscena.Nowa();
             // (oprawa, etap 7b: bez przerywnika ścięcia głowy z poprzedniej)
             Visual.PrzerywnikGlowy.Nowa();
+            // (7.12) księga otwiera się na pierwszej stronie; okno racji zamknięte
+            Ksiega.ustawStrone(0); oknoRacji = false;
             endingObsluzone = false;
             // (1.12: postać spod sterowania należała do starej góry)
             wylaczSterowanie(); trzymaneKierunki.Clear();
@@ -506,7 +515,8 @@ namespace Trzewia.Aplikacja
             if (oknoOltarza) odkrycia.odkryj("oltarz");
             if (sim.tick > 1200 && w.ever[w.idx(o.x, o.y)] != 0) cicho("oltarz");
             var rt = Oltarz.rytualOltarza(sim);
-            if (rt != null) odkrycia.odkryj(rt.rodzaj == "modlitwa" ? "rytual-modlitwa" : rt.rodzaj == "szal" ? "rytual-szal" : rt.rodzaj == "wskrzeszenie" ? "rytual-wskrzeszenie"
+            // (8.12: modlitwa o cud nie ma jeszcze tablicy w atlasie)
+            if (rt != null && rt.rodzaj != Cuda.RYTUAL) odkrycia.odkryj(rt.rodzaj == "modlitwa" ? "rytual-modlitwa" : rt.rodzaj == "szal" ? "rytual-szal" : rt.rodzaj == "wskrzeszenie" ? "rytual-wskrzeszenie"
                 : rt.rodzaj == "ofiaraKrwi" ? "rytual-ofiara-krwi" : "rytual-ofiara-zycia");
             if (szablon == "lina" || (sim.lud.liny ?? 0) > 0) odkrycia.odkryj("lina");
             // etap 3e: ruiny — gdy ktoś je zobaczy; zabytki — przy pierwszym odkryciu

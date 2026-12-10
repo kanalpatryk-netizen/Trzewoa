@@ -229,6 +229,10 @@ namespace Trzewia.Symulacja
             Sila.Chod(sim);
             // kopanie ziemi: pochodnie się dopalają, kupki zsypują, pełne doły zasypują
             KopanieZiemi.tik(sim);
+            // (6.12) obłęd: czas w trzewiach i napady
+            Obled.Krok(sim);
+            // (6.12) małe zapasy: jedzenie z wora, wory zmarłych zostają na ziemi
+            Tobolki.tik(sim);
             if (sim.tick % 60 != 0 || k.zasypane == null || k.zasypane.Count == 0) return;
             var w = sim.world;
             k.zasypane.RemoveAll(i => w.tile[i] != T.ROCK);

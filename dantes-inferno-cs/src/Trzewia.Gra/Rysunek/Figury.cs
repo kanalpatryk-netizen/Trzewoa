@@ -251,6 +251,18 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Wysokość sylwetki na ekranie (px) — ta sama, którą rysuje rysujStworzenia (pierścienie i dymki do niej się mierzą).</summary>
+        /// <summary>
+        /// (6.12) Na tarasie kręgu grunt leży wyżej niż powierzchnia — o grzbiet: wyprawa po trupa stoi na nim, a nie w nim.
+        /// Kafle w górę; wychodząc z szybu — płynnie.
+        /// </summary>
+        public static double uniesienieNaTarasie(Sim sim, Creature c)
+        {
+            if (c.poTrupa == null || c.y >= World.SURFACE_Y) return 0;
+            var k = Math.Min(1, World.SURFACE_Y - c.y);
+            // (teren tarasu) na głazach i ciałach wyżej, w grzęzawisku po kolana w błocie
+            return (Grzbiet.wysokoscGrzbietu(sim.world, Math.Max(0, Math.Min(sim.world.w - 1, Math.Floor(c.x)))) + RysTeren.uniesienie(sim, c.x)) * k;
+        }
+
         public static double wysokoscPostaci(Creature c, double zoom) =>
             Math.Max(16, Races.RACES[c.race].size * zoom * 1.9 * ustawienia.wielkoscSylwetek) * (c.rola == "rycerz" ? 1.3 : 1);
 
@@ -317,6 +329,7 @@ namespace Trzewia.Rysunek
             // oprawa (etap 2): postacie przy bossie — czy boss już stoi na płycie w tej kolejności
             var czytelnosc = Visual.Czytelnosc.WKlatce;
             var bossJuz = false;
+            Lud.Oswietlenie.NaMapie = true;      // 8.12: pochodnie na mapie migoczą (portrety — nie)
 
             foreach (var wpis in doRysowania)
             {
@@ -325,6 +338,9 @@ namespace Trzewia.Rysunek
                 var h = wysokoscPostaci(c, z);
                 var dx = n > 1 ? 0 : przesuniecieX(c);
                 var sx = (c.x + dx - left) * z;
+                // (6.12) napad obłędu: postać dygocze w miejscu
+                if (n == 1 && c.obledNapadDo != null && Obled.WNapadzie(sim, c) && !ustawienia.ograniczRuch)
+                    sx += (Math.Sin(czas * 0.083 + c.id) + 0.6 * Math.Sin(czas * 0.191 + c.id * 3)) * h * 0.025;
                 // (6.11: na schodach kręconych dalsza strona spirali leży wyżej — render/schody.ts)
                 // Krąg Trzeci: Cerber nie lewituje jak dawny demon — gdy nie skacze, stoi na posadzce pod swoim miejscem
                 var podloga = 0;
@@ -334,7 +350,7 @@ namespace Trzewia.Rysunek
                     while (podloga < 8 && sim.world.passable(fx, Math.Floor(c.y) + 1 + podloga)) podloga++;
                     if (podloga >= 8) podloga = 0;
                 }
-                var sy = (c.y + 1 + podloga + (n > 1 ? 0 : przesuniecieY(c)) - top) * z;
+                var sy = (c.y + 1 + podloga + (n > 1 ? 0 : przesuniecieY(c)) - uniesienieNaTarasie(sim, c) - top) * z;
                 // oprawa (etap 3): przewrócony odbija się od posadzki tuż po upadku
                 if (n == 1) sy -= Visual.Uderzenie.OdbiciePrzewroconego(sim, c, czas);
                 var zw = n > 1 ? 0 : zwrotNaRysunku(c);
@@ -492,6 +508,7 @@ namespace Trzewia.Rysunek
                     ctx.fill();
                 }
             }
+            Lud.Oswietlenie.NaMapie = false;
         }
 
         /// <summary>
@@ -505,6 +522,10 @@ namespace Trzewia.Rysunek
             if (n == "szał krwi") return "plomien";
             if (n == "okaleczony") return "krew";
             if (n == "zatruty") return "trucizna";
+            // (6.12) obłęd: spirala — szara przy niepokoju, fioletowa u obłąkanego, krwawa w pełnym obłędzie
+            if (n.StartsWith("niespokojny", StringComparison.Ordinal)) return "obled1";
+            if (n.StartsWith("obłąkany", StringComparison.Ordinal)) return "obled2";
+            if (n.StartsWith("w pełnym obłędzie", StringComparison.Ordinal)) return "obled3";
             if (n.StartsWith("w hełmie", StringComparison.Ordinal) || n.StartsWith("patrzy", StringComparison.Ordinal) || n.StartsWith("spod niego", StringComparison.Ordinal)) return null;
             return st.dobry ? "gora" : "dol";
         }
@@ -541,6 +562,22 @@ namespace Trzewia.Rysunek
                 ctx.moveTo(0, k * S * 0.8); ctx.lineTo(S * 0.7, -k * S * 0.5); ctx.lineTo(-S * 0.7, -k * S * 0.5); ctx.closePath();
                 ctx.fillStyle = zn == "gora" ? "rgba(236,196,110,0.98)" : "rgba(170,44,32,0.98)"; ctx.fill();
                 ctx.strokeStyle = "rgba(20,12,8,0.9)"; ctx.lineWidth = Math.Max(1, S * 0.18); ctx.stroke();
+            }
+            else if (zn.StartsWith("obled", StringComparison.Ordinal))
+            {
+                // spirala od środka na zewnątrz (dwa i pół zwoju)
+                const int KROKOW = 40;
+                for (int i = 0; i <= KROKOW; i++)
+                {
+                    var t = i / (double)KROKOW;
+                    var kat = t * Math.PI * 5;
+                    var r = S * (0.08 + 0.82 * t);
+                    double px = Math.Cos(kat) * r, py = Math.Sin(kat) * r;
+                    if (i == 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = "rgba(20,12,8,0.9)"; ctx.lineWidth = S * 0.42; ctx.stroke();
+                ctx.strokeStyle = zn == "obled1" ? "rgba(178,168,190,0.98)" : zn == "obled2" ? "rgba(150,92,206,0.98)" : "rgba(196,40,60,0.98)";
+                ctx.lineWidth = S * 0.2; ctx.stroke();
             }
             else if (zn == "plomien")
             {

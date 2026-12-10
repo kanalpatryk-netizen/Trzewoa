@@ -12,6 +12,7 @@ using Trzewia.Plotna;
 using Trzewia.Symulacja;
 using static Trzewia.Nastawy.NastawyWalka;
 using static Trzewia.Nastawy.NastawyZbroja;
+using static Trzewia.Rdzen.SettingsStore;
 
 namespace Trzewia.Rysunek.Duszki
 {
@@ -119,14 +120,15 @@ namespace Trzewia.Rysunek.Duszki
         public static int klatka(Duszek d, Sim sim, Creature c, string rola, double czas, string cz, double faza, double fazaPion, double zegar)
         {
             double id = c.id;
-            bool niesie = rola == "robotnik" && c.carry > 0;
-            // kopanie ziemi: praca przy przodku (narzędzia, latarnia, łopata, kosz) — własne animacje
+            // (6.12) z workiem także grabarz z worem małego zapasu (Tobolki)
+            bool niesie = rola == "robotnik" && (c.carry > 0 || ((c.tobolek ?? 0) > 0 && c.tobolekStan != "pakuje"));
+            // kopanie ziemi: praca przy przodku (narzędzia, pochodnia, łopata, kosz) — własne animacje
             if (rola == "robotnik" && KopanieZiemi.Aktywne && c.kopFaza != null)
             {
                 var kk = klatkaKopania(d, sim, c, czas);
                 if (kk >= 0) return kk;
             }
-            // latarnia grabarza wisi na ścianie: przy postaci jej nie ma, na plecach kosz na urobek (warianty „-kosz”)
+            // pochodnia grabarza tkwi na ścianie: przy postaci jej nie ma, na plecach kosz na urobek (warianty „-kosz”)
             bool koszem = rola == "robotnik" && KopanieZiemi.Aktywne && c.pochodnia != null && c.kopFaza != "zdejmuje";
             // animacja o tej nazwie; robotnik z workiem bierze wariant „-niesie”, gdy taki jest
             AnimacjaDuszka? A(string n) => (koszem ? d.Animacja(n + "-kosz") : null) ?? (niesie ? d.Animacja(n + "-niesie") : null) ?? d.Animacja(n);
@@ -244,7 +246,7 @@ namespace Trzewia.Rysunek.Duszki
         static double frac(double x) => x - Math.Floor(x);
 
         /// <summary>
-        /// Klatka grabarza w fazie kopania ziemi (KopanieZiemi): szykuje narzędzia, wiesza albo zdejmuje latarnię (ta sama
+        /// Klatka grabarza w fazie kopania ziemi (KopanieZiemi): szykuje narzędzia, wiesza albo wyjmuje pochodnię (ta sama
         /// animacja od końca), ładuje łopatą (jedno nabranie na LOPATA_TIKOW), wysypuje kosz. −1 — faza bez własnej animacji
         /// (idzie, czeka) albo arkusz bez niej.
         /// </summary>
@@ -284,7 +286,18 @@ namespace Trzewia.Rysunek.Duszki
             if (k < 0) k = klatka(d, sim, c, rola, czas, cz, faza, fazaPion, zegar);
             if (k < d.glowa.Length && d.glowa[k] is { } gl && gl.Length >= 3) { glowy.Remove(c); glowy.Add(c, gl); }
             // cudze światło z otoczenia kładzie ciepłą krawędź po swojej stronie sylwetki (render/lud/oswietlenie.ts)
-            d.Rysuj(ctx, k, h, true, Lud.Oswietlenie.swiatloOtoczenia());
+            // 8.12: pochodnia migocze (każda postać w swoim rytmie) — tylko na mapie, portret w interfejsie stoi spokojnie
+            var migot = Lud.Oswietlenie.swiatloOtoczenia() != null || Lud.Oswietlenie.NaMapie ? MigotPochodni(czas, c.id) : 1;
+            d.Rysuj(ctx, k, h, true, Lud.Oswietlenie.swiatloOtoczenia(), migot);
+        }
+
+        /// <summary>8.12: drganie płomienia pochodni (0,78…1,22; trzy sinusy, faza od postaci); „ogranicz ruch” — 1.</summary>
+        public static double MigotPochodni(double czas, double id)
+        {
+            if (ustawienia.ograniczRuch) return 1;
+            var t = czas / 1000;
+            return 1 + 0.12 * Math.Sin(t * 7.3 * Math.PI * 2 + id * 1.7) + 0.06 * Math.Sin(t * 11.9 * Math.PI * 2 + id * 0.6)
+                     + 0.04 * Math.Sin(t * 17.1 * Math.PI * 2 + id * 2.9);
         }
 
         /// <summary>Gdy arkusza nie ma w dane/grafika/duszki: kropka w barwie rasy — widać, że postać jest, i że brakuje pliku.</summary>

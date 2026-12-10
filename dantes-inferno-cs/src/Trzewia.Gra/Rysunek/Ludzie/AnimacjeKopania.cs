@@ -1,7 +1,7 @@
 // Kopanie ziemi (KopanieZiemi): animacje grabarza przy przodku. Grabarz najpierw szykuje sobie narzędzia (stawia
-// latarnię, podnosi kosz z ziemi i zarzuca go na plecy, bierze kilof), potem wiesza latarnię na haku w ścianie
-// („wiesza”; zdejmuje ją ta sama animacja od końca). Póki latarnia wisi na ścianie, nie ma jej przy postaci: wszystkie
-// ruchy przy pracy mają warianty „-kosz” — kosz na plecach, bez latarni. Urobek nabiera łopatą i przerzuca przez
+// pochodnię w ziemię, podnosi kosz z ziemi i zarzuca go na plecy, bierze kilof), potem osadza pochodnię w uchwycie na ścianie
+// („wiesza”; zdejmuje ją ta sama animacja od końca). Póki pochodnia tkwi na ścianie, nie ma jej przy postaci: wszystkie
+// ruchy przy pracy mają warianty „-kosz” — kosz na plecach, bez pochodni. Urobek nabiera łopatą i przerzuca przez
 // ramię do kosza („laduje”), a nad dołem zdejmuje kosz z pleców i wysypuje go przed siebie („wysypuje”).
 using System;
 
@@ -9,7 +9,7 @@ namespace Trzewia.Rysunek.Ludzie
 {
     public static partial class Animacje
     {
-        /// <summary>Wariant ruchu „-kosz”: kosz na plecach, latarnia wisi na ścianie; w drodze bliższa dłoń na rzemieniu kosza.</summary>
+        /// <summary>Wariant ruchu „-kosz”: kosz na plecach, pochodnia tkwi na ścianie; w drodze bliższa dłoń na rzemieniu kosza.</summary>
         static void ZKoszem(ref KlatkaPostaci k, string n)
         {
             k.r.lampa = 0;
@@ -24,13 +24,13 @@ namespace Trzewia.Rysunek.Ludzie
             }
             else if (n == "kuca-stoi" || n == "kuca-idzie")
             {
-                // dalsza dłoń bez latarni — wsparta nisko przed sobą
+                // dalsza dłoń bez pochodni — wsparta nisko przed sobą
                 Siegnij(ref k.p, false, 0.2, 0.2);
             }
         }
 
         /// <summary>
-        /// Szykuje narzędzia (postęp 0…1): latarnia stoi na ziemi za nim, schyla się po kosz, podnosi go oburącz,
+        /// Szykuje narzędzia (postęp 0…1): pochodnia wbita w ziemię za nim, schyla się po kosz, podnosi go oburącz,
         /// zarzuca na plecy, sięga po kilof i prostuje się z nim na ramieniu.
         /// </summary>
         static KlatkaPostaci Przygotowuje(Stroj s, double u)
@@ -85,8 +85,8 @@ namespace Trzewia.Rysunek.Ludzie
         }
 
         /// <summary>
-        /// Wiesza latarnię na haku w ścianie przed sobą (postęp 0…1): schyla się po nią (stoi na ziemi), unosi w dalszej
-        /// dłoni i sięga wysoko przed siebie, do haka nad głową. Zdejmowanie — ta sama animacja od końca.
+        /// Osadza pochodnię w uchwycie na ścianie przed sobą (postęp 0…1): schyla się po nią (stoi na ziemi), unosi w dalszej
+        /// dłoni i sięga wysoko przed siebie, do uchwytu nad głową. Zdejmowanie — ta sama animacja od końca.
         /// </summary>
         static KlatkaPostaci Wiesza(Stroj s, double u)
         {
@@ -118,7 +118,7 @@ namespace Trzewia.Rysunek.Ludzie
 
         /// <summary>
         /// Ładuje urobek łopatą (pętla): wbija łopatę w kupkę przed sobą, nabiera, unosi i przerzuca przez ramię do kosza
-        /// na plecach, wraca. Kosz na plecach, latarnia na ścianie.
+        /// na plecach, wraca. Kosz na plecach, pochodnia na ścianie.
         /// </summary>
         static KlatkaPostaci Laduje(Stroj s, double u)
         {

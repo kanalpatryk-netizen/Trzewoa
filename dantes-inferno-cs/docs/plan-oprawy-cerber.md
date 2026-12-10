@@ -21,7 +21,8 @@ Plan od użytkownika (16.11), zapisany na gałęzi pracy i odhaczany etapami. Ra
 
 ## Decyzje użytkownika (26.11, po raporcie etapu 7d)
 
-- Napisy końcowe — „zrobimy dużo później” (tekst zostaje „[do uzupełnienia]”).
+- Napisy końcowe — „zrobimy dużo później” (tekst zostaje „[do uzupełnienia]”). **10.12: treść i wygląd od użytkownika** —
+  [`napisy-koncowe.md`](napisy-koncowe.md).
 - Przerywniki ścięcia głów: długość i granie za każdym razem — zostają. Ziarno 35 (bez rycerza przegrana po ~30 min) — zostaje.
 - Nowy pełny film z dźwiękiem — tak. Animacje Cerbera — na razie bez zmian; użytkownik wskaże je po obejrzeniu filmu.
 - Styl nowych ludzi — „jak uważasz” (zostaje: czysta kreska, kreskowanie w cieniu, barwy ziemi).
@@ -233,7 +234,8 @@ w `VisualConfig.Czytelne`. Wszystko za flagą `VisualConfig.Czytelnosc` i F9 (ks
 - [x] Za flagą, domyślnie wyłączone: księga zwinięta do paska (role i wiara, krew, jedzenie), płyta wyższa
       (`--zwinieta-ksiega` w zrzutach).
 - [x] Minimapa: jaśniejszy zarys i pamiętane miejsca, ramka widoku z ciemnym brzegiem, podpis w pergaminie
-      z obrysem, czerwony punkt bossa w walce.
+      z obrysem, czerwony punkt bossa w walce. **8.12: minimapa usunięta** (prośba użytkownika: „usuń minimapę
+      kompletnie, zrobimy ją w przyszłości od nowa”) — patrz [`ciemnosc-i-cuda.md`](ciemnosc-i-cuda.md).
 
 Gotowe, gdy: żadne dwie etykiety nie nachodzą na siebie; postać przy bossie zawsze widać; na każdym zrzucie z walki widać,
 która głowa jest którą i którą teraz ścinamy; na ekranie nie ma emoji.
@@ -510,7 +512,7 @@ Decyzje użytkownika po raporcie 7a (22.11):
 1. walkę **przedłużyć** — Cerber ma 2,9 × tyle życia (`ZmianyKregu.ZYCIE_CERBERA`, 1450 zamiast 500): 40 ziaren —
    wygrane 39, mediana walki 49 s (90% krótszych niż 76 s, najdłuższa 137 s); przy 1,8 × mediana była 40 s;
 2. cienki okrąg z nacięciami nad środkiem krypty — **usunąć** (to podświetlenie celu „patrz tutaj”,
-   `Minimapa.podswietlCel`; strzałka przy krawędzi, gdy cel poza kadrem, zostaje);
+   `Minimapa.podswietlCel`, od 8.12 `Znaczniki.podswietlCel`; strzałka przy krawędzi, gdy cel poza kadrem, zostaje);
 3. w lochu **zostają tylko czaszki** (bez wisielców, kości, smug po ciałach i ciał w ścianach; krew na murach zostaje);
 4. nowego filmu teraz nie — od razu 7b.
 
@@ -569,6 +571,8 @@ i dłoni). Rysunek klatki walki (procesorem, zrzuty ziarna 3): 497 ms przed, 499
    filmów (test na ziarnach 3 i 7). Podgląd bez grania: `--zrzuty-walki KATALOG --krag --podglad-przerywnikow`.
 4. *Napisy końcowe* (`Aplikacja/Screens/EkranNapisow.cs`, treść w `Aplikacja/NapisyKoncowe.cs`): po wygranej w Kręgu
    między śmiercią Cerbera a kroniką; na razie działy z „[do uzupełnienia]”; ok. 25 s, Esc / spacja / klik pomija.
+   Od 10.12 treść od użytkownika, czarne tło, Arial pogrubiony, sekcja muzyki z białą plamą i czarnym logo Pillow
+   Bleach; potem nowe działy, logo Dollum i wers Dantego, ok. 57 s — [`napisy-koncowe.md`](napisy-koncowe.md).
 
 ### 7c — wstęp (film i scena wejścia)
 - [x] 0:08 — lewitujące postacie i kamienie.

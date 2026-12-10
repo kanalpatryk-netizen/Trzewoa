@@ -10,7 +10,9 @@ namespace Trzewia.Testy;
 /// <summary>
 /// Rycina świata (render/engrave.ts → Rysunek/Swiat/Engraver.cs): ta sama odbitka liczona oryginalnym kodem TS w Chromium
 /// (narzedzia/rycina/wzorzec.mjs → testy/zlote/rycina) i grą C#. Symulacja jest bit w bit ta sama, więc odbitka ma być
-/// ta sama piksel w piksel — i obraz ryciny, i bufor źródeł światła (poświata).
+/// ta sama piksel w piksel — i obraz ryciny, i bufor źródeł światła (poświata). Od 8.12 trzewia są ciemne (Ciemnosc.cs:
+/// tylko pochodnie ludu, bez świecących pomieszczeń i kafli), a wzorzec TS ma dawne światła Alphy 1 — porównanie idzie więc
+/// z wyłącznikiem `Ciemnosc.TylkoPochodnie = false`: sprawdza wierność przeniesienia algorytmu, a nie nowy wygląd.
 /// </summary>
 public class RycinaTesty
 {
@@ -38,6 +40,41 @@ public class RycinaTesty
     [Theory]
     [MemberData(nameof(Numery))]
     public void OdbitkaJakWTs(int nr)
+    {
+        var bylo = Ciemnosc.TylkoPochodnie;
+        Ciemnosc.TylkoPochodnie = false;   // dawne światła — takie jak we wzorcu TS (testy idą po kolei, Usings.cs)
+        try { Odbitka(nr); }
+        finally { Ciemnosc.TylkoPochodnie = bylo; }
+    }
+
+    /// <summary>
+    /// 8.12 (prośba użytkownika: „światła na mapie nie ma w ogóle oprócz tarasu i startowego pomieszczenia… każda postać
+    /// ma pochodnię, która daje małą ilość światła”): na rycinie świeci tylko pochodnia każdej żywej postaci ludu — ani
+    /// pomieszczenia, ani siedziba, ani obozy; a z kafli tylko magma i Znak (kuźnia, rdzeń, grzybnia, kryształ, kapliczka gasną).
+    /// </summary>
+    [Fact]
+    public void WCiemnosciSwiecaTylkoPochodnie()
+    {
+        Assert.True(Ciemnosc.TylkoPochodnie);
+        var sim = new Sim(3);
+        while (sim.tick < 120 * 60 * 4 && sim.ending == null) { sim.step(); if (sim.tick % Bot.BOT_CO == 0) Bot.ruchBota(sim, "rozsadny"); }
+        var lud = sim.creatures.Where(c => !c.dead && c.straznik != true && Lud.rolaPostaci(c) != null).ToList();
+        var z = RycinaZrodla.zrodlaSwiatla(sim);
+        Assert.Equal(lud.Count * 5, z.Length);
+        for (int i = 0; i < lud.Count; i++)
+        {
+            Assert.Equal(lud[i].x + 0.5, z[i * 5], 9);
+            Assert.Equal(Ciemnosc.PochodniaRyciny, z[i * 5 + 2], 9);
+            Assert.Equal(Ciemnosc.MocPochodniRyciny, z[i * 5 + 3], 9);
+        }
+        // dawne światła dawały więcej źródeł (siedziba, gotowe pomieszczenia, obozy) i większe kręgi
+        Ciemnosc.TylkoPochodnie = false;
+        try { Assert.True(RycinaZrodla.zrodlaSwiatla(sim).Length > z.Length); }
+        finally { Ciemnosc.TylkoPochodnie = true; }
+        wyj.WriteLine($"ludu {lud.Count}, źródeł {z.Length / 5}, pomieszczeń gotowych {sim.pomieszczenia.Count(p => p.gotowe)}");
+    }
+
+    void Odbitka(int nr)
     {
         var sc = Sceny.Value[nr];
         var sim = new Sim(sc.ziarno);
