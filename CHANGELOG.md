@@ -1,5 +1,22 @@
 # Zmiany
 
+## Dante's Inferno w C#: napisy końcowe, Muzyka bez białego pasa — 10.12
+Uwaga użytkownika: „Te białe tło dla pillowbleach jest strasznie brzydkie wygląda jakby było zrobione przez przypadek jak
+błąd, mają być małe akcenty białe np jakieś kółko plama albo coś a nie cały prostokąt na cała szerokość”.
+Opis: [`dantes-inferno-cs/docs/napisy-koncowe.md`](dantes-inferno-cs/docs/napisy-koncowe.md#sekcja-muzyki).
+- **Biały pas przez cały ekran usunięty.** Sekcja Muzyka jest na czarnym tle, jak reszta napisów.
+- **Biel tylko jako akcent — plama wybielacza** (jak w nazwie zespołu):
+  - nieregularna, z miękkim brzegiem i dwoma bryzgami kropel;
+  - w niej logo Pillow Bleach na czarno, pod nią nazwa zespołu białymi wersalikami;
+  - po prawej „MUZYKA” i trzy duże białe nazwiska.
+- **Wyróżnienie zostało:** przewijanie dalej zwalnia przy tej sekcji. Plama jest przy środku ekranu przez 5,3 s, a przy
+  stałej prędkości byłaby 2,7 s. Całe napisy trwają ok. 34 s.
+- Test: w żadnej klatce nie ma białego pasa (brzegi ekranu zawsze czarne, żaden wiersz nie jest w połowie biały); gdy
+  plama jest na ekranie, biel zajmuje 1–8% obrazu, plama ma 20–45% wysokości ekranu, a w niej są czarne kreski logo.
+- Naprawiony test zależny od kolejności. `OprawaTesty.NapisPoF9` wczytywał kroje bez folderu danych, a kroje wczytują się
+  raz na cały przebieg. Gdy xunit puścił go pierwszego, Liberation Sans nie wczytywał się już wcale i test napisów
+  padał (3 przebiegi na 6). Teraz ten test najpierw ustawia folder `dane`.
+
 ## Dante's Inferno w C#: napisy końcowe — 10.12
 Prośba użytkownika: „napisy końcowe mają być czarne i z z czcionka Arial pogrubioną. Inicjator - Patryk Brych. Muzyka:
 Bartosz Gąsior, Milan Wieczorek, Paweł Gierczyński. Podłożenie głosu: Mnich - Paweł Gierczyński, Rycerz - Milan

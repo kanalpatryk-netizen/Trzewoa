@@ -20,6 +20,17 @@ public class OprawaTesty
         public void Rozciagnij(IPlotno ctx) { }
     }
 
+    sealed class DaneZFolderu : IDaneGry
+    {
+        readonly string folder;
+        public DaneZFolderu(string folder) { this.folder = folder; }
+        public Stream? Otworz(string sciezka)
+        {
+            var p = Path.Combine(folder, sciezka.Replace('/', Path.DirectorySeparatorChar));
+            return File.Exists(p) ? File.OpenRead(p) : null;
+        }
+    }
+
     /// <summary>Ekran, który zapisuje, jakie klawisze do niego doszły.</summary>
     sealed class Sluchacz : Ekran
     {
@@ -67,6 +78,10 @@ public class OprawaTesty
         var byloO = VisualConfig.PrzelaczonoO;
         try
         {
+            // dane przed krojami: zaladujKroje wczytuje kroje tylko raz na cały przebieg testów — bez folderu danych
+            // (gdy ten test idzie pierwszy, a xunit miesza kolejność klas) żaden krój by się nie wczytał, także dla
+            // testów po nim (NapisyKoncoweTesty sprawdzają Liberation Sans)
+            Gospodarz.Dane = new DaneZFolderu(Path.Combine(Sciezka.Testy, "..", "dane"));
             Plotno.Fabryka ??= new FabrykaSkia();
             Fonts.zaladujKroje();
             using var p = new PlotnoSkia(320, 200);

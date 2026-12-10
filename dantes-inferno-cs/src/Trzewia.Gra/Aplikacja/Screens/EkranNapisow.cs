@@ -4,9 +4,13 @@
 // bez napisów.
 // 10.12 (prośba użytkownika: „napisy końcowe mają być czarne i z czcionką Arial pogrubioną… Sekcja muzyka ma mieć kolor
 // czarno-biały i daj tam gdzieś logo tego Pillow Bleach, mają być mocno wyróżnieni”; docs/napisy-koncowe.md): czarne tło
-// bez łuny, wszystko Arialem pogrubionym (Fonts.KROJ_ARIAL), białe nazwiska i szare nagłówki. Muzyka to biała plansza
-// przez całą szerokość ekranu: po lewej logo zespołu na czarno z nazwą, po prawej nagłówek i nazwiska — większe niż
-// w reszcie napisów; gdy plansza mija środek ekranu, przewijanie zwalnia (stoi tam ok. 2,6 s dłużej).
+// bez łuny, wszystko Arialem pogrubionym (Fonts.KROJ_ARIAL), białe nazwiska i szare nagłówki. Gdy sekcja muzyki mija
+// środek ekranu, przewijanie zwalnia (stoi tam ok. 2,6 s dłużej).
+// Ten sam dzień, poprawka (użytkownik: „te białe tło dla Pillow Bleach jest strasznie brzydkie, wygląda jakby było
+// zrobione przez przypadek, jak błąd; mają być małe akcenty białe, np. jakieś kółko, plama albo coś, a nie cały
+// prostokąt na całą szerokość”): sekcja muzyki jest na czarnym tle jak reszta. Jedyny biały akcent to plama wybielacza
+// (jak na nazwie zespołu): nieregularna, z miękkim brzegiem i kilkoma kroplami wokół, a w niej logo na czarno. Obok
+// nagłówek i nazwiska — białe, większe niż w reszcie napisów.
 using System;
 using System.Linq;
 using Trzewia.Plotna;
@@ -27,19 +31,34 @@ namespace Trzewia.Aplikacja
         /// <summary>Ostatnia linijka stoi na środku tyle ms, potem obraz gaśnie przez tyle ms.</summary>
         const double STOI_MS = 2600, GASNIE_MS = 900;
         /// <summary>
-        /// Plansza muzyki na środku ekranu: przewijanie zwalnia płynnie do tej części prędkości i wraca; całe zwolnienie
-        /// trwa tyle sekund, a plansza zostaje na ekranie dłużej o połowę z tego razy głębokość zwolnienia (ok. 2,6 s).
+        /// Sekcja muzyki na środku ekranu: przewijanie zwalnia płynnie do tej części prędkości i wraca; całe zwolnienie
+        /// trwa tyle sekund, a sekcja zostaje na ekranie dłużej o połowę z tego razy głębokość zwolnienia (ok. 2,6 s).
         /// </summary>
         public const double ZWOLNIJ_DO = 0.12, ZWOLNIENIE_S = 6;
 
-        // barwy: czarne tło, białe nazwiska, szare nagłówki; plansza muzyki odwrotnie — czarne na białym
+        // barwy: czarne tło, białe nazwiska, szare nagłówki; w sekcji muzyki biała plama z czarnym logo
         const string TLO = "rgb(0,0,0)", BIEL = "rgb(240,240,240)", SZAROSC = "rgb(150,150,150)";
-        const string PLANSZA = "rgb(244,244,244)", CZERN = "rgb(8,8,8)";
+        const string PLAMA = "rgb(242,242,240)";
 
-        // plansza muzyki (w „r”): margines u góry i u dołu, wysokość logo, przerwa pod logo, nazwa zespołu, nagłówek,
-        // od nagłówka do pierwszego nazwiska, nazwisko i krok między nazwiskami, przerwa między kolumnami
-        const double P_MARGINES = 2.4, P_LOGO = 8.6, P_POD_LOGO = 0.9, P_PODPIS = 0.95, P_NAGLOWEK = 1.0,
-            P_DO_NAZWISK = 2.3, P_NAZWISKO = 1.75, P_KROK = 2.35, P_PRZERWA = 3.0;
+        // sekcja muzyki (w „r”): margines u góry i u dołu, wysokość logo, promień plamy (ułamek wysokości logo), od dołu
+        // plamy do nazwy zespołu, nazwa zespołu, nagłówek, od nagłówka do pierwszego nazwiska, nazwisko i krok między
+        // nazwiskami, przerwa między kolumnami
+        const double P_MARGINES = 1.0, P_LOGO = 6.3, P_PLAMA = 0.74, P_POD_PLAMA = 1.3, P_PODPIS = 0.95, P_NAGLOWEK = 1.0,
+            P_DO_NAZWISK = 2.3, P_NAZWISKO = 1.75, P_KROK = 2.35, P_PRZERWA = 3.2;
+
+        /// <summary>
+        /// Krople wokół plamy wybielacza: kąt (rad, 0 — w prawo, ujemny — w górę), odległość środka i promień kropli
+        /// (w promieniach plamy), wydłużenie wzdłuż kierunku bryzgu. Dwa bryzgi — w prawo-górę i w lewo — z coraz
+        /// mniejszych kropli, z dala od nazwy zespołu pod plamą.
+        /// </summary>
+        static readonly (double kat, double odl, double r, double dl)[] KROPLE =
+        {
+            (-0.60, 1.21, 0.075, 1.6), (-0.52, 1.39, 0.045, 1.3), (-0.66, 1.53, 0.026, 1.0), (0.10, 1.17, 0.042, 1.2),
+            (3.36, 1.16, 0.062, 1.5), (3.44, 1.33, 0.032, 1.0),
+        };
+
+        /// <summary>Wypustki brzegu plamy (kąt, wysokość w promieniach, szerokość w radianach) — w stronę kropli.</summary>
+        static readonly (double kat, double wys, double szer)[] WYPUSTKI = { (-0.55, 0.11, 0.17), (3.36, 0.085, 0.15), (0.14, 0.05, 0.12) };
         /// <summary>Rozstrzelenie nagłówków (odstęp między literami w ułamkach wielkości litery).</summary>
         const double ROZSTRZEL = 0.35;
 
@@ -84,7 +103,7 @@ namespace Trzewia.Aplikacja
             if (akcja == Akcja.menu || akcja == Akcja.pauza || e?.key == "Enter" || e?.key == " " || e?.key == "Escape") dalej();
         }
 
-        /// <summary>Wielkość litery i odstęp do następnej linijki (w „r” — jednostce z wysokości ekranu); plansza muzyki ma
+        /// <summary>Wielkość litery i odstęp do następnej linijki (w „r” — jednostce z wysokości ekranu); sekcja muzyki ma
         /// własną wysokość (Plansza).</summary>
         static (double litera, double odstep) miara(R rodzaj) => rodzaj switch
         {
@@ -123,13 +142,13 @@ namespace Trzewia.Aplikacja
             return szer;
         }
 
-        /// <summary>Wymiary planszy muzyki (px): zmniejszenie k (gdy ekran za wąski), wysokość, logo i obie kolumny.</summary>
+        /// <summary>Wymiary sekcji muzyki (px): zmniejszenie k (gdy ekran za wąski), wysokość, logo, plama i obie kolumny.</summary>
         readonly struct UkladPlanszy
         {
-            public readonly double k, wys, logoW, logoH, lewa, prawa, wysLewej, wysPrawej;
-            public UkladPlanszy(double k, double wys, double logoW, double logoH, double lewa, double prawa, double wysLewej, double wysPrawej)
+            public readonly double k, wys, logoW, logoH, plama, lewa, prawa, wysLewej, wysPrawej;
+            public UkladPlanszy(double k, double wys, double logoW, double logoH, double plama, double lewa, double prawa, double wysLewej, double wysPrawej)
             {
-                this.k = k; this.wys = wys; this.logoW = logoW; this.logoH = logoH;
+                this.k = k; this.wys = wys; this.logoW = logoW; this.logoH = logoH; this.plama = plama;
                 this.lewa = lewa; this.prawa = prawa; this.wysLewej = wysLewej; this.wysPrawej = wysPrawej;
             }
         }
@@ -144,54 +163,123 @@ namespace Trzewia.Aplikacja
                 return rozstaw > 0 ? Rozstrzel(ctx, napis, 0, 0, litera * r, rozstaw, true, false) : ctx.measureText(napis).width;
             }
             // szerokości przy pełnej wielkości; za szerokie (wąski ekran) — wszystko mniejsze o k
-            var logoH1 = MaLogo ? P_LOGO * r : 0;
+            var logoH1 = P_LOGO * r;
             var logoW1 = MaLogo ? logoH1 * logo!.width / logo.height : 0;
-            var lewa1 = Math.Max(logoW1, Szer(P_PODPIS, NapisyKoncowe.ZESPOL.ToUpperInvariant(), ROZSTRZEL));
+            var plama1 = P_PLAMA * logoH1;
+            var lewa1 = Math.Max(plama1 * 2.3, Szer(P_PODPIS, NapisyKoncowe.ZESPOL.ToUpperInvariant(), ROZSTRZEL));
             var prawa1 = Math.Max(Szer(P_NAGLOWEK, dzial.ToUpperInvariant(), ROZSTRZEL), NapisyKoncowe.MUZYCY.Max(m => Szer(P_NAZWISKO, m, 0)));
             var k = Math.Min(1, w * 0.9 / (lewa1 + P_PRZERWA * r + prawa1));
             var rk = r * k;
-            var wysLewej = ((MaLogo ? P_LOGO + P_POD_LOGO : 0) + P_PODPIS) * rk;
+            var plama = plama1 * k;
+            // lewa kolumna: plama (z wypustkami ok. 1,1 promienia w górę), pod nią nazwa zespołu
+            var wysLewej = plama * 2.1 + (P_POD_PLAMA + P_PODPIS / 2) * rk;
             var wysPrawej = (P_NAGLOWEK / 2 + P_DO_NAZWISK + (NapisyKoncowe.MUZYCY.Length - 1) * P_KROK + P_NAZWISKO / 2) * rk;
             var wys = Math.Max(wysLewej, wysPrawej) + 2 * P_MARGINES * rk;
-            return new UkladPlanszy(k, wys, logoW1 * k, logoH1 * k, lewa1 * k, prawa1 * k, wysLewej, wysPrawej);
+            return new UkladPlanszy(k, wys, logoW1 * k, logoH1 * k, plama, lewa1 * k, prawa1 * k, wysLewej, wysPrawej);
         }
 
-        /// <summary>Biała plansza muzyki przez całą szerokość ekranu, od yGora: logo na czarno z nazwą zespołu, kreska, nazwiska.</summary>
-        void RysujPlansze(IPlotno ctx, double w, double yGora, double r, UkladPlanszy pl, string dzial)
+        /// <summary>Różnica kątów sprowadzona do (−π, π].</summary>
+        static double RoznicaKata(double a)
         {
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = PLANSZA; ctx.fillRect(0, yGora, w, pl.wys);
+            while (a > Math.PI) a -= 2 * Math.PI;
+            while (a <= -Math.PI) a += 2 * Math.PI;
+            return a;
+        }
+
+        /// <summary>
+        /// Obrys plamy wybielacza o środku (cx, cy) i promieniu R: koło zaburzone kilkoma falami i wypustkami (zawsze to
+        /// samo — plama ma jeden kształt), poprowadzone gładko łukami przez środki boków.
+        /// </summary>
+        static void SciezkaPlamy(IPlotno ctx, double cx, double cy, double R)
+        {
+            const int N = 90;
+            var px = new double[N];
+            var py = new double[N];
+            for (int i = 0; i < N; i++)
+            {
+                var th = 2 * Math.PI * i / N;
+                var f = 1 + 0.05 * Math.Sin(2 * th + 0.7) + 0.04 * Math.Sin(3 * th + 2.1) + 0.028 * Math.Sin(5 * th + 4.0)
+                          + 0.016 * Math.Sin(8 * th + 1.3) + 0.01 * Math.Sin(13 * th + 0.4);
+                foreach (var (kat, wys, szer) in WYPUSTKI) { var d = RoznicaKata(th - kat) / szer; f += wys * Math.Exp(-d * d); }
+                px[i] = cx + R * f * Math.Cos(th);
+                py[i] = cy + R * f * 0.95 * Math.Sin(th);
+            }
+            ctx.beginPath();
+            ctx.moveTo((px[N - 1] + px[0]) / 2, (py[N - 1] + py[0]) / 2);
+            for (int i = 0; i < N; i++)
+            {
+                var j = (i + 1) % N;
+                ctx.quadraticCurveTo(px[i], py[i], (px[i] + px[j]) / 2, (py[i] + py[j]) / 2);
+            }
+            ctx.closePath();
+        }
+
+        /// <summary>
+        /// Sekcja muzyki od yGora, na czarnym tle: po lewej biała plama wybielacza z kroplami i czarnym logo zespołu, pod nią
+        /// nazwa zespołu; po prawej nagłówek i nazwiska. Każda część wchodzi i schodzi z ciemności przy brzegach ekranu
+        /// jak zwykłe linijki.
+        /// </summary>
+        void RysujPlansze(IPlotno ctx, double w, double h, double yGora, double r, UkladPlanszy pl, string dzial)
+        {
             var rk = r * pl.k;
             var yc = yGora + pl.wys / 2;
             var przerwa = P_PRZERWA * rk;
             var x0 = w / 2 - (pl.lewa + przerwa + pl.prawa) / 2;
-            ctx.fillStyle = CZERN;
-            // lewa kolumna: logo zespołu (białe kreski → czarne) i pod nim nazwa
-            var gora = yc - pl.wysLewej / 2;
+            // lewa kolumna: plama (środek nieco nad środkiem kolumny), logo w niej, nazwa zespołu pod nią
             var xL = x0 + pl.lewa / 2;
-            if (pl.logoW > 0)
+            var gora = yc - pl.wysLewej / 2;
+            var R = pl.plama;
+            var yPlamy = gora + R * 1.1;
+            ctx.globalAlpha = Wejscie(yPlamy, h);
+            if (ctx.globalAlpha > 0)
             {
-                ctx.filter = "brightness(0)";
-                ctx.drawImage(logo!, xL - pl.logoW / 2, gora, pl.logoW, pl.logoH);
-                ctx.filter = "none";
-                gora += pl.logoH + P_POD_LOGO * rk;
+                // miękki brzeg, jak wsiąknięty w czarny materiał; w środku jaśniej, ku brzegom odrobinę szarzej
+                ctx.shadowColor = "rgba(255,255,255,0.22)";
+                ctx.shadowBlur = R * 0.25;
+                var g = ctx.createRadialGradient(xL - R * 0.2, yPlamy - R * 0.25, R * 0.1, xL, yPlamy, R * 1.15);
+                g.addColorStop(0, "rgb(248,248,246)"); g.addColorStop(1, "rgb(222,222,218)");
+                ctx.fillStyle = g;
+                SciezkaPlamy(ctx, xL, yPlamy, R);
+                ctx.fill();
+                ctx.fillStyle = PLAMA;
+                foreach (var (kat, odl, kr, dl) in KROPLE)
+                {
+                    ctx.beginPath();
+                    ctx.ellipse(xL + Math.Cos(kat) * odl * R, yPlamy + Math.Sin(kat) * odl * R * 0.95, kr * R * dl, kr * R, kat, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+                if (pl.logoW > 0)
+                {
+                    ctx.filter = "brightness(0)";   // białe kreski logo → czarne
+                    ctx.drawImage(logo!, xL - pl.logoW / 2, yPlamy - pl.logoH / 2, pl.logoW, pl.logoH);
+                    ctx.filter = "none";
+                }
             }
+            var yPodpisu = yPlamy + R + P_POD_PLAMA * rk;
+            ctx.globalAlpha = Wejscie(yPodpisu, h);
+            ctx.fillStyle = BIEL;
             ctx.font = Arial(P_PODPIS * rk);
-            Rozstrzel(ctx, NapisyKoncowe.ZESPOL.ToUpperInvariant(), xL, gora + P_PODPIS * rk / 2, P_PODPIS * rk, ROZSTRZEL, true);
-            // kreska między kolumnami
-            var gp = yc - pl.wysPrawej / 2;
-            var gr = Math.Max(2, rk * 0.12);
-            ctx.fillRect(x0 + pl.lewa + przerwa / 2 - gr / 2, gp, gr, pl.wysPrawej);
-            // prawa kolumna: nagłówek i nazwiska
+            Rozstrzel(ctx, NapisyKoncowe.ZESPOL.ToUpperInvariant(), xL, yPodpisu, P_PODPIS * rk, ROZSTRZEL, true);
+            // prawa kolumna: nagłówek i nazwiska — białe, większe niż w reszcie napisów
             var xP = x0 + pl.lewa + przerwa;
-            var yN = gp + P_NAGLOWEK * rk / 2;
+            var yN = yc - pl.wysPrawej / 2 + P_NAGLOWEK * rk / 2;
+            ctx.globalAlpha = Wejscie(yN, h);
             ctx.font = Arial(P_NAGLOWEK * rk);
             Rozstrzel(ctx, dzial.ToUpperInvariant(), xP, yN, P_NAGLOWEK * rk, ROZSTRZEL, false);
             ctx.font = Arial(P_NAZWISKO * rk);
             ctx.textAlign = "left";
             for (int i = 0; i < NapisyKoncowe.MUZYCY.Length; i++)
-                ctx.fillText(NapisyKoncowe.MUZYCY[i], xP, yN + (P_DO_NAZWISK + i * P_KROK) * rk);
+            {
+                var y = yN + (P_DO_NAZWISK + i * P_KROK) * rk;
+                ctx.globalAlpha = Wejscie(y, h);
+                ctx.fillText(NapisyKoncowe.MUZYCY[i], xP, y);
+            }
+            ctx.globalAlpha = 1;
         }
+
+        /// <summary>Linijka wchodzi z ciemności u dołu i schodzi w nią u góry (16% wysokości ekranu).</summary>
+        static double Wejscie(double y, double h) => Do01(Math.Min(y / (h * 0.16), (h - y) / (h * 0.16)));
 
         public override void rysuj(IPlotno ctx, double w, double h, double teraz)
         {
@@ -202,7 +290,7 @@ namespace Trzewia.Aplikacja
             ctx.fillStyle = TLO; ctx.fillRect(0, 0, w, h);
             ctx.textBaseline = "middle";
 
-            // układ: położenie każdej linijki od pierwszej (plansza muzyki — jej górny brzeg); ostatnia staje na środku
+            // układ: położenie każdej linijki od pierwszej (sekcja muzyki — jej górny brzeg); ostatnia staje na środku
             var tekst = NapisyKoncowe.TEKST;
             var poz = new double[tekst.Length];
             double y0 = 0, doOstatniej = -1, doPlanszy = -1;
@@ -223,7 +311,7 @@ namespace Trzewia.Aplikacja
             }
             if (doOstatniej < 0) doOstatniej = y0;
 
-            // przewijanie: stała prędkość, a przy planszy muzyki płynne zwolnienie — najwolniej, gdy jej środek mija
+            // przewijanie: stała prędkość, a przy sekcji muzyki płynne zwolnienie — najwolniej, gdy jej środek mija
             // środek ekranu (prędkość v·(1 − a·(1 − cos)/2) w oknie ZWOLNIENIE_S; droga to całka z niej)
             var v = PREDKOSC * h;
             var start = h * 1.05;                                   // pierwsza linijka startuje tuż pod ekranem
@@ -255,12 +343,12 @@ namespace Trzewia.Aplikacja
                 var y = start + poz[i] - s;
                 if (wp.rodzaj == R.Muzyka)
                 {
-                    if (i == iPlanszy && y < h && y + pl.wys > 0) RysujPlansze(ctx, w, y, r, pl, wp.tekst);
+                    if (i == iPlanszy && y < h && y + pl.wys > 0) RysujPlansze(ctx, w, h, y, r, pl, wp.tekst);
                     continue;
                 }
                 if (wp.tekst.Length == 0 || y < -r * 4 || y > h + r * 4) continue;
                 // brzegi ekranu: linijki wchodzą i schodzą z ciemności
-                var al = Do01(Math.Min(y / (h * 0.16), (h - y) / (h * 0.16)));
+                var al = Wejscie(y, h);
                 if (wp.rodzaj == R.Ostatnia) al = Math.Max(al, Do01((t - drogaS + 1.2) / 1.2));
                 if (al <= 0) continue;
                 ctx.globalAlpha = al;

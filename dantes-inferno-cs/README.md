@@ -28,8 +28,8 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 
 - **Napisy końcowe** (od 10.12): po wygranej lecą na czarnym tle, Arialem pogrubionym (gdzie Ariala nie ma —
   Liberation Sans o tych samych miarach). Działy: Inicjator, Muzyka, Podłożenie głosu, Grafika, Obliczenia i balans.
-  Muzyka to biała plansza przez cały ekran z czarnym logo Pillow Bleach i dużymi nazwiskami, a przewijanie przy niej
-  zwalnia. Szczegóły: [`docs/napisy-koncowe.md`](docs/napisy-koncowe.md).
+  W sekcji Muzyka jedynym białym akcentem jest plama wybielacza z kroplami, a w niej czarne logo Pillow Bleach. Obok są
+  duże białe nazwiska, a przewijanie przy tej sekcji zwalnia. Szczegóły: [`docs/napisy-koncowe.md`](docs/napisy-koncowe.md).
 - **Ciemność, pochodnie i modlitwa o cud** (od 8.12):
   - Światło jest tylko na tarasie kręgu i w krypcie startowej (dzień wpada tam z góry przez szyb nad ołtarzem). Reszta
     trzewi jest ciemna.

@@ -13,7 +13,8 @@ namespace Trzewia.Testy;
 /// i same przechodzą do kroniki; spacja / Esc / klik — od razu kronika; po przegranej (i w Kręgu jak w TS) napisów nie
 /// ma. Zrzuty do testy/wyniki/napisy-*.png. 10.12 (prośba użytkownika: „napisy końcowe mają być czarne i z czcionką Arial
 /// pogrubioną… Sekcja muzyka ma mieć kolor czarno-biały i daj tam gdzieś logo tego Pillow Bleach, mają być mocno
-/// wyróżnieni”): czarne tło, krój o miarach Ariala, biała plansza muzyki z czarnym logo, dłużej na środku ekranu.
+/// wyróżnieni”): czarne tło, krój o miarach Ariala, w sekcji muzyki biała plama z czarnym logo (nie pas przez cały
+/// ekran — „mają być małe akcenty białe”), dłużej na środku ekranu.
 /// </summary>
 public class NapisyKoncoweTesty
 {
@@ -115,7 +116,7 @@ public class NapisyKoncoweTesty
     }
 
     [Fact]
-    public void CzarneTloArialIPlanszaMuzykiZLogo()
+    public void CzarneTloArialIMuzykaZBialaPlamaILogo()
     {
         using var _ = new WKregu();
         przygotuj();
@@ -125,8 +126,7 @@ public class NapisyKoncoweTesty
         double Szer(string kroj) { p.font = kroj; return p.measureText("Paweł Gierczyński — Obliczenia i balans").width; }
         var arial = Szer($"bold 30px {Fonts.KROJ_ARIAL}");
         var liberation = Szer("bold 30px \"Liberation Sans\"");
-        var zapasowy = Szer("bold 30px sans-serif");
-        wyj.WriteLine($"szerokość napisu: Arial {arial:F1}, Liberation Sans {liberation:F1}, sans-serif {zapasowy:F1}");
+        wyj.WriteLine($"szerokość napisu: Arial {arial:F1}, Liberation Sans {liberation:F1}");
         Assert.InRange(arial, liberation * 0.99, liberation * 1.01);
         Assert.True(Kroje.Ma("Liberation Sans"), "Liberation Sans z dane/czcionki się nie wczytał");
 
@@ -136,10 +136,12 @@ public class NapisyKoncoweTesty
         app.idz("napisy", Skonczona("uwolnienie:Pobożni"));
         var katalog = Path.Combine(Sciezka.Testy, "wyniki");
         Directory.CreateDirectory(katalog);
-        double teraz = 5000, od = teraz, plansza = 0, najdluzszaPlansza = 0;
-        int bialychNajwiecej = 0;
+        double teraz = 5000, od = teraz;
         bool sprawdzonoTlo = false;
-        static bool Biel(byte[] px, int i) => px[i] > 225 && px[i + 1] > 225 && px[i + 2] > 225;
+        int plamaNajwieksza = 0;
+        var srodkiPlamy = new List<(double t, double y)>();
+        static bool Biel(byte[] px, int i) => px[i] > 200 && px[i + 1] > 200 && px[i + 2] > 200;
+        static bool Czern(byte[] px, int i) => px[i] < 60 && px[i + 1] < 60 && px[i + 2] < 60;
         while (app.aktywny?.nazwa == "napisy" && teraz - od < 120000)
         {
             teraz += 1000.0 / 30;
@@ -159,34 +161,59 @@ public class NapisyKoncoweTesty
                 }
                 sprawdzonoTlo = true;
             }
-            // plansza muzyki: biały pas przez całą szerokość — czy zakrywa środek ekranu (lewy brzeg na wysokości środka)
-            if (Biel(px, ((H / 2) * W + 2) * 4))
+            // nigdy biały pas przez cały ekran: lewy i prawy brzeg zawsze czarne, żaden wiersz nie jest w połowie biały
+            int bialych = 0, pierwszy = -1, ostatni = -1;
+            var czarneWWierszu = new int[H];
+            for (int y = 0; y < H; y++)
             {
-                plansza += 1.0 / 30;
-                najdluzszaPlansza = Math.Max(najdluzszaPlansza, plansza);
-                // gdzie pas jest najwyżej: liczymy białe wiersze lewego brzegu, a w pasie czarne kreski logo i nazwisk
-                int bialych = 0, czarnychWPasie = 0;
-                for (int y = 0; y < H; y++)
+                Assert.True(Czern(px, (y * W + 2) * 4) && Czern(px, (y * W + W - 3) * 4), $"biały brzeg ekranu w wierszu {y} po {t:F1} s");
+                int wWierszu = 0, bieg = 0, najdluzszy = 0, ostatniaBiel = -1000;
+                var czarneMiedzy = 0;
+                for (int x = 0; x < W; x++)
                 {
-                    if (!Biel(px, (y * W + 2) * 4)) continue;
-                    bialych++;
-                    for (int x = 0; x < W; x += 2) { var i = (y * W + x) * 4; if (px[i] < 60 && px[i + 1] < 60 && px[i + 2] < 60) czarnychWPasie++; }
+                    var i = (y * W + x) * 4;
+                    if (Biel(px, i)) { wWierszu++; bieg++; if (x < W / 2) najdluzszy = Math.Max(najdluzszy, bieg); ostatniaBiel = x; }
+                    else
+                    {
+                        bieg = 0;
+                        // ciemny piksel między białymi w lewej połowie (kreska logo w plamie): biel ≤ 25 px w lewo i w prawo
+                        if (x < W / 2 && x - ostatniaBiel <= 25 && Czern(px, i))
+                            for (int d = 1; d <= 25 && x + d < W; d++) if (Biel(px, i + d * 4)) { czarneMiedzy++; break; }
+                    }
                 }
-                if (bialych > bialychNajwiecej)
+                Assert.True(wWierszu < W / 2, $"wiersz {y} po {t:F1} s jest w ponad połowie biały — pas zamiast akcentu");
+                bialych += wWierszu;
+                czarneWWierszu[y] = czarneMiedzy;
+                // wiersz plamy: długi ciągły bieg bieli w lewej połowie (kreski liter są krótsze, kreski logo go przerywają
+                // — dlatego plama to wszystko od pierwszego do ostatniego takiego wiersza)
+                if (najdluzszy >= 45) { if (pierwszy < 0) pierwszy = y; ostatni = y; }
+            }
+            var wysPlamy = pierwszy < 0 ? 0 : ostatni - pierwszy + 1;
+            if (wysPlamy >= H * 0.12) srodkiPlamy.Add((t, (pierwszy + ostatni) / 2.0));
+            if (wysPlamy > plamaNajwieksza)
+            {
+                plamaNajwieksza = wysPlamy;
+                var czarnychWPlamie = 0;
+                for (int y = pierwszy; y <= ostatni; y++) czarnychWPlamie += czarneWWierszu[y];
+                if (wysPlamy >= H * 0.2)
                 {
-                    bialychNajwiecej = bialych;
-                    if (bialych > H * 0.3) { Assert.True(czarnychWPasie > 1500, $"na planszy muzyki prawie nic czarnego ({czarnychWPasie})"); Assert.True(p.ZapiszPng(Path.Combine(katalog, "napisy-muzyka.png"))); }
+                    // biel to akcent: kilka procent ekranu, a w plamie czarne kreski logo
+                    var udzial = bialych / (double)(W * H);
+                    Assert.InRange(udzial, 0.01, 0.08);
+                    Assert.True(czarnychWPlamie > 400, $"w białej plamie prawie nic czarnego ({czarnychWPlamie}) — nie ma logo?");
+                    Assert.True(p.ZapiszPng(Path.Combine(katalog, "napisy-muzyka.png")));
                 }
             }
-            else plansza = 0;
         }
         var trwaly = (teraz - od) / 1000;
-        // bez zwolnienia pas zakrywałby środek przez (wysokość pasa) / prędkość; ze zwolnieniem — o ponad 1,5 s dłużej
-        var bezZwolnienia = bialychNajwiecej / (0.075 * H);
-        wyj.WriteLine($"napisy trwały {trwaly:F1} s; plansza muzyki: {bialychNajwiecej} px wysokości, na środku {najdluzszaPlansza:F1} s (bez zwolnienia {bezZwolnienia:F1} s)");
+        // plama zwalnia na środku: tyle czasu jej środek jest w pasie ±10% wysokości wokół środka ekranu,
+        // a przy stałej prędkości byłoby 0,2 / 0,075 = 2,7 s
+        var naSrodku = srodkiPlamy.Count(s => Math.Abs(s.y - H / 2.0) <= H * 0.1) / 30.0;
+        var bezZwolnienia = 0.2 / 0.075;
+        wyj.WriteLine($"napisy trwały {trwaly:F1} s; plama: {plamaNajwieksza} px wysokości, środek przy środku ekranu {naSrodku:F1} s (bez zwolnienia {bezZwolnienia:F1} s)");
         Assert.Equal("kronika", app.aktywny?.nazwa);
-        Assert.InRange(bialychNajwiecej, H * 0.3, H * 0.6);
-        Assert.True(najdluzszaPlansza > bezZwolnienia + 1.5, $"plansza muzyki nie zwalnia: {najdluzszaPlansza:F1} s");
+        Assert.InRange(plamaNajwieksza, H * 0.2, H * 0.45);
+        Assert.True(naSrodku > bezZwolnienia + 1.2, $"sekcja muzyki nie zwalnia: {naSrodku:F1} s");
         Assert.InRange(trwaly, 12, 60);
     }
 

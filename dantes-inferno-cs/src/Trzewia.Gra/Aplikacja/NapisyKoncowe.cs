@@ -1,7 +1,7 @@
 // Oprawa walki, etap 7b (docs/plan-oprawy-cerber.md; użytkownik 22.11, film 4:02): treść napisów końcowych po wygranej
 // w Kręgu Trzecim (ekran EkranNapisow). 10.12 — treść od użytkownika (docs/napisy-koncowe.md): Inicjator, Muzyka
-// (czarno-biała plansza z logo Pillow Bleach, „mają być mocno wyróżnieni”), Podłożenie głosu, Grafika, Obliczenia
-// i balans. Żeby zmienić treść, wystarczy poprawić te listy: kolejność = kolejność na ekranie, rodzaj linijki decyduje
+// (czarno-biała: biała plama z logo Pillow Bleach na czarnym tle, „mają być mocno wyróżnieni”), Podłożenie głosu,
+// Grafika, Obliczenia i balans. Żeby zmienić treść, wystarczy poprawić te listy: kolejność = kolejność na ekranie, rodzaj linijki decyduje
 // o jej wyglądzie.
 namespace Trzewia.Aplikacja
 {
@@ -9,8 +9,8 @@ namespace Trzewia.Aplikacja
     {
         /// <summary>
         /// Rodzaj linijki: duży tytuł, podtytuł, nagłówek działu, zwykła linijka, rola (rola po lewej, osoba po prawej),
-        /// odstęp, plansza muzyki (czarno-biała, z logo zespołu — treść w ZESPOL, LOGO_ZESPOLU, MUZYCY), ostatnia (zostaje
-        /// na środku).
+        /// odstęp, sekcja muzyki (biała plama z logo zespołu i nazwiska — treść w ZESPOL, LOGO_ZESPOLU, MUZYCY), ostatnia
+        /// (zostaje na środku).
         /// </summary>
         public enum Rodzaj { Tytul, Podtytul, Dzial, Linijka, Rola, Odstep, Muzyka, Ostatnia }
 
@@ -49,7 +49,7 @@ namespace Trzewia.Aplikacja
             new Wpis(Rodzaj.Ostatnia, "Koniec"),
         };
 
-        /// <summary>Plansza muzyki: zespół, jego logo (białe kreski — na białej planszy rysowane na czarno) i kto gra.</summary>
+        /// <summary>Sekcja muzyki: zespół, jego logo (białe kreski — w białej plamie rysowane na czarno) i kto gra.</summary>
         public const string ZESPOL = "Pillow Bleach";
         public const string LOGO_ZESPOLU = "grafika/menu/zespol-pillow-bleach.png";
         public static readonly string[] MUZYCY = { "Bartosz Gąsior", "Milan Wieczorek", "Paweł Gierczyński" };
