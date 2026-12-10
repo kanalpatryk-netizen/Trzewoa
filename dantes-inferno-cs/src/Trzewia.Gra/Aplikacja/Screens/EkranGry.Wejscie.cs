@@ -339,7 +339,8 @@ namespace Trzewia.Aplikacja
         {
             if (wylacz) { ustawSzablon(null); return; }
             if (szablon == null) { ustawSzablon(ostatniSzablon); return; }
-            ustawSzablon(SZABLONY[(Array.IndexOf(SZABLONY, szablon) + 1) % SZABLONY.Length]);
+            var szablony = Pomieszczenia.szablony();
+            ustawSzablon(szablony[(Array.IndexOf(szablony, szablon) + 1) % szablony.Length]);
         }
 
         /// <summary>Planowanie z tym szablonem (null — koniec). Samouczek też tu sięga.</summary>
@@ -351,7 +352,7 @@ namespace Trzewia.Aplikacja
             {
                 ostatniSzablon = s;
                 ui.verb = null; ui.tool = null; ui.selected = null;     // ryt w ręku i karta odkładają się na czas planowania
-                ui.say($"Plan: {NAZWA_POMIESZCZENIA[s]} — {(Pomieszczenia.czyPokoj(s) ? "dotknij skały, gdzie ma stanąć" : s == "lina" ? "dotknij, gdzie ma wisieć hak — przy skale, której lina się uczepi" : "przeciągnij od miejsca, gdzie stoi lud")}. B — następny, Esc — koniec.", sim.tick);
+                ui.say($"Plan: {NAZWA_POMIESZCZENIA[s]} — {(Pomieszczenia.czyPokoj(s) ? "dotknij skały, gdzie ma stanąć" : s == "lina" ? "dotknij, gdzie ma wisieć hak — przy skale, której lina się uczepi" : s == "dol" ? "przeciągnij w bok od miejsca, gdzie stoi lud — dół wejdzie w podłogę albo w ścianę" : "przeciągnij od miejsca, gdzie stoi lud")}. B — następny, Esc — koniec.", sim.tick);
                 nasluch?.Invoke(new ZdarzenieGry { typ = "planowanie", rodzaj = s });
             }
             dirty = true;

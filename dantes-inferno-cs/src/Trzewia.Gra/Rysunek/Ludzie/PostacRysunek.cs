@@ -338,6 +338,7 @@ namespace Trzewia.Rysunek.Ludzie
             if (r.swieca) q.swieca = Swieca(P, (r.swiecaX * h, 0));
             if (s.rola == "rycerz" && gora) Plaszcz(P, q, p, b);
             if (gora && r.worek) Worek(P, q, p, b);
+            if (gora && r.kosz == 1) KoszNaPlecach(P, q, b, r.koszPusty);
             if (gora) { if (rany.bezRekiL) Kikut(P, q.barkL, q.lokiecL, 0.06, b, 0.8); else Reka(P, q, p, s, b, false, r); }
             if (gora && tarcza) Tarcza(P, q, p, b);
             if (dol && r.pochwa) Pochwa(P, q, b);
@@ -352,6 +353,13 @@ namespace Trzewia.Rysunek.Ludzie
             // latarnia w dalszej dłoni: wisi pod dłonią, przed postacią; albo u pasa (wspina się, wisi, spada)
             if (gora && r.lampa == 1 && !rany.bezRekiL) q.lampa = Latarnia(P, q.dlonL, false);
             if (gora && r.lampa == 3) q.lampa = Latarnia(P, WTulowiu(q, h, 0.1, 0.075), false);
+            // kosz w dłoniach: między dłońmi, pod nimi (dłonie trzymają go za brzeg)
+            if (gora && r.kosz == 2)
+            {
+                var srodek = Ku(q.dlonP, q.dlonL, 0.5);
+                var kk = r.koszKat;
+                Kosz(P, (srodek.x + Math.Sin(kk) * 0.07 * h, srodek.y + Math.Cos(kk) * 0.07 * h), kk, b, r.koszPusty);
+            }
             if (gora && !rany.bezRekiP)
             {
                 var katP = KatPrzedramienia(p, true) + p.dlonP + r.katP;
@@ -1187,6 +1195,71 @@ namespace Trzewia.Rysunek.Ludzie
             Jeden(P, Wielokat(pkt, new K(146, 124, 88)));
             Kreska(P, WTulowiu(q, h, 0.96, 0.05), WTulowiu(q, h, 0.4, -0.1), TUSZ, 0.012 * h + P.lw * 2);
             Kreska(P, WTulowiu(q, h, 0.96, 0.05), WTulowiu(q, h, 0.4, -0.1), Barwa.Rgba(74, 52, 32, 1), 0.012 * h);
+        }
+
+        /// <summary>Kosz na plecach (kopanie ziemi): wzdłuż pleców, na dwóch rzemieniach przez bark.</summary>
+        static void KoszNaPlecach(Pedzel P, in PunktyPostaci q, Barwy b, bool pusty)
+        {
+            var h = P.h;
+            var c = WTulowiu(q, h, 0.6, -0.14);
+            var kat = Math.Atan2(q.kark.x - q.biodro.x, -(q.kark.y - q.biodro.y));
+            Kosz(P, c, kat, b, pusty);
+            Kreska(P, WTulowiu(q, h, 0.95, 0.04), WTulowiu(q, h, 0.5, -0.08), TUSZ, 0.011 * h + P.lw * 2);
+            Kreska(P, WTulowiu(q, h, 0.95, 0.04), WTulowiu(q, h, 0.5, -0.08), Barwa.Rgba(74, 52, 32, 1), 0.011 * h);
+        }
+
+        /// <summary>
+        /// Kosz pleciony z wikliny: środek `c`, `kat` — obrót (0 — wylotem w górę, + — wylotem naprzód), na wierzchu
+        /// garb ziemi z kamieniami (chyba że pusty).
+        /// </summary>
+        static void Kosz(Pedzel P, (double x, double y) c, double kat, Barwy b, bool pusty)
+        {
+            var ctx = P.ctx; var h = P.h;
+            double cs = Math.Cos(kat), sn = Math.Sin(kat);
+            (double x, double y) T(double x, double y) => (c.x + (x * cs - y * sn) * h, c.y + (x * sn + y * cs) * h);
+            const double gW = 0.085, dW = 0.06, gY = -0.095, dY = 0.085;
+            if (!pusty)
+            {
+                // ziemia wystaje garbem nad brzeg
+                var z = new List<(double x, double y)>();
+                for (int i = 0; i <= 8; i++)
+                {
+                    var a = i / 8.0;
+                    var x = -gW * 0.95 + a * gW * 1.9;
+                    z.Add(T(x, gY - 0.045 * Math.Sin(Math.PI * a) * (0.85 + 0.15 * Math.Sin(a * 9))));
+                }
+                Jeden(P, Wielokat(z, new K(78, 56, 38)));
+            }
+            var wiklina = new K(156, 118, 70);
+            Jeden(P, Wielokat(new[] { T(-gW, gY), T(gW, gY), T(dW, dY), T(-dW, dY) }, wiklina, false));
+            if (P.detal >= 1)
+            {
+                // splot: obręcze w poprzek i pręty wzdłuż
+                ctx.strokeStyle = Barwa.Rgba(84, 58, 30, 0.75); ctx.lineWidth = Math.Max(0.5, P.lw * 0.8);
+                ctx.beginPath();
+                for (int i = 1; i <= 3; i++)
+                {
+                    var t = i / 4.0; var y = gY + (dY - gY) * t; var w = gW + (dW - gW) * t;
+                    var a0 = T(-w, y); var a1 = T(w, y);
+                    ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y);
+                }
+                for (int i = 1; i <= 3; i++)
+                {
+                    var t = i / 4.0;
+                    var a0 = T(-gW + 2 * gW * t, gY); var a1 = T(-dW + 2 * dW * t, dY);
+                    ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y);
+                }
+                ctx.stroke();
+            }
+            // brzeg kosza: gruba obręcz
+            Kreska(P, T(-gW * 1.05, gY), T(gW * 1.05, gY), TUSZ, 0.016 * h + P.lw * 2);
+            Kreska(P, T(-gW * 1.05, gY), T(gW * 1.05, gY), wiklina.Razy(0.8).Styl(), 0.016 * h);
+            if (!pusty && P.detal >= 1)
+            {
+                // dwa kamienie na wierzchu
+                Jeden(P, Elipsa(T(-0.03, gY - 0.03), 0.016 * h, 0.012 * h, kat, new K(118, 112, 104), 7));
+                Jeden(P, Elipsa(T(0.035, gY - 0.022), 0.012 * h, 0.01 * h, kat + 0.5, new K(104, 98, 92), 7));
+            }
         }
 
         static Pedzel NowyPedzel(IPlotno ctx, double h, Stroj s)

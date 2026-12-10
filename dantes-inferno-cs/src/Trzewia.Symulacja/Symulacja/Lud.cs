@@ -64,6 +64,8 @@ namespace Trzewia.Symulacja
         public double? oltarzPo;
         public StanBramy? brama;
         public StanBudowySchodow? schody;
+        /// <summary>Kopanie ziemi (KopanieZiemi): kupki urobku i pochodnie na ścianach.</summary>
+        public StanKopania? kopanie;
     }
 
     /// <summary>Jedna spiżarnia ludu — siedziby albo obozu — z tym, co się z nią robi.</summary>

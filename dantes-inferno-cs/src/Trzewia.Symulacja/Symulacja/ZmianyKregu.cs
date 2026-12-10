@@ -227,6 +227,8 @@ namespace Trzewia.Symulacja
             if (!Aktywne) return;
             // etap 8: siła rośnie od chodzenia (kopanie i walka dokładają się tam, gdzie się kuje i bije)
             Sila.Chod(sim);
+            // kopanie ziemi: pochodnie się dopalają, kupki zsypują, pełne doły zasypują
+            KopanieZiemi.tik(sim);
             if (sim.tick % 60 != 0 || k.zasypane == null || k.zasypane.Count == 0) return;
             var w = sim.world;
             k.zasypane.RemoveAll(i => w.tile[i] != T.ROCK);

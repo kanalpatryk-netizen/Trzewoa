@@ -121,6 +121,7 @@ namespace Trzewia.Rysunek
             var e = lokalna;
             e.fresk = fresk;
             e.zrodla = RycinaZrodla.zrodlaSwiatla(sim);
+            e.kucie = Odlamki.Zdjecie(sim.world);
             e.rowne = Grzbiet.rowneW(sim.world);
             var w = sim.world; var tick = sim.tick;
             kamWLocie = c;
@@ -163,6 +164,7 @@ namespace Trzewia.Rysunek
             var e = lokalna;
             e.fresk = fresk;
             e.zrodla = RycinaZrodla.zrodlaSwiatla(sim);
+            e.kucie = Odlamki.Zdjecie(sim.world);
             e.rowne = Grzbiet.rowneW(sim.world);
             e.rebuild(sim.world, sim.tick, cam, teraz);
             Obrazy(cam);

@@ -103,6 +103,8 @@ namespace Trzewia.Rysunek
             // etap 3e: ruiny — mury, łuki, belki, zabytek na posadzce (światło zabytku — nad mrokiem)
             ruiny.rysuj(ctx, sim, cam);
             RysLoch.rysujLoch(ctx, sim, cam, teraz);
+            // kopanie ziemi: kupki urobku, dół na urobek, pochodnie na ścianach (płomienie — nad mrokiem)
+            RysKopanie.rysujPod(ctx, sim, cam, teraz);
             // Krąg Trzeci: krew na murach, wisielcy na łańcuchach, kopce czaszek
             if (krag) PiekloLochu.rysujPiekloLochu(ctx, sim, cam, teraz);
             // droga wiernych: schody kręcone — tylko to, co już zbudowano (po lochu: dół schodów stoi w komnacie z kotłem)
@@ -159,6 +161,7 @@ namespace Trzewia.Rysunek
             ruiny.rysujNad(ctx, sim, cam, teraz);
             // 6.11: wywar w kotle i zaklinanie, płomienie, runy bramy, krąg modlitwy za innych — nad mrokiem
             RysLoch.rysujLochNad(ctx, sim, cam, teraz);
+            RysKopanie.rysujNad(ctx, sim, cam, teraz);
             if (krag) PiekloLochu.rysujPiekloLochuNad(ctx, sim, cam, teraz);
             // (4) podgląd planu pod kursorem: pokoje.podglad
             sterowanie?.podglad(ctx, cam, teraz);

@@ -309,6 +309,9 @@ namespace Trzewia.Symulacja
                 && (c.job == Job.STOI || c.job == Job.WARTA || c.job == Job.DIG || c.job == Job.PRAY || c.job == Job.BUILD)
                 && najblizszaSpizarnia(sim, c.x, c.y, true) != null) c.jt = 0;
 
+            // kopanie ziemi (prośba z 10.12): grabarz przygotowuje narzędzia, przenosi pochodnię, wynosi urobek
+            if (KopanieZiemi.Aktywne && krokKopacza(sim, c)) { if (ludRuch(c)) rozstaw(sim, c); return; }
+
             // --- wybór zajęcia
             if (c.jt-- <= 0) pickJob(sim, c);
 

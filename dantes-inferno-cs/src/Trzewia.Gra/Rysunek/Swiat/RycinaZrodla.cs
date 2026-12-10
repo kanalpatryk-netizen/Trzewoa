@@ -30,11 +30,18 @@ namespace Trzewia.Rysunek
                 var r = Symulacja.Lud.rolaPostaci(c);
                 if (r == null) continue;
                 double rr, mm;
-                if (r == "robotnik") { rr = SR.robotnik.r; mm = SR.robotnik.moc; }
+                if (r == "robotnik")
+                {
+                    // grabarz, którego pochodnia wisi na ścianie, sam nie świeci — świeci ona (niżej)
+                    if (RysKopanie.lampa(c) < 1) continue;
+                    rr = SR.robotnik.r; mm = SR.robotnik.moc;
+                }
                 else if (r == "rycerz") { rr = SR.rycerz.r; mm = SR.rycerz.moc; }
                 else { rr = SR.pobozny.r; mm = SR.pobozny.moc; }
                 z.AddRange(new[] { c.x + 0.5, c.y + 0.5, rr, mm, double.PositiveInfinity });
             }
+            foreach (var (px, py, moc, _) in RysKopanie.pochodnie(sim))
+                z.AddRange(new[] { px, py, SR.robotnik.r * (0.6 + 0.45 * moc), SR.robotnik.moc * (0.7 + 0.35 * moc), double.PositiveInfinity });
             return z.ToArray();
         }
     }

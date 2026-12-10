@@ -168,13 +168,26 @@ public class DuszkiTesty
                 var n = Duszek.Daj(nazwa!)!;
                 Assert.NotSame(s, n);
                 Assert.True(n.poziomy.All(p => p.nowi), nazwa);
+                // etap 8: „ciagnie”; kopanie ziemi (10.12): grabarz z koszem i fazy pracy (PiekarniaLudzi.DODATKOWE)
                 var dodane = nazwa!.EndsWith("-sciecie") ? Array.Empty<string>() : new[] { "ciagnie" };
+                var kopania = nazwa.StartsWith("robotnik-") && !nazwa.EndsWith("-sciecie")
+                    ? new[] { "stoi", "idzie", "biegnie", "schody-gora", "schody-dol", "wspina", "spada", "kuca-stoi", "kuca-idzie", "kopie" }
+                        .Where(k => s.animacje.ContainsKey(k)).Select(k => k + "-kosz")
+                        .Concat(new[] { "przygotowuje", "wiesza", "laduje", "wysypuje" }).ToArray()
+                    : Array.Empty<string>();
+                foreach (var k in kopania)
+                {
+                    Assert.True(n.animacje.TryGetValue(k, out var ak) && ak.od >= s.klatek && ak.n > 0, $"{nazwa}/{k}");
+                    var ruch = k.EndsWith("-kosz") ? k[..^5] : null;
+                    if (ruch != null) Assert.True(ak!.n == s.animacje[ruch].n && ak.petla == s.animacje[ruch].petla && ak.ster == s.animacje[ruch].ster, $"{nazwa}/{k}: inny niż {ruch}");
+                }
+                dodane = dodane.Concat(kopania).ToArray();
                 Assert.Equal(s.klatek + dodane.Sum(k => n.animacje[k].n), n.klatek);
                 Assert.Equal(n.klatek, n.glowa.Length);
                 Assert.Equal(s.mnoznik, n.mnoznik);
                 Assert.Equal(s.poziomy.Select(p => p.h), n.poziomy.Select(p => p.h));
                 Assert.Equal(s.animacje.Keys.Concat(dodane).OrderBy(k => k), n.animacje.Keys.OrderBy(k => k));
-                foreach (var k in dodane) Assert.True(n.animacje[k].od >= s.klatek && n.animacje[k].petla && n.animacje[k].n == 8, $"{nazwa}/{k}");
+                foreach (var k in dodane.Where(k => !kopania.Contains(k))) Assert.True(n.animacje[k].od >= s.klatek && n.animacje[k].petla && n.animacje[k].n == 8, $"{nazwa}/{k}");
                 foreach (var (k, a) in s.animacje)
                 {
                     var b = n.animacje[k];

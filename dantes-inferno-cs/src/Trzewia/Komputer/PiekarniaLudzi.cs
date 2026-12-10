@@ -40,13 +40,35 @@ static class PiekarniaLudzi
     sealed class Anim { public string nazwa = ""; public int od, n; public bool petla, srodki; }
 
     /// <summary>
-    /// Etap 8: animacje, których stare arkusze nie mają — dopisane na końcu, od nowej strony (stare strony wychodzą bajt
-    /// w bajt te same). „ciagnie” — ciągnie linę dźwigni (pętla na zegarze ekranu, 1,1 s na szarpnięcie); światła klatek
-    /// (latarnia grabarza u pasa) — barwa i siła jak w pierwszej klatce animacji `swiatlaJak`, miejsce z nowej postaci.
+    /// Animacja dopisana do starych arkuszy — na końcu, od nowej strony (stare strony wychodzą bajt w bajt te same).
+    /// `swiatlaJak` — światła klatek (latarnia grabarza) barwą i siłą jak w pierwszej klatce tej animacji, miejsce z nowej
+    /// postaci ("" — bez świateł); `rola` — tylko arkusze tej roli; `jakRuch` — liczba klatek i sterownik jak w tej
+    /// animacji arkusza (wariant ruchu, np. „idzie-kosz” jak „idzie”); `postep` — przebieg 0…1 (nie pętla na zegarze).
     /// </summary>
-    static readonly (string nazwa, int n, double ms, double przes, string swiatlaJak)[] DODATKOWE =
+    sealed record Dodatkowa(string nazwa, int n, double ms, double przes, string swiatlaJak, string? rola = null, string? jakRuch = null, bool postep = false, bool petla = true);
+
+    /// <summary>
+    /// Etap 8: „ciagnie” — ciągnie linę dźwigni (pętla na zegarze ekranu, 1,1 s na szarpnięcie). Kopanie ziemi (tylko
+    /// grabarz): ruchy z koszem na plecach i bez latarni (wisi na ścianie), szykowanie narzędzi, wieszanie latarni,
+    /// ładowanie łopatą i wysypywanie kosza.
+    /// </summary>
+    static readonly Dodatkowa[] DODATKOWE =
     {
-        ("ciagnie", 8, 1100, 0.37, "stoi"),
+        new("ciagnie", 8, 1100, 0.37, "stoi"),
+        new("stoi-kosz", 0, 0, 0, "", "robotnik", "stoi"),
+        new("idzie-kosz", 0, 0, 0, "", "robotnik", "idzie"),
+        new("biegnie-kosz", 0, 0, 0, "", "robotnik", "biegnie"),
+        new("schody-gora-kosz", 0, 0, 0, "", "robotnik", "schody-gora"),
+        new("schody-dol-kosz", 0, 0, 0, "", "robotnik", "schody-dol"),
+        new("wspina-kosz", 0, 0, 0, "", "robotnik", "wspina"),
+        new("spada-kosz", 0, 0, 0, "", "robotnik", "spada"),
+        new("kuca-stoi-kosz", 0, 0, 0, "", "robotnik", "kuca-stoi"),
+        new("kuca-idzie-kosz", 0, 0, 0, "", "robotnik", "kuca-idzie"),
+        new("kopie-kosz", 0, 0, 0, "", "robotnik", "kopie"),
+        new("przygotowuje", 14, 1250, 0, "stoi", "robotnik", postep: true, petla: false),
+        new("wiesza", 12, 600, 0, "stoi", "robotnik", postep: true, petla: false),
+        new("laduje", 10, 500, 0, "", "robotnik", postep: true),
+        new("wysypuje", 12, 500, 0, "", "robotnik", postep: true, petla: false),
     };
 
     /// <summary>Faza albo postęp, w którym gra pokazuje klatkę `i` (pętle i przebiegi „w środkach” — środek przedziału).</summary>
@@ -96,12 +118,38 @@ static class PiekarniaLudzi
         var stareKlatki = klatek;
         var swiatlaNowych = new Dictionary<int, int>();
         if (!nazwa.EndsWith("-sciecie", StringComparison.Ordinal))
-            foreach (var (n, ile, ms, przes, jak) in DODATKOWE)
+            foreach (var d in DODATKOWE)
             {
-                if (animacje.ContainsKey(n)) continue;
-                anim.Add(new Anim { nazwa = n, od = klatek, n = ile, petla = true });
-                noweAnimacje[n] = new Dictionary<string, object?> { ["od"] = (double)klatek, ["n"] = (double)ile, ["ster"] = "czas", ["mnoz"] = 1 / ms, ["przes"] = przes, ["ms"] = ms, ["petla"] = true };
-                var wzorSw = animacje.TryGetValue(jak, out var aj) && aj is Dictionary<string, object?> dj ? (int)(double)dj["od"]! : -1;
+                if (animacje.ContainsKey(d.nazwa)) continue;
+                if (d.rola != null && stroj.rola != d.rola) continue;
+                int ile = d.n;
+                Dictionary<string, object?> opis;
+                if (d.jakRuch != null)
+                {
+                    // wariant ruchu: te same klatki i ten sam sterownik co ruch, od którego pochodzi
+                    if (!(animacje.TryGetValue(d.jakRuch, out var wr) && wr is Dictionary<string, object?> wzorRuchu)) continue;
+                    opis = new Dictionary<string, object?>(wzorRuchu);
+                    ile = (int)(double)wzorRuchu["n"]!;
+                    opis["od"] = (double)klatek;
+                    anim.Add(new Anim
+                    {
+                        nazwa = d.nazwa, od = klatek, n = ile,
+                        petla = opis.TryGetValue("petla", out var pe) && pe is true, srodki = opis.TryGetValue("srodki", out var sr) && sr is true,
+                    });
+                }
+                else if (d.postep)
+                {
+                    opis = new Dictionary<string, object?> { ["od"] = (double)klatek, ["n"] = (double)ile, ["ster"] = "postep", ["ms"] = d.ms, ["petla"] = d.petla };
+                    if (!d.petla) opis["srodki"] = true;
+                    anim.Add(new Anim { nazwa = d.nazwa, od = klatek, n = ile, petla = d.petla, srodki = !d.petla });
+                }
+                else
+                {
+                    opis = new Dictionary<string, object?> { ["od"] = (double)klatek, ["n"] = (double)ile, ["ster"] = "czas", ["mnoz"] = 1 / d.ms, ["przes"] = d.przes, ["ms"] = d.ms, ["petla"] = true };
+                    anim.Add(new Anim { nazwa = d.nazwa, od = klatek, n = ile, petla = true });
+                }
+                noweAnimacje[d.nazwa] = opis;
+                var wzorSw = d.swiatlaJak != "" && animacje.TryGetValue(d.swiatlaJak, out var aj) && aj is Dictionary<string, object?> dj ? (int)(double)dj["od"]! : -1;
                 for (int i = 0; i < ile; i++) swiatlaNowych[klatek + i] = wzorSw;
                 klatek += ile;
             }

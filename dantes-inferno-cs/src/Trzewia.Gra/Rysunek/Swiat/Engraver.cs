@@ -230,6 +230,8 @@ namespace Trzewia.Rysunek
         public double[] zrodla = Array.Empty<double>();
         /// <summary>Przedziały równego gruntu pod grzbietem góry (Grzbiet.rowneW) — od wołającego.</summary>
         public RowneGrzbietu? rowne;
+        /// <summary>Kafle w kuciu (indeks → postęp 0..1) z wątku gry — tylko przy nowym kopaniu (Odlamki), inaczej null.</summary>
+        public Dictionary<int, float>? kucie;
         public int aw = 1, ah = 1;
         public double scale = 1;
         /// <summary>Numer odbitki: rośnie z każdym przerysowaniem — poświata rozmywa obraz tylko wtedy, gdy jest nowy.</summary>
@@ -273,6 +275,8 @@ namespace Trzewia.Rysunek
         float[] matK = new float[7], rogK = new float[7];
         /// <summary>1 = kafel leży na styku materiałów i potrzebuje miękkiego przejścia.</summary>
         byte[] miek = new byte[1];
+        /// <summary>Postęp kucia kafla (0..1) w oknie odbitki — z bryłami, które już odpadły (Odlamki).</summary>
+        float[] kuc = new float[1];
         /// <summary>Kolumny ekranu: x świata, granice warstw i falowanie spoin — raz na przerysowanie.</summary>
         float[] kolX = new float[1], kolG1 = new float[1], kolG2 = new float[1], kolFala = new float[1], kolGrzbiet = new float[1], kolDX = new float[1];
         byte[] kolRama = new byte[1];
@@ -380,8 +384,16 @@ namespace Trzewia.Rysunek
                 fresh = new float[n]; freshB = new float[n]; angle = new float[n]; angleB = new float[n];
                 bliskosc = new float[n]; odl = new byte[n]; magmaP = new float[n]; wodaP = new float[n];
                 sol = new float[n]; rys = new byte[n]; matK = new float[n * 7]; rogK = new float[n * 7]; miek = new byte[n];
+                kuc = new float[n];
             }
             lx0 = x0; ly0 = y0;
+            Array.Clear(kuc, 0, kuc.Length);
+            if (kucie != null)
+                foreach (var kv in kucie)
+                {
+                    int kx = kv.Key % (int)w.w - x0, ky = kv.Key / (int)w.w - y0;
+                    if (kx >= 0 && ky >= 0 && kx < tilesX && ky < tilesY) kuc[ky * tilesX + kx] = kv.Value;
+                }
             var L = light; var F = fresh;
             Array.Clear(L, 0, L.Length);
             var gr = graniceWarstw(w);
@@ -865,6 +877,7 @@ namespace Trzewia.Rysunek
                             h = (h ^ I(swiatlo[k] * 48.0 + 0.5) ^ (I(light[k] * 48.0 + 0.5) << 8)) * (int)0xc2b2ae35;
                             h = (h ^ I(angle[k] * 64.0 + 512) ^ (I(bliskosc[k] * 32.0 + 0.5) << 12)) * 0x27d4eb2f;
                             h = (h ^ I(otwarcie[k] * 32.0 + 0.5) ^ (I(strop[k] * 32.0 + 0.5) << 8)) * 0x165667b1;
+                            if (kuc[k] > 0) h = (h ^ (I(kuc[k] * 48.0) + 1)) * 0x2545f491;
                             KL[k] = (uint)(h ^ (int)((uint)h >> 15));
                         }
                         // płynie albo tętni: rysuje się co klatkę
@@ -974,7 +987,7 @@ namespace Trzewia.Rysunek
             var KR = bp.kraw;
             int lw = this.lw;
             var F = fresh; var L = light; var LT = swiatlo; var A = angle; var B = bliskosc; var S = sol; var R = rys;
-            var OA = otwarcie; var ST = strop; var MP = magmaP; var WP = wodaP; var MI = miek; var RK = rogK;
+            var OA = otwarcie; var ST = strop; var MP = magmaP; var WP = wodaP; var MI = miek; var RK = rogK; var KU = kuc;
             var KO = RS.kontur; var SW = RS.swietlik; double swBaza = RS.swietlikBaza;
             var SP = RS.swiatloPustki; var SS = RS.swiatloSkaly;
             var GC = RS.granicaCiemna; var GJ = RS.granicaJasna; double gSila = RS.granicaSila;
@@ -1129,6 +1142,12 @@ namespace Trzewia.Rysunek
                 else if (brzegowy) ustaw(pB, kafel.matB);
                 else pB.mat = kafel.matB;       // pustka bez skały wokół: w TS — materiał z ostatniego kafla brzegowego
                 var P = lity ? pA : pB;
+                // kafel w kuciu: bryły odpadają jedna po drugiej od strony pustki
+                double kucP = lity ? KU[k] : 0;
+                var bryly = kucP > 0 ? Odlamki.Przygotuj(tx, ty, kucP, tile, S, k, lw) : default;
+                var obok = wOknie && kucie != null ? Odlamki.Wokol(tx, ty, KU, S, R, k, lw) : default;
+                double hwKucia = Odlamki.Kreska(zoom);
+                double zasKucia = Math.Min(0.35, (hwP + 1.5) / zoom + 0.12);
                 int pMat = P.mat;
                 double pSp = P.sp, pCross = P.cross, pStip = P.stip * 0.22;
                 double pBr = P.br, pBg = P.bg, pBb = P.bb, pTr = P.tr, pTg = P.tg, pTb = P.tb, pTone = P.toneC;
@@ -1278,6 +1297,24 @@ namespace Trzewia.Rysunek
                                         }
                                     }
                                 }
+                            }
+                        }
+
+                        if (kucP > 0 && skala)
+                        {
+                            double lk = Odlamki.Piksel(bryly, fx, fy, zoom, out bool wykuty);
+                            if (wykuty) { skala = false; swP = 0; linia = 0; }
+                            else if (lk > linia) linia = lk * (mem < 0.7 ? mem / 0.7 : 1);
+                        }
+                        // kontur pustki znika tam, gdzie za nim bryła sąsiada już odpadła
+                        if (obok.jest)
+                        {
+                            if (!skala) { if ((linia > 0 || swP > 0) && Odlamki.Przerwany(obok, fx, fy, zasKucia)) { linia = 0; swP = 0; } }
+                            else
+                            {
+                                // skała odsłonięta tam, gdzie obok odpadła bryła: świeży przełom
+                                double lo = Odlamki.Odsloniety(obok, fx, fy, zoom, hwKucia);
+                                if (lo > linia) linia = lo * (mem < 0.7 ? mem / 0.7 : 1);
                             }
                         }
 
@@ -1718,7 +1755,7 @@ namespace Trzewia.Rysunek
             var pA = bp.pA; var pB = bp.pB; var pig = bp.pig; var KR = bp.kraw;
             int lw = this.lw, W = (int)w.w, Hh = (int)w.h;
             var F = fresh; var L = light; var LT = swiatlo; var B = bliskosc; var S = sol; var R = rys;
-            var MP = magmaP; var WP = wodaP; var MI = miek; var RK = rogK;
+            var MP = magmaP; var WP = wodaP; var MI = miek; var RK = rogK; var KU = kuc;
             var waterA = w.water.d; var magmaA = w.magma.d; var sladA = w.slad.d;
             int aw = this.aw, ah = this.ah;
 
@@ -1817,6 +1854,11 @@ namespace Trzewia.Rysunek
                     ustaw(pB, nb);
                 }
                 var P = lity ? pA : pB;
+                double kucP = lity ? KU[k] : 0;
+                var bryly = kucP > 0 ? Odlamki.Przygotuj(tx, ty, kucP, tile, S, k, lw) : default;
+                var obok = wOknie && kucie != null ? Odlamki.Wokol(tx, ty, KU, S, R, k, lw) : default;
+                double hwKucia = Odlamki.Kreska(zoom);
+                double zasKucia = Math.Min(0.35, (hwP + 1.5) / zoom + 0.12);
                 int pMat = P.mat;
                 double pBr = P.br, pBg = P.bg, pBb = P.bb, pTr = P.tr, pTg = P.tg, pTb = P.tb;
 
@@ -1886,6 +1928,23 @@ namespace Trzewia.Rysunek
                                         if (t > 0 && d > hw * 0.6) swP = (t > 1 ? 1 : t) * podloga * FS.swietlikSila * (mem < 0.7 ? mem / 0.7 : 1);
                                     }
                                 }
+                            }
+                        }
+                        if (kucP > 0 && skala)
+                        {
+                            double lk = Odlamki.Piksel(bryly, fx, fy, zoom, out bool wykuty);
+                            if (wykuty) { skala = false; swP = 0; linia = 0; }
+                            else if (lk > linia) linia = lk * (mem < 0.7 ? mem / 0.7 : 1);
+                        }
+                        // kontur pustki znika tam, gdzie za nim bryła sąsiada już odpadła
+                        if (obok.jest)
+                        {
+                            if (!skala) { if ((linia > 0 || swP > 0) && Odlamki.Przerwany(obok, fx, fy, zasKucia)) { linia = 0; swP = 0; } }
+                            else
+                            {
+                                // skała odsłonięta tam, gdzie obok odpadła bryła: świeży przełom
+                                double lo = Odlamki.Odsloniety(obok, fx, fy, zoom, hwKucia);
+                                if (lo > linia) linia = lo * (mem < 0.7 ? mem / 0.7 : 1);
                             }
                         }
                         int rodzaj = skala ? 1 : 0;

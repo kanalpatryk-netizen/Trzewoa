@@ -438,6 +438,7 @@ namespace Trzewia.Symulacja
                 string? powod;
                 if (!pom.gotowe) powod = rola == "robotnik" ? kujPlan(sim, c, pom) : odmow(sim, c, Krag.T("kują tylko robotnicy", "kują tylko grabarze"));
                 else if (pom.rodzaj == "sypialnia") powod = doPomieszczenia(sim, c, pom, "sen", zajete);
+                else if (pom.rodzaj == "dol") powod = odmow(sim, c, Krag.T("do gotowego dołu robotnicy sami wynoszą urobek", "do gotowego dołu grabarze sami wynoszą urobek"));
                 else if (rola == "robotnik") powod = doPomieszczenia(sim, c, pom, "praca", zajete);
                 else if (rola == "rycerz" && pom.rodzaj == "kuznia") powod = poZbroje(sim, c, pom);
                 else { var (mx, my, _) = miejsceWPom(pom, 2); powod = wydajPolecenie(sim, c, "idz", mx, my); }

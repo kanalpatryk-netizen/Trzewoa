@@ -45,6 +45,7 @@ static class Program
         if (Uruchomienie.Ludzie is bool lu) Trzewia.Visual.VisualConfig.Ludzie = lu;
         if (Uruchomienie.WalkaWzory is bool wz) Trzewia.Symulacja.WalkaWzor.Wlaczony = wz;
         if (Uruchomienie.ZmianyKregu is bool zk) Trzewia.Symulacja.ZmianyKregu.Wlaczone = zk;
+        if (Uruchomienie.Kopanie is bool kz) Trzewia.Symulacja.KopanieZiemi.Wlaczone = kz;
         var sciezki = new Sciezki();
         // zrzuty walki bez okna: dane gry z folderu, ale ustawienia domyślne i nic w plikach gracza (Gospodarz.Pliki w pamięci)
         if (Uruchomienie.ZrzutyWalki != null)

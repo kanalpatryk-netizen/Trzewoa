@@ -121,6 +121,37 @@ namespace Trzewia.Rysunek
                     G.addColorStop(0, "rgba(0,0,0,0)"); G.addColorStop(1, "rgba(0,0,0,0.85)"); ctx.fillStyle = G; ctx.fillRect(-C * 0.45, -C * 0.1, C * 0.9, C * 0.5);
                     break;
                 }
+                case "dol":
+                {
+                    // dół na urobek (kopanie ziemi, C#): krawędź gruntu, w niej dół z urobkiem na dnie, przy krawędzi wał,
+                    // a nad dołem przechylony kosz, z którego sypie się ziemia
+                    var brzeg = new Path2D();
+                    brzeg.moveTo(-C * 0.44, -C * 0.02); brzeg.lineTo(-C * 0.24, -C * 0.02); brzeg.lineTo(-C * 0.19, C * 0.3); brzeg.lineTo(C * 0.19, C * 0.3); brzeg.lineTo(C * 0.24, -C * 0.02); brzeg.lineTo(C * 0.44, -C * 0.02);
+                    var grunt = new Path2D();
+                    grunt.moveTo(-C * 0.44, -C * 0.02); grunt.lineTo(-C * 0.24, -C * 0.02); grunt.lineTo(-C * 0.19, C * 0.3); grunt.lineTo(C * 0.19, C * 0.3); grunt.lineTo(C * 0.24, -C * 0.02); grunt.lineTo(C * 0.44, -C * 0.02); grunt.lineTo(C * 0.44, C * 0.42); grunt.lineTo(-C * 0.44, C * 0.42); grunt.closePath();
+                    kreskuj(ctx, grunt, C, Y, 0.8, 0.3 * E);
+                    var cien = ctx.createLinearGradient(0, C * 0.2, 0, C * 0.44);
+                    cien.addColorStop(0, "rgba(0,0,0,0)"); cien.addColorStop(1, "rgba(0,0,0,0.85)"); ctx.fillStyle = cien; ctx.fillRect(-C * 0.46, C * 0.2, C * 0.92, C * 0.26);
+                    I(brzeg);
+                    var urobek = new Path2D();
+                    urobek.moveTo(-C * 0.205, C * 0.2); urobek.quadraticCurveTo(-C * 0.02, C * 0.04, C * 0.205, C * 0.2); urobek.lineTo(C * 0.19, C * 0.3); urobek.lineTo(-C * 0.19, C * 0.3); urobek.closePath();
+                    I(urobek, 0.6); kreskuj(ctx, urobek, C, Y * 0.6, -0.6, 0.45 * E);
+                    var wal = new Path2D();
+                    wal.moveTo(-C * 0.44, -C * 0.02); wal.quadraticCurveTo(-C * 0.36, -C * 0.13, -C * 0.25, -C * 0.02); I(wal, 0.65);
+                    ctx.save(); ctx.translate(C * 0.16, -C * 0.26); ctx.rotate(-2.2);
+                    var kosz = new Path2D();
+                    kosz.moveTo(-C * 0.1, -C * 0.08); kosz.lineTo(C * 0.1, -C * 0.08); kosz.lineTo(C * 0.07, C * 0.08); kosz.lineTo(-C * 0.07, C * 0.08); kosz.closePath();
+                    I(kosz); kreskuj(ctx, kosz, C, Y * 0.8, 0, 0.4 * E); kreskuj(ctx, kosz, C, Y * 1.1, PI / 2, 0.3 * E);
+                    ctx.restore();
+                    var faza = Nastroj.wolnoRuszac() ? o * 1.2e-3 : 0.35;
+                    ctx.fillStyle = jasny(0.75 * E);
+                    for (int h = 0; h < 6; h++)
+                    {
+                        double a = (faza + h / 6.0) % 1;
+                        ctx.beginPath(); ctx.arc(C * (0.085 - a * 0.04 + (h % 2 - 0.5) * 0.03), -C * 0.19 + a * C * 0.3, Math.Max(0.7, C * (0.018 - a * 0.006)), 0, PI * 2); ctx.fill();
+                    }
+                    break;
+                }
                 case "lina":
                 {
                     var i = new Path2D();

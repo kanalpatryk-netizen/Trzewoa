@@ -120,8 +120,16 @@ namespace Trzewia.Rysunek.Duszki
         {
             double id = c.id;
             bool niesie = rola == "robotnik" && c.carry > 0;
+            // kopanie ziemi: praca przy przodku (narzędzia, latarnia, łopata, kosz) — własne animacje
+            if (rola == "robotnik" && KopanieZiemi.Aktywne && c.kopFaza != null)
+            {
+                var kk = klatkaKopania(d, sim, c, czas);
+                if (kk >= 0) return kk;
+            }
+            // latarnia grabarza wisi na ścianie: przy postaci jej nie ma, na plecach kosz na urobek (warianty „-kosz”)
+            bool koszem = rola == "robotnik" && KopanieZiemi.Aktywne && c.pochodnia != null && c.kopFaza != "zdejmuje";
             // animacja o tej nazwie; robotnik z workiem bierze wariant „-niesie”, gdy taki jest
-            AnimacjaDuszka? A(string n) => (niesie ? d.Animacja(n + "-niesie") : null) ?? d.Animacja(n);
+            AnimacjaDuszka? A(string n) => (koszem ? d.Animacja(n + "-kosz") : null) ?? (niesie ? d.Animacja(n + "-niesie") : null) ?? d.Animacja(n);
             int Spoczynek() => (A("stoi") ?? d.animacje.Values.First()).KlatkaZegara(czas, id);
 
             // Alpha 1 (6.11): rycerz w walce — ruchy z symulacji zamiast zwykłej czynności
@@ -234,6 +242,26 @@ namespace Trzewia.Rysunek.Duszki
         }
 
         static double frac(double x) => x - Math.Floor(x);
+
+        /// <summary>
+        /// Klatka grabarza w fazie kopania ziemi (KopanieZiemi): szykuje narzędzia, wiesza albo zdejmuje latarnię (ta sama
+        /// animacja od końca), ładuje łopatą (jedno nabranie na LOPATA_TIKOW), wysypuje kosz. −1 — faza bez własnej animacji
+        /// (idzie, czeka) albo arkusz bez niej.
+        /// </summary>
+        static int klatkaKopania(Duszek d, Sim sim, Creature c, double czas)
+        {
+            var tF = ZegarGry.tikZUlamkiem(sim, czas);
+            var trwa = Math.Max(0, tF - (c.kopFazaOd ?? tF));
+            switch (c.kopFaza)
+            {
+                case "przygotowuje": return d.Animacja("przygotowuje")?.Klatka(trwa / KopanieZiemi.PRZYGOTOWANIE) ?? -1;
+                case "wiesza": return d.Animacja("wiesza")?.Klatka(trwa / KopanieZiemi.WIESZANIE) ?? -1;
+                case "zdejmuje": return d.Animacja("wiesza")?.Klatka(1 - trwa / KopanieZiemi.ZDEJMOWANIE) ?? -1;
+                case "laduje": return d.Animacja("laduje")?.Klatka(trwa / KopanieZiemi.LOPATA_TIKOW) ?? -1;
+                case "wysypuje": return d.Animacja("wysypuje")?.Klatka(trwa / KopanieZiemi.WYSYPYWANIE) ?? -1;
+                default: return -1;
+            }
+        }
 
         /// <summary>
         /// Arkusz „walczy” grabarza (12 klatek): 0–1 kilof nisko, 2–6 w górę, 7 — cios w dół, 8–11 kilof wyciągnięty przed

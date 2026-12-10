@@ -429,6 +429,8 @@ namespace Trzewia.Rysunek
                     if (teraz - t < SCHODY.swiezyMs) nowe.Add((x, y, t));
                 }
             if (nowe.Count == 0) return;
+            // nowe kopanie: bez jasnego kwadratu na całym kaflu — kafel odchodził bryła po bryle (Odlamki)
+            if (!KopanieZiemi.Aktywne)
             foreach (var q in nowe)
             {
                 var f = (teraz - q.t) / SCHODY.swiezyMs;

@@ -37,6 +37,8 @@ namespace Trzewia.Rysunek
             ["korytarz"] = ("przejście w bok, na 2 kafle wysokości", "przeciągnij w bok od miejsca, gdzie stoi lud"),
             ["szyb"] = ("proste schody w dół — da się nimi wrócić", "przeciągnij w dół i w bok od miejsca, gdzie stoi lud"),
             ["lina"] = ("lud wchodzi po niej wyżej niż o stopień", "dotknij skały, której uczepi się hak — lina spadnie do podłogi"),
+            // kopanie ziemi (C#, prośba z 10.12): bez dołu grabarze nie mają gdzie wysypać urobku
+            ["dol"] = ("tu grabarze wysypują w koszach urobek z kucia", "przeciągnij w bok od miejsca, gdzie stoi lud — dół wejdzie w podłogę albo komorą w ścianę"),
         };
 
         /// <summary>Rozmiar pod ikoną kafla: „5×3”, „do 30”, „5 za darmo”.</summary>
@@ -44,6 +46,7 @@ namespace Trzewia.Rysunek
         {
             var M = POMIESZCZENIA;
             if (A == "sypialnia" || A == "warsztat" || A == "kuznia") { var s = Symulacja.Pomieszczenia.szablon(A); return $"{Js.Js.S(s.w)}×{Js.Js.S(s.h)}"; }
+            if (A == "dol") return $"do {Js.Js.S(Symulacja.KopanieZiemi.DOL_MAKS)}×{Js.Js.S(Symulacja.KopanieZiemi.DOL_GLEBOKOSC)}";
             return A == "korytarz" ? $"do {Js.Js.S(M.korytarzMaks)}" : A == "szyb" ? $"do {Js.Js.S(M.szybMaks)}" : $"{Js.Js.S(M.linyDarmowe)} za darmo";
         }
 
@@ -148,9 +151,11 @@ namespace Trzewia.Rysunek
 
         static List<PoleBudowy> menuBudowy(IPlotno ctx, Plate M, Obszar g, StanBudowy B)
         {
-            var C = new List<PoleBudowy>(); var E = SZABLONY.Length; var Q = Math.Ceiling(E / 3.0);
+            // przy kopaniu ziemi siedem szablonów (dół na urobek) — w czterech kolumnach, żeby menu nie urosło o rząd
+            var szablony = Symulacja.Pomieszczenia.szablony();
+            var C = new List<PoleBudowy>(); var E = szablony.Length; var kol = E > 6 ? 4 : 3; var Q = Math.Ceiling(E / (double)kol);
             double I = Math.Max(64, Math.Min(88, M.h * 0.145)), Y = I * 1.12, i = 10, w = 16, G = Math.Max(12, Math.Min(14, I * 0.17)), h = G * 2.2, a = G * 4.3, k = G * 1.7;
-            double D = 3 * I + 2 * i + w * 2, l = w + h + a + Q * (Y + k) + (Q - 1) * i * 0.5 + w * 0.5;
+            double D = kol * I + (kol - 1) * i + w * 2, l = w + h + a + Q * (Y + k) + (Q - 1) * i * 0.5 + w * 0.5;
             double U = Math.Max(M.x + 8, Math.Min(M.x + M.w - D - 8, g.x + g.w / 2 - D / 2)), K = Math.Max(M.y + 8, g.y - 14 - l);
             panelCiemny(ctx, new Obszar(U, K, D, l), 0, false, 8); C.Add(new PoleBudowy { akcja = "menu", x = U, y = K, w = D, h = l + 14 }); ctx.save();
             var S = K + w + G * 1.05;
@@ -158,7 +163,7 @@ namespace Trzewia.Rysunek
             var J = ctx.measureText("B U D O W A").width;
             ctx.strokeStyle = jasny(0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(U + w, S - G * 0.35); ctx.lineTo(U + D / 2 - J / 2 - 10, S - G * 0.35); ctx.moveTo(U + D / 2 + J / 2 + 10, S - G * 0.35); ctx.lineTo(U + D - w, S - G * 0.35); ctx.stroke(); ctx.restore();
             string? m = null;
-            var s = SZABLONY.Select((q, F) => (s: q, kx: U + w + F % 3 * (I + i), ky: K + w + h + a + Math.Floor(F / 3.0) * (Y + k + i * 0.5))).ToList();
+            var s = szablony.Select((q, F) => (s: q, kx: U + w + F % kol * (I + i), ky: K + w + h + a + Math.Floor(F / (double)kol) * (Y + k + i * 0.5))).ToList();
             foreach (var q in s) if (B.kursor.x >= q.kx && B.kursor.x <= q.kx + I && B.kursor.y >= q.ky && B.kursor.y <= q.ky + Y + k) m = q.s;
             var R = m ?? B.szablon;
             ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";

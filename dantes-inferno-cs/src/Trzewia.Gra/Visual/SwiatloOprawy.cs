@@ -173,8 +173,12 @@ namespace Trzewia.Visual
                 if (rola == null) continue;
                 var modli = rola == "pobozny" && (c.job == Job.PRAY || c.job == Job.PIELGRZYM || c.modliPrzyObozie == true);
                 if (modli) dodaj(c.x + 0.5, c.y + 0.2, C.PromienAury, C.MocAury * (0.94 + 0.06 * Math.Sin(teraz * 0.004 + c.id)), RodzajSwiatla.Aura);
+                else if (rola == "robotnik" && RysKopanie.lampa(c) < 1) continue;     // świeci mu pochodnia na ścianie
                 else dodaj(c.x + 0.5, c.y + 0.5, rola == "robotnik" ? S.robotnik : rola == "rycerz" ? S.rycerz : S.pobozny, 1, RodzajSwiatla.Lampa);
             }
+            // pochodnie powieszone przez grabarzy na ścianach
+            foreach (var (px, py, moc, id) in RysKopanie.pochodnie(sim))
+                dodaj(px, py, S.robotnik * (0.6 + 0.45 * moc) * C.PromienOgnia, 0.95 * migot(teraz, id * 0.53), RodzajSwiatla.Ogien);
 
             // piec: komora pomnika (bossa) — żarzy się tym mocniej, im bliżej wyjścia bossa
             if (POMNIK.wlaczony)

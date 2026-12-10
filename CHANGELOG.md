@@ -1,5 +1,30 @@
 # Zmiany
 
+## Dante's Inferno w C#: kopanie ziemi — skała kawałkami, urobek, dół na urobek, latarnia na ścianie — 10.12
+Prośba użytkownika: „Zajmij się systemem kopania, usuń system bloków — ma to być rzeczywisty system kamieni i ziemi,
+który się wykopuje kawałek po kawałku, ale nie w takich kostkach jak teraz, dodatkowo dodaj cały system animacji
+kopania […] pochodnię stawia na ścianie, a nie pod sobą […] gracz sam będzie musiał zbudować dół, do którego będzie się
+wywoziło ziemię”. Działa przy zmianach Kręgu (wyłącznik `--kopanie wyl`); szczegóły w
+`dantes-inferno-cs/README.md`, „Kopanie ziemi”.
+- **Rycina:** kuty kafel nie jaśnieje kwadratem i nie pęka siatką — odpadają z niego bryły (skała kanciasta, ziemia
+  krucha) od strony korytarza, z konturem świeżej ściany (`Rysunek/Swiat/Odlamki.cs`, `Engraver.cs`); bez dawnych rys
+  (`Kucie.cs`) i jasnego kwadratu świeżego kafla (`SchodyRysunek.cs`).
+- **Symulacja** (`Symulacja/KopanieZiemi.cs`): urobek w kupkach przy przodku; grabarz przygotowuje narzędzia, wiesza
+  latarnię na ścianie (i przenosi ją, gdy światło do niego nie sięga), ładuje urobek łopatą do kosza, wynosi do dołu
+  i wysypuje. Dół na urobek — nowe pomieszczenie „dol” (wał, liny, zasypywanie od dna, pełny znika); bez dołu grabarze
+  czekają, a kronika przypomina. Dwóch przy jednym przodku dzieli się pracą (jeden kuje, drugi nosi). Bot wyznacza dół
+  sam (a głodny grabarz nie porzuca dołu). Kilof: kucie 2,4 × szybciej; partia bota trwa ok. 15–17 min (dawniej
+  13–14,5).
+- **Rysunek:** kupki, doły, latarnie na hakach (światło w mroku, rycinie i mapie świateł), strumień ziemi z kosza
+  (`Rysunek/Swiat/RysKopanie.cs`); grabarz z latarnią na ścianie nie świeci sam.
+- **Animacje grabarza** (`Rysunek/Ludzie/AnimacjeKopania.cs`, kosz w `PostacRysunek.cs`): przygotowuje, wiesza
+  i zdejmuje latarnię, ładuje łopatą, wysypuje kosz, a chód, wspinaczka i kucie z koszem na plecach — nowe strony
+  arkuszy w `dane/grafika/duszki-ludzie` (stare klatki bez zmian).
+- **Menu „Budowa”:** szablon „dół na urobek” z ikoną (siedem szablonów w czterech kolumnach), klawisz B, tablica
+  atlasu „Urobek i dół”.
+- Testy: `DuszkiTesty` — nowe animacje grabarza w arkuszach; podgląd
+  `testy/Trzewia.Testy/PodgladKopania.cs` (z `TRZEWIA_PODGLAD=1`).
+
 ## Dante's Inferno w C#: księga prosta i czytelna — bez efektów — 2.12
 Prośba użytkownika (o piekielnym grymuarze niżej): „nie, książka ma być łatwa w odczycie, prosta, bez dużej ilości
 specjalnych efektów, wygląda to strasznie jak AI”. `src/Trzewia.Gra/Rysunek/Interfejs/Ksiega.cs` napisana od nowa

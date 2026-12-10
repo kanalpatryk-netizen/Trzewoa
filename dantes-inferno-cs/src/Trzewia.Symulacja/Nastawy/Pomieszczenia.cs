@@ -237,6 +237,8 @@ namespace Trzewia.Nastawy
             "korytarz" => korytarz,
             "szyb" => szyb,
             "lina" => lina,
+            // kopanie ziemi (C#, prośba z 10.12 — poza nastawami z TS)
+            "dol" => "dół na urobek",
             _ => default!,
         };
     }
@@ -263,6 +265,8 @@ namespace Trzewia.Nastawy
             "korytarz" => korytarz,
             "szyb" => szyb,
             "lina" => lina,
+            // kopanie ziemi (C#, prośba z 10.12 — poza nastawami z TS)
+            "dol" => "dół na urobek",
             _ => default!,
         };
     }

@@ -199,6 +199,22 @@ namespace Trzewia.Symulacja
         /// </summary>
         public double? poziomSily, punktySily;
         public double? sladX, sladY;
+        /// <summary>
+        /// Kopanie ziemi (KopanieZiemi, prośba z 10.12): faza pracy grabarza ('przygotowuje' | 'wiesza' | 'po-pochodnie' |
+        /// 'zdejmuje' | 'laduje' | 'niesie' | 'wysypuje' | 'wraca' | 'czeka') i od kiedy trwa; czy ma przygotowane narzędzia
+        /// (i kiedy ich ostatnio używał); ile urobku niesie w koszu (w tym kamieni); jego pochodnia na ścianie (null — w ręce);
+        /// dół, do którego wysypuje; przodek, do którego wraca; cel chodu w fazie.
+        /// </summary>
+        public string? kopFaza;
+        public double? kopFazaOd;
+        public bool? narzedzia;
+        public double? narzedziaT;
+        public double? kosz, koszKamien;
+        public double? pochodnia;
+        public double? dolId;
+        public double? kopX, kopY, kopCelX, kopCelY;
+        /// <summary>Rozkaz, przy którym zaczęła się faza (tik wydania; -1 — bez rozkazu): inny rozkaz przerywa fazę.</summary>
+        public double? kopRozkaz;
 
         /// <summary>{ ...c } z JS — płytka kopia (np. pozorny wędrowiec z przedsionka w powrotSpodRdzenia).</summary>
         public Creature Kopia() => (Creature)MemberwiseClone();

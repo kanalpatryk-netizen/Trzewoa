@@ -126,6 +126,9 @@ namespace Trzewia.Rysunek
             foreach (var e in sim.efekty) if (e.rodzaj == "cud") swiec(e.x, e.y, S.cud * (1 - e.t / e.max * 0.5));
             // 6.11: kocioł, pochodnie przy bramie, kosze ognia w lochu, runy bramy
             RysLoch.swiatlaLochu(sim, swiec, teraz);
+            // pochodnie powieszone przez grabarzy na ścianach
+            foreach (var (px, py, moc, id) in RysKopanie.pochodnie(sim))
+                swiec(px, py, S.robotnik * (0.6 + 0.45 * moc) * (0.94 + 0.08 * Fresk.migotLampy(teraz + id * 541)), 0.95);
             // jasna sala: cała w świetle, nie tylko krąg wokół ołtarza — to tu lud odpoczywa i tu wraca
             var so = w.salaOltarza;
             if (so.x1 >= 0)
@@ -150,7 +153,8 @@ namespace Trzewia.Rysunek
                 var pr = r == "robotnik" ? S.robotnik : r == "rycerz" ? S.rycerz
                     : (c.job == Job.PRAY || c.job == Job.PIELGRZYM || c.modliPrzyObozie == true) ? S.pobozny_modli : S.pobozny;
                 var migot = 0.92 + 0.1 * Fresk.migotLampy(teraz + c.id * 977);
-                swiec(c.x + 0.5, c.y + 0.5, pr * migot);
+                // grabarz, którego pochodnia wisi na ścianie, sam nie świeci
+                swiec(c.x + 0.5, c.y + 0.5, pr * migot * (r == "robotnik" ? RysKopanie.lampa(c) : 1));
             }
             g.globalAlpha = 1;
             g.globalCompositeOperation = "source-over";

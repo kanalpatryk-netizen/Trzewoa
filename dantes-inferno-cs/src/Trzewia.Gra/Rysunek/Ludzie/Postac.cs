@@ -85,6 +85,12 @@ namespace Trzewia.Rysunek.Ludzie
         public double swiecaX;
         /// <summary>miecz w pochwie u pasa (rycerz przy pracy, modlitwie, jedzeniu)</summary>
         public bool pochwa;
+        /// <summary>kosz grabarza na urobek (kopanie ziemi): 0 — brak, 1 — na plecach, 2 — w obu dłoniach przed sobą</summary>
+        public int kosz;
+        /// <summary>przechył kosza w dłoniach (radiany; + — wylotem naprzód, π/2 — wylotem przed siebie)</summary>
+        public double koszKat;
+        /// <summary>kosz już wysypany (bez ziemi na wierzchu)</summary>
+        public bool koszPusty;
     }
 
     /// <summary>Strój: kim jest postać i co ma na sobie.</summary>

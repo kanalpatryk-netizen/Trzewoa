@@ -35,6 +35,8 @@ namespace Trzewia.Rysunek
                 double i = kv.Key, f = kv.Value;
                 // kafel zmienił się bokiem (osypał, otwarty rytuałem) — wpis już nic nie znaczy
                 if (Tiles.PASSABLE.d[w.tile.d[(int)i]] == 1) { stare.Add(i); continue; }
+                // nowe kopanie: kafel traci bryły na rycinie (Odlamki) — rysy nakładane na wierzch tylko w starym
+                if (KopanieZiemi.Aktywne) continue;
                 double x = i % w.w, y = Math.Floor(i / w.w);
                 double sx = cam.toScreenX(x), sy = cam.toScreenY(y);
                 if (sx < -z || sy < -z || sx > cam.vw + z || sy > cam.vh + z) continue;

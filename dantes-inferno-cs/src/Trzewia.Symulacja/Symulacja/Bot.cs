@@ -312,12 +312,135 @@ namespace Trzewia.Symulacja
             return false;
         }
 
+        // ---------------------------------------------------------------------------------------------------- doły na urobek
+
+        /// <summary>Gdzie grabarz kuje (przodek) — albo null, gdy nie kuje.</summary>
+        static (double x, double y)? przodek(Sim sim, Creature c)
+        {
+            if (c.dead || rolaPostaci(c) != "robotnik") return null;
+            if (c.kopX != null && c.kopY != null) return (c.kopX.Value, c.kopY.Value);
+            var z = zajecie(sim, c);
+            if (z == "droga" || z == "gruz" || z == "zelazo" || z == "zloto" || (z == "plan" && c.polecenie?.pom != null && pomieszczenieId(sim, c.polecenie.pom)?.rodzaj != "dol"))
+                return (Math.Floor(c.x), Math.Floor(c.y));
+            return null;
+        }
+
+        /// <summary>Czy przy (x, y) jest dół z miejscem (do którego da się donieść urobek bez długiej wędrówki).</summary>
+        static bool dolBlisko(Sim sim, double x, double y, double zapas)
+        {
+            foreach (var d in KopanieZiemi.doly(sim))
+            {
+                if (d.gotowe && KopanieZiemi.wolne(d) < zapas) continue;
+                if (Math.Abs(d.x + d.w / 2 - x) + 1.5 * Math.Abs(d.y - y) <= 40) return true;
+            }
+            return false;
+        }
+
+        sealed class KandDolu { public double x, y, x2, ocena; }
+
+        /// <summary>
+        /// Kopanie ziemi (prośba z 10.12): bez dołu grabarze nie mają gdzie wysypać urobku. Bot kładzie plan dołu blisko
+        /// przodka, zanim dotychczasowe doły się zapełnią albo zostaną za daleko — najchętniej w ślepym końcu (wnęka w ścianie
+        /// szybu, kraniec sali), żeby lud nie chodził przez dół.
+        /// </summary>
+        static Pomieszczenie? dolNaUrobek(Sim sim)
+        {
+            var plan = sim.pomieszczenia.FirstOrDefault(p => p.rodzaj == "dol" && !p.gotowe);
+            if (plan != null) return plan;
+            var pam = pamiec(sim);
+            if (sim.tick - (pam.nieudany.TryGetValue("dol", out var n) ? n : -1e9) < M / 4) return null;
+            var w = sim.world;
+            (double x, double y)? miejsce = null; Creature? kopacz = null;
+            foreach (var c in zRola(sim, "robotnik"))
+            {
+                var p = przodek(sim, c);
+                if (p == null || dolBlisko(sim, p.Value.x, p.Value.y, c.kopFaza == "czeka" ? 0.5 : KopanieZiemi.KOSZ * 2)) continue;
+                miejsce = p; kopacz = c;
+                if (c.kopFaza == "czeka") break;
+            }
+            // przed kopaniem drogi: pierwszy dół przy wejściu do szybu
+            if (miejsce == null && czoloDrogi(sim) >= 0 && !KopanieZiemi.doly(sim).Any())
+            {
+                var cz = czoloDrogi(sim);
+                miejsce = (cz % w.w, JS.ToInt32(cz / w.w));
+            }
+            if (miejsce == null) return null;
+            double fx = miejsce.Value.x, fy = miejsce.Value.y;
+            var sciezka = sim.planDrogi != null ? new HashSet<double>(sim.planDrogi.sciezka) : new HashSet<double>();
+            var kand = new List<KandDolu>();
+            for (var y = fy - 10; y <= fy + 10; y++)
+            {
+                for (var x = fx - 16; x <= fx + 16; x++)
+                {
+                    if (!w.inb(x, y) || !w.passable(x, y) || !stoi(sim, x, y)) continue;
+                    foreach (var k in new double[] { 1, -1 })
+                    {
+                        foreach (var szer in new double[] { 5, 4, 3 })
+                        {
+                            var pr = probaPlanu(sim, "dol", x, y, x + k * szer, y);
+                            if (!pr.ok) continue;
+                            double doKucia = 0;
+                            foreach (var i in pr.kafle) if (w.solid(i % w.w, JS.ToInt32(i / w.w))) doKucia++;
+                            // za dołem dalej podłoga — tamtędy chodzą ludzie, wpadaliby do dołu
+                            var zaDolem = x + k * (szer + 1);
+                            var przejscie = w.passable(zaDolem, y) && stoi(sim, zaDolem, y) ? 30 : 0;
+                            var naSciezce = pr.kafle.Any(i => sciezka.Contains(i)) ? 1000 : 0;
+                            kand.Add(new KandDolu { x = x, y = y, x2 = x + k * szer, ocena = Math.Abs(x - fx) + 1.5 * Math.Abs(y - fy) + 0.35 * doKucia - 2 * szer + przejscie + naSciezce });
+                            break;
+                        }
+                    }
+                }
+            }
+            JS.Sort(kand, (a, b) => a.ocena - b.ocena);
+            var piechur = kopacz ?? zRola(sim, "robotnik").FirstOrDefault();
+            foreach (var k in kand.Take(8))
+            {
+                if (k.ocena >= 1000) break;
+                if (piechur != null && droga(sim, piechur, (x, y) => x == k.x && y == k.y && stoi(sim, x, y), 9000) == null) continue;
+                var pr = probaPlanu(sim, "dol", k.x, k.y, k.x2, k.y);
+                if (!pr.ok) continue;
+                var pom = polozPlan(sim, pr);
+                mysl(sim, "kładę plan: dół na urobek blisko przodka — grabarze będą tam wynosić ziemię");
+                return pom;
+            }
+            pam.nieudany["dol"] = sim.tick;
+            return null;
+        }
+
+        /// <summary>
+        /// Plan dołu kuje jeden grabarz — najchętniej ten, który czeka z urobkiem, inaczej najbliższy kopiący. Kto nie dojdzie
+        /// do planu, nie dostaje odmowy na pół minuty (bot dałby mu wtedy spokój także z drogą); plan, do którego nikt nie
+        /// dojdzie, bot skreśla i szuka innego miejsca.
+        /// </summary>
+        static void kopDol(Sim sim, List<Creature> rob)
+        {
+            if (!KopanieZiemi.Aktywne) return;
+            var dol = dolNaUrobek(sim);
+            if (dol == null || dol.gotowe || rob.Any(c => c.polecenie?.typ == "kop" && c.polecenie.pom == dol.id)) return;
+            var kopiacy = rob.Where(c => c.kopFaza == "czeka" || przodek(sim, c) != null).ToList();
+            var kand = (kopiacy.Count > 0 ? kopiacy : rob).Where(c => c.hunger < 0.5 && c.wDloni != true && c.lot == null && c.polecenie?.dzwignia != true && c.naprawia == null
+                    && (c.polecenie == null || zajecie(sim, c) == "droga"))
+                .OrderBy(c => (c.kopFaza == "czeka" ? 0 : 1000) + Math.Abs(c.x - dol.x) + 1.5 * Math.Abs(c.y - dol.y)).Take(2).ToList();
+            foreach (var kto in kand)
+            {
+                var odmowa = kto.odmowa;
+                if (wydajNaPomieszczenie(sim, new List<double> { kto.id }, dol).przyjeli > 0) { mysl(sim, $"{imie(kto)} kopie dół na urobek"); return; }
+                kto.odmowa = odmowa;
+            }
+            if (kand.Count > 0 && sim.tick - dol.od > M / 2)
+            {
+                skreslPlan(sim, dol);
+                pamiec(sim).nieudany["dol"] = sim.tick;
+            }
+        }
+
         /// <summary>Rozdziela robotników: zawsze jeden zostaje wolny (nosi jedzenie), reszta — po kolei według potrzeb.</summary>
         static void robotnicy(Sim sim, string styl)
         {
             var w = sim.world;
             var rob = zRola(sim, "robotnik");
             if (rob.Count == 0) return;
+            kopDol(sim, rob);
             foreach (var c in rob)
             {
                 var p = c.polecenie;
@@ -325,7 +448,9 @@ namespace Trzewia.Symulacja
                 var zylaWykuta = p.typ == "kop" && string.IsNullOrEmpty(p.zyla) && p.pom == null && !w.solid(p.x, p.y);
                 var pom = p.typ == "praca" ? sim.pomieszczenia.FirstOrDefault(q => q.id == p.pom) : null;
                 var bezSurowca = pom != null && !string.IsNullOrEmpty(pom.brak) && pom.zaplacone != true && (pom.rodzaj == "kuznia" ? sim.zelazo < (nastepnaCzesc(sim)?.zelazo ?? 99) : sim.zloto < 1);
-                var gornik = p.typ == "kop" && (!string.IsNullOrEmpty(p.zyla) || p.pom != null);
+                // (kopanie ziemi: dołu na urobek głodny nie porzuca — je i wraca do niego jak do drogi; inaczej bot ściągałby
+                // do przodka wolnego grabarza aż z obozu)
+                var gornik = p.typ == "kop" && (!string.IsNullOrEmpty(p.zyla) || (p.pom != null && pomieszczenieId(sim, p.pom)?.rodzaj != "dol"));
                 var wraca = gornik && (c.hunger > 0.45 || (p.zylaIle ?? 0) >= 8);
                 // (etap 8: kto ciągnie dźwignię albo do niej idzie — zostaje; dźwignię puszcza bot.brama)
                 if (zylaWykuta || bezSurowca || wraca || (p.typ == "idz" && p.dzwignia != true && !walkaZDemonem(sim)))

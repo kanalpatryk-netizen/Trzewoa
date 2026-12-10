@@ -308,6 +308,9 @@ namespace Trzewia.Rysunek.Ludzie
         {
             var niesie = nazwa.EndsWith("-niesie", StringComparison.Ordinal);
             var n = niesie ? nazwa.Substring(0, nazwa.Length - 7) : nazwa;
+            // kopanie ziemi: „-kosz” — kosz na plecach, latarnia wisi na ścianie
+            var zKoszem = n.EndsWith("-kosz", StringComparison.Ordinal);
+            if (zKoszem) n = n.Substring(0, n.Length - 5);
             KlatkaPostaci k;
             switch (n)
             {
@@ -335,9 +338,14 @@ namespace Trzewia.Rysunek.Ludzie
                 case "ciagnie": k = Ciagnie(s, u); break;
                 case "czyta": k = Czyta(s, 0.3, 1 - Clamp01(u)); break;
                 case "czyta-trwa": k = Czyta(s, u, 0); break;
+                case "przygotowuje": k = Przygotowuje(s, u); break;
+                case "wiesza": k = Wiesza(s, u); break;
+                case "laduje": k = Laduje(s, u); break;
+                case "wysypuje": k = Wysypuje(s, u); break;
                 default: k = Rycerz(s, n, u); break;
             }
             if (niesie) Niesie(ref k, n);
+            if (zKoszem) ZKoszem(ref k, n);
             return k;
         }
 

@@ -121,8 +121,24 @@ namespace Trzewia.Atlas
         /// zmianami po porcie (ZmianyKregu) — też osobno: bez tablicy Cieni Żarłoków, których już nie ma.
         /// </summary>
         public static Tablica[] TABLICE => !Krag.Wlaczony ? tabliceAlfa ??= zbuduj()
-            : ZmianyKregu.Aktywne ? tabliceKreguZmian ??= zSila(zbuduj().Where(t => !(ZmianyKregu.BezCieni && t.id == "straznicy")))
+            : ZmianyKregu.Aktywne ? tabliceKreguZmian ??= zKopaniem(zSila(zbuduj().Where(t => !(ZmianyKregu.BezCieni && t.id == "straznicy"))))
             : tabliceKregu ??= zbuduj();
+
+        /// <summary>Kopanie ziemi (Krąg ze zmianami, prośba z 10.12): tablica „Urobek i dół” zaraz za „Pomieszczeniami”.</summary>
+        static Tablica[] zKopaniem(Tablica[] tablice)
+        {
+            if (!KopanieZiemi.Aktywne) return tablice;
+            var lista = tablice.ToList();
+            var i = lista.FindIndex(t => t.id == "pomieszczenia");
+            lista.Insert(i < 0 ? lista.Count : i + 1, new Tablica
+            {
+                id = "kopanie", grupa = "prawa", nazwa = "Urobek i dół", lacina = "Terra egesta",
+                opis = $"Skała i ziemia nie znikają od razu — grabarz odłupuje je kawałek po kawałku, a urobek sypie mu się pod nogi. Zanim zacznie kuć, przygotowuje kilof, łopatę i kosz na plecy, a pochodnię wiesza na ścianie obok siebie; gdy przodek odejdzie dalej, niż sięga jej światło, wraca po nią i wiesza ją bliżej. Gdy przy przodku leży {S(KopanieZiemi.PELNO)} miar urobku, przestaje kuć: łopatą ładuje go do kosza ({S(KopanieZiemi.KOSZ)} miar), zanosi do dołu na urobek i wysypuje. Dół wyznaczasz sam w menu „Budowa”: przeciągasz go w bok od miejsca, gdzie stoi lud — wejdzie w podłogę albo komorą w ścianę szybu, do {S(KopanieZiemi.DOL_MAKS)} kafli szeroki i {S(KopanieZiemi.DOL_GLEBOKOSC)} głęboki. Pełny dół zasypuje się od dna i znika.",
+                kiedy = "Wyznacz dół, zanim grabarze zaczną drążyć drogę wiernych — bez niego po kilku kafelkach staną przy przodku i będą czekać. Im bliżej przodka dół, tym krócej noszą kosze; gdy przodek zejdzie głęboko, wykop nowy dół niżej.",
+                rycina = postac(Race.GOBLIN, "kopie", 1, "robotnik"),
+            });
+            return lista.ToArray();
+        }
 
         /// <summary>Etap 8 (Krąg ze zmianami): tablica „Siła” zaraz za „Dźwignią i stalową bramą”.</summary>
         static Tablica[] zSila(IEnumerable<Tablica> tablice)

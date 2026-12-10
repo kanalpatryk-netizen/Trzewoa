@@ -26,6 +26,10 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Kopanie ziemi** (od 10.12): skała i ziemia nie znikają już kostkami — grabarz odłupuje je kawałek po kawałku,
+  a urobek sypie mu się pod nogi. Przed kuciem przygotowuje kilof, łopatę i kosz, latarnię wiesza na ścianie (nie
+  świeci już z jego ręki) i przenosi ją dopiero, gdy jej światło do niego nie sięga; urobek ładuje łopatą do kosza
+  i wynosi do **dołu na urobek**, który gracz wyznacza w menu budowy. Szczegóły niżej, w „Kopanie ziemi”.
 - **Księga — prosta i czytelna** (od 2.12): płaska ciemna oprawa, dwie gładkie karty i wyraźne pismo, bez poświat
   i efektów; role w prostych ramkach z liczbą w rogu, zasoby jako płaska ikona, nazwa i liczba, pod krwią pasek
   z progiem rytuału. Szczegóły niżej, w „Księga”.
@@ -59,6 +63,44 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, nowi ludzie) włącza i wyłącza naraz klawisz **F9**
 (na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
 przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
+
+### Kopanie ziemi (10.12)
+
+Prośba użytkownika: „Zajmij się systemem kopania, usuń system bloków — ma to być rzeczywisty system kamieni i ziemi,
+który się wykopuje kawałek po kawałku, ale nie w takich kostkach jak teraz. Dodatkowo dodaj cały system animacji
+kopania, czyli kopacz idący kopać pierwsze przygotowuje sobie łopatę, kilof, rzeczy, żeby zbierać tę ziemię i wywozić
+ją na górę, a pochodnię stawia na ścianie, a nie pod sobą, i ta pochodnia wtedy nie ma być częścią jego postaci — bierze
+ją i stawia gdzie indziej dopiero, gdy światło do niego nie sięga. Ziemię będzie trzeba gdzieś wynosić, gracz sam
+będzie musiał zbudować dół, do którego będzie się wywoziło ziemię”.
+
+- **Skała bez kostek.** Kuty kafel nie jaśnieje już kwadratem i nie pęka siatką rys — rycina odłupuje z niego bryły
+  (w skale kanciaste, w ziemi kruche, grudkowate) od strony korytarza, w miarę postępu kucia; świeża ściana dostaje
+  kontur tam, gdzie bryła odpadła, a stary kontur nad wykutą wnęką znika (`Rysunek/Swiat/Odlamki.cs`, `Engraver.cs`).
+- **Urobek.** To, co odpadło, nie znika: sypie się pod nogi kopiącego w kupki ziemi i kamieni (rysowane przy
+  przodku). Gdy przy przodku leży 16 miar urobku (wykuty kafel to jedna miara), grabarz przestaje kuć i go wynosi;
+  gdy przy tym samym przodku pracuje dwóch, jeden nosi, a drugi kuje dalej. Urobek z kopania samego dołu idzie
+  na wał przy jego krawędzi, a gruz, którym Cerber zasypał drogę, grabarz odkopuje bez przerw na wynoszenie.
+- **Cykl pracy grabarza** (`Symulacja/KopanieZiemi.cs`): przygotowuje narzędzia (kładzie latarnię, bierze kosz na
+  plecy, kilof i łopatę) → wiesza latarnię na haku w ścianie za plecami → kuje → przy pełnym przodku łopatą ładuje
+  urobek do kosza (po 4 miary na rzut, kosz mieści 16) → niesie kosz do dołu → wysypuje (strumień ziemi) → wraca. Gdy
+  przodek odejdzie od latarni dalej, niż sięga jej światło (10 kafli), wraca po nią, zdejmuje ją i wiesza bliżej; zbyt
+  daleką (albo gdy porzuci kopanie) zostawia — dopala się i gaśnie — i zapala nową. Każda faza ma swoją animację
+  (`Rysunek/Ludzie/AnimacjeKopania.cs`, wypiek: nowe strony arkuszy grabarzy w `dane/grafika/duszki-ludzie`; stare
+  klatki bez zmian), a kosz na plecach widać też w chodzie, wspinaczce i kuciu.
+- **Światło.** Latarnia wisi na ścianie i to ona świeci (mapa świateł, mrok, rycina) — grabarz z latarnią na haku
+  nie świeci już sam; dopalająca się latarnia słabnie.
+- **Dół na urobek** — nowy szablon w menu „Budowa” (i pod klawiszem B): przeciągasz go w bok od miejsca, gdzie stoi
+  lud, na 2–8 kafli; ma 3 rzędy od tej wysokości w dół — w podłodze sali to dół, w ścianie szybu komora. Kują go
+  wskazani grabarze (przy krawędziach wiszą liny). Gotowy dół mieści 8 miar na kafel; pełne rzędy zasypują się od dna,
+  a pełny dół znika — trzeba wykopać nowy. Bez dołu grabarze nie mają gdzie wysypać urobku: stają przy przodku
+  i czekają, a kronika przypomina o dole. Bot sam wyznacza dół przy drodze wiernych. Tablica atlasu „Urobek i dół”.
+- **Balans:** kucie z kilofem idzie 2,4 × szybciej, bo wynoszenie urobku to teraz osobna praca (dawniej „kucie”
+  liczyło w sobie wszystko). Partia bota i tak trwa trochę dłużej: na ziarnach 3, 7, 10, 11, 12, 47 i 56 ok. 15–17
+  minut zamiast 13–14,5 (droga wiernych gotowa po 7,5–10 minutach) — i bot wygrywa na każdym z nich.
+- **Wyłącznik:** `--kopanie wyl` (albo `--krag-zmiany wyl`) — dawne kucie kaflami; bez zmian Kręgu nowe pola stanu
+  zostają puste, więc zgodność z TS (zapis, skrót stanu, ryciny piksel w piksel) jest jak dawniej.
+- Podgląd (`TRZEWIA_PODGLAD=1 dotnet test --filter PodgladKopania`): zrzuty z gry `testy/wyniki/kopanie-*.png`, bryły
+  z bliska `bryly-*.png`, arkusz póz `pozy-kopania.png`, menu `menu-budowy.png`.
 
 ### Sterowanie postacią (1.12)
 
@@ -219,7 +261,7 @@ Trzewia-Dantes-Inferno/
 
 `Trzewia.exe --pomoc` wypisuje wszystkie. Najważniejsze: `--dev` (tryb deweloperski), `--okno`, `--rozmiar 1920x1080`,
 `--licznik` (F3 od startu), `--oprawa wl|wyl`, `--krag-zmiany wl|wyl`, `--walka stara|wzory`, `--ludzie wl|wyl`,
-`--rycina wl|wyl`. Bez okna: `--zrzuty-walki KATALOG` (bot gra do walki z Cerberem i zapisuje klatki),
+`--rycina wl|wyl`, `--kopanie wl|wyl`. Bez okna: `--zrzuty-walki KATALOG` (bot gra do walki z Cerberem i zapisuje klatki),
 `--film-pelny KATALOG` (cała partia od menu do kroniki, z dźwiękiem), `--podglad-ludzi KATALOG`.
 
 ## Pliki

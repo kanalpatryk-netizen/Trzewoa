@@ -125,6 +125,8 @@ public static class Uruchomienie
     public static bool? WalkaWzory;
     /// <summary>Zmiany Kręgu po porcie (ZmianyKregu: bez Cieni, naprawy, etap 6) włączone albo wyłączone (Krąg jak w TS).</summary>
     public static bool? ZmianyKregu;
+    /// <summary>Kopanie ziemi (urobek, dół na urobek, pochodnie na ścianie — 10.12) włączone albo wyłączone (stare kucie kaflami).</summary>
+    public static bool? Kopanie;
     /// <summary>Zrzuty walki: ile sekund przed pęknięciem pieczęci zacząć (domyślnie 3).</summary>
     public static double? PrzedS;
     /// <summary>Zrzuty walki jako film: tylko klatki co --co-ile (bez serii przy zdarzeniach) — równy odstęp do wideo.</summary>
@@ -176,6 +178,8 @@ public static class Uruchomienie
           --krag-zmiany wl|wyl
                            zmiany Kręgu po porcie (bez Cieni Żarłoków, naprawy błędów, ataki głów, karmienie, dłoń,
                            wybór głowy) włączone albo wyłączone — wyłączone: Krąg jak w wersji TS (domyślnie: wl)
+          --kopanie wl|wyl  kopanie ziemi (przy zmianach Kręgu): skała odłupywana kawałkami, urobek w koszach do dołu,
+                           pochodnie na ścianie — wyłączone: dawne kucie kaflami (domyślnie: wl)
           --przed S          zrzuty walki: zacznij S sekund przed pęknięciem pieczęci (domyślnie 3)
           --film             zrzuty walki: tylko klatki co --co-ile, bez serii przy zdarzeniach, JPEG (do złożenia filmu)
           --zrzuty-walki KATALOG
@@ -281,6 +285,10 @@ public static class Uruchomienie
                 case "--krag-zmiany":
                     ZmianyKregu = Trzewia.Visual.VisualConfig.Czytaj(nast);
                     if (ZmianyKregu == null) Console.Error.WriteLine($"--krag-zmiany: nie rozumiem „{nast}” (wl albo wyl)");
+                    i++; break;
+                case "--kopanie":
+                    Kopanie = Trzewia.Visual.VisualConfig.Czytaj(nast);
+                    if (Kopanie == null) Console.Error.WriteLine($"--kopanie: nie rozumiem „{nast}” (wl albo wyl)");
                     i++; break;
                 case "--czytelnosc":
                     Czytelnosc = Trzewia.Visual.VisualConfig.Czytaj(nast);

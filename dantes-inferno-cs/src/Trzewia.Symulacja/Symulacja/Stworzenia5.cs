@@ -287,21 +287,26 @@ namespace Trzewia.Symulacja
             if (REMAKE && rolaPostaci(c) != null && podDroga(sim, w.idx(x, y))) { c.dig = 0; c.jt = 0; c.droga = null; return; }
             // blok pod wiadrem — tylko na wyraźny rozkaz (droga.ts: blokWiadra)
             if (REMAKE && rolaPostaci(c) != null && w.idx(x, y) == blokWiadra(sim)) { c.dig = 0; c.jt = 0; c.droga = null; return; }
+            // kopanie ziemi (prośba z 10.12): najpierw narzędzia i pochodnia na ścianie, urobek przy przodku trzeba wynieść
+            if (KopanieZiemi.Aktywne && !przedKuciem(sim, c, x, y)) return;
             // rysunek: kuje właśnie ten kafel
             c.kujeT = sim.tick; c.kujeX = x; c.kujeY = y;
             // (etap 8, Krąg ze zmianami: silniejszy kuje lekko szybciej — Sila.Mnoznik; poza tym ×1)
-            var sila = RACES[c.race].digPower * mnoznik(sim, c, "kopanie") * cechaNacji(sim.clans[c.clan]).kopanie * (1 + c.mad * K.kopanieOdSzalenstwa) * Sila.Mnoznik(c);
+            var sila = RACES[c.race].digPower * mnoznik(sim, c, "kopanie") * cechaNacji(sim.clans[c.clan]).kopanie * (1 + c.mad * K.kopanieOdSzalenstwa) * Sila.Mnoznik(c) * KopanieZiemi.mnoznikKucia(c);
             // Alpha, etap 3: postęp zostaje w kaflu (w.kucie), nie w kopaczu
             var wSzybie = w.wSzybie(x, y) && y > w.salaOltarza.y1;
             var tempo = SWIAT.warstwy.wlaczone && rolaPostaci(c) != null && t != T.CORE
                 ? SWIAT.warstwy.kucie / (wSzybie ? SWIAT.warstwy.drogaWiernych.kucieSzybciej : 1) : 1;
             var i = w.idx(x, y);
             var postep = (w.kucie.TryGet(i, out var kk) ? kk : 0) + sila / (hard * K.kopanieProg * tempo);
+            // kopanie ziemi: z kafla sypie się urobek kawałek po kawałku — tyle, ile przybyło postępu
+            if (KopanieZiemi.Aktywne && t != T.CORE) KopanieZiemi.urobekKucia(sim, c, t, x, y, Math.Min(1, postep) - kk);
             if (postep < 1) { w.kucie.set(i, postep); return; }
             w.kucie.delete(i);
             // Remake v1: bez rudy i kryształów jako łupu — kopie się drogę, nie skarby
             if (t == T.CORE) { sim.reachCore(c); return; }
             w.set(x, y, T.AIR);
+            if (KopanieZiemi.Aktywne) KopanieZiemi.wykuty(sim, x, y);
             sim.dug++;
             // etap 8 (Krąg ze zmianami): wykuty kafel dokłada siły temu, kto go wykuł
             Sila.Kucie(sim, c);

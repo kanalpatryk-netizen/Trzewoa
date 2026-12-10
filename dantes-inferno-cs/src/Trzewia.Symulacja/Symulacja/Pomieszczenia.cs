@@ -33,6 +33,11 @@ namespace Trzewia.Symulacja
         public bool? zaplacone;
         /// <summary>Warsztat i kuźnia: czego brakuje do pracy (podpis na mapie).</summary>
         public string? brak;
+        /// <summary>
+        /// Dół na urobek (KopanieZiemi): ile urobku już w nim jest (w tym kamieni), ile mieści, ile ziemi z samego dołu
+        /// leży na wale przy krawędzi i ile rzędów (od dna) już zasypano.
+        /// </summary>
+        public double? urobek, kamienie, pojemnosc, wal, zasypane;
     }
 
     /// <summary>Zdarzenie dla rysunku (nie idzie do zapisu): 'gotowe' | 'krzyz' | 'czesc' | 'wypoczety' | 'zbroja' | 'lina'.</summary>
@@ -68,6 +73,11 @@ namespace Trzewia.Symulacja
         static Typ_POMIESZCZENIA P => POMIESZCZENIA;
 
         public static bool czyPokoj(string r) => r == "sypialnia" || r == "warsztat" || r == "kuznia";
+
+        /// <summary>
+        /// Szablony w menu „Budowa” i pod klawiszem B (SZABLONY z TS) — przy kopaniu ziemi dochodzi dół na urobek.
+        /// </summary>
+        public static string[] szablony() => KopanieZiemi.Aktywne ? SZABLONY.Append("dol").ToArray() : SZABLONY;
 
         public static (double w, double h) szablon(string r) => r switch
         {
@@ -124,6 +134,32 @@ namespace Trzewia.Symulacja
                 var cena = cenaLiny(sim);
                 if (cena > 0 && sim.krew - sim.rezerwa.krew < cena) return zle(p, $"nie starczy krwi — lina kosztuje {JS.S(cena)}");
                 return p;
+            }
+            else if (rodzaj == "dol")
+            {
+                // Kopanie ziemi (prośba z 10.12): dół na urobek — przeciąga się go w bok od miejsca, gdzie lud stoi. Kolumny
+                // obok, od tej wysokości w dół: w podłodze sali to dół, w ścianie szybu — komora (kieszeń) w skale. Niżej
+                // niż podłoga musi być lity grunt, a pod dnem — skała.
+                if (!w.passable(x, y) || !stoi(sim, x, y))
+                    return zle(new ProbaPlanu { ok = false, rodzaj = rodzaj, x = x, y = y, w = 1, h = 1, kafle = new List<double>() }, "dół zaczyna się obok miejsca, gdzie lud stoi");
+                double k = x2 >= x ? 1 : -1;
+                var n = Math.Max(KopanieZiemi.DOL_MIN, Math.Min(KopanieZiemi.DOL_MAKS, Math.Abs(x2 - x)));
+                var D = KopanieZiemi.DOL_GLEBOKOSC;
+                var kafle = new List<double>();
+                for (double i = 1; i <= n; i++)
+                {
+                    var xx = x + i * k;
+                    for (var yy = y; yy < y + D; yy++) if (w.inb(xx, yy)) kafle.Add(w.idx(xx, yy));
+                }
+                var xa = k > 0 ? x + 1 : x - n;
+                p = new ProbaPlanu { ok = true, rodzaj = rodzaj, x = xa, y = y, w = n, h = D, kafle = kafle, kier = k };
+                for (double i = 1; i <= n; i++)
+                {
+                    var xx = x + i * k;
+                    if (!w.inb(xx, y + D)) return zle(p, "za blisko brzegu góry");
+                    for (var yy = y + 1; yy < y + D; yy++) if (!w.solid(xx, yy)) return zle(p, "dół kopie się w litym gruncie, niżej niż stoi lud");
+                    if (!w.solid(xx, y + D)) return zle(p, "pod dołem musi być lita skała");
+                }
             }
             else
             {
@@ -205,6 +241,8 @@ namespace Trzewia.Symulacja
             var pom = new Pomieszczenie { id = sim.nrPomieszczenia++, rodzaj = p.rodzaj, x = p.x, y = p.y, w = p.w, h = p.h, kafle = new List<double>(p.kafle), kier = p.kier, od = sim.tick, gotowe = false };
             pom.doKucia = zostaloKafli(sim, pom);
             sim.pomieszczenia.Add(pom);
+            // dół na urobek: liny przy krawędziach (tam, gdzie już jest pusto — resztę dowiesza się przy kuciu)
+            if (pom.rodzaj == "dol") KopanieZiemi.linyDolu(sim, pom);
             if (JS.Tak(pom.doKucia)) sim.gdzie(p.x + p.w / 2, p.y + p.h / 2).log($"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]}{Krag.T(" — zaznacz robotników i wskaż im plan.", " — zaznacz grabarzy i wskaż im plan.")}", "swiat");
             pom.postep = 0;
             return pom;
@@ -213,6 +251,7 @@ namespace Trzewia.Symulacja
         /// <summary>Skreśla plan (jeszcze niewykuty).</summary>
         public static void skreslPlan(Sim sim, Pomieszczenie pom)
         {
+            if (pom.rodzaj == "dol") KopanieZiemi.zdejmijLiny(sim, pom);
             sim.pomieszczenia = sim.pomieszczenia.Where(p => p != pom).ToList();
             foreach (var c in sim.creatures) if (c.polecenie?.pom == pom.id) c.polecenie = null;
         }
@@ -239,7 +278,9 @@ namespace Trzewia.Symulacja
                     double x = i % w.w, y = JS.ToInt32(i / w.w);
                     if (!w.solid(x, y) || w.hardness(x, y) <= 0 || i == wiadro) continue;
                     if (odsloniete && !(w.passable(x - 1, y) || w.passable(x + 1, y) || w.passable(x, y - 1) || w.passable(x, y + 1))) continue;
-                    @out.Add((Math.Abs(x - cx) + Math.Abs(y - cy) * 1.1, x, y));
+                    // dół na urobek (kopanie ziemi): kolumna po kolumnie od wejścia, każda od góry — grabarz stoi na dnie
+                    // wykutych kolumn (ma nad sobą całą wysokość dołu) i sięga następnej
+                    @out.Add((pom.rodzaj == "dol" ? Math.Abs(x - (pom.kier < 0 ? pom.x + pom.w : pom.x - 1)) * 1000 + y : Math.Abs(x - cx) + Math.Abs(y - cy) * 1.1, x, y));
                 }
                 if (@out.Count > 0) break;
             }
@@ -310,6 +351,7 @@ namespace Trzewia.Symulacja
                             sim.spark(xx + 0.5, yp + 0.3, "dust");
                         }
                     }
+                    if (pom.rodzaj == "dol") KopanieZiemi.dolGotowy(sim, pom);
                     zdarzenie(sim, new ZdarzeniePom { rodzaj = "gotowe", pom = pom.id, tik = sim.tick });
                     sim.gdzie(pom.x + pom.w / 2, pom.y + pom.h / 2).log(pom.doKucia == 0 ? $"Urządziłeś {BIERNIK_POMIESZCZENIA[pom.rodzaj]}." : $"{Krag.T("Robotnicy wykuli ", "Grabarze wykuli ")}{BIERNIK_POMIESZCZENIA[pom.rodzaj]}.", "swiat");
                     foreach (var c in sim.creatures)
@@ -318,7 +360,8 @@ namespace Trzewia.Symulacja
                         c.polecenie = null; c.czynnosc = null; c.jt = 0;
                         sim.efekt(c.x, c.y, "mysl", "wykute");
                     }
-                    if (!czyPokoj(pom.rodzaj)) sim.pomieszczenia = sim.pomieszczenia.Where(p => p != pom).ToList();
+                    // (dół na urobek zostaje na liście — do niego wysypuje się urobek, aż się zapełni)
+                    if (!czyPokoj(pom.rodzaj) && pom.rodzaj != "dol") sim.pomieszczenia = sim.pomieszczenia.Where(p => p != pom).ToList();
                 }
             }
             foreach (var pom in sim.pomieszczenia)
