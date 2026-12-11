@@ -54,7 +54,6 @@ public class KsiegaTesty
         Plotno.Fabryka ??= new FabrykaSkia();
         SettingsStore.ustawienia.rycinaWWatku = false;
         Fonts.zaladujKroje();
-        Krag.Ustaw(true);
         try
         {
             using var p = new PlotnoSkia(W, H);
@@ -162,7 +161,7 @@ public class KsiegaTesty
             Directory.CreateDirectory(katalog);
             Assert.True(arkusz.ZapiszPng(Path.Combine(katalog, $"ksiega-{W}x{H}.png")));
         }
-        finally { Krag.Ustaw(false); Przyciski.KsiegaZwinieta = false; Ksiega.ustawStrone(0); }
+        finally { Przyciski.KsiegaZwinieta = false; Ksiega.ustawStrone(0); }
     }
 
     static double GoraKrewMax() => Trzewia.Nastawy.NastawyGora.GORA.krewMax;

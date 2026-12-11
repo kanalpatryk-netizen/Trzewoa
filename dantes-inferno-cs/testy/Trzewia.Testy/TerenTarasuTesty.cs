@@ -13,17 +13,10 @@ public class TerenTarasuTesty
     readonly ITestOutputHelper wyj;
     public TerenTarasuTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, zapasy = Zapasy.Wlaczone;
-        public WKregu(bool zmianyKregu = true) { Krag.Ustaw(true); ZmianyKregu.Wlaczone = zmianyKregu; Zapasy.Wlaczone = true; }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; Zapasy.Wlaczone = zapasy; Krag.Ustaw(false); }
-    }
 
     [Fact]
     public void TerenZalezyTylkoOdZiarnaAPlacPrzySzybachJestRowny()
     {
-        using var _ = new WKregu();
         var a = new Sim(3); var b = new Sim(3);
         var oa = TerenTarasu.odcinki(a); var ob = TerenTarasu.odcinki(b);
         Assert.True(oa.Count >= 6, $"tylko {oa.Count} odcinków terenu");
@@ -41,7 +34,6 @@ public class TerenTarasuTesty
     [Fact]
     public void TerenSpowalniaALudIdzieTakJakPrzewidujaWyprawy()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         var od = TerenTarasu.odcinki(sim);
         var bagno = od.First(o => o.rodzaj == "bagno");
@@ -63,15 +55,5 @@ public class TerenTarasuTesty
         var polowa = TerenTarasu.poCzasie(sim, x0, x1, v, lud / 2);
         Assert.InRange(polowa, x0 + 1, x1 - 1);
         Assert.Equal(lud / 2, TerenTarasu.czas(sim, x0, polowa, v), 3);
-    }
-
-    [Fact]
-    public void BezZmianKreguTarasJestPlaski()
-    {
-        using var _ = new WKregu(zmianyKregu: false);
-        var sim = new Sim(1);
-        Assert.Empty(TerenTarasu.odcinki(sim));
-        Assert.Equal(1.0, TerenTarasu.mnoznik(sim, 40));
-        Assert.Equal(100.0 / 0.05, TerenTarasu.czas(sim, 20, 120, 0.05), 6);
     }
 }

@@ -20,7 +20,7 @@ namespace Trzewia.Nastawy
         /// </summary>
         public static Typ_MENU MENU = new Typ_MENU
         {
-            wersja = "Alpha 1",
+            wersja = "Dante's Inferno · beta 2.0",
             pozycje = new Typ_MENU_pozycje
             {
                 wroc = new Typ_MENU_pozycje_wroc

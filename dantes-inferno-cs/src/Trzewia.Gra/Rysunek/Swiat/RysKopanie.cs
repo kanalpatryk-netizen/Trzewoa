@@ -24,7 +24,7 @@ namespace Trzewia.Rysunek
         public static IEnumerable<(double x, double y, double moc, double id)> pochodnie(Sim sim)
         {
             var st = sim.lud.kopanie;
-            if (!KopanieZiemi.Aktywne || st == null) yield break;
+            if (st == null) yield break;
             foreach (var p in st.pochodnie)
             {
                 if (!RysLoch.widziany(sim, p.x, p.y) || wDloni(sim, p)) continue;
@@ -38,7 +38,7 @@ namespace Trzewia.Rysunek
             p.porzuconaOd == null ? 1 : Math.Max(0.15, 1 - (sim.tick - p.porzuconaOd.Value) / KopanieZiemi.PALI_SIE);
 
         /// <summary>Światło grabarza (mnożnik promienia): jego pochodnia tkwi na ścianie — sam nie świeci, tylko ledwo widać, gdzie stoi.</summary>
-        public static double lampa(Creature c) => KopanieZiemi.Aktywne && c.pochodnia != null && c.kopFaza != "zdejmuje" ? 0.3 : 1;
+        public static double lampa(Creature c) => c.pochodnia != null && c.kopFaza != "zdejmuje" ? 0.3 : 1;
 
         /// <summary>Pochodnię właśnie zdejmuje ze ściany jej grabarz — jest już w jego dłoni (animacja), nie w uchwycie.</summary>
         static bool wDloni(Sim sim, PochodniaScienna p)
@@ -51,7 +51,6 @@ namespace Trzewia.Rysunek
         public static void rysujPod(IPlotno ctx, Sim sim, Camera cam, double teraz)
         {
             var st = sim.lud.kopanie;
-            if (!KopanieZiemi.Aktywne) return;
             var z = cam.zoom;
             ctx.save();
             ctx.lineJoin = "round"; ctx.lineCap = "round";
@@ -85,7 +84,7 @@ namespace Trzewia.Rysunek
         /// <summary>Płomienie pochodni na ścianach — nad mrokiem.</summary>
         public static void rysujNad(IPlotno ctx, Sim sim, Camera cam, double teraz)
         {
-            if (!KopanieZiemi.Aktywne || sim.lud.kopanie == null) return;
+            if (sim.lud.kopanie == null) return;
             var z = cam.zoom;
             ctx.save();
             foreach (var (x, y, moc, id) in pochodnie(sim))

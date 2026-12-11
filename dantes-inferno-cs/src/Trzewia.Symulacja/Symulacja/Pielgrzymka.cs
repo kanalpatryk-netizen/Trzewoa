@@ -257,7 +257,7 @@ namespace Trzewia.Symulacja
         /// <summary>Remake v1: czoło drogi, które stoi, choć kopacze są do niego wysłani — plan je omija i liczy się od nowa.</summary>
         public static void pilnujCzola(Sim sim)
         {
-            if (!REMAKE || sim.lud == null) return;
+            if (sim.lud == null) return;
             var cz = czoloDrogi(sim);
             var st = sim.lud.czolo;
             if (st == null || st.i != cz) { sim.lud.czolo = new CzoloDrogi { i = cz, od = sim.tick, prob = 0, zk = 0 }; return; }
@@ -335,37 +335,11 @@ namespace Trzewia.Symulacja
         public static void odswiezPlan(Sim sim)
         {
             if (sim.rytual.otwarta) { sim.planDrogi = null; return; }
-            if (REMAKE)
-            {
-                var lud = sim.clans.FirstOrDefault(k => !k.dead && k.race == Race.GOBLIN);
-                var stary = sim.planDrogi;
-                if (stary != null && lud != null && stary.klan == lud.id && PLAN_DROGI.stala && planWciazDobry(sim, stary)) return;
-                sim.planDrogi = lud != null ? planujDroge(sim, lud.id) : null;
-                return;
-            }
-            var wyslani = klanWyslanych(sim);
-            if (wyslani != null) { sim.planDrogi = planujDroge(sim, wyslani.id); return; }
-            var klan = najwierniejsza(sim);
-            if (klan == null || klan.devotion < PLAN_DROGI.oddanieNacji || klan.pop < PLAN_DROGI.minNacja) { sim.planDrogi = null; return; }
-            sim.planDrogi = planujDroge(sim, klan.id);
-        }
-
-        /// <summary>Nacja z największą liczbą pielgrzymów w drodze — albo null.</summary>
-        static Clan? klanWyslanych(Sim sim)
-        {
-            var ilu = new JsMap<double, double>();
-            foreach (var c in sim.creatures)
-            {
-                if (c.dead || c.job != Job.PIELGRZYM) continue;
-                ilu.set(c.clan, ilu.getOr(c.clan, 0) + 1);
-            }
-            Clan? best = null; double n = 0;
-            foreach (var kv in ilu)
-            {
-                var klan = sim.klan(kv.Key);
-                if (klan != null && !klan.dead && kv.Value > n) { best = klan; n = kv.Value; }
-            }
-            return best;
+            var lud = sim.clans.FirstOrDefault(k => !k.dead && k.race == Race.GOBLIN);
+            var stary = sim.planDrogi;
+            if (stary != null && lud != null && stary.klan == lud.id && PLAN_DROGI.stala && planWciazDobry(sim, stary)) return;
+            sim.planDrogi = lud != null ? planujDroge(sim, lud.id) : null;
+            return;
         }
 
         /// <summary>Plan do pokazania graczowi: bez przeliczania, a już wydrążone kafle odpadają z listy.</summary>
@@ -382,18 +356,16 @@ namespace Trzewia.Symulacja
         {
             var p = sim.planDrogi;
             if (p == null || sim.rytual.otwarta) return;
-            if (REMAKE)
-            {
-                var w = sim.world;
-                spuscLiny(sim, p);
-                schodyDrogi(sim);
-                foreach (var i in p.sciezka)
+            var w = sim.world;
+            spuscLiny(sim, p);
+            schodyDrogi(sim);
+            foreach (var i in p.sciezka)
                 {
                     w.prog[i] = 1;
                     if (w.water[i] > 0 || w.magma[i] > 0) { w.water[i] = 0; w.magma[i] = 0; }
                 }
-                // magma tuż przy drodze zastyga w kamień
-                if (sim.tick % 60 == 0)
+            // magma tuż przy drodze zastyga w kamień
+            if (sim.tick % 60 == 0)
                 {
                     foreach (var i in p.sciezka)
                     {
@@ -406,29 +378,7 @@ namespace Trzewia.Symulacja
                         }
                     }
                 }
-                return;
-            }
-            var idzie = false;
-            foreach (var c in sim.creatures) if (!c.dead && c.clan == p.klan && c.job == Job.PIELGRZYM) { idzie = true; break; }
-            if (!idzie) return;
-            var w2 = sim.world;
-            foreach (var i in p.sciezka)
-            {
-                w2.prog[i] = 1;
-                if (w2.water[i] > 0 || w2.magma[i] > 0) { w2.water[i] = 0; w2.magma[i] = 0; }
-            }
-            while (p.kopac.Count > 0)
-            {
-                var i = p.kopac[p.kopac.Count - 1]; p.kopac.RemoveAt(p.kopac.Count - 1);
-                if (!doKopania(w2.tile[i])) continue;
-                var bylo = w2.tile[i];
-                w2.tile[i] = T.AIR;
-                zapisz(sim, "blok", $"blok ({JS.S(i % w2.w)}, {JS.S(JS.ToInt32(i / w2.w))}) zniszczony: {(bylo < NAZWY_KAFLI.Length ? NAZWY_KAFLI[(int)bylo] : JS.S(bylo))} → pustka — góra drąży drogę wiernym", i % w2.w, JS.ToInt32(i / w2.w));
-                double x = i % w2.w, y = JS.ToInt32(i / w2.w);
-                w2.oznaczSlad(x, y, 1, sim.tick);
-                if (sim.rng.chance(0.25)) sim.spark(x + 0.5, y + 0.5, "dust");
-                return;
-            }
+            return;
         }
     }
 }

@@ -61,7 +61,6 @@ public class SterowanieTesty
             Plotno.Fabryka ??= new FabrykaSkia();
             SettingsStore.ustawienia.rycinaWWatku = false;
             Fonts.zaladujKroje();
-            Krag.Ustaw(true);
             var app = new Kontekst { ctx = p, w = W, h = H };
             gra = new EkranGry(app);
             app.zarejestruj(gra);
@@ -95,7 +94,7 @@ public class SterowanieTesty
 
         public void pusc(string key, string code = "") => gra.klawiszPuszczony(new Klawisz { key = key, code = code });
 
-        public void Dispose() { p.Dispose(); Krag.Ustaw(false); }
+        public void Dispose() { p.Dispose(); }
     }
 
     static Creature Pierwszy(Sim sim, string rola) => sim.creatures.First(c => !c.dead && Lud.rolaPostaci(c) == rola);

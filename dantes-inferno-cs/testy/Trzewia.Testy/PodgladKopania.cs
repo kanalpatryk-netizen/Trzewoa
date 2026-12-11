@@ -12,7 +12,7 @@ namespace Trzewia.Testy;
 /// Podgląd kopania z bliska (cały ekran gry): partia Dante's Inferno biegnie, aż grabarz zacznie kuć, a potem kamera
 /// staje przy nim i co chwilę robi zrzut. Uruchamia się tylko z TRZEWIA_PODGLAD=1 (testy/wyniki/kopanie-*.png).
 /// Nastawy z otoczenia: TRZEWIA_KLATKI (ile klatek gry przed zrzutami), TRZEWIA_CO (co ile klatek zrzut), TRZEWIA_ZOOM,
-/// TRZEWIA_STARE=1 (dawne kucie kaflami, do porównania), TRZEWIA_KAFLE=1 (wypisuje doły, kupki i kafle przy grabarzu).
+/// TRZEWIA_KAFLE=1 (wypisuje doły, kupki i kafle przy grabarzu).
 /// </summary>
 public class PodgladKopania
 {
@@ -24,9 +24,7 @@ public class PodgladKopania
     {
         if (Environment.GetEnvironmentVariable("TRZEWIA_PODGLAD") != "1") return;
         var klatek = int.Parse(Environment.GetEnvironmentVariable("TRZEWIA_KLATKI") ?? "3000");
-        var bylo = KopanieZiemi.Wlaczone;
-        if (Environment.GetEnvironmentVariable("TRZEWIA_STARE") == "1") KopanieZiemi.Wlaczone = false;
-        try { ZrzutyGry(klatek); } finally { KopanieZiemi.Wlaczone = bylo; }
+        ZrzutyGry(klatek);
     }
 
     void ZrzutyGry(int klatek)
@@ -250,46 +248,40 @@ public class PodgladKopania
     public void Bryly()
     {
         if (Environment.GetEnvironmentVariable("TRZEWIA_PODGLAD") != "1") return;
-        var bylKrag = Krag.Wlaczony;
-        Krag.Ustaw(true);
-        try
+        var sim = new Sim(12);
+        var w = sim.world;
+        var katalog = Path.Combine(Sciezka.Testy, "wyniki");
+        Directory.CreateDirectory(katalog);
+        foreach (var (nazwa, mat, y0) in new[] { ("skala", T.ROCK, 90), ("ziemia", T.SOIL, 60) })
         {
-            var sim = new Sim(12);
-            var w = sim.world;
-            var katalog = Path.Combine(Sciezka.Testy, "wyniki");
-            Directory.CreateDirectory(katalog);
-            foreach (var (nazwa, mat, y0) in new[] { ("skala", T.ROCK, 90), ("ziemia", T.SOIL, 60) })
-            {
-                int x0 = 40;
-                var kucie = new Dictionary<int, float>();
-                for (int y = y0 - 4; y <= y0 + 6; y++)
-                    for (int x = x0 - 4; x <= x0 + 14; x++)
-                    {
-                        var i = (int)w.idx(x, y);
-                        w.tile.d[i] = (byte)mat;
-                        w.ever.d[i] = 1; w.lastSeen.d[i] = (int)sim.tick; w.mem.d[i] = (byte)mat;
-                    }
-                // komora 10×2, nad nią strop; ściana z prawej i podłoga kute w różnym stopniu
-                for (int y = y0; y <= y0 + 1; y++) for (int x = x0; x < x0 + 10; x++) w.tile.d[(int)w.idx(x, y)] = T.AIR;
-                double[] st = { 0.15, 0.3, 0.45, 0.6, 0.75, 0.9 };
-                for (int n = 0; n < 6; n++) kucie[(int)w.idx(x0 + 1 + n, y0 + 2)] = (float)st[n];
-                kucie[(int)w.idx(x0 + 10, y0)] = 0.35f; kucie[(int)w.idx(x0 + 10, y0 + 1)] = 0.7f;
-                foreach (var kv in kucie) w.kucie.set(kv.Key, kv.Value);
-                var e = new Engraver();
-                e.resize(900, 420, 1);
-                e.zrodla = new double[] { x0 + 5, y0 + 1, 9, 1, 3 };
-                e.rowne = Grzbiet.rowneW(w);
-                e.kucie = Odlamki.Zdjecie(w);
-                var kam = new KameraRyciny(x0 + 5, y0 + 1.5, 60, 900, 420);
-                e.rebuild(w, sim.tick, kam, 1000);
-                using var img = SKImage.FromPixelCopy(new SKImageInfo(e.aw, e.ah, SKColorType.Rgba8888, SKAlphaType.Unpremul), e.dane, e.aw * 4);
-                using var dane = img.Encode(SKEncodedImageFormat.Png, 100);
-                var plik = Path.Combine(katalog, $"bryly-{nazwa}.png");
-                File.WriteAllBytes(plik, dane.ToArray());
-                wyj.WriteLine(plik + $" ({e.aw}×{e.ah}, wpisów kucia {e.kucie?.Count})");
-            }
+            int x0 = 40;
+            var kucie = new Dictionary<int, float>();
+            for (int y = y0 - 4; y <= y0 + 6; y++)
+                for (int x = x0 - 4; x <= x0 + 14; x++)
+                {
+                    var i = (int)w.idx(x, y);
+                    w.tile.d[i] = (byte)mat;
+                    w.ever.d[i] = 1; w.lastSeen.d[i] = (int)sim.tick; w.mem.d[i] = (byte)mat;
+                }
+            // komora 10×2, nad nią strop; ściana z prawej i podłoga kute w różnym stopniu
+            for (int y = y0; y <= y0 + 1; y++) for (int x = x0; x < x0 + 10; x++) w.tile.d[(int)w.idx(x, y)] = T.AIR;
+            double[] st = { 0.15, 0.3, 0.45, 0.6, 0.75, 0.9 };
+            for (int n = 0; n < 6; n++) kucie[(int)w.idx(x0 + 1 + n, y0 + 2)] = (float)st[n];
+            kucie[(int)w.idx(x0 + 10, y0)] = 0.35f; kucie[(int)w.idx(x0 + 10, y0 + 1)] = 0.7f;
+            foreach (var kv in kucie) w.kucie.set(kv.Key, kv.Value);
+            var e = new Engraver();
+            e.resize(900, 420, 1);
+            e.zrodla = new double[] { x0 + 5, y0 + 1, 9, 1, 3 };
+            e.rowne = Grzbiet.rowneW(w);
+            e.kucie = Odlamki.Zdjecie(w);
+            var kam = new KameraRyciny(x0 + 5, y0 + 1.5, 60, 900, 420);
+            e.rebuild(w, sim.tick, kam, 1000);
+            using var img = SKImage.FromPixelCopy(new SKImageInfo(e.aw, e.ah, SKColorType.Rgba8888, SKAlphaType.Unpremul), e.dane, e.aw * 4);
+            using var dane = img.Encode(SKEncodedImageFormat.Png, 100);
+            var plik = Path.Combine(katalog, $"bryly-{nazwa}.png");
+            File.WriteAllBytes(plik, dane.ToArray());
+            wyj.WriteLine(plik + $" ({e.aw}×{e.ah}, wpisów kucia {e.kucie?.Count})");
         }
-        finally { Krag.Ustaw(bylKrag); }
     }
 
     /// <summary>Tablica nowych póz grabarza przy kopaniu (testy/wyniki/pozy-kopania.png) — po 8 klatek każdej animacji.</summary>

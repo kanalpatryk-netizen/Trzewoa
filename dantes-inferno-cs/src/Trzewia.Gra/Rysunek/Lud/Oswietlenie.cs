@@ -52,7 +52,7 @@ namespace Trzewia.Rysunek.Lud
                 r += barwa[0] * f; g += barwa[1] * f; b += barwa[2] * f; waga += f;
             }
             // 8.12 (Ciemnosc.TylkoPochodnie): z dawnych świateł zostaje dzień nad ołtarzem i pochodnie sąsiadów
-            var tylko = Ciemnosc.TylkoPochodnie;
+            var tylko = true;
             // lampa siedziby wisi nad gniazdem, nie leży na podłodze
             if (!tylko) foreach (var k in sim.clans) if (!k.dead && k.pop > 0) dodaj(k.hx + 0.5, k.hy - 2, S.siedziba * 0.8, SWIECA, 0.8);
             if (w.salaOltarza.x1 >= 0) dodaj(w.oltarz.x + 0.5, w.oltarz.y - 0.6, S.oltarz * 1.6, DZIEN, 1.1);

@@ -237,13 +237,6 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        // ---------------------------------------------------------------- wóz, konie, ludzie
-
-        sealed class Masc { public double[] siersc = null!, ciemne = null!, jasne = null!; }
-        static readonly Masc KON_BLISKI = new Masc { siersc = new double[] { 116, 76, 46 }, ciemne = new double[] { 46, 30, 20 }, jasne = new double[] { 168, 128, 88 } };
-        static readonly Masc KON_DALSZY = new Masc { siersc = new double[] { 86, 60, 42 }, ciemne = new double[] { 36, 24, 18 }, jasne = new double[] { 124, 94, 70 } };
-        static Barwa rgb(double[] c, double a = 1) => Barwa.Rgba(c[0], c[1], c[2], a);
-
         /// <summary>Układ wozu w układzie konwoju: koła, skrzynia, przechył na garbach.</summary>
         sealed class Uklad
         {
@@ -299,8 +292,7 @@ namespace Trzewia.Rysunek
             ctx.save();
             ctx.translate(konD, pod(konD) - 0.13);
             // Krąg Trzeci: zamiast koni wóz ciągną potępieni w uprzęży (Rysunek/Krag/Konwoj — zaprzegnieci)
-            if (Krag.Wlaczony) zaprzegnieci(ctx, faza + 0.6, tempo, teraz, lw, true);
-            else kon_(ctx, faza + 0.6, tempo, teraz, lw, KON_DALSZY, dx => pod(konD + dx) - pod(konD), stoja, 1);
+            zaprzegnieci(ctx, faza + 0.6, tempo, teraz, lw, true);
             ctx.restore();
             var osP = U.zWozu(kolaP, yT + rT - rP);
             ctx.strokeStyle = "rgba(60,42,26,1)"; ctx.lineWidth = 0.1;
@@ -359,8 +351,7 @@ namespace Trzewia.Rysunek
             // bliższy koń, postronek do skrzyni i lejce do rąk woźnicy
             ctx.save();
             ctx.translate(kon, pod(kon));
-            if (Krag.Wlaczony) zaprzegnieci(ctx, faza, tempo, teraz, lw, false);
-            else kon_(ctx, faza, tempo, teraz, lw, KON_BLISKI, dx => pod(kon + dx) - pod(kon), stoja, 0);
+            zaprzegnieci(ctx, faza, tempo, teraz, lw, false);
             ctx.restore();
             var przodSkrzyni = U.zWozu(ogon + 3.95, dno - 0.16);
             ctx.strokeStyle = "rgba(40,26,16,1)"; ctx.lineWidth = 0.05;
@@ -397,139 +388,6 @@ namespace Trzewia.Rysunek
             ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2); ctx.strokeStyle = TUSZ; ctx.lineWidth = 0.025; ctx.stroke();
             ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fillStyle = "rgba(60,44,30,1)"; ctx.fill(); ctx.strokeStyle = TUSZ; ctx.lineWidth = 0.03; ctx.stroke();
             ctx.restore();
-        }
-
-        /// <summary>
-        /// Noga konia: od stawu `b` (w tułowiu) do kopyta `f`, staw pośrodku (przednia zgina kolano do przodu, tylna skokowy do
-        /// tyłu). Zwęża się od mięśnia przy tułowiu do cienkiej nadpęcia; u dołu pęcina i kopyto.
-        /// </summary>
-        static void noga(IPlotno ctx, double bx, double by, double fx, double fy, double l1, double l2, bool przod, Barwa siersc, Barwa ciemne, double grub)
-        {
-            double dx = fx - bx, dy = fy - by, d = Math.Sqrt(dx * dx + dy * dy);
-            var max = (l1 + l2) * 0.999;
-            if (d > max) { fx = bx + (dx / d) * max; fy = by + (dy / d) * max; dx = fx - bx; dy = fy - by; d = max; }
-            double a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.Sqrt(Math.Max(0, l1 * l1 - a * a));
-            double mx = bx + (dx * a) / d, my = by + (dy * a) / d;
-            double s = przod ? 1 : -1;
-            double kx = mx + (-dy / d) * h * s, ky = my + (dx / d) * h * s;
-            // obrys nogi: z boku odcinków udo–staw i staw–pęcina, szerokość maleje w dół
-            (double, double)[] pas(double x0, double y0, double x1, double y1, double w0, double w1)
-            {
-                double ex = x1 - x0, ey = y1 - y0, el = Math.Sqrt(ex * ex + ey * ey);
-                if (el == 0) el = 1;
-                double nx = -ey / el, ny = ex / el;
-                return new[] { (x0 + nx * w0, y0 + ny * w0), (x1 + nx * w1, y1 + ny * w1), (x1 - nx * w1, y1 - ny * w1), (x0 - nx * w0, y0 - ny * w0) };
-            }
-            var p1 = pas(bx, by, kx, ky, grub * 0.17, grub * 0.075); var p2 = pas(kx, ky, fx, fy - 0.12, grub * 0.065, grub * 0.05);
-            // udo w barwie sierści, nadpęcie ciemne (jak u gniadosza)
-            ctx.beginPath();
-            ctx.moveTo(p1[0].Item1, p1[0].Item2); ctx.lineTo(p1[1].Item1, p1[1].Item2); ctx.lineTo(p2[1].Item1, p2[1].Item2); ctx.lineTo(p2[2].Item1, p2[2].Item2);
-            ctx.lineTo(p1[2].Item1, p1[2].Item2); ctx.lineTo(p1[3].Item1, p1[3].Item2); ctx.closePath();
-            ctx.fillStyle = siersc; ctx.fill();
-            ctx.strokeStyle = TUSZ; ctx.lineWidth = 0.03; ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(p2[0].Item1, p2[0].Item2); ctx.lineTo(p2[1].Item1, p2[1].Item2); ctx.lineTo(p2[2].Item1, p2[2].Item2); ctx.lineTo(p2[3].Item1, p2[3].Item2); ctx.closePath();
-            ctx.fillStyle = ciemne; ctx.fill();
-            // staw (kolano, skokowy) i pęcina
-            ctx.fillStyle = ciemne;
-            ctx.beginPath(); ctx.arc(kx, ky, grub * 0.07, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(fx, fy - 0.15, 0.06, 0.05, 0, 0, Math.PI * 2); ctx.fill();
-            // kopyto
-            ctx.fillStyle = "rgba(28,22,20,1)";
-            ctx.beginPath(); ctx.moveTo(fx - 0.075, fy); ctx.lineTo(fx + 0.1, fy); ctx.lineTo(fx + 0.06, fy - 0.12); ctx.lineTo(fx - 0.06, fy - 0.12); ctx.closePath(); ctx.fill();
-        }
-
-        /// <summary>
-        /// Koń z boku (pysk w prawo), (0, 0) — ziemia pod środkiem tułowia, kafle. Kłus: nogi po przekątnej w parze, tułów
-        /// podskakuje, głowa kiwa; na postoju kopyta stoją, ogon się kołysze, czasem kiwnie łbem.
-        /// </summary>
-        static void kon_(IPlotno ctx, double faza, double tempo, double teraz, double lw, Masc B, Func<double, double> podKopytem, bool zyje, int nr)
-        {
-            var bob = -0.05 * tempo * (0.5 + 0.5 * JsM.Cos(faza * 2));
-            var kiw = tempo * 0.05 * JsM.Sin(faza * 2) + (zyje ? 0.06 * Math.Pow(Math.Max(0, JsM.Sin(teraz * 0.0013 + nr * 2)), 6) : 0);
-            Barwa siersc = rgb(B.siersc), ciemne = rgb(B.ciemne), jasne = rgb(B.jasne);
-            double A = 0.36 * tempo, unies = 0.3 * tempo;
-            void nogi(bool dalsze)
-            {
-                var sz = dalsze ? 0.78 : 1;
-                var kol = rgb(B.siersc.Select(c => c * sz).ToArray()); var ciem = rgb(B.ciemne.Select(c => c * sz).ToArray());
-                foreach (var (px, py, l1, l2, przod, ph) in new[] {
-                    (0.66, -1.12, 0.6, 0.56, true, dalsze ? Math.PI : 0),
-                    (-0.72, -1.18, 0.62, 0.6, false, dalsze ? 0 : Math.PI) })
-                {
-                    double q = faza + ph, bxN = px + (dalsze ? -0.12 : 0);
-                    double fx = bxN + A * JsM.Sin(q), lift = unies * Math.Max(0, JsM.Cos(q));
-                    noga(ctx, bxN, py + bob, fx, podKopytem(fx) - lift, l1, l2, przod, kol, ciem, przod ? 1 : 1.15);
-                }
-            }
-            ctx.lineCap = "round"; ctx.lineJoin = "round";
-            nogi(true);
-            // ogon: gęsty, spływa z zadu
-            var machaj = zyje ? JsM.Sin(teraz * 0.0021 + nr) * 0.12 : tempo * 0.18 * JsM.Sin(faza);
-            ctx.fillStyle = ciemne;
-            ctx.beginPath();
-            ctx.moveTo(-1.08, -1.5 + bob);
-            ctx.quadraticCurveTo(-1.42 - tempo * 0.25, -1.3 + bob, -1.36 + machaj, -0.62);
-            ctx.quadraticCurveTo(-1.22 + machaj, -0.6, -1.18 + machaj * 0.6, -0.72);
-            ctx.quadraticCurveTo(-1.22 - tempo * 0.1, -1.18 + bob, -1.04, -1.36 + bob);
-            ctx.closePath(); ctx.fill();
-            ctx.save();
-            ctx.translate(0, bob);
-            // tułów z zadem i łopatką
-            ctx.beginPath();
-            ctx.moveTo(-1.1, -1.42);
-            ctx.bezierCurveTo(-0.95, -1.68, -0.4, -1.64, 0.05, -1.56);
-            ctx.bezierCurveTo(0.32, -1.53, 0.5, -1.64, 0.64, -1.68);
-            ctx.lineTo(1.02, -1.34);
-            ctx.bezierCurveTo(1.1, -1.17, 1.05, -1.0, 0.9, -0.92);
-            ctx.bezierCurveTo(0.5, -0.84, -0.3, -0.82, -0.62, -0.92);
-            ctx.bezierCurveTo(-0.88, -0.96, -1.2, -1.1, -1.18, -1.3);
-            ctx.bezierCurveTo(-1.17, -1.36, -1.14, -1.4, -1.1, -1.42);
-            ctx.closePath();
-            var gt = ctx.createLinearGradient(0, -1.68, 0, -0.82);
-            gt.addColorStop(0, jasne); gt.addColorStop(0.4, siersc); gt.addColorStop(1, ciemne);
-            ctx.fillStyle = gt; ctx.fill();
-            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(0.035, lw * 0.9); ctx.stroke();
-            // mięśnie: łuk zadu i linia łopatki
-            ctx.strokeStyle = "rgba(30,18,10,0.45)"; ctx.lineWidth = 0.03;
-            ctx.beginPath(); ctx.moveTo(-0.5, -1.55); ctx.quadraticCurveTo(-0.45, -1.15, -0.78, -1.0); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(0.5, -1.6); ctx.quadraticCurveTo(0.62, -1.3, 0.8, -1.02); ctx.stroke();
-            // szyja i łeb (kiwają się razem)
-            ctx.translate(0.55, -1.55); ctx.rotate(kiw); ctx.translate(-0.55, 1.55);
-            ctx.beginPath();
-            ctx.moveTo(0.36, -1.62);
-            ctx.bezierCurveTo(0.6, -1.98, 0.9, -2.18, 1.1, -2.28);
-            ctx.lineTo(1.28, -2.1);
-            ctx.bezierCurveTo(1.16, -1.84, 1.1, -1.56, 1.02, -1.3);
-            ctx.closePath();
-            ctx.fillStyle = siersc; ctx.fill(); ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(1.06, -2.3);
-            ctx.bezierCurveTo(1.3, -2.36, 1.56, -2.08, 1.74, -1.84);
-            ctx.bezierCurveTo(1.8, -1.75, 1.71, -1.64, 1.58, -1.66);
-            ctx.bezierCurveTo(1.44, -1.7, 1.31, -1.86, 1.2, -1.96);
-            ctx.bezierCurveTo(1.13, -2.04, 1.08, -2.18, 1.06, -2.3);
-            ctx.closePath();
-            ctx.fillStyle = siersc; ctx.fill(); ctx.stroke();
-            // chrapy jaśniejsze, ucho, oko, grzywa, uździenica
-            ctx.fillStyle = rgb(B.ciemne, 0.6);
-            ctx.beginPath(); ctx.ellipse(1.66, -1.74, 0.08, 0.06, 0.6, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(1.06, -2.3); ctx.lineTo(1.02, -2.5); ctx.lineTo(1.16, -2.32); ctx.closePath(); ctx.fillStyle = ciemne; ctx.fill();
-            ctx.fillStyle = "rgba(12,8,6,1)"; ctx.beginPath(); ctx.arc(1.32, -2.1, 0.035, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = ciemne;
-            ctx.beginPath();
-            ctx.moveTo(0.3, -1.64); ctx.bezierCurveTo(0.55, -2.02, 0.84, -2.22, 1.08, -2.32);
-            ctx.lineTo(1.0, -2.2); ctx.bezierCurveTo(0.78, -2.06, 0.58, -1.86, 0.42, -1.6); ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = "rgba(30,20,14,0.95)"; ctx.lineWidth = 0.03;
-            ctx.beginPath(); ctx.moveTo(1.14, -2.22); ctx.lineTo(1.5, -1.74); ctx.moveTo(1.38, -2.04); ctx.lineTo(1.62, -1.78); ctx.stroke();
-            // chomąto na szyi
-            ctx.strokeStyle = "rgba(66,40,22,1)"; ctx.lineWidth = 0.14;
-            ctx.beginPath(); ctx.ellipse(0.78, -1.46, 0.11, 0.32, -0.35, 0, Math.PI * 2); ctx.stroke();
-            ctx.strokeStyle = "rgba(150,120,70,0.8)"; ctx.lineWidth = 0.03;
-            ctx.beginPath(); ctx.ellipse(0.78, -1.46, 0.11, 0.32, -0.35, -1.2, 0.6); ctx.stroke();
-            ctx.restore();
-            // bliższe nogi przed tułowiem
-            nogi(false);
         }
 
         /// <summary>

@@ -47,7 +47,7 @@ namespace Trzewia.Rysunek
             double sx = cam.toScreenX(x), sy = cam.toScreenY(y);
             var r = los(x * 7919 + y * 104729);
             // (Krąg Trzeci: mury podgrzane, w brunatnej czerwieni)
-            double v = Krag.Wlaczony ? Rnd((82 + r * 16) * jas) : Rnd((84 + r * 16) * jas), g = Krag.Wlaczony ? Rnd((62 + r * 12) * jas) : Rnd((74 + r * 14) * jas), b = Krag.Wlaczony ? Rnd((52 + r * 10) * jas) : Rnd((64 + r * 12) * jas);
+            double v = Rnd((82 + r * 16) * jas), g = Rnd((62 + r * 12) * jas), b = Rnd((52 + r * 10) * jas);
             ctx.fillStyle = Barwa.Rgba(v, g, b);
             ctx.fillRect(sx, sy, z + 0.6, z + 0.6);
             if (z < 5) return;
@@ -70,7 +70,7 @@ namespace Trzewia.Rysunek
         {
             double sx = cam.toScreenX(x), sy = cam.toScreenY(y);
             var r = los(x * 15485863 + y * 32452843);
-            double v = Krag.Wlaczony ? Rnd((50 + r * 9) * jas) : Rnd((52 + r * 9) * jas), g = Krag.Wlaczony ? Rnd((37 + r * 7) * jas) : Rnd((45 + r * 8) * jas), b = Krag.Wlaczony ? Rnd((32 + r * 6) * jas) : Rnd((40 + r * 7) * jas);
+            double v = Rnd((50 + r * 9) * jas), g = Rnd((37 + r * 7) * jas), b = Rnd((32 + r * 6) * jas);
             ctx.fillStyle = Barwa.Rgba(v, g, b);
             ctx.fillRect(sx, sy, z + 0.6, z + 0.6);
             if (z < 6) return;
@@ -209,58 +209,6 @@ namespace Trzewia.Rysunek
                     if (w.passable(x, y)) { if (wSrodku) tlo(ctx, cam, x, y, z, jas, stare); }
                     else if (w.tile.d[i] == T.STONE && !w.wBramie(x, y)) cios(ctx, cam, x, y, z, jas);
                 }
-        }
-
-        /// <summary>Kocioł na trójnogu nad paleniskiem (bryła; wywar, para i żar — w rysujLochNad).</summary>
-        static void kociol(IPlotno ctx, Sim sim, Camera cam)
-        {
-            var w = sim.world; var k = w.kociol; var z = cam.zoom;
-            if (!widziany(sim, k.x, k.y)) return;
-            double cx = cam.toScreenX(k.x + 0.5), dno = cam.toScreenY(k.y + 1);
-            double R = z * 1.25, H = z * 1.15;
-            ctx.save();
-            ctx.lineJoin = "round"; ctx.lineCap = "round";
-            // palenisko: krąg kamieni
-            for (int n = -3; n <= 3; n++)
-            {
-                double rx = cx + n * z * 0.34, rr = z * (0.16 + los(n + 99) * 0.07);
-                ctx.fillStyle = Barwa.Rgba(74 + n * 3, 66 + n * 2, 58); ctx.beginPath(); ctx.ellipse(rx, dno - rr * 0.6, rr * 1.2, rr * 0.8, 0, 0, Math.PI * 2); ctx.fill();
-            }
-            // trójnóg
-            ctx.strokeStyle = "rgba(30,32,36,1)"; ctx.lineWidth = Math.Max(1.4, z * 0.09);
-            ctx.beginPath();
-            ctx.moveTo(cx - R * 0.95, dno); ctx.lineTo(cx - R * 0.55, dno - H * 1.05);
-            ctx.moveTo(cx + R * 0.95, dno); ctx.lineTo(cx + R * 0.55, dno - H * 1.05);
-            ctx.moveTo(cx, dno); ctx.lineTo(cx, dno - H * 0.55);
-            ctx.stroke();
-            // brzuch kotła: żeliwo, krawędź i uchwyty
-            double gy = dno - H * 1.15, by = dno - H * 0.38;
-            var brzuch = new Path2D();
-            brzuch.moveTo(cx - R * 0.82, gy);
-            brzuch.bezierCurveTo(cx - R * 0.98, by, cx - R * 0.5, by + H * 0.26, cx, by + H * 0.24);
-            brzuch.bezierCurveTo(cx + R * 0.5, by + H * 0.26, cx + R * 0.98, by, cx + R * 0.82, gy);
-            brzuch.closePath();
-            var gr = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
-            gr.addColorStop(0, "rgb(20,21,24)"); gr.addColorStop(0.35, "rgb(40,42,46)"); gr.addColorStop(0.7, "rgb(28,29,33)"); gr.addColorStop(1, "rgb(16,17,20)");
-            ctx.fillStyle = gr; ctx.fill(brzuch);
-            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(1, z * 0.06); ctx.stroke(brzuch);
-            // nity i pas
-            ctx.strokeStyle = "rgba(120,130,140,0.16)"; ctx.lineWidth = Math.Max(1, z * 0.05);
-            ctx.beginPath(); ctx.moveTo(cx - R * 0.9, gy + H * 0.32); ctx.quadraticCurveTo(cx, gy + H * 0.42, cx + R * 0.9, gy + H * 0.32); ctx.stroke();
-            ctx.fillStyle = "rgba(140,150,160,0.2)";
-            for (int n = -3; n <= 3; n++) { ctx.beginPath(); ctx.arc(cx + n * R * 0.24, gy + H * 0.36 + Math.Abs(n) * H * 0.015, Math.Max(0.8, z * 0.04), 0, Math.PI * 2); ctx.fill(); }
-            // krawędź
-            ctx.fillStyle = "rgb(46,48,52)"; ctx.beginPath(); ctx.ellipse(cx, gy, R * 0.86, H * 0.13, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = TUSZ; ctx.stroke();
-            // uchwyty
-            ctx.strokeStyle = "rgb(36,38,42)"; ctx.lineWidth = Math.Max(1.4, z * 0.08);
-            foreach (var s in new[] { -1, 1 }) { ctx.beginPath(); ctx.arc(cx + s * R * 0.92, gy + H * 0.2, z * 0.16, -Math.PI / 2, Math.PI / 2, s < 0); ctx.stroke(); }
-            // pulpit z księgą zaklęć obok kotła
-            var px = cx + R * 2.1;
-            ctx.fillStyle = "rgb(34,24,18)"; ctx.fillRect(px - z * 0.08, dno - z * 1.0, z * 0.16, z * 1.0);
-            ctx.beginPath(); ctx.moveTo(px - z * 0.42, dno - z * 1.02); ctx.lineTo(px + z * 0.42, dno - z * 1.24); ctx.lineTo(px + z * 0.42, dno - z * 1.1); ctx.lineTo(px - z * 0.42, dno - z * 0.9); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = "rgb(70,58,44)"; ctx.beginPath(); ctx.moveTo(px - z * 0.36, dno - z * 1.06); ctx.lineTo(px + z * 0.36, dno - z * 1.25); ctx.lineTo(px + z * 0.36, dno - z * 1.18); ctx.lineTo(px - z * 0.36, dno - z * 0.99); ctx.closePath(); ctx.fill();
-            ctx.restore();
         }
 
         // ── etap 8 (Krąg ze zmianami): duża dźwignia zamiast kotła ───────────────────────────────────────────────────
@@ -564,7 +512,7 @@ namespace Trzewia.Rysunek
                     lancuch(ctx, cam.toScreenX(km.x0 + (km.x1 - km.x0) * 0.12), gy, z * 2.2, z, czas, 1.3, true);
                     lancuch(ctx, cam.toScreenX(km.x0 + (km.x1 - km.x0) * 0.9), gy, z * 1.6, z, czas, 2.7, false);
                     // etap 8 (Krąg ze zmianami): zamiast kotła — dźwignia
-                    if (Dzwignia.Aktywna) dzwignia(ctx, sim, cam, czas); else kociol(ctx, sim, cam);
+                    dzwignia(ctx, sim, cam, czas);
                 }
             }
 
@@ -601,12 +549,12 @@ namespace Trzewia.Rysunek
                 {
                     if (Math.Abs(x - w.coreX) < L.nawaSzer - 1 || !widziany(sim, Math.Min(l.x1, x), l.y1)) continue;
                     double px = cam.toScreenX(x), dol = cam.toScreenY(podloga), gora = cam.toScreenY(podloga - L.sklepienie);
-                    ctx.fillStyle = Krag.Wlaczony ? "rgb(88,68,58)" : "rgb(92,82,72)"; ctx.fillRect(px - z * 0.45, gora, z * 0.9, dol - gora);
+                    ctx.fillStyle = "rgb(88,68,58)"; ctx.fillRect(px - z * 0.45, gora, z * 0.9, dol - gora);
                     ctx.fillStyle = "rgba(220,200,170,0.12)"; ctx.fillRect(px - z * 0.45, gora, z * 0.16, dol - gora);
-                    ctx.fillStyle = Krag.Wlaczony ? "rgb(100,78,66)" : "rgb(104,92,80)"; ctx.fillRect(px - z * 0.6, gora, z * 1.2, z * 0.35); ctx.fillRect(px - z * 0.6, dol - z * 0.35, z * 1.2, z * 0.35);
+                    ctx.fillStyle = "rgb(100,78,66)"; ctx.fillRect(px - z * 0.6, gora, z * 1.2, z * 0.35); ctx.fillRect(px - z * 0.6, dol - z * 0.35, z * 1.2, z * 0.35);
                 }
                 // łuki sklepienia: pas klińców wzdłuż gładkiej linii
-                ctx.strokeStyle = Krag.Wlaczony ? "rgb(94,72,60)" : "rgb(98,88,76)"; ctx.lineWidth = z * 0.55;
+                ctx.strokeStyle = "rgb(94,72,60)"; ctx.lineWidth = z * 0.55;
                 ctx.beginPath();
                 var pierwszy = true;
                 for (var x = Math.Max(l.x0, vl.x0); x <= Math.Min(l.x1 + 1, vl.x1 + 1); x += 0.5)
@@ -658,21 +606,6 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        /// <summary>Płomień (pochodnia, kosz ognia): miękki, ciepły, drga wolno — bez ostrych błysków.</summary>
-        static void plomien(IPlotno ctx, double x, double y, double s, double czas, double faza)
-        {
-            var m = Nastroj.wolnoRuszac() ? Fresk.migotLampy(czas + faza * 997) : 0.5;
-            var R = s * (2.6 + 0.4 * m);
-            var g = ctx.createRadialGradient(x, y, 0, x, y, R);
-            g.addColorStop(0, Barwa.Rgba(255, 170, 90, 0.28 + 0.08 * m)); g.addColorStop(0.4, "rgba(200,90,40,0.1)"); g.addColorStop(1, "rgba(120,40,20,0)");
-            ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2);
-            var h = s * (0.9 + 0.25 * m);
-            ctx.fillStyle = Barwa.Rgba(255, 190, 110, 0.75 + 0.15 * m);
-            ctx.beginPath(); ctx.moveTo(x - s * 0.32, y); ctx.quadraticCurveTo(x - s * 0.2, y - h * 0.6, x + (m - 0.5) * s * 0.3, y - h); ctx.quadraticCurveTo(x + s * 0.24, y - h * 0.5, x + s * 0.32, y); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = "rgba(255,236,190,0.7)";
-            ctx.beginPath(); ctx.ellipse(x, y - h * 0.22, s * 0.12, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
-        }
-
         /// <summary>Światło nad mrokiem: kocioł (wywar, para, runy przy zaklinaniu), płomienie, runy bramy, krąg modlitwy za innych.</summary>
         public static void rysujLochNad(IPlotno ctx, Sim sim, Camera cam, double czas)
         {
@@ -684,93 +617,15 @@ namespace Trzewia.Rysunek
             ctx.lineCap = "round"; ctx.lineJoin = "round";
             // --- kocioł (etap 8, Krąg ze zmianami: zamiast niego dźwignia — tylko płomień latarni obok)
             var k = w.kociol;
-            if (Dzwignia.Aktywna)
-            {
-                // (8.12, Ciemnosc: latarnia przy dźwigni zgaszona)
-                var (lxw, lyw) = LatarniaDzwigni(sim);
-                if (!Ciemnosc.TylkoPochodnie && widziany(sim, k.x, k.y)) plomien(ctx, cam.toScreenX(lxw), cam.toScreenY(lyw) + z * 0.05, z * 0.2, czas, lxw * 5);
-            }
-            else if (widziany(sim, k.x, k.y) && wKadrze(cam, new Prost(k.x - 6, k.x + 6, k.y - 6, k.y + 1)) != null)
-            {
-                double cx = cam.toScreenX(k.x + 0.5), dno = cam.toScreenY(k.y + 1);
-                double R = z * 1.25, H = z * 1.15, gy = dno - H * 1.15;
-                var zak = st.zaklina;
-                var moc = zak >= BRAMA.potrzeba ? 1 : zak > 0 ? 0.55 : 0.25;
-                var puls = ruch ? 0.5 + 0.5 * JsM.Sin(czas * 0.0024) : 0.5;
-                // żar pod kotłem
-                var zg = ctx.createRadialGradient(cx, dno - z * 0.2, 0, cx, dno - z * 0.2, z * 1.6);
-                zg.addColorStop(0, Barwa.Rgba(255, 120, 50, 0.35 + 0.1 * Fresk.migotLampy(czas))); zg.addColorStop(1, "rgba(160,50,20,0)");
-                ctx.fillStyle = zg; ctx.fillRect(cx - z * 1.6, dno - z * 1.8, z * 3.2, z * 1.8);
-                // wywar: turkusowe lustro, bańki
-                var wg = ctx.createRadialGradient(cx, gy, 0, cx, gy, R * (1.4 + moc));
-                wg.addColorStop(0, Barwa.Rgba(110, 220, 196, 0.26 + 0.24 * moc + 0.06 * puls)); wg.addColorStop(1, "rgba(40,120,110,0)");
-                ctx.fillStyle = wg; ctx.fillRect(cx - R * 3, gy - R * 3, R * 6, R * 4);
-                ctx.fillStyle = Barwa.Rgba(120, 224, 200, 0.55 + 0.3 * moc);
-                ctx.beginPath(); ctx.ellipse(cx, gy + H * 0.02, R * 0.74, H * 0.09, 0, 0, Math.PI * 2); ctx.fill();
-                if (ruch) for (int n = 0; n < 5; n++)
-                    {
-                        var f = (czas * 0.0009 * (1 + moc) + n * 0.21) % 1;
-                        double bx = cx + (los(n + 3) - 0.5) * R * 1.2, by = gy - f * H * 0.3;
-                        ctx.strokeStyle = Barwa.Rgba(170, 240, 220, 0.5 * (1 - f)); ctx.lineWidth = Math.Max(0.8, z * 0.04);
-                        ctx.beginPath(); ctx.arc(bx, by, z * (0.06 + 0.05 * f), 0, Math.PI * 2); ctx.stroke();
-                    }
-                // para: miękkie smugi w górę
-                for (int n = 0; n < 3; n++)
-                {
-                    var f = ruch ? (czas * 0.00025 + n / 3.0) % 1 : n / 3.0;
-                    double px = cx + JsM.Sin(f * 6 + n) * R * 0.5, py = gy - f * z * 3.2;
-                    var pr = z * (0.5 + f * 1.2);
-                    var pg = ctx.createRadialGradient(px, py, 0, px, py, pr);
-                    pg.addColorStop(0, Barwa.Rgba(170, 210, 200, 0.12 * (1 - f) * (0.6 + moc))); pg.addColorStop(1, "rgba(170,210,200,0)");
-                    ctx.fillStyle = pg; ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
-                }
-                // zaklinanie: runy krążą nad kotłem, nici od rąk rzucających do wywaru
-                if (zak > 0)
-                {
-                    ctx.strokeStyle = Barwa.Rgba(150, 236, 214, 0.55 * moc + 0.15 * puls); ctx.lineWidth = Math.Max(1, z * 0.06);
-                    for (int n = 0; n < 6; n++)
-                    {
-                        var a = (ruch ? czas * 0.0012 : 0) + n * Math.PI / 3;
-                        runa(ctx, cx + JsM.Cos(a) * R * 1.35, gy - z * 1.3 + JsM.Sin(a) * z * 0.45, z * 0.2, n);
-                    }
-                    foreach (var c in Brama.zaklinajacy(sim))
-                    {
-                        double hx = cam.toScreenX(c.x + 0.5 + (c.x < k.x + 0.5 ? 0.35 : -0.35)), hy = cam.toScreenY(c.y + 0.05);
-                        var g = ctx.createLinearGradient(hx, hy, cx, gy);
-                        g.addColorStop(0, "rgba(255,236,190,0.6)"); g.addColorStop(1, "rgba(120,230,206,0.5)");
-                        ctx.strokeStyle = g; ctx.lineWidth = Math.Max(1, z * 0.05);
-                        var fal = ruch ? JsM.Sin(czas * 0.006 + c.id) * z * 0.3 : 0;
-                        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + cx) / 2, Math.Min(hy, gy) - z * 0.9 + fal, cx, gy); ctx.stroke();
-                        var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, z * 0.5);
-                        hg.addColorStop(0, "rgba(255,240,200,0.55)"); hg.addColorStop(1, "rgba(255,240,200,0)");
-                        ctx.fillStyle = hg; ctx.fillRect(hx - z * 0.5, hy - z * 0.5, z, z);
-                    }
-                }
-                else
-                {
-                    // sami przy kotle, bez drugiego — wywar ledwie się burzy
-                    foreach (var c in sim.creatures)
-                        if (!c.dead && c.polecenie?.zaklinaj == true && Brama.przyKotle(sim, c) && c.polecenie.na == true)
-                        {
-                            double hx = cam.toScreenX(c.x + 0.5), hy = cam.toScreenY(c.y + 0.05);
-                            var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, z * 0.35);
-                            hg.addColorStop(0, "rgba(255,240,200,0.35)"); hg.addColorStop(1, "rgba(255,240,200,0)");
-                            ctx.fillStyle = hg; ctx.fillRect(hx - z * 0.35, hy - z * 0.35, z * 0.7, z * 0.7);
-                        }
-                }
-            }
-            // --- ogarki świec w niszach starej komnaty, płomienie pochodni i koszy ognia (8.12, Ciemnosc: zgaszone)
-            if (!Ciemnosc.TylkoPochodnie) foreach (var (px, py) in swieceKomnaty(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) plomien(ctx, cam.toScreenX(px), cam.toScreenY(py), z * 0.22, czas, px * 3);
-            // --- płomienie pochodni i koszy ognia
-            if (!Ciemnosc.TylkoPochodnie) foreach (var (px, py) in pochodnie(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) plomien(ctx, cam.toScreenX(px), cam.toScreenY(py) - z * 0.15, z * 0.42, czas, px);
-            if (!Ciemnosc.TylkoPochodnie) foreach (var (px, py) in koszeOgnia(sim)) if (widziany(sim, px, py)) plomien(ctx, cam.toScreenX(px + 0.5), cam.toScreenY(py + 1) - z * 1.12, z * 0.62, czas, px);
+            // (8.12, Ciemnosc: latarnia przy dźwigni zgaszona)
+            var (lxw, lyw) = LatarniaDzwigni(sim);
             // --- runy na nadprożu bramy: zapalają się kolejno, ile otwarta
             var b = w.brama;
             if (b.x1 >= b.x0 && (widziany(sim, b.x0 - 1, b.y1) || widziany(sim, b.x1 + 1, b.y1)) && st.otwarcie > 0.001)
             {
                 double x0 = cam.toScreenX(b.x0), W = cam.toScreenX(b.x1 + 1) - x0, ny = cam.toScreenY(b.y0 - 1);
                 // (etap 8, Krąg ze zmianami: bramę podnosi dźwignia — runy, gdy krata rośnie, żarzą się ciepło, nie turkusem zaklęć)
-                var dzw = Dzwignia.Aktywna;
+                var dzw = true;
                 var rosnie = dzw ? (st.ciagnie ?? 0) > 0 : st.zaklina >= BRAMA.potrzeba;
                 for (int n = 0; n < 5; n++)
                 {
@@ -789,50 +644,7 @@ namespace Trzewia.Rysunek
             foreach (var s in sim.creatures)
             {
                 // (Krąg, ZmianyKregu — użytkownik 22.11: krąg leczenia usunąć; błogosławieństwo działa dalej, niewidocznie)
-                if (ZmianyKregu.Aktywne || !Blogoslawienstwo.modliSieZaInnych(sim, s)) continue;
-                double sx = cam.toScreenX(s.x + 0.5), sy = cam.toScreenY(s.y + 1);
-                var R = B.promien * z;
-                if (sx + R < 0 || sx - R > cam.vw || sy + R < 0 || sy - R > cam.vh) continue;
-                var puls = ruch ? 0.5 + 0.5 * JsM.Sin(czas * 0.002 + s.id) : 0.5;
-                ctx.save();
-                ctx.translate(sx, sy); ctx.scale(1, 0.22);
-                var g = ctx.createRadialGradient(0, 0, R * 0.2, 0, 0, R);
-                g.addColorStop(0, Barwa.Rgba(255, 226, 150, 0.2 + 0.06 * puls)); g.addColorStop(0.85, Barwa.Rgba(255, 214, 130, 0.1 + 0.05 * puls)); g.addColorStop(1, "rgba(255,214,130,0)");
-                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
-                // ciemny podkład pod złotą linią — krąg widać i w jasnej sali, i w mroku
-                var gr = Math.Max(1.4, z * 0.08);
-                ctx.setLineDash(z * 0.6, z * 0.5); ctx.lineDashOffset = ruch ? -czas * 0.01 : 0;
-                ctx.beginPath(); ctx.arc(0, 0, R * 0.97, 0, Math.PI * 2);
-                ctx.lineWidth = (gr + 2) / 0.22 * 0.35; ctx.strokeStyle = "rgba(24,14,8,0.4)"; ctx.stroke();
-                ctx.lineWidth = gr / 0.22 * 0.35; ctx.strokeStyle = Barwa.Rgba(255, 214, 130, 0.7 + 0.2 * puls); ctx.stroke();
-                ctx.setLineDash();
-                ctx.restore();
-                // słup ciepłego światła nad modlącym się
-                var hy0 = cam.toScreenY(s.y - 1.6);
-                var sg = ctx.createLinearGradient(0, hy0, 0, sy);
-                sg.addColorStop(0, "rgba(255,230,170,0)"); sg.addColorStop(0.5, Barwa.Rgba(255, 230, 170, 0.14 + 0.06 * puls)); sg.addColorStop(1, "rgba(255,230,170,0.02)");
-                ctx.fillStyle = sg; ctx.fillRect(sx - z * 0.55, hy0, z * 1.1, sy - hy0);
-                foreach (var o in sim.creatures)
-                {
-                    if (o.dead || o == s || o.blogOd != s.id || sim.tick - (o.blogT ?? -1e9) > B.co * 2 || Symulacja.Lud.rolaPostaci(o) == null) continue;
-                    double ox = cam.toScreenX(o.x + 0.5), oy = cam.toScreenY(o.y + 0.2);
-                    double hx = sx, hy = cam.toScreenY(s.y + 0.1);
-                    var gg = ctx.createLinearGradient(hx, hy, ox, oy);
-                    gg.addColorStop(0, "rgba(255,226,150,0.9)"); gg.addColorStop(1, "rgba(255,226,150,0.35)");
-                    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + ox) / 2, Math.Min(hy, oy) - z * 1.2, ox, oy);
-                    ctx.strokeStyle = "rgba(24,14,8,0.3)"; ctx.lineWidth = Math.Max(2.4, z * 0.1); ctx.stroke();
-                    ctx.strokeStyle = gg; ctx.lineWidth = Math.Max(1.1, z * 0.05); ctx.stroke();
-                    // leczony: złote drobiny wznoszą się wolno
-                    if (o.hp < Symulacja.Lud.maxHp(sim, o) - 0.01 && ruch)
-                    {
-                        for (int n = 0; n < 3; n++)
-                        {
-                            var f = (czas * 0.0007 + n / 3.0 + o.id * 0.13) % 1;
-                            ctx.fillStyle = Barwa.Rgba(255, 230, 160, 0.6 * (1 - f));
-                            ctx.beginPath(); ctx.arc(ox + JsM.Sin(f * 9 + n) * z * 0.3, oy + z * 0.6 - f * z * 1.4, Math.Max(0.8, z * 0.05), 0, Math.PI * 2); ctx.fill();
-                        }
-                    }
-                }
+                continue;
             }
             ctx.restore();
         }
@@ -846,8 +658,8 @@ namespace Trzewia.Rysunek
             var st = Brama.stanBramy(sim);
             var k = w.kociol;
             // (etap 8, Krąg ze zmianami: zamiast żaru kotła — latarnia przy dźwigni, słabsza)
-            if (Dzwignia.Aktywna) { var (lx, ly) = LatarniaDzwigni(sim); if (widziany(sim, k.x, k.y)) swiec(lx, ly, 6.5 * m(11), 0.9); }
-            else if (widziany(sim, k.x, k.y)) swiec(k.x + 0.5, k.y - 0.6, (st.zaklina >= BRAMA.potrzeba ? 9.5 : 7) * m(11), 0.95);
+            var (lx, ly) = LatarniaDzwigni(sim);
+            if (widziany(sim, k.x, k.y)) swiec(lx, ly, 6.5 * m(11), 0.9);
             foreach (var (px, py) in swieceKomnaty(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) swiec(px, py, 4.2 * m(px * 7), 0.8);
             foreach (var (px, py) in pochodnie(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) swiec(px, py, 5.6 * m(px * 31), 0.92);
             foreach (var (px, py) in koszeOgnia(sim)) if (widziany(sim, px, py)) swiec(px + 0.5, py - 0.6, 8 * m(px * 17), 0.92);

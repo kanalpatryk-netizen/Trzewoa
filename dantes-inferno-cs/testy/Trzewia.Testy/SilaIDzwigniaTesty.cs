@@ -14,12 +14,6 @@ public class SilaIDzwigniaTesty
     readonly ITestOutputHelper wyj;
     public SilaIDzwigniaTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, wzor = WalkaWzor.Wlaczony;
-        public WKregu(bool zmianyKregu = true) { Krag.Ustaw(true); ZmianyKregu.Wlaczone = zmianyKregu; WalkaWzor.Wlaczony = true; }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; WalkaWzor.Wlaczony = wzor; Krag.Ustaw(false); }
-    }
 
     static void Krok(Sim sim)
     {
@@ -32,9 +26,7 @@ public class SilaIDzwigniaTesty
     [Fact]
     public void SilaNaStartWedlugRoli()
     {
-        using var _ = new WKregu();
         var sim = new Sim(3);
-        Assert.True(Sila.Aktywna);
         foreach (var c in sim.creatures.Where(c => !c.dead && Lud.rolaPostaci(c) != null))
         {
             Assert.Null(c.poziomSily);
@@ -45,7 +37,6 @@ public class SilaIDzwigniaTesty
     [Fact]
     public void SilaRosnieOdChoduKopaniaIWalki()
     {
-        using var _ = new WKregu();
         var sim = new Sim(3);
         var c = Pierwszy(sim, "pobozny");
         // chód: dwa kafle w bok między dwoma liczeniami
@@ -66,22 +57,6 @@ public class SilaIDzwigniaTesty
         Assert.Contains(sim.chronicle, w => w.key == "sila");
     }
 
-    [Fact]
-    public void BezZmianKreguSilaSieNieLiczy()
-    {
-        var sim = new Sim(3);
-        Assert.False(Sila.Aktywna);
-        Assert.False(Dzwignia.Aktywna);
-        var c = Pierwszy(sim, "robotnik");
-        Sila.Dodaj(sim, c, 10000);
-        Sila.Kucie(sim, c);
-        Assert.Null(c.poziomSily);
-        Assert.Null(c.punktySily);
-        Assert.Equal(1, Sila.Mnoznik(c));
-        using var _ = new WKregu(zmianyKregu: false);
-        Assert.False(Dzwignia.Aktywna);
-    }
-
     /// <summary>Stawia postać przy dźwigni, z rozkazem „do dźwigni” — już na miejscu.</summary>
     static void PrzyDzwigni(Sim sim, Creature c, double dx)
     {
@@ -93,7 +68,6 @@ public class SilaIDzwigniaTesty
     [Fact]
     public void SilaLekkoPrzyspieszaKopanieIWzmacniaCios()
     {
-        using var _ = new WKregu();
         var sim = new Sim(3);
         var r = Pierwszy(sim, "robotnik");
         // na start bez zmian (wyjściowy układ ról zostaje), potem +4% za każdy poziom ponad startowy
@@ -106,7 +80,6 @@ public class SilaIDzwigniaTesty
     [Fact]
     public void DzwignieCiagnieKazdyZSila4JedenWolniejNizDwaj()
     {
-        using var _ = new WKregu();
         var sim = new Sim(3);
         var b = Brama.stanBramy(sim);
         var rycerz = Pierwszy(sim, "rycerz");
@@ -155,7 +128,6 @@ public class SilaIDzwigniaTesty
     [Fact]
     public void PrzyDzwigniMieszczaSieDwajZSila4()
     {
-        using var _ = new WKregu();
         var sim = DoWykopanejDrogi(3);
         var slaby = sim.creatures.Last(c => !c.dead && Lud.rolaPostaci(c) == "pobozny");
         Assert.True(Sila.Poziom(slaby) < Dzwignia.POTRZEBA);
@@ -185,7 +157,6 @@ public class SilaIDzwigniaTesty
     [InlineData(12)]
     public void BotPodnosiBrameDzwignia(double ziarno)
     {
-        using var _ = new WKregu();
         var sim = new Sim(ziarno);
         double? pelna = null;
         var ciagneli = new HashSet<double>();

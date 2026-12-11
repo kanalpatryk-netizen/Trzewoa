@@ -58,9 +58,9 @@ namespace Trzewia.Atlas
             try { Gospodarz.Pliki.Zapisz(PLIK, Json.Pisz(znane.Cast<object?>().ToList())); } catch { /* bez pamięci */ }
         }
 
-        static Odkrycia? alfa, kregu;
+        static Odkrycia? kregu;
         /// <summary>Odkrycia bieżącego trybu: Alpha 1 i Krąg Trzeci mają osobne atlasy (osobne gry w TS).</summary>
-        public static Odkrycia odkrycia => Symulacja.Krag.Wlaczony ? kregu ??= new Odkrycia("atlas-krag.json") : alfa ??= new Odkrycia("atlas.json");
+        public static Odkrycia odkrycia => (kregu ??= new Odkrycia("atlas-krag.json"));
     }
 
     public sealed class PoleTablicy { public string akcja = ""; public double x, y, w, h; }

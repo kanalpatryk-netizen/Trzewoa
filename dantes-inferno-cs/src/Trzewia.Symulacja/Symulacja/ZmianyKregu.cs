@@ -14,14 +14,8 @@ namespace Trzewia.Symulacja
 {
     public static class ZmianyKregu
     {
-        /// <summary>Zmiany Kręgu po porcie włączone. Wyłączone — Krąg jak w TS.</summary>
-        public static bool Wlaczone = true;
 
-        /// <summary>Tryb kręgu i zmiany włączone.</summary>
-        public static bool Aktywne => Wlaczone && Krag.Wlaczony;
 
-        /// <summary>Bez Cieni Żarłoków: fale bez bossa przepadają, fala z bossem — sam Cerber.</summary>
-        public static bool BezCieni => Aktywne;
 
         /// <summary>Trwa walka z Cerberem: pieczęć się rozpada, Cerber wychodzi albo walczy (nie: kona).</summary>
         public static bool WalkaZCerberem(Sim sim) { var f = sim.lud.pomnik?.faza; return f == "rozpada" || f == "wychodzi" || f == "walka"; }
@@ -30,7 +24,7 @@ namespace Trzewia.Symulacja
         /// Naprawa błędu „rycerz nie dojdzie do Cerbera” (20.11): w walce z Cerberem krata lochu jest wyrwana — brama stoi
         /// otworem (Brama.tikBramy).
         /// </summary>
-        public static bool KrataWyrwana(Sim sim) => Aktywne && WalkaZCerberem(sim);
+        public static bool KrataWyrwana(Sim sim) => WalkaZCerberem(sim);
 
         /// <summary>
         /// Życie Cerbera × tyle. Decyzja użytkownika 22.11: „przedłuż” — po naprawach etapu 7a walka trwała 32 s (mediana
@@ -39,14 +33,14 @@ namespace Trzewia.Symulacja
         public const double ZYCIE_CERBERA = 2.9;
 
         /// <summary>Życie, z którym Cerber wstaje (przy zmianach kręgu — większe, patrz ZYCIE_CERBERA).</summary>
-        public static double ZycieCerbera(double hp) => Aktywne ? hp * ZYCIE_CERBERA : hp;
+        public static double ZycieCerbera(double hp) => (hp * ZYCIE_CERBERA);
 
         /// <summary>
         /// Naprawa błędu „rycerz nie ścina pustej głowy” (22.11): pasek głowy zbity do dna — głowa zwisa i czeka na miecz,
         /// a Cerber się nie zrasta. Dawniej w pół sekundy odrastał z 1 do 5 punktów, rycerz przestawał celować w ścięcie
         /// (Walka.glowaCzeka) i bił zwykłymi ciosami, aż głodny odchodził jeść, a Cerber zrastał się do pełnego paska.
         /// </summary>
-        public static bool GlowaCzekaNaMiecz(Creature b) => Aktywne && Walka.glowaCzeka(b);
+        public static bool GlowaCzekaNaMiecz(Creature b) => Walka.glowaCzeka(b);
 
         /// <summary>
         /// Naprawa błędu „rycerz kręci się pod Cerberem” (22.11): w symulacji Cerber wisiał 3 kafle nad rycerzem (na rysunku
@@ -55,7 +49,7 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static bool NajpierwPodejdz(Sim sim, Creature b, Creature cel, double d)
         {
-            if (!Aktywne || b.ruchPoprz == null || d <= Nastawy.NastawyPomnik.DEMON.zasieg) return false;
+            if (b.ruchPoprz == null || d <= Nastawy.NastawyPomnik.DEMON.zasieg) return false;
             if (Nastawy.NastawyWalka.RUCHY_BOSSA[b.ruchPoprz]?.rodzaj != "dystans") return false;
             var (tx, ty) = CelPodejsciaCerbera(b, cel);
             return Straznicy.zblizySie(sim, b, tx, ty, Nastawy.NastawyPomnik.DEMON.szybkosc, Nastawy.NastawyStraznicy.STRAZNICY.limitOdRdzenia);
@@ -81,7 +75,7 @@ namespace Trzewia.Symulacja
         static bool JestCerberem(Creature c) => c.boss == "demon";
 
         /// <summary>Para walczących, w której jest Cerber — przy zmianach kręgu liczy się ją po nowemu.</summary>
-        public static bool ParaZCerberem(Creature a, Creature b) => Aktywne && (JestCerberem(a) || JestCerberem(b));
+        public static bool ParaZCerberem(Creature a, Creature b) => (JestCerberem(a) || JestCerberem(b));
 
         /// <summary>
         /// Rząd posadzki pod stopami: Cerber — pierwsza posadzka pod jego miejscem (jak na rysunku, do 8 kafli), a gdy jeszcze
@@ -205,7 +199,7 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static bool StoiPrzyCerberze(Sim sim, Creature c)
         {
-            if (!Aktywne || c.job != Job.FIGHT) return false;
+            if (c.job != Job.FIGHT) return false;
             var b = sim.creatureById(sim.target.getOr(c.id, -1));
             return b != null && !b.dead && JestCerberem(b) && BliskoCerbera(sim, c, b);
         }
@@ -224,7 +218,6 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static void tik(Sim sim, StanKregu k)
         {
-            if (!Aktywne) return;
             // etap 8: siła rośnie od chodzenia (kopanie i walka dokładają się tam, gdzie się kuje i bije)
             Sila.Chod(sim);
             // kopanie ziemi: pochodnie się dopalają, kupki zsypują, pełne doły zasypują
@@ -255,7 +248,7 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static bool KsiegaWstrzymujeZrastanie(Sim sim)
         {
-            if (!Aktywne || !Straznicy.trybWiernych(sim)) return false;
+            if (!Straznicy.trybWiernych(sim)) return false;
             foreach (var c in sim.creatures)
                 if (!c.dead && c.ksiegaT is double t && sim.tick - t < 300 && Lud.rolaPostaci(c) == "pobozny") return true;
             return false;

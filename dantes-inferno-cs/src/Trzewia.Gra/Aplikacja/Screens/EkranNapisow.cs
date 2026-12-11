@@ -76,7 +76,7 @@ namespace Trzewia.Aplikacja
         public EkranNapisow(IKontekst app) { this.app = app; }
 
         /// <summary>Czy po tej partii są napisy: wygrana w Kręgu Trzecim (ze zmianami Kręgu — bez nich Krąg jest jak w TS).</summary>
-        public static bool PoPartii(Sim? sim) => sim != null && ZmianyKregu.Aktywne && (sim.ending ?? "").StartsWith("uwolnienie");
+        public static bool PoPartii(Sim? sim) => sim != null && (sim.ending ?? "").StartsWith("uwolnienie");
 
         public override void wejdz(object? dane)
         {

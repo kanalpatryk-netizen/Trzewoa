@@ -36,18 +36,17 @@ namespace Trzewia.Symulacja
 
         // ───────────────────────────── kiedy działa ─────────────────────────────
 
-        public static bool Aktywne => ZmianyKregu.Aktywne;
 
         // ───────────────────────────── ataki głów ─────────────────────────────
 
         /// <summary>Która głowa wykonuje ruch Cerbera (null — ciało: łapa, ogon, skok…).</summary>
-        public static int? GlowaRuchu(string? id) => !Aktywne ? null : id switch
+        public static int? GlowaRuchu(string? id) => (id switch
         {
             "zGory" or "podciecie" => PITBULL,
             "wybuchAureoli" => WILK,
             "tchnienie" => DOBERMAN,
             _ => null,
-        };
+        });
 
         /// <summary>Broń ruchu Cerbera (wzory): broń głowy albo zwykła broń Cerbera.</summary>
         public static WalkaWzor.Bron BronRuchu(string? id) => GlowaRuchu(id) switch

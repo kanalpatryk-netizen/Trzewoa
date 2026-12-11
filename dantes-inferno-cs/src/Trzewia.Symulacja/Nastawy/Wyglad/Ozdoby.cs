@@ -83,16 +83,6 @@ namespace Trzewia.Nastawy
             },
         };
 
-        public static Typ_PRZERYWNIK PRZERYWNIK = new Typ_PRZERYWNIK
-        {
-            alfaKreski = 0.45,
-            alfaRombu = 0.7,
-            romb = 4,
-            przerwa = 18,
-            zwojOdstep = 12,
-            zwojPromien = 4,
-        };
-
         public static Typ_NAGLOWEK_DZIALU NAGLOWEK_DZIALU = new Typ_NAGLOWEK_DZIALU
         {
             kolko = 0.62,
@@ -222,20 +212,6 @@ namespace Trzewia.Nastawy
         public double czesc;
         public double odstep;
         public double alfa;
-    }
-
-    public sealed partial class Typ_PRZERYWNIK
-    {
-        /// <summary>Krycie kreski i rombu.</summary>
-        public double alfaKreski;
-        public double alfaRombu;
-        /// <summary>Pół-szerokość rombu w pikselach.</summary>
-        public double romb;
-        /// <summary>Przerwa na romb i zwoje (piksele od środka).</summary>
-        public double przerwa;
-        /// <summary>Zwoje po bokach rombu: odległość od środka i promień.</summary>
-        public double zwojOdstep;
-        public double zwojPromien;
     }
 
     public sealed partial class Typ_NAGLOWEK_DZIALU

@@ -27,147 +27,18 @@ namespace Trzewia.Rysunek
         /// <summary>Ulewa na ekranie: wygładzona w czasie (żeby deszcz nie skakał).</summary>
         static double mocUlewy(Sim sim, double teraz) => Pieklo.wygladzUlewe(Krag.ulewa(sim), teraz);
 
-        // ---------------------------------------------------------------- brzeg kręgu (zamiast katedry)
-
-        static (double x, double y)[] turnia(double g, double xa, double xb, double wys, double ziarno)
-        {
-            // poszarpana turnia: zęby skały, występy, szczeliny
-            const int n = 16;
-            var pts = new (double x, double y)[n + 3];
-            pts[0] = (xa - 0.6, g + 0.3);
-            for (int i = 0; i <= n; i++)
-            {
-                var u = (double)i / n;
-                var x = xa + (xb - xa) * u;
-                var prof = Math.Pow(Math.Sin(u * Math.PI), 0.55);
-                var zab = (i % 2 != 0 ? 1 : -1) * (0.6 + los(ziarno + i * 3) * 1.6) * prof;
-                pts[i + 1] = (x + (los(ziarno + i * 7) - 0.5) * 1.1, g - wys * prof * (0.82 + 0.25 * los(ziarno + i)) + zab);
-            }
-            pts[n + 2] = (xb + 0.6, g + 0.3);
-            return pts;
-        }
-
         /// <summary>Skały brzegu kręgu nad szybem ze światłem — przed mrokiem.</summary>
         public static void rysujBrzegKregu(IPlotno ctx, Sim sim, Camera cam)
         {
             // (Krąg, ZmianyKregu — użytkownik 22.11: duży kamień nad szybem — paskudny i zasłania dostawę jedzenia — usunąć)
-            if (ZmianyKregu.Aktywne) return;
-            var k = Katedra.ukladKatedry(sim.world);
-            if (k == null) return;
-            var z = cam.zoom;
-            double X(double x) => cam.toScreenX(x);
-            double Y(double y) => cam.toScreenY(y);
-            if (X(k.x1 + 4) < 0 || X(k.x0 - 4) > cam.vw || Y(k.szczyt - 3) > cam.vh || Y(k.g + 1) < 0) return;
-            ctx.save();
-            ctx.lineJoin = "round"; ctx.lineCap = "round";
-            double g = k.g, cx = k.cx; var r = k.rozeta;
-            var lw = Math.Max(1.2, z * 0.09);
-            // dwie turnie po bokach szybu i łuk nad nim
-            double wysL = (g - r.y) + r.r + 2.6, wysP = ((g - r.y) + r.r + 2.6) * 0.92;
-            var lewa = turnia(g, cx - 9, cx - 1.2, wysL, 11);
-            var prawa = turnia(g, cx + 1.2, cx + 7, wysP, 37);
-            var luk = new (double x, double y)[26];
-            {
-                // łuk: od lewej turni ponad rozetą do prawej, gruby i poszarpany
-                double ya = r.y - r.r - 1.6; const int n = 12;
-                int j = 0;
-                for (int i = 0; i <= n; i++)
-                {
-                    double u = (double)i / n, x = cx - r.r - 3.2 + (2 * r.r + 6.4) * u;
-                    luk[j++] = (x, ya - Math.Sin(u * Math.PI) * 1.4 + (los(70 + i) - 0.5) * 0.7);
-                }
-                for (int i = n; i >= 0; i--)
-                {
-                    double u = (double)i / n, x = cx - r.r - 2.4 + (2 * r.r + 4.8) * u;
-                    luk[j++] = (x, r.y - r.r * 0.2 + Math.Sin(u * Math.PI) * -r.r * 0.9 + (los(90 + i) - 0.5) * 0.5);
-                }
-            }
-            void kamien((double x, double y)[] pts, double jas)
-            {
-                ctx.beginPath();
-                for (int i = 0; i < pts.Length; i++) { if (i != 0) ctx.lineTo(X(pts[i].x), Y(pts[i].y)); else ctx.moveTo(X(pts[i].x), Y(pts[i].y)); }
-                ctx.closePath();
-                var gr = ctx.createLinearGradient(0, Y(k.szczyt), 0, Y(g));
-                gr.addColorStop(0, Barwa.Rgba(78 * jas, 80 * jas, 72 * jas, 1));
-                gr.addColorStop(1, Barwa.Rgba(30 * jas, 31 * jas, 28 * jas, 1));
-                ctx.fillStyle = gr; ctx.fill();
-                ctx.strokeStyle = TUSZ; ctx.lineWidth = lw; ctx.stroke();
-                // spękania i warstwy — kreska tuszem
-                ctx.save(); ctx.clip();
-                ctx.strokeStyle = "rgba(14,10,8,0.45)"; ctx.lineWidth = Math.Max(0.7, lw * 0.5);
-                double x0 = double.PositiveInfinity, x1 = double.NegativeInfinity, y0 = double.PositiveInfinity;
-                foreach (var p in pts) { x0 = Math.Min(x0, p.x); x1 = Math.Max(x1, p.x); y0 = Math.Min(y0, p.y); }
-                for (int i = 0; i < 18; i++)
-                {
-                    double sx = x0 + los(i * 13 + x0 * 7) * (x1 - x0), sy = y0 + los(i * 17 + 3) * (g - y0);
-                    ctx.beginPath(); ctx.moveTo(X(sx), Y(sy));
-                    ctx.lineTo(X(sx + (los(i * 5) - 0.5) * 2.4), Y(sy + 0.6 + los(i * 3) * 1.4));
-                    ctx.lineTo(X(sx + (los(i * 9) - 0.5) * 3), Y(sy + 1.6 + los(i * 11) * 1.6));
-                    ctx.stroke();
-                }
-                // mokre lśnienie na krawędziach
-                ctx.strokeStyle = "rgba(170,190,180,0.22)"; ctx.lineWidth = Math.Max(1, lw * 1.4);
-                ctx.beginPath();
-                for (int i = 1; i < pts.Length - 1; i++) { if (i != 1) ctx.lineTo(X(pts[i].x + 0.15), Y(pts[i].y + 0.25)); else ctx.moveTo(X(pts[i].x + 0.15), Y(pts[i].y + 0.25)); }
-                ctx.stroke();
-                ctx.restore();
-            }
-            kamien(lewa, 1);
-            kamien(prawa, 0.9);
-            kamien(luk, 1.05);
-            // szczelina w łuku — ciemne niebo (świeci nad mrokiem: rysujBrzegKreguNad)
-            ctx.fillStyle = "rgba(10,12,14,1)";
-            ctx.beginPath(); ctx.ellipse(X(r.x), Y(r.y), r.r * z * 0.95, r.r * z * 0.8, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = TUSZ; ctx.lineWidth = lw; ctx.stroke();
-            // martwe, poskręcane drzewo na lewej turni
-            {
-                double tx = cx - 7.5, ty = lewa[2].y + 0.6;
-                ctx.strokeStyle = "rgba(20,16,12,0.95)";
-                void galaz(double x, double y, double kat, double dl, double gr, int n)
-                {
-                    if (n <= 0 || dl < 0.25) return;
-                    double x2 = x + Math.Cos(kat) * dl, y2 = y + Math.Sin(kat) * dl;
-                    ctx.lineWidth = Math.Max(0.8, gr * z);
-                    ctx.beginPath(); ctx.moveTo(X(x), Y(y)); ctx.quadraticCurveTo(X((x + x2) / 2 + 0.3), Y((y + y2) / 2), X(x2), Y(y2)); ctx.stroke();
-                    galaz(x2, y2, kat - 0.5 - los(n * 7 + dl * 10) * 0.3, dl * 0.68, gr * 0.62, n - 1);
-                    galaz(x2, y2, kat + 0.45 + los(n * 3 + dl * 10) * 0.3, dl * 0.6, gr * 0.6, n - 1);
-                }
-                galaz(tx, ty, -Math.PI / 2 - 0.25, 2.6, 0.32, 5);
-            }
-            ctx.restore();
+            return;
         }
 
         /// <summary>Szczelina w chmurach w łuku brzegu — świeci przez mrok (zamiast rozety).</summary>
         public static void rysujBrzegKreguNad(IPlotno ctx, Sim sim, Camera cam, double teraz)
         {
             // (bez skał i łuku — 22.11 — nie ma też jasnej szczeliny w łuku; promień na ołtarz zostaje)
-            if (ZmianyKregu.Aktywne) return;
-            var k = Katedra.ukladKatedry(sim.world);
-            if (k == null) return;
-            var z = cam.zoom; var r = k.rozeta;
-            double x = cam.toScreenX(r.x), y = cam.toScreenY(r.y);
-            if (x < -r.r * z * 4 || x > cam.vw + r.r * z * 4 || y < -r.r * z * 4 || y > cam.vh + r.r * z * 4) return;
-            var t = Nastroj.wolnoRuszac() ? teraz / 1000 : 0;
-            ctx.save();
-            ctx.beginPath(); ctx.ellipse(x, y, r.r * z * 0.95, r.r * z * 0.8, 0, 0, Math.PI * 2); ctx.clip();
-            var g = ctx.createRadialGradient(x, y, 0, x, y, r.r * z);
-            g.addColorStop(0, "rgba(255,244,200,0.95)"); g.addColorStop(0.45, "rgba(232,206,140,0.75)"); g.addColorStop(1, "rgba(90,96,100,0.5)");
-            ctx.fillStyle = g; ctx.fillRect(x - r.r * z, y - r.r * z, r.r * z * 2, r.r * z * 2);
-            // płynące chmury w szczelinie
-            ctx.fillStyle = "rgba(60,64,66,0.55)";
-            for (int i = 0; i < 5; i++)
-            {
-                var cxp = x + (((t * 0.25 * (1 + i * 0.2) + los(i)) % 1) * 2 - 1) * r.r * z * 1.3;
-                ctx.beginPath(); ctx.ellipse(cxp, y + (los(i * 3) - 0.5) * r.r * z * 1.2, r.r * z * 0.5, r.r * z * 0.16, 0, 0, Math.PI * 2); ctx.fill();
-            }
-            ctx.restore();
-            // poświata
-            ctx.save(); ctx.globalCompositeOperation = "lighter";
-            var R = r.r * z * 3;
-            var p = ctx.createRadialGradient(x, y, r.r * z * 0.5, x, y, R);
-            p.addColorStop(0, "rgba(255,230,170,0.22)"); p.addColorStop(1, "rgba(255,200,120,0)");
-            ctx.fillStyle = p; ctx.fillRect(x - R, y - R, R * 2, R * 2);
-            ctx.restore();
+            return;
         }
 
         // ---------------------------------------------------------------- niebo, deszcz, grad, błyskawice

@@ -20,9 +20,6 @@ namespace Trzewia.Aplikacja
         {
             // okno obserwatorium: bot gra od razu, nic nie trafia do plików gracza
             Obserwowany.przygotujObserwowana();
-            // gra to tylko Dante's Inferno (tryb Kręgu Trzeciego, 30.11: bez Alphy 1 w menu) — także gra obserwowana (--bot);
-            // włączyć, zanim powstanie pierwsza góra. Trzewia.exe włącza go już w Program.Main, przed liczbami z dane/nastawy.
-            if (!Symulacja.Krag.Wlaczony) Symulacja.Krag.Ustaw(true);
             // intro rusza od razu, góra ładuje się pod nim, a po filmie — menu; okno obserwatorium filmu nie puszcza
             // (narzędzie dewelopera --ekran też nie — od razu do celu)
             Func<bool>? zaslona = null;

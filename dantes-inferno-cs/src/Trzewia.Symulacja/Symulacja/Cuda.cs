@@ -27,7 +27,7 @@ namespace Trzewia.Symulacja
         /// <summary>Ile trwa (tiki; 120 na sekundę) i ile kosztuje krwi — na razie nic: cudów jeszcze nie ma.</summary>
         public const double TIKOW = 20 * 120, KREW = 0;
         /// <summary>Jedno zdanie do okna ołtarza (nic o szczęściu — tego gracz nie widzi).</summary>
-        public static string Opis => $"{Krag.T("Pobożny", "Mnich")} klęczy i prosi niebo o cud ({Js.Js.S(TIKOW / 120)} s). Czy zostanie wysłuchany — tego nie wie nikt.";
+        public static string Opis => $"{"Mnich"} klęczy i prosi niebo o cud ({Js.Js.S(TIKOW / 120)} s). Czy zostanie wysłuchany — tego nie wie nikt.";
 
         /// <summary>Cuda, o które można się wymodlić. Pusta — „cudów dodamy dużo później”.</summary>
         public static readonly List<Cud> CUDA = new List<Cud>();
@@ -45,7 +45,7 @@ namespace Trzewia.Symulacja
             if (wysluchany) st.wysluchanych = (st.wysluchanych ?? 0) + 1;
             if (cud == null)
             {
-                tu.log($"{Krag.T("Pobożny", "Mnich")} modlił się przy ołtarzu o cud. Niebo milczy.", "wiara");
+                tu.log($"{"Mnich"} modlił się przy ołtarzu o cud. Niebo milczy.", "wiara");
                 return;
             }
             st.cudow = (st.cudow ?? 0) + 1;

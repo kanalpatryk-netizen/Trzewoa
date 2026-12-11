@@ -49,7 +49,7 @@ namespace Trzewia.Rysunek
             var wKadrze = sx > 0 && sy > 0 && sx < cam.vw && sy < cam.vh;
             // (Krąg, ZmianyKregu — użytkownik 22.11: cienki okrąg z nacięciami nad środkiem krypty — „usuń”): w kadrze nic;
             // strzałka przy krawędzi, gdy cel jest poza kadrem, zostaje
-            if (wKadrze && ZmianyKregu.Aktywne) return;
+            if (wKadrze) return;
             ctx.save();
             if (wKadrze)
             {

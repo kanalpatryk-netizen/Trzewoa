@@ -174,24 +174,6 @@ namespace Trzewia.Rysunek
             return szer;
         }
 
-        /// <summary>Przerywnik: kreska, romb pośrodku i dwa drobne zwoje po bokach rombu.</summary>
-        public static void przerywnik(IPlotno ctx, double x, double y, double szer, double alfa)
-        {
-            var P = PRZERYWNIK;
-            ctx.save();
-            ctx.strokeStyle = Paleta.rgba(BARWA.atrament, P.alfaKreski * alfa);
-            ctx.lineWidth = 1;
-            Ink.kreska(ctx, x - szer / 2, y, x - P.przerwa, y, 0.6, 24);
-            Ink.kreska(ctx, x + P.przerwa, y, x + szer / 2, y, 0.6, 24);
-            zwoj(ctx, x - P.zwojOdstep, y, P.zwojPromien, 1, 1.2);
-            zwoj(ctx, x + P.zwojOdstep, y, P.zwojPromien, -1, 1.2);
-            ctx.fillStyle = Paleta.rgba(BARWA.zarBlady, P.alfaRombu * alfa);
-            ctx.beginPath();
-            ctx.moveTo(x, y - P.romb); ctx.lineTo(x + P.romb, y); ctx.lineTo(x, y + P.romb); ctx.lineTo(x - P.romb, y);
-            ctx.closePath(); ctx.fill();
-            ctx.restore();
-        }
-
         /// <summary>Nagłówek działu: rozstrzelone kapitaliki, glif i kreska do prawego brzegu.</summary>
         public static void naglowekDzialu(IPlotno ctx, string tekst, double x, double y, double szer, double rozmiar, double alfa, double ziarno, string prawy = "")
         {
@@ -236,57 +218,6 @@ namespace Trzewia.Rysunek
             }
             ctx.strokeStyle = Paleta.rgba(BARWA.atrament, N.alfaKreski * alfa);
             Ink.kreska(ctx, x + r * N.wciecie + tw + rozmiar * 0.8, y, koniec, y, 0.5, 30);
-            ctx.restore();
-        }
-
-        /// <summary>Znak pozycji menu — mała rycina: oko, zwój, klepsydra, dłoń, księga, klucz.</summary>
-        public static void znakPozycji(IPlotno ctx, string id, double x, double y, double s)
-        {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.beginPath();
-            switch (id)
-            {
-                case "wroc":        // strzała w dół, w głąb — wracasz do swoich trzewi
-                    ctx.moveTo(0, -s); ctx.lineTo(0, s * 0.8);
-                    ctx.moveTo(-s * 0.55, s * 0.25); ctx.lineTo(0, s * 0.85); ctx.lineTo(s * 0.55, s * 0.25);
-                    break;
-                case "nowa":        // otwierające się oko
-                    ctx.moveTo(-s, 0); ctx.quadraticCurveTo(0, -s * 1.1, s, 0); ctx.quadraticCurveTo(0, s * 1.1, -s, 0);
-                    ctx.moveTo(s * 0.34, 0); ctx.arc(0, 0, s * 0.34, 0, Math.PI * 2);
-                    for (int i = -2; i <= 2; i++) { ctx.moveTo(i * s * 0.4, -s * 0.72); ctx.lineTo(i * s * 0.5, -s * 1.05); }
-                    break;
-                case "wczytaj":     // klepsydra
-                    ctx.moveTo(-s * 0.6, -s); ctx.lineTo(s * 0.6, -s); ctx.lineTo(-s * 0.6, s); ctx.lineTo(s * 0.6, s); ctx.closePath();
-                    break;
-                case "samouczek":   // dłoń wskazująca
-                    ctx.moveTo(-s, s * 0.3); ctx.lineTo(-s * 0.1, s * 0.3); ctx.lineTo(s, s * 0.3);
-                    ctx.moveTo(-s * 0.1, s * 0.3); ctx.lineTo(-s * 0.1, s * 0.9); ctx.lineTo(-s, s * 0.9); ctx.lineTo(-s, s * 0.3);
-                    ctx.moveTo(s, s * 0.3); ctx.lineTo(s * 0.55, -s * 0.1);
-                    break;
-                case "bestiariusz": // otwarta księga
-                    ctx.moveTo(0, -s * 0.7); ctx.lineTo(0, s * 0.9);
-                    ctx.moveTo(0, -s * 0.7); ctx.quadraticCurveTo(-s * 0.5, -s, -s, -s * 0.75); ctx.lineTo(-s, s * 0.7); ctx.quadraticCurveTo(-s * 0.5, s * 0.5, 0, s * 0.9);
-                    ctx.moveTo(0, -s * 0.7); ctx.quadraticCurveTo(s * 0.5, -s, s, -s * 0.75); ctx.lineTo(s, s * 0.7); ctx.quadraticCurveTo(s * 0.5, s * 0.5, 0, s * 0.9);
-                    break;
-                case "osiagniecia": // pięcioramienna gwiazda — wieniec celów
-                    for (int i = 0; i <= 5; i++)
-                    {
-                        var a = -Math.PI / 2 + i * (Math.PI * 4 / 5);
-                        if (i == 0) ctx.moveTo(JsM.Cos(a) * s, JsM.Sin(a) * s);
-                        else ctx.lineTo(JsM.Cos(a) * s, JsM.Sin(a) * s);
-                    }
-                    break;
-                default:            // klucz — ustawienia
-                    ctx.arc(-s * 0.4, 0, s * 0.45, 0, Math.PI * 2);
-                    ctx.moveTo(s * 0.05, 0); ctx.lineTo(s, 0);
-                    ctx.moveTo(s * 0.7, 0); ctx.lineTo(s * 0.7, s * 0.4);
-                    ctx.moveTo(s * 0.45, 0); ctx.lineTo(s * 0.45, s * 0.3);
-                    break;
-            }
-            ctx.stroke();
             ctx.restore();
         }
 
@@ -336,24 +267,6 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        /// <summary>Mały napis-etykieta działu na marginesie płyty: rozstrzelone kapitaliki i kreska.</summary>
-        public static void etykietaMarginesu(IPlotno ctx, string tekst, double x, double y, double szer, double alfa = 1)
-        {
-            var r = KARTA.etykietaRozmiar;
-            ctx.save();
-            ctx.font = $"{S(r)}px {Ink.SERIF}";
-            ctx.textAlign = "left";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = Paleta.rgba(BARWA.zarBlady, KARTA.etykietaAlfa * alfa);
-            var tw = rozstrzel(ctx, tekst.ToUpperInvariant(), x, y, r * 0.3);
-            if (szer > tw + r * 2)
-            {
-                ctx.strokeStyle = Paleta.rgba(BARWA.atrament, 0.2 * alfa);
-                ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(x + tw + r * 0.8, y + 0.5); ctx.lineTo(x + szer, y + 0.5); ctx.stroke();
-            }
-            ctx.restore();
-        }
     }
 
     /// <summary>
@@ -382,9 +295,6 @@ namespace Trzewia.Rysunek
             }
             return o != null && o.complete && o.width > 0 ? o : null;
         }
-
-        /// <summary>Czy taki fresk w ogóle jest w grze.</summary>
-        public static bool jestFresk(string nazwa) => plik(nazwa) != null;
 
         /// <summary>Wpisuje cały fresk w prostokąt, bez przycinania; `dol` stawia go na dolnej krawędzi.</summary>
         public static (double x, double y, double w, double h)? wpiszFresk(IPlotno ctx, string nazwa, double x, double y, double w, double h, bool dol = false, double alfa = 1)

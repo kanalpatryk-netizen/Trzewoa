@@ -32,9 +32,9 @@ namespace Trzewia.Rysunek
             var boss = c.boss != null;
             var h = h0 * (boss ? Boss.aktywnyBoss().rozmiar * 0.6 : 0.8);
             // Alpha, etap 5: boss to demon z Wielkiego Pomnika (render/pomnik.ts)
-            if (c.boss == "demon") { if (Krag.Wlaczony) RysPomnik.rysujCerberaBossa(ctx, sim, c, h, czas); else DuszkiDemona.rysujDemonaBossa(ctx, sim, c, h, czas); return; }
+            if (c.boss == "demon") { RysPomnik.rysujCerberaBossa(ctx, sim, c, h, czas); return; }
             // Krąg Trzeci: Cienie Żarłoków — ten sam Strażnik w zgniłej zieleni (arkusz straznik-krag)
-            var d = Duszek.Daj(Krag.Wlaczony ? "straznik-krag" : "straznik");
+            var d = Duszek.Daj("straznik-krag");
             if (d == null) { DuszkiLudu.Zastepczo(ctx, c, h); return; }
             var w = sim.world;
             var wSkale = w.solid(Math.Floor(c.x), Math.Floor(c.y));
@@ -96,7 +96,7 @@ namespace Trzewia.Rysunek
         {
             var st = sim.lud.straznicy;
             // (oprawa, etap 2: bez paska Cerbera etykiety nie mają czego omijać)
-            Visual.PasekBossa.PanelW = 0; Visual.PasekBossa.DymekW = 0;
+            Visual.PasekBossa.PanelW = 0;
             if (st == null || !st.trwa) return;
             var zywi = new System.Collections.Generic.List<Creature>();
             foreach (var c in sim.creatures) if (!c.dead && c.straznik == true) zywi.Add(c);
@@ -110,24 +110,18 @@ namespace Trzewia.Rysunek
             var POM = Nastawy.NastawyPomnik.POMNIK.wlaczony;
             // oprawa (etap 2): Krąg Trzeci — pasek Cerbera: tytuł, trzy paski ze znakami I/II/III, cel przez 5 s, mały
             // wskaźnik fali, pęknięcie paska ściętej głowy, dymek z instrukcją (Visual/PasekBossa.cs)
-            if (Visual.Czytelnosc.Aktywna && Krag.Wlaczony && POM && (boss?.boss == "demon" || kona)
+            if (Visual.Czytelnosc.Aktywna && POM && (boss?.boss == "demon" || kona)
                 && Visual.PasekBossa.Rysuj(ctx, sim, x, y, szer, st.fala + 1, Nastawy.NastawyStraznicy.STRAZNICY.fale.Length, zwykli, kona)) return;
             // (Alpha, etap 5: pomnik zamiast skorupy; przy demonie — co da wygraną)
             // Krąg Trzeci: fala Cieni Żarłoków, boss to Cerber — trzy paski życia, po jednym na głowę
-            var tekst = Krag.Wlaczony
-                ? (kona ? "CERBER KONA — DROGA W DÓŁ STOI OTWOREM"
+            var tekst = (kona ? "CERBER KONA — DROGA W DÓŁ STOI OTWOREM"
                     // Krąg bez Cieni Żarłoków (ZmianyKregu): fal nie ma — sam Cerber
-                    : ZmianyKregu.BezCieni ? "CERBER" + (boss != null && POM ? " · zetnij mu trzy głowy — zejdziecie niżej" : "")
-                    : $"FALA CIENI ŻARŁOKÓW {Js.Js.S(st.fala + 1)}/{Nastawy.NastawyStraznicy.STRAZNICY.fale.Length}" + (zwykli > 0 ? $" · zostało {zwykli}" : "")
-                    + (boss != null && POM ? (boss.boss == "demon" ? " · zetnij Cerberowi trzy głowy — zejdziecie niżej" : " · pokonaj Cerbera — zejdziecie niżej") : POM ? " · pieczęć zejścia nie pęka" : " · skorupa nie pęka"))
-                : kona ? "DEMON Z POMNIKA KONA — JESTEŚ WOLNY"
-                : $"FALA STRAŻNIKÓW SNU {Js.Js.S(st.fala + 1)}/{Nastawy.NastawyStraznicy.STRAZNICY.fale.Length}" + (zwykli > 0 ? $" · zostało {zwykli}" : "")
-                + (boss != null && POM ? " · pokonaj demona — będziesz wolny" : POM ? " · pomnik nie pęka" : " · skorupa nie pęka");
+                    : ("CERBER" + (boss != null && POM ? " · zetnij mu trzy głowy — zejdziecie niżej" : "")));
             ctx.save();
             ctx.font = $"{Js.Js.S(roz)}px {Ink.SERIF}";
             ctx.textAlign = "center";
             var tw = ctx.measureText(tekst).width;
-            var glowy = Krag.Wlaczony && boss?.boss == "demon";
+            var glowy = boss?.boss == "demon";
             double bw = Math.Max(tw + 28, boss != null ? (glowy ? 460 : 320) : 0), bh = boss != null ? roz * (glowy ? 4.3 : 3.6) : roz * 1.9;
             var bx = x + szer / 2 - bw / 2;
             // barwy ryciny (ugier i kość) zamiast błękitnego neonu

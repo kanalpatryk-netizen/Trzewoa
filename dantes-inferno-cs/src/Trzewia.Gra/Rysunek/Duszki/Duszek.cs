@@ -73,7 +73,7 @@ namespace Trzewia.Rysunek.Duszki
         /// </summary>
         public IObraz Strona(int nr)
         {
-            if (!nowi && Visual.VisualConfig.Aktywne(Visual.VisualConfig.Rycina))
+            if (!nowi)
             {
                 var r = obrazyRycina[nr] ??= Plotno.Wczytaj("grafika/duszki-rycina/" + Path.ChangeExtension(strony[nr], ".webp"));
                 if (r.complete) return r;
@@ -214,9 +214,7 @@ namespace Trzewia.Rysunek.Duszki
             g.globalCompositeOperation = "source-over";
             var alfa = ctx.globalAlpha;
             // oprawa walki (etap 1): mocniejsza krawędź — postać wyraźnie stoi w świetle pochodni, pieca i aury
-            ctx.globalAlpha = Visual.VisualConfig.Aktywne(Visual.VisualConfig.Swiatlo)
-                ? alfa * Math.Min(1, Visual.VisualConfig.Swiatla.KrawedzAlfa0 + Visual.VisualConfig.Swiatla.KrawedzAlfa1 * sw.sila)
-                : alfa * (0.22 + 0.4 * sw.sila);
+            ctx.globalAlpha = (alfa * Math.Min(1, Visual.VisualConfig.Swiatla.KrawedzAlfa0 + Visual.VisualConfig.Swiatla.KrawedzAlfa1 * sw.sila));
             ctx.drawImage(g, 0, 0, pw, ph, dx + lx - 1 / skala, dy + ly - 1 / skala, pw / skala, ph / skala);
             ctx.globalAlpha = alfa;
         }
@@ -232,11 +230,8 @@ namespace Trzewia.Rysunek.Duszki
         /// </summary>
         public static Duszek? Daj(string nazwa)
         {
-            if (Visual.VisualConfig.Aktywne(Visual.VisualConfig.Ludzie))
-            {
-                if (!pamiecNowych.TryGetValue(nazwa, out var n)) { n = Wczytaj(nazwa, "grafika/duszki-ludzie/"); pamiecNowych[nazwa] = n; }
-                if (n != null) return n;
-            }
+            if (!pamiecNowych.TryGetValue(nazwa, out var n)) { n = Wczytaj(nazwa, "grafika/duszki-ludzie/"); pamiecNowych[nazwa] = n; }
+            if (n != null) return n;
             if (pamiec.TryGetValue(nazwa, out var d)) return d;
             d = Wczytaj(nazwa, "grafika/duszki/");
             pamiec[nazwa] = d;

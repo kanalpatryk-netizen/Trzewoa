@@ -286,7 +286,7 @@ namespace Trzewia.Rysunek
                 var tp = sim.tick - (s?.stanT ?? -1e9);
                 rysujPosag(ctx, bx, by, H, z, stan, teraz, tp >= 0 && tp < 200 ? 1 - tp / 200 : 0, ruch);
             }
-            else if (faza == "rozpada" && Krag.Wlaczony)
+            else if (faza == "rozpada")
                 // Krąg Trzeci: pieczęć zejścia pęka i otwiera studnię do kręgu czwartego (Rysunek/Krag/PomnikKregu.cs)
                 rozpadKregu(ctx, bx, by, H, z, Math.Min(1, (sim.tick - (s?.od ?? 0)) / POMNIK.rozpad), teraz, ruch);
             else if (faza == "rozpada")
@@ -313,15 +313,7 @@ namespace Trzewia.Rysunek
                     lancuch(ctx, (bx + H * 0.08, top - H * 0.3), (bx - H * 0.29, top + H * 0.02), z, gladko(kk * 2));
                 }
             }
-            else if (Krag.Wlaczony)
-                poRozpadzieKregu(ctx, sim, cam, bx, by, H, z, faza, teraz);
-            else
-            {
-                // gruz po pomniku zostaje do końca gry; z niego wstaje demon (dalej rysuje go mapa jako bossa)
-                cokol(ctx, bx, by, H, true, z);
-                gruz(ctx, bx, by, H, 1, teraz, z);
-                if (faza == "wychodzi") wstajacyDemon(ctx, sim, cam, bx, by);
-            }
+            else poRozpadzieKregu(ctx, sim, cam, bx, by, H, z, faza, teraz);
 
             ctx.restore();
         }
@@ -333,15 +325,8 @@ namespace Trzewia.Rysunek
         public static void rysujPosag(IPlotno ctx, double bx, double by, double H, double z, double stan, double teraz, double swieze = 0, bool ruch = true)
         {
             // Krąg Trzeci: na dnie trzewi — zapieczętowane zejście do kręgu czwartego; modlitwa kruszy pieczęć
-            if (Krag.Wlaczony) { rysujPosagKregu(ctx, bx, by, H, z, stan, teraz, swieze, ruch); return; }
-            var drga = ruch && swieze > 0 ? JsM.Sin(teraz * 0.09) * H * 0.006 * swieze : 0;
-            var top = cokol(ctx, bx, by, H, false, z);
-            var pkt = posagZUbytkami(ctx, bx + drga, top, H, pozaPosagu(stan, teraz, swieze * 0.7));
-            // kajdany: od nadgarstków do pierścieni w cokole
-            foreach (var (w, strona) in new[] { (pkt.wrF, 1), (pkt.wrB, -1) })
-                lancuch(ctx, (bx + drga + w.x * H, top + w.y * H), (bx + strona * H * 0.29, top + H * 0.02), z);
-            if (swieze > 0) odlamki(ctx, bx, top, H, 1 - swieze, stan, z);
-            if (stan >= 2) gruz(ctx, bx + H * 0.24, top, H * 0.35, 1, teraz, z);
+            rysujPosagKregu(ctx, bx, by, H, z, stan, teraz, swieze, ruch);
+            return;
         }
 
         /// <summary>Odłamki i pył po świeżym pęknięciu (`k` 0…1 od pęknięcia).</summary>
@@ -364,16 +349,6 @@ namespace Trzewia.Rysunek
             var g = ctx.createRadialGradient(bx, top - H * 0.3, 0, bx, top - H * 0.3, rr);
             g.addColorStop(0, Barwa.Rgba(170, 150, 130, 0.28 * (1 - k))); g.addColorStop(1, "rgba(170,150,130,0)");
             ctx.fillStyle = g; ctx.fillRect(bx - rr, top - H * 0.3 - rr, rr * 2, rr * 2);
-            ctx.restore();
-        }
-
-        /// <summary>Faza „wychodzi”: z gruzu wstaje żywy demon (duszki zamiast kukły z demon-boss.ts).</summary>
-        static void wstajacyDemon(IPlotno ctx, Sim sim, Camera cam, double bx, double by)
-        {
-            var s = sim.lud.pomnik!;
-            ctx.save();
-            ctx.translate(bx, by);
-            Duszki.DuszkiDemona.rysujWstajacego(ctx, Duszki.DuszkiDemona.wysokoscDemona(cam.zoom), Math.Min(1, (sim.tick - s.od) / POMNIK.wyjscie));
             ctx.restore();
         }
 
@@ -423,7 +398,7 @@ namespace Trzewia.Rysunek
                     ctx.fillStyle = gg; ctx.fillRect(bx - rr, by - H * 0.2 - rr, rr * 2, rr * 2);
                 }
             }
-            else if (s.faza == "kona" && s.cios != null && Krag.Wlaczony)
+            else if (s.faza == "kona" && s.cios != null)
             {
                 // Krąg Trzeci: śmierć psa piekła — czerwona mgła krwi po ostatnim ciosie, żadnego świętego światła
                 ctx.globalCompositeOperation = "source-over";

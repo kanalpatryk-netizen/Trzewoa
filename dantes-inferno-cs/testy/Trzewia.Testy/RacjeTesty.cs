@@ -15,12 +15,6 @@ public class RacjeTesty
     readonly ITestOutputHelper wyj;
     public RacjeTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, wzor = WalkaWzor.Wlaczony, zapasy = Zapasy.Wlaczone, obled = Obled.Wlaczony;
-        public WKregu() { Krag.Ustaw(true); ZmianyKregu.Wlaczone = true; WalkaWzor.Wlaczony = true; Zapasy.Wlaczone = true; Obled.Wlaczony = true; }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; WalkaWzor.Wlaczony = wzor; Zapasy.Wlaczone = zapasy; Obled.Wlaczony = obled; Krag.Ustaw(false); }
-    }
 
     static List<Creature> lud(Sim sim) => sim.creatures.Where(c => !c.dead && Lud.rolaPostaci(c) != null).ToList();
 
@@ -54,19 +48,8 @@ public class RacjeTesty
     }
 
     [Fact]
-    public void PozaKregiemZeZmianamiRacjiNieMa()
-    {
-        var sim = nowa();
-        Assert.False(Racje.Aktywne(sim));
-        Assert.Null(Racje.ustaw(sim, 0.5));
-        Assert.Equal(1, Racje.racja(sim));
-        Assert.Null(sim.lud.racja);
-    }
-
-    [Fact]
     public void UstawienieRacjiZapisujeSieWKroniceIWZapisie()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         Assert.True(Racje.Aktywne(sim));
         Assert.Equal(1, Racje.racja(sim));
@@ -89,7 +72,6 @@ public class RacjeTesty
     [Fact]
     public void KesRacjiSyciJakPierwiastekZwyklej()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         var zwykly = Racje.syci(sim, 1, false);
         Assert.Equal(Mieso.posilek(false), zwykly);
@@ -105,7 +87,6 @@ public class RacjeTesty
     [Fact]
     public void SkutkiRacjiNaSileLeczenieIObled()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
         var szybko = Lud.mnoznik(sim, g, "szybkosc"); var sila = Lud.mnoznik(sim, g, "sila");
@@ -132,7 +113,6 @@ public class RacjeTesty
     [Fact]
     public void MniejszaRacjaOszczedzaJedzenie()
     {
-        using var _ = new WKregu();
         double zjedli(double r)
         {
             var sim = nowa(3);

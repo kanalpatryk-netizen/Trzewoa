@@ -233,7 +233,7 @@ namespace Trzewia.Aplikacja
                 if (krokow > 0) return new CelRuchu { x = x, y = y };
                 var bx = cx + kx;
                 if (doKucia(bx, cy)) return new CelRuchu { x = bx, y = cy, kuj = true };
-                powod = wolne(bx, cy) ? "dalej przepaść" : kuje ? "tej skały nie ruszy" : "dalej lita skała — kuć umie tylko " + Krag.T("robotnik", "grabarz");
+                powod = wolne(bx, cy) ? "dalej przepaść" : kuje ? "tej skały nie ruszy" : "dalej lita skała — kuć umie tylko " + "grabarz";
                 return null;
             }
 
@@ -272,7 +272,7 @@ namespace Trzewia.Aplikacja
                     return null;
                 }
                 if (doKucia(cx, cy + 1)) return new CelRuchu { x = cx, y = cy + 1, kuj = true };
-                powod = kuje ? "tej skały nie ruszy" : "pod nim lita skała — kuć umie tylko " + Krag.T("robotnik", "grabarz");
+                powod = kuje ? "tej skały nie ruszy" : "pod nim lita skała — kuć umie tylko " + "grabarz";
                 return null;
             }
 

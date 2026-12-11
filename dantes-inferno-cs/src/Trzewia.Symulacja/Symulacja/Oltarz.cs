@@ -78,9 +78,6 @@ namespace Trzewia.Symulacja
         /// <summary>Nazwa rytuału (z nastaw; dawne ukojenie obłędu — z Obled.cs, bo nastawy są generowane).</summary>
         public static string nazwaRytualu(string rodzaj) => rodzaj == Obled.RYTUAL ? Obled.NAZWA_RYTUALU : rodzaj == Cuda.RYTUAL ? Cuda.NAZWA : NAZWA_RYTUALU[rodzaj] ?? rodzaj;
 
-        /// <summary>Kafel ołtarza (stoi na nim; pod nim kamienny kopczyk).</summary>
-        public static XY kafelOltarza(Sim sim) => sim.world.oltarz;
-
         /// <summary>Czy postać stoi przy ołtarzu.</summary>
         public static bool przyOltarzu(Sim sim, Creature c)
         {
@@ -136,7 +133,7 @@ namespace Trzewia.Symulacja
             if (rodzaj == Obled.RYTUAL) return Obled.BEZ_LECZENIA;
             if (sim.ending != null) return "gra skończona";
             if (rytualOltarza(sim) != null) return "trwa już inny rytuał";
-            if (pobozniPrzyOltarzu(sim).Count == 0) return Krag.T("przy ołtarzu nie stoi żaden pobożny", "przy ołtarzu nie stoi żaden mnich");
+            if (pobozniPrzyOltarzu(sim).Count == 0) return "przy ołtarzu nie stoi żaden mnich";
             var cena = cenaRytualu(rodzaj);
             if (sim.krew - sim.rezerwa.krew < cena) return $"za mało krwi (trzeba {JS.S(cena)})";
             switch (rodzaj)
@@ -146,8 +143,8 @@ namespace Trzewia.Symulacja
                     if (polegli(sim).Count == 0) return "nikt nie poległ — albo ciała już nie ma";
                     if (cel != null && !polegli(sim).Any(t => t.id == cel)) return "tego ciała już nie ma";
                     break;
-                case "ofiaraKrwi": if (odprawiajacy(sim, rodzaj) == null) return Krag.T("pobożny przy ołtarzu jest już okaleczony", "mnich przy ołtarzu jest już okaleczony"); break;
-                case "ofiaraZycia": if (liczRole(sim).pobozny <= 1) return Krag.T("to ostatni pobożny — bez niego nikt nie odprawi rytuału", "to ostatni mnich — bez niego nikt nie odprawi rytuału"); break;
+                case "ofiaraKrwi": if (odprawiajacy(sim, rodzaj) == null) return "mnich przy ołtarzu jest już okaleczony"; break;
+                case "ofiaraZycia": if (liczRole(sim).pobozny <= 1) return "to ostatni mnich — bez niego nikt nie odprawi rytuału"; break;
             }
             if ((rodzaj == "ofiaraKrwi" || rodzaj == "ofiaraZycia") && sim.krew >= GORA.krewMax) return "krwi masz pełno";
             return null;
@@ -240,7 +237,7 @@ namespace Trzewia.Symulacja
             switch (r.rodzaj)
             {
                 case "modlitwa":
-                    tu.log($"{Krag.T("Pobożny odmówił modlitwę przy ołtarzu: +", "Mnich odmówił modlitwę przy ołtarzu: +")}{JS.S(O.rytualy.modlitwa.wiara)} wiary.", "wiara");
+                    tu.log($"{"Mnich odmówił modlitwę przy ołtarzu: +"}{JS.S(O.rytualy.modlitwa.wiara)} wiary.", "wiara");
                     break;
                 case "szal":
                 {
@@ -251,7 +248,7 @@ namespace Trzewia.Symulacja
                         cel.szalDo = sim.tick + O.rytualy.szal.trwa;
                         cx = cel.x; cy = cel.y;
                         r.cel = cel.id;
-                        tu.log($"Szał krwi: {(rolaPostaci(cel) == "rycerz" ? "rycerz" : Krag.T("robotnik w hełmie", "grabarz w hełmie"))} przez minutę bije mocniej.", "krew");
+                        tu.log($"Szał krwi: {(rolaPostaci(cel) == "rycerz" ? "rycerz" : "grabarz w hełmie")} przez minutę bije mocniej.", "krew");
                     }
                     else
                     {
@@ -272,7 +269,7 @@ namespace Trzewia.Symulacja
                     c.hp = Math.Min(c.hp, maxHp(sim, c));
                     sim.krew += LUD.okaleczenieKrew;
                     sim.efekt(c.x, c.y, "mysl", $"+{JS.S(LUD.okaleczenieKrew)} krwi");
-                    tu.log($"{Krag.T("Pobożny upuścił krwi do misy: +", "Mnich upuścił krwi do misy: +")}{JS.S(LUD.okaleczenieKrew)} krwi. Słabnie, póki nie wyśpi się w sypialni.", "krew");
+                    tu.log($"{"Mnich upuścił krwi do misy: +"}{JS.S(LUD.okaleczenieKrew)} krwi. Słabnie, póki nie wyśpi się w sypialni.", "krew");
                     break;
                 case Cuda.RYTUAL:
                     // (8.12) czy niebo wysłuchało — ze szczęścia, które widzi tylko gra; cudów na razie nie ma
@@ -281,7 +278,7 @@ namespace Trzewia.Symulacja
                 case "ofiaraZycia":
                     sim.krew += LUD.ofiaraKrew;
                     sim.efekt(c.x, c.y, "mysl", $"+{JS.S(LUD.ofiaraKrew)} krwi");
-                    tu.log($"{Krag.T("Pobożny oddał życie na ołtarzu: +", "Mnich oddał życie na ołtarzu: +")}{JS.S(LUD.ofiaraKrew)} krwi.", "krew");
+                    tu.log($"{"Mnich oddał życie na ołtarzu: +"}{JS.S(LUD.ofiaraKrew)} krwi.", "krew");
                     sim.kill(c, "w ofierze na ołtarzu", "ofiara");
                     break;
             }

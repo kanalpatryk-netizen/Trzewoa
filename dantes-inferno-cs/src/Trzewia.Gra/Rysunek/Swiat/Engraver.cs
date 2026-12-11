@@ -435,7 +435,7 @@ namespace Trzewia.Rysunek
                     angle[k] = (float)(hh != null ? hh.ang : 1.36);
                     double e = 0;
                     // (8.12, Ciemnosc.TylkoPochodnie: świeci tylko magma i Znak — kuźnia, rdzeń, grzybnia, kryształ i kapliczka gasną)
-                    var bezLamp = Ciemnosc.TylkoPochodnie;
+                    var bezLamp = true;
                     if (magmaA[i] > 0) e = 0.4 + magmaA[i] / 8.0 * 0.32;
                     else if (t == T.FORGE && !bezLamp) e = 0.85;
                     else if (t == T.GLYPH) e = 0.8;

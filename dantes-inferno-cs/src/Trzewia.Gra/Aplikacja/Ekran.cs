@@ -40,7 +40,7 @@ public interface IKontekst
     Dzwiek dzwiek { get; }
     Muzyka muzyka { get; }
     Gesty gesty { get; }
-    void zarejestruj(Ekran ekran);
+
     Ekran? ekran(string nazwa);
 }
 

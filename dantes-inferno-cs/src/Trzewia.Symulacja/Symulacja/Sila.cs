@@ -31,8 +31,6 @@ namespace Trzewia.Symulacja
         /// <summary>Lekki wpływ siły: tyle szybciej kopie i mocniej bije za każdy poziom ponad ten, z którym zaczynał (+4%).</summary>
         public const double ZA_POZIOM = 0.04;
 
-        /// <summary>Siła liczy się w tej partii (Krąg Trzeci ze zmianami).</summary>
-        public static bool Aktywna => ZmianyKregu.Aktywne;
 
         /// <summary>Poziom siły na start (według roli): rycerz 2, robotnik 1, pobożny 0.</summary>
         public static double NaStart(string? rola) => rola == "rycerz" ? 2 : rola == "robotnik" ? 1 : 0;
@@ -46,7 +44,6 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static double Mnoznik(Creature c)
         {
-            if (!Aktywna) return 1;
             var rola = Lud.rolaPostaci(c);
             return rola == null ? 1 : 1 + ZA_POZIOM * Math.Max(0, Poziom(c) - NaStart(rola));
         }
@@ -60,7 +57,7 @@ namespace Trzewia.Symulacja
         /// <summary>Dokłada punkty siły; nowy poziom — myśl nad głową i wpis w kronice.</summary>
         public static void Dodaj(Sim sim, Creature c, double punkty)
         {
-            if (!Aktywna || c.dead || punkty <= 0 || Lud.rolaPostaci(c) == null) return;
+            if (c.dead || punkty <= 0 || Lud.rolaPostaci(c) == null) return;
             var przed = Poziom(c);
             var poziom = przed;
             var p = (c.punktySily ?? 0) + punkty;
@@ -84,7 +81,7 @@ namespace Trzewia.Symulacja
         /// <summary>Nazwa w kronice: „Grabarz #12 nabiera siły…”.</summary>
         static string Nazwa(Creature c)
         {
-            var rola = Lud.rolaPostaci(c) switch { "robotnik" => Krag.T("Robotnik", "Grabarz"), "rycerz" => "Rycerz", _ => Krag.T("Pobożny", "Mnich") };
+            var rola = Lud.rolaPostaci(c) switch { "robotnik" => "Grabarz", "rycerz" => "Rycerz", _ => "Mnich" };
             return $"{rola} #{JS.S(c.id)}";
         }
 
@@ -95,7 +92,7 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static void Chod(Sim sim)
         {
-            if (!Aktywna || sim.tick % CO_CHOD != 0) return;
+            if (sim.tick % CO_CHOD != 0) return;
             var w = sim.world;
             foreach (var c in sim.creatures)
             {

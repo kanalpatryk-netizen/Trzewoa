@@ -9,7 +9,6 @@ namespace Trzewia.Nastawy
     {
         /// <summary>Remake v1: wyłącza stare mechanizmy (rozród, samoistne ofiary, przybysze). Typ boolean — żeby kompilator nie uznał kodu za martwy.</summary>
         // w TS: true
-        public static bool REMAKE = true;
 
         public static Typ_LUD LUD = new Typ_LUD
         {

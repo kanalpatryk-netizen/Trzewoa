@@ -30,7 +30,7 @@ namespace Trzewia.Visual
     public static class Uderzenie
     {
         /// <summary>Etap 3 włączony (flaga i F9).</summary>
-        public static bool Aktywne => VisualConfig.Aktywne(VisualConfig.Uderzenie);
+        public static bool Aktywne => true;
 
         // ───────────── zatrzymanie trafień ─────────────
 
@@ -100,7 +100,7 @@ namespace Trzewia.Visual
         {
             public double bossId = double.NaN, bossHp, bossChwiej = double.NaN, glow, stan, tik = -1;
             public string faza = "";
-            public string? bossRuch; public double bossRuchOd;
+
             /// <summary>Ostatnio widziany ruch postaci ludu (id postaci → id ruchu i tik początku) i jej życie.</summary>
             public readonly Dictionary<double, (string? id, double od, double hp)> lud = new Dictionary<double, (string? id, double od, double hp)>();
             /// <summary>Przewróceni (id → tik upadku), czekający na pył i odbicie.</summary>

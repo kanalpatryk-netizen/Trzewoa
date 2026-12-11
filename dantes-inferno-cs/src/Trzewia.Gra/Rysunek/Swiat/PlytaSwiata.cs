@@ -56,7 +56,7 @@ namespace Trzewia.Rysunek
             if (t < 0) t = global::Trzewia.Rdzen.Wydajnosc.Teraz();
             var eng = rycina;
             // oprawa walki (etap 1): źródła światła tej klatki zbierane przed postaciami — ich krawędź łapie ogień i piec
-            var oprawa = Visual.VisualConfig.Aktywne(Visual.VisualConfig.Swiatlo);
+            var oprawa = true;
             if (oprawa) swiatlo.Zbierz(sim, cam, teraz); else Visual.SwiatloOprawy.Uniewaznij();
             // oprawa (etap 2): czytelność — początek klatki (układ płyty, boss z poprzedniej klatki, puste etykiety)
             var czytelnosc = Visual.Czytelnosc.Aktywna;
@@ -77,7 +77,7 @@ namespace Trzewia.Rysunek
             else eng.rysuj(ctx, cam, ustawienia.jasnosc);
             // fresk: faktura tynku przyklejona do świata — jedzie razem ze skałą, gdy przesuwasz kamerę
             if (eng.fresk) Fresk.tynkSwiata(ctx, cam);
-            var krag = Krag.Wlaczony;
+            var krag = true;
             if (krag)
             {
                 // Krąg Trzeci: rycina przygaszona i podgrzana (zakrzepła krew, zgniła żółć); nad tarasem wnętrze leja piekła,
@@ -198,7 +198,7 @@ namespace Trzewia.Rysunek
             sterowanie?.znacznikiLudu(ctx, cam, teraz);
             RysStraznicy.rysujStraznikowWSkale(ctx, sim, cam, teraz);
             // oprawa (etap 4): trup bossa — symulacja go już nie rysuje (martwy), ale nie znika bez śladu, tylko się rozsypuje
-            if (Visual.VisualConfig.Aktywne(Visual.VisualConfig.Przerywniki)) Visual.Cutscena.RysujTrupa(ctx, sim, cam, teraz);
+            Visual.Cutscena.RysujTrupa(ctx, sim, cam, teraz);
             // etap 5: błyski pomnika, rozpad i konanie demona (fala światła, popiół)
             RysPomnik.rysujNadPomnikiem(ctx, sim, cam, teraz);
             RysDlon.rysujDlon(ctx, sim, cam, teraz);

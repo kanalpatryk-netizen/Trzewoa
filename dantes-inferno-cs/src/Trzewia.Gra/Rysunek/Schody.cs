@@ -62,9 +62,6 @@ namespace Trzewia.Rysunek
             var w = sim.world;
             double tx = Math.Floor(c.x), ty = Math.Floor(c.y);
             if (!w.inb(tx, ty) || w.schody[w.idx(tx, ty)] != 1 || w.solid(tx, ty + 1)) return null;
-            // (kopanie ziemi: nad powietrzem się nie kuje — kto właśnie uderzył, a wisi w surowym szybie, zostaje na drabinie,
-            // a nie zawisa w powietrzu z kilofem)
-            if (!KopanieZiemi.Aktywne && c.kujeT != null && sim.tick - c.kujeT >= 0 && sim.tick - c.kujeT < 24) return null;
             int n = w.odcinkiDrogi.FindIndex(q => tx >= q.x0 && tx <= q.x1 && ty >= q.y0 && ty <= q.y1);
             if (n < 0) return null;
             var o = w.odcinkiDrogi[n];

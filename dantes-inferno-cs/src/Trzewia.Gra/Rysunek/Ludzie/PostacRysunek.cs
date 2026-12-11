@@ -19,7 +19,7 @@ namespace Trzewia.Rysunek.Ludzie
             public K(double r, double g, double b) { this.r = r; this.g = g; this.b = b; }
             public Barwa Styl(double m = 1, double a = 1) => Barwa.Rgba(Math.Min(255, r * m), Math.Min(255, g * m), Math.Min(255, b * m), a);
             public K Razy(double m) => new K(Math.Min(255, r * m), Math.Min(255, g * m), Math.Min(255, b * m));
-            public K Do(K o, double t) => new K(r + (o.r - r) * t, g + (o.g - g) * t, b + (o.b - b) * t);
+
         }
 
         internal sealed class Barwy

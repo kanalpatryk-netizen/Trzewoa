@@ -29,14 +29,6 @@ namespace Trzewia.Nastawy
             otchlan = "#e8e6ee",
         };
 
-        /// <summary>Barwa atramentu na płycie zmienia się z głębokością: kość na górze, czerwień na dnie.</summary>
-        public static Typ_ATRAMENT_GLEBI ATRAMENT_GLEBI = new Typ_ATRAMENT_GLEBI
-        {
-            gora = new double[] { 226, 214, 196 },
-            spadek = new double[] { 96, 176, 178 },
-            przyciemnienie = 0.2,
-        };
-
         /// <summary>
         /// Pigmenty fresku — interfejs malowany jak ściana krypty oglądana przy lampce:
         /// ciemny tynk, ramy z czerwieni ziemi i ugru, kontury sinopią, biel wapienna na krawędziach.
@@ -94,17 +86,6 @@ namespace Trzewia.Nastawy
         public string biolumina;
         /// <summary>Otchłań: blady, zimny zasób.</summary>
         public string otchlan;
-    }
-
-    /// <summary>Barwa atramentu na płycie zmienia się z głębokością: kość na górze, czerwień na dnie.</summary>
-    public sealed partial class Typ_ATRAMENT_GLEBI
-    {
-        /// <summary>Kolor na powierzchni (r, g, b).</summary>
-        public double[] gora;
-        /// <summary>O ile każdy kanał spada do dna.</summary>
-        public double[] spadek;
-        /// <summary>Dodatkowe przyciemnienie na dnie (0..1).</summary>
-        public double przyciemnienie;
     }
 
     /// <summary>

@@ -376,7 +376,7 @@ namespace Trzewia.Rysunek
                     // ogień paleniska: zawsze się tli, przy pracy bucha (8.12, Ciemnosc: bez pracy wygasa)
                     double hx = u.palenisko.x, hy = u.yp - z * 0.35;
                     var migot = ruch ? 0.75 + 0.25 * JsM.Sin(teraz * 0.013) * JsM.Sin(teraz * 0.0071 + 1) : 0.85;
-                    var moc = (przy.Count > 0 ? 1 : Ciemnosc.TylkoPochodnie ? 0 : 0.45) * migot;
+                    var moc = (przy.Count > 0 ? 1 : 0) * migot;
                     var R = z * (2 + moc);
                     var g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
                     g.addColorStop(0, Barwa.Rgba(255, 170, 70, 0.55 * moc)); g.addColorStop(1, "rgba(255,120,40,0)");
@@ -411,7 +411,7 @@ namespace Trzewia.Rysunek
                         var g = ctx.createRadialGradient(t0.x, t0.y, 0, t0.x, t0.y, z * 1.4);
                         g.addColorStop(0, Barwa.Rgba(255, 214, 110, 0.6 * migot)); g.addColorStop(1, "rgba(255,190,80,0)");
                         // (8.12, Ciemnosc: złoto jarzy się tylko przy pracy — bez niej tygiel stygnie w mroku)
-                        if (!Ciemnosc.TylkoPochodnie || przy.Count > 0) { ctx.fillStyle = g; ctx.fillRect(t0.x - z * 1.4, t0.y - z * 1.4, z * 2.8, z * 2.8); }
+                        if (przy.Count > 0) { ctx.fillStyle = g; ctx.fillRect(t0.x - z * 1.4, t0.y - z * 1.4, z * 2.8, z * 2.8); }
                         ctx.fillStyle = Barwa.Rgba(255, 226, 130, migot);
                         ctx.beginPath(); ctx.ellipse(t0.x, t0.y, z * 0.25, z * 0.07, 0, 0, Math.PI * 2); ctx.fill();
                         // krzyż na stole złoci się od dołu z postępem
@@ -435,14 +435,6 @@ namespace Trzewia.Rysunek
                     // płomyk świecy i „z z z” nad śpiącymi (8.12, Ciemnosc: świeca zgaszona — śpią w mroku)
                     var s = u.swieca;
                     var m = ruch ? 0.8 + 0.2 * JsM.Sin(teraz * 0.011) : 0.9;
-                    if (!Ciemnosc.TylkoPochodnie)
-                    {
-                        var g = ctx.createRadialGradient(s.x, s.y - z * 0.4, 0, s.x, s.y - z * 0.4, z * 1.8);
-                        g.addColorStop(0, Barwa.Rgba(255, 214, 140, 0.45 * m)); g.addColorStop(1, "rgba(255,200,120,0)");
-                        ctx.fillStyle = g; ctx.fillRect(s.x - z * 1.8, s.y - z * 2.2, z * 3.6, z * 3.6);
-                        ctx.fillStyle = Barwa.Rgba(255, 230, 150, m);
-                        ctx.beginPath(); ctx.ellipse(s.x, s.y - z * 0.4, z * 0.06, z * 0.13, 0, 0, Math.PI * 2); ctx.fill();
-                    }
                     foreach (var c in sim.creatures)
                     {
                         if (c.dead || c.czynnosc != "spi" || c.polecenie?.pom != pom.id) continue;
@@ -992,14 +984,14 @@ namespace Trzewia.Rysunek
         /// <summary>Co zrobią zaznaczeni po dotknięciu tego pomieszczenia (podpis nad nim).</summary>
         public static (string akcja, bool ok) akcjaNaPomieszczeniu(Pomieszczenie pom, double robotnikow, double innych, double rycerzy = 0, double naWieszaku = 0)
         {
-            if (!pom.gotowe) return robotnikow != 0 ? ("kujcie ten plan", true) : (Krag.T("kują tylko robotnicy", "kują tylko grabarze"), false);
+            if (!pom.gotowe) return robotnikow != 0 ? ("kujcie ten plan", true) : ("kują tylko grabarze", false);
             var r = pom.rodzaj;
             if (r == "sypialnia") return ("idźcie spać — sen zdejmie osłabienia", true);
             // etap 3f: rycerz w kuźni zakłada części z wieszaka
             if (r == "kuznia" && rycerzy != 0 && robotnikow == 0)
                 return naWieszaku != 0 ? ($"załóż zbroję z wieszaka ({Js.Js.S(naWieszaku)} {(naWieszaku == 1 ? "część" : "części")})", true) : ("nie ma części na wieszaku", false);
             if (robotnikow != 0) return (r == "warsztat" ? "pracuj: krzyże ze złota" : rycerzy != 0 ? "pracuj: zbroja z żelaza (rycerz ją założy)" : "pracuj: zbroja z żelaza", true);
-            return (innych != 0 ? Krag.T("wejdź do środka (pracują tu robotnicy)", "wejdź do środka (pracują tu grabarze)") : "", true);
+            return (innych != 0 ? "wejdź do środka (pracują tu grabarze)" : "", true);
         }
     }
 }

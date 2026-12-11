@@ -16,11 +16,6 @@ namespace Trzewia.Symulacja
 {
     public static class WalkaWzor
     {
-        /// <summary>Nowa walka włączona (w Kręgu Trzecim). Wyłączona — walka jak w TS.</summary>
-        public static bool Wlaczony = true;
-
-        /// <summary>(gaśnie też z głównym wyłącznikiem zmian kręgu — ZmianyKregu.Wlaczone)</summary>
-        public static bool Aktywny => Wlaczony && ZmianyKregu.Aktywne;
 
         /// <summary>Tików symulacji na sekundę.</summary>
         public const double TIK = 120;
@@ -113,9 +108,6 @@ namespace Trzewia.Symulacja
             if (r.tempo is double k && k > 0 && r.dl0 is double dl0 && dl0 > 0) return Math.Max(0, Math.Min(1, t / k / dl0));
             return Math.Max(0, Math.Min(1, t / Math.Max(1, r.dl)));
         }
-
-        /// <summary>Tik z danych ruchu (np. trafienie, początek ognia) przeliczony na czas tego ruchu.</summary>
-        public static double TikRuchu(RuchTrwa r, double tikDanych) => tikDanych * (r.tempo ?? 1);
 
         // ── zamach (Cień, lud, księga, zwykła bójka): czas → trafienie → przerwa ──
 

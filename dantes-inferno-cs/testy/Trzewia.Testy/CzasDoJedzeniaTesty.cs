@@ -14,12 +14,6 @@ public class CzasDoJedzeniaTesty
     readonly ITestOutputHelper wyj;
     public CzasDoJedzeniaTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, wzor = WalkaWzor.Wlaczony;
-        public WKregu(bool zmianyKregu = true) { Krag.Ustaw(true); ZmianyKregu.Wlaczone = zmianyKregu; WalkaWzor.Wlaczony = true; }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; WalkaWzor.Wlaczony = wzor; Krag.Ustaw(false); }
-    }
 
     static void Krok(Sim sim, string styl)
     {
@@ -35,7 +29,6 @@ public class CzasDoJedzeniaTesty
     [InlineData("rozsadny", 8)]
     public void NiktNieUmieraZGloduIPartiaWygrana(string styl, double ziarno)
     {
-        using var _ = new WKregu();
         var sim = new Sim(ziarno);
         var zywi = new Dictionary<double, Creature>();
         var zGlodu = new List<string>();
@@ -58,7 +51,6 @@ public class CzasDoJedzeniaTesty
     [Fact]
     public void CzasDrogiZgadzaSieZChodem()
     {
-        using var _ = new WKregu();
         var ilorazy = new List<double>();
         foreach (var ziarno in new[] { 1.0, 2.0, 3.0 })
         {
@@ -89,24 +81,8 @@ public class CzasDoJedzeniaTesty
     }
 
     [Fact]
-    public void BezZmianKreguNieLiczy()
-    {
-        using var _ = new WKregu(zmianyKregu: false);
-        var sim = new Sim(3);
-        for (var i = 0; i < 6000; i++) Krok(sim, "rozsadny");
-        Assert.False(CzasDoJedzenia.Aktywny);
-        foreach (var c in sim.creatures.Where(c => !c.dead && Lud.rolaPostaci(c) != null))
-        {
-            c.hunger = 0.95;
-            Assert.Null(CzasDoJedzenia.ocen(sim, c));
-            Assert.False(CzasDoJedzenia.musiIscJesc(sim, c));
-        }
-    }
-
-    [Fact]
     public void MusiIscGdyDrogaZMarginesemDluzszaNizCzasDoGlodu()
     {
-        using var _ = new WKregu();
         var sim = new Sim(3);
         for (var i = 0; i < 6000; i++) Krok(sim, "rozsadny");
         var c = sim.creatures.First(c => !c.dead && Lud.rolaPostaci(c) != null);

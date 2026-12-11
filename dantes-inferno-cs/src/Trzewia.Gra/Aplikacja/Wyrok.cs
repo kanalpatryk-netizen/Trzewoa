@@ -48,23 +48,23 @@ namespace Trzewia.Aplikacja
             var pek = sim.rytual.pekniecia;
 
             var etap = rodzaj == "uwolnienie" ? $"Droga przebyta w {Js.Js.S(minut)} min."
-                : sim.lud.pomnik != null && sim.lud.pomnik.faza != "stoi" ? Krag.T("Najdalej: Wielki Pomnik legł w gruzach, a demon wstał — zabrakło tylko ostatniego uderzenia.", "Najdalej: Pieczęć zejścia legła w gruzach, a Cerber wstał — zabrakło tylko ostatniego uderzenia.")
-                : pek > 0 ? Krag.T($"Najdalej: Wielki Pomnik pękł do {Js.Js.S(Rytual.procentSkorupy(sim))}%. Brakowało niewiele.", $"Najdalej: Pieczęć zejścia pękła do {Js.Js.S(Rytual.procentSkorupy(sim))}%. Brakowało niewiele.")
+                : sim.lud.pomnik != null && sim.lud.pomnik.faza != "stoi" ? "Najdalej: Pieczęć zejścia legła w gruzach, a Cerber wstał — zabrakło tylko ostatniego uderzenia."
+                : pek > 0 ? $"Najdalej: Pieczęć zejścia pękła do {Js.Js.S(Rytual.procentSkorupy(sim))}%. Brakowało niewiele."
                 : oddanie > 0.6 ? "Najdalej: ktoś uwierzył dość mocno, ale nie zszedł do krypty — zabrakło drogi."
                 : "Najdalej: nikt nie uwierzył w ciebie dość mocno, by zejść do krypty.";
 
             if (rodzaj == "uwolnienie")
                 return new WyrokPartii
                 {
-                    przyczyna = Krag.T("Pobożni skruszyli modlitwą Wielki Pomnik, a rycerz pokonał demona, który w nim spał.", "Pobożni skruszyli modlitwą pieczęć zejścia, a rycerz pokonał Cerbera, który w niej spał."),
+                    przyczyna = "Pobożni skruszyli modlitwą pieczęć zejścia, a rycerz pokonał Cerbera, który w niej spał.",
                     rada = "Spróbuj szybciej — i tak, żeby jak najmniej ludu zostało na ziemi jako trupy. Osiągnięcia podpowiadają, co jeszcze da się zrobić.",
                     etap = etap, statystyki = statystyki(sim),
                 };
             if (rodzaj == "upadek")
                 return new WyrokPartii
                 {
-                    przyczyna = Krag.T("Zabrakło pobożnych — nikt już nie skruszy Wielkiego Pomnika.", "Zabrakło mnichów — nikt już nie skruszy pieczęci zejścia."),
-                    rada = Krag.T("Drużyna jest stała: pilnuj obu pobożnych jak oka w głowie — karm ich, trzymaj z dala od ciemności i nie zostawiaj samych w krypcie w czasie fali.", "Drużyna jest stała: pilnuj obu mnichów jak oka w głowie — karm ich, trzymaj z dala od ciemności i nie zostawiaj samych w krypcie w czasie fali."),
+                    przyczyna = "Zabrakło mnichów — nikt już nie skruszy pieczęci zejścia.",
+                    rada = "Drużyna jest stała: pilnuj obu mnichów jak oka w głowie — karm ich, trzymaj z dala od ciemności i nie zostawiaj samych w krypcie w czasie fali.",
                     etap = etap, statystyki = statystyki(sim),
                 };
             if (rodzaj == "smierc")
@@ -98,7 +98,7 @@ namespace Trzewia.Aplikacja
     /// </summary>
     public static class Zapisy
     {
-        static string PLIK => Krag.Wlaczony ? "zapis-krag.json" : "zapis.json";
+        static string PLIK => "zapis-krag.json";
 
         public static bool saveToStorage(Sim sim)
         {
@@ -126,7 +126,7 @@ namespace Trzewia.Aplikacja
         public string id = "", nazwa = "";
         /// <summary>Co trzeba zrobić — jedno zdanie (Alpha 1 i, gdy inne, Krąg Trzeci); `opis` — bieżącego trybu.</summary>
         public string opisAlfa = "", opisKregu = "";
-        public string opis { get => Krag.Wlaczony && opisKregu != "" ? opisKregu : opisAlfa; set => opisAlfa = value; }
+        public string opis { get => opisKregu != "" ? opisKregu : opisAlfa; set => opisAlfa = value; }
         /// <summary>Czy ta partia je zdobywa (wołane raz, na końcu).</summary>
         public Func<Sim, bool, bool> sprawdz = null!;
     }
@@ -141,7 +141,7 @@ namespace Trzewia.Aplikacja
     public static class Osiagniecia
     {
         /// <summary>Krąg Trzeci zdobywa osiągnięcia osobno (w TS kręgu: „trzewia-krag-3-beta:osiagniecia”).</summary>
-        static string PLIK => Krag.Wlaczony ? "osiagniecia-krag.json" : "osiagniecia.json";
+        static string PLIK => "osiagniecia-krag.json";
 
         public static readonly Osiagniecie[] OSIAGNIECIA =
         {
@@ -201,39 +201,4 @@ namespace Trzewia.Aplikacja
         }
     }
 
-    /// <summary>Nazwany prostokąt interfejsu gry.</summary>
-    public sealed class ObszarHud { public string nazwa = ""; public double x, y, w, h; }
-
-    public static class ObszaryHud
-    {
-        /// <summary>
-        /// Wszystkie stałe elementy interfejsu gry jako prostokąty — narzędzie deweloperskie do automatycznego testu,
-        /// czy coś na coś nie nachodzi. Nie wpływa na grę. (Tylko układ komputera.)
-        /// </summary>
-        public static List<ObszarHud> zbierzObszaryHud(Plate p, double vh, Ui ui, List<Przycisk> przyciski, Obszar? droga, Obszar? rada, Obszar menu, Obszar? okno = null)
-        {
-            var @out = new List<ObszarHud>();
-            void dodaj(string nazwa, Obszar? o)
-            {
-                if (o is { } q && q.w > 0 && q.h > 0) @out.Add(new ObszarHud { nazwa = nazwa, x = q.x, y = q.y, w = q.w, h = q.h });
-            }
-            Obszar kolo(double x, double y, double r) => new Obszar(x - r, y - r, r * 2, r * 2);
-
-            // Alpha 1 (komputer): bez przycisku menu i klepsydry (Esc, spacja) — pod płytą księga, Budowa i odwołaj
-            var u = Przyciski.ukladDolu(p, vh);
-            dodaj("księga", new Obszar(u.ksiega.x - u.oprawa, u.ksiega.y - u.oprawa, u.ksiega.w + u.oprawa * 2, u.ksiega.h + u.oprawa * 2));
-            dodaj("budowa", u.buduj);
-            dodaj("odwołaj", u.odwolaj);
-            dodaj("okno postaci", okno);
-            foreach (var id in new[] { "zasiej", "szept", "znak" })
-            {
-                var m = ui.miejsce("verb", id);
-                if (m is { } mm) dodaj($"ryt:{id}", new Obszar(mm.x - mm.hw, mm.y - mm.hh, mm.hw * 2, mm.hh * 2));
-            }
-            foreach (var b in przyciski) dodaj($"przycisk:{b.akcja}", kolo(b.x, b.y, b.r));
-            dodaj("droga", droga);
-            dodaj("rada", rada);
-            return @out;
-        }
-    }
 }

@@ -167,7 +167,7 @@ namespace Trzewia.Aplikacja
             var linie = new[]
             {
                 $"{czas(s.tick)} · tik {JS.S(s.tick)} · {(DEV.pauza ? "pauza dewelopera" : t)} · {JS.S(tikowNaSek)} tik/s · {JS.S(fps)} kl/s · krok {JS.ToFixed(DEV.msKroku, 2)} ms",
-                Krag.T($"lud {JS.S(r.pobozny + r.robotnik + r.rycerz)}: pobożni {JS.S(r.pobozny)} · robotnicy {JS.S(r.robotnik)} · rycerze {JS.S(r.rycerz)} · jedzenie {JS.S(Wiadro.porcjiWWiadrach(s))} porcji · wiadro za {JS.S(Math.Ceiling(Wiadro.doNastepnego(s) / 120))} s", $"lud {JS.S(r.pobozny + r.robotnik + r.rycerz)}: mnisi {JS.S(r.pobozny)} · grabarze {JS.S(r.robotnik)} · rycerze {JS.S(r.rycerz)} · jedzenie {JS.S(Wiadro.porcjiWWiadrach(s))} porcji · wiadro za {JS.S(Math.Ceiling(Wiadro.doNastepnego(s) / 120))} s"),
+                $"lud {JS.S(r.pobozny + r.robotnik + r.rycerz)}: mnisi {JS.S(r.pobozny)} · grabarze {JS.S(r.robotnik)} · rycerze {JS.S(r.rycerz)} · jedzenie {JS.S(Wiadro.porcjiWWiadrach(s))} porcji · wiadro za {JS.S(Math.Ceiling(Wiadro.doNastepnego(s) / 120))} s",
                 $"wiara {JS.S(Math.Floor(s.wiara))} · krew {JS.S(Math.Floor(s.krew))} · żelazo {JS.S(s.zelazo)} · złoto {JS.S(s.zloto)} · oddanie {JS.S(round((wierni?.devotion ?? 0) * 100))}% · sen {JS.S(round(s.sen * 100))}% · pęknięć {JS.S(s.rytual.pekniecia)}{(s.rytual.otwarta ? " · rdzeń otwarty" : "")}",
                 Dlon.opisDloni(s),
             };
@@ -188,7 +188,7 @@ namespace Trzewia.Aplikacja
                 else
                 {
                     string p(double v) => $"{JS.S(round(v * 100))}%";
-                    linie.Add($"{kto(s, c)}{(c.straznik == true ? Krag.T(" · Strażnik Snu", " · Cień Żarłoka") : "")}");
+                    linie.Add($"{kto(s, c)}{(c.straznik == true ? " · Cień Żarłoka" : "")}");
                     linie.Add($"życie {JS.S(round(c.hp))} · głód {p(c.hunger)} · wiara {p(c.devotion)} · szał {p(c.mad)} · strach {p(c.fear)}");
                     // (6.12) obłęd, siła, nieśmiertelność
                     if (SLud.rolaPostaci(c) != null)
@@ -390,31 +390,7 @@ namespace Trzewia.Aplikacja
             return true;
         }
 
-        /// <summary>Klawisz — bierze go tylko pole tekstowe z kursorem.</summary>
-        public bool klawisz(Klawisz? e)
-        {
-            if (!widoczny || fokus == null || e == null) return false;
-            var k = e.key;
-            if (fokus == "szukaj")
-            {
-                if (k == "Escape") { if (szukaj != "" || szukajPole != "") { szukajPole = ""; zmienSzukaj(); } else fokus = null; return true; }
-                if (k == "Backspace") { if (szukajPole.Length > 0) { szukajPole = szukajPole.Substring(0, szukajPole.Length - 1); zmienSzukaj(); } return true; }
-                if (k.Length >= 1 && !e.ctrlKey && !e.altKey && (k.Length == 1 || char.IsSurrogatePair(k, 0))) { szukajPole += k; zmienSzukaj(); return true; }
-                if (k == "Tab") { fokus = null; return true; }
-                return true;
-            }
-            if (fokus == "ziarno")
-            {
-                if (k == "Escape" || k == "Tab") { fokus = null; return true; }
-                if (k == "Backspace") { if (ziarnoPole.Length > 0) ziarnoPole = ziarnoPole.Substring(0, ziarnoPole.Length - 1); return true; }
-                if (k.Length == 1 && "0123456789.-+eE".Contains(k)) ziarnoPole += k;
-                return true;
-            }
-            return false;
-        }
-
         string szukajPole = "";
-        void zmienSzukaj() { szukaj = szukajPole.Trim().ToLowerInvariant(); przebuduj(); }
 
         // ---------------------------------------------------------------- rysunek
 
@@ -833,7 +809,7 @@ namespace Trzewia.Aplikacja
                 przycisk(ctx, "+ wiadro", () => Wiadro.wiadroTeraz(sim()), "pełne wiadro zjeżdża od razu, przy najgłodniejszych"),
                 przycisk(ctx, "sen → 0", () => sim().sen = 0, "powieka podnosi się"),
                 przycisk(ctx, "pęknij pomnik", () => Rytual.wymusPekniecie(sim()), "etap 5: +20% — jedno pełne odmodlenie"),
-                przycisk(ctx, "rozbij pomnik", () => pokazWynik(Pomnik.devRozbijPomnik(sim())), Krag.T("etap 5: pomnik w gruz, z gruzów wstaje demon", "etap 5: pomnik w gruz, z gruzów wstaje Cerber")),
+                przycisk(ctx, "rozbij pomnik", () => pokazWynik(Pomnik.devRozbijPomnik(sim())), "etap 5: pomnik w gruz, z gruzów wstaje Cerber"),
                 // (6.12) cały lud naraz
                 przycisk(ctx, "siła 4 — cały lud", () => { var s0 = sim(); foreach (var q in s0.creatures) if (!q.dead && SLud.rolaPostaci(q) != null) Sila.Ustaw(s0, q, 4); }, "każdy z ludu od razu ma 4. poziom siły"),
                 przycisk(ctx, "nieśmiertelni", () => { var s0 = sim(); var wszyscy = s0.creatures.Where(q => !q.dead && SLud.rolaPostaci(q) != null).ToList(); var na = wszyscy.Any(q => q.niesmiertelny != true); foreach (var q in wszyscy) q.niesmiertelny = na ? true : (bool?)null; },
@@ -855,10 +831,10 @@ namespace Trzewia.Aplikacja
             // etap 5b: dłoń pomaga demonowi (najpierw „rozbij pomnik” — dopiero w walce z demonem)
             y = wiersz(ctx, new List<Element>
             {
-                napis(ctx, Krag.T("Dłoń przy demonie:", "Dłoń przy Cerberze:"), "#9a8f7a"),
+                napis(ctx, "Dłoń przy Cerberze:", "#9a8f7a"),
                 przycisk(ctx, "rzut", () => pokazWynik(DlonDemona.devDlonDemona(sim(), "rzut")), "etap 5b: obejmuje rycerza i ciska nim w górę"),
-                przycisk(ctx, "tarcza", () => pokazWynik(DlonDemona.devDlonDemona(sim(), "tarcza")), Krag.T("etap 5b: otwarta dłoń przed demonem — ciosy się odbijają", "etap 5b: otwarta dłoń przed Cerberem — ciosy się odbijają")),
-                przycisk(ctx, "zawał", () => pokazWynik(DlonDemona.devDlonDemona(sim(), "zawal")), Krag.T("etap 5b: szpony drą strop — ściana gruzu odcina demona", "etap 5b: szpony drą strop — ściana gruzu odcina Cerbera")),
+                przycisk(ctx, "tarcza", () => pokazWynik(DlonDemona.devDlonDemona(sim(), "tarcza")), "etap 5b: otwarta dłoń przed Cerberem — ciosy się odbijają"),
+                przycisk(ctx, "zawał", () => pokazWynik(DlonDemona.devDlonDemona(sim(), "zawal")), "etap 5b: szpony drą strop — ściana gruzu odcina Cerbera"),
             }, xl, y, wew, rysuj);
             y = wiersz(ctx, new List<Element>
             {

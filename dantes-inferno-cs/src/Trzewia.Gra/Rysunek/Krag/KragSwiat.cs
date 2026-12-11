@@ -14,7 +14,7 @@ namespace Trzewia.Rysunek
 {
     public static class KragSwiat
     {
-        const string TUSZ = "rgba(14,10,8,0.95)";
+
         static double los(double n) => Pieklo.los(n);
         static double SURFACE_Y => World.SURFACE_Y;
 
@@ -180,7 +180,7 @@ namespace Trzewia.Rysunek
                 ctx.restore();
                 // (6.12) posadzka półki: wąski pas gruntu nad krawędzią (dalszy skraj ginie w mroku) — rząd czyta się jak taras
                 // amfiteatru, na którym coś stoi, a nie jak pasek urwiska
-                if (ZmianyKregu.Aktywne) posadzkaPolki(ctx, n, gr, zz, r, L, b.a, cxS);
+                posadzkaPolki(ctx, n, gr, zz, r, L, b.a, cxS);
                 // krawędź półki: sine światło burzy z góry
                 ctx.strokeStyle = Barwa.Rgba(150, 146, 160, 0.2 + 0.5 * b.a); ctx.lineWidth = Math.Max(1, zz * 0.1);
                 ctx.beginPath();
@@ -189,7 +189,7 @@ namespace Trzewia.Rysunek
                 // życie na półkach
                 // (6.12, Krąg ze zmianami — użytkownik: „dopracuj wygląd kręgów z tyłu”) Acheron z łodzią Charona, zamek
                 // o siedmiu murach w półkuli światła, wiry kręgu II — przypięte do leja (jadą z paralaksą, nie z ekranem)
-                var nowe = ZmianyKregu.Aktywne;
+                var nowe = true;
                 if (nazwa == "otchlan") { if (nowe) acheron(ctx, n, gr, zz, t, cxS, b.a, L); przedsionek(ctx, n, gr, zz, t, cxS); }
                 else if (nazwa == "limbus") { if (nowe) zamekOtchlani(ctx, n, gr, zz, t, cxS, b.a, L); else limbus(ctx, n, gr, zz, t, cxS, b.a); }
                 else if (nazwa == "wicher") { if (nowe) wicherKregu(ctx, n, gr, zz, t, cxS, W, b.a); else wicher(ctx, n, gr, zz, t, W); }
@@ -867,58 +867,7 @@ namespace Trzewia.Rysunek
             if (z < 6) return;
             // (Krąg ze zmianami, 6.12 — użytkownik: „usuń potępionych z każdego miejsca oprócz samego tarasu”): bez żarłoków
             // wciąganych w ściany i posadzki trzewi
-            if (ZmianyKregu.Aktywne) return;
-            var w = sim.world;
-            var t = Nastroj.wolnoRuszac() ? teraz / 1000 : 0;
-            double x0 = Math.Max(1, Math.Floor(cam.toWorldX(0))), x1 = Math.Min(w.w - 2, Math.Ceiling(cam.toWorldX(cam.vw)));
-            double y0 = Math.Max(SURFACE_Y + 2, Math.Floor(cam.toWorldY(0))), y1 = Math.Min(w.h - 2, Math.Ceiling(cam.toWorldY(cam.vh)));
-            const string skora = "rgb(138,128,106)";
-            ctx.save();
-            ctx.lineJoin = "round"; ctx.lineCap = "round";
-            for (var y = y0; y <= y1; y++)
-            {
-                for (var x = x0; x <= x1; x++)
-                {
-                    var i = (int)w.idx(x, y);
-                    if (w.ever[i] == 0 || !w.passable(x, y)) continue;
-                    // (Krąg, ZmianyKregu — użytkownik 22.11: „zostają tylko czaszki w lochu”): w lochu bez ciał w ścianach
-                    if (ZmianyKregu.Aktywne && w.wLochu(x, y, 1)) continue;
-                    var r = los(x * 7349 + y * 211);
-                    if (r > 0.07) continue;
-                    bool lewa = w.solid(x - 1, y), prawa = w.solid(x + 1, y), dol = w.solid(x, y + 1);
-                    var fala = Math.Sin(t * 0.9 + x + y);
-                    var lw = Math.Max(0.8, z * 0.06);
-                    ctx.strokeStyle = TUSZ; ctx.lineWidth = lw;
-                    if ((lewa || prawa) && r < 0.045)
-                    {
-                        // twarz i ręka wychodzące ze ściany
-                        var kier = lewa ? 1 : -1;
-                        double sx = cam.toScreenX(lewa ? x : x + 1), sy = cam.toScreenY(y + 0.45);
-                        ctx.save(); ctx.translate(sx, sy); ctx.scale(kier, 1);
-                        ctx.fillStyle = skora;
-                        ctx.beginPath(); ctx.ellipse(z * 0.12, 0, z * 0.2, z * 0.26, 0, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.stroke();
-                        ctx.fillStyle = TUSZ;
-                        ctx.beginPath(); ctx.ellipse(z * 0.2, z * 0.06, z * 0.04, z * 0.07 * (0.7 + 0.3 * fala), 0, 0, Math.PI * 2); ctx.fill();
-                        ctx.beginPath(); ctx.arc(z * 0.18, -z * 0.09, z * 0.025, 0, Math.PI * 2); ctx.fill();
-                        // ręka
-                        ctx.strokeStyle = skora; ctx.lineWidth = z * 0.09;
-                        ctx.beginPath(); ctx.moveTo(0, z * 0.32); ctx.quadraticCurveTo(z * 0.35, z * 0.3, z * (0.55 + 0.08 * fala), z * (0.1 + 0.05 * fala)); ctx.stroke();
-                        ctx.strokeStyle = TUSZ; ctx.lineWidth = lw;
-                        ctx.beginPath(); ctx.moveTo(0, z * 0.32); ctx.quadraticCurveTo(z * 0.35, z * 0.3, z * (0.55 + 0.08 * fala), z * (0.1 + 0.05 * fala)); ctx.stroke();
-                        for (int k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(z * (0.55 + 0.08 * fala), z * (0.1 + 0.05 * fala)); ctx.lineTo(z * (0.66 + 0.08 * fala), z * (0.02 + k * 0.06)); ctx.stroke(); }
-                        ctx.restore();
-                    }
-                    else if (dol && !lewa && !prawa)
-                    {
-                        // brzuch i głowa żarłoka na wpół wciągnięte w posadzkę
-                        double sx = cam.toScreenX(x + 0.5), sy = cam.toScreenY(y + 1);
-                        ctx.fillStyle = skora;
-                        ctx.beginPath(); ctx.ellipse(sx, sy, z * 0.34, z * (0.14 + 0.01 * fala), 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-                        ctx.beginPath(); ctx.arc(sx + z * 0.42, sy, z * 0.11, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    }
-                }
-            }
-            ctx.restore();
+            return;
         }
     }
 }

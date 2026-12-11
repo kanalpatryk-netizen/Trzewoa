@@ -74,7 +74,7 @@ namespace Trzewia.Plotna
         string lineJoin { get; set; }
         double miterLimit { get; set; }
         void setLineDash(params double[] odcinki);
-        double[] getLineDash();
+
         double lineDashOffset { get; set; }
         double shadowBlur { get; set; }
         double shadowOffsetX { get; set; }
@@ -91,10 +91,10 @@ namespace Trzewia.Plotna
         void translate(double x, double y);
         void scale(double x, double y);
         void rotate(double kat);
-        void transform(double a, double b, double c, double d, double e, double f);
+
         void setTransform(double a, double b, double c, double d, double e, double f);
         void setTransform(DOMMatrix m);
-        void resetTransform();
+
         DOMMatrix getTransform();
 
         // ścieżka
@@ -130,8 +130,6 @@ namespace Trzewia.Plotna
         CanvasGradient createRadialGradient(double x0, double y0, double r0, double x1, double y1, double r1);
         CanvasPattern? createPattern(IZrodloObrazu obraz, string powtorzenie);
 
-        /// <summary>Zapis obrazu płótna do PNG (zrzuty; w TS — canvas.toDataURL).</summary>
-        bool ZapiszPng(string plik);
     }
 
     /// <summary>Warstwa rysunku (Skia albo silnik): nowe płótna, obrazki z pliku i kroje pisma.</summary>

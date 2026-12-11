@@ -12,9 +12,6 @@ namespace Trzewia.Rysunek.Model3D
         /// <summary>barwa RGBA (alfa wymnożona) na piksel bufora</summary>
         float[] kolor = Array.Empty<float>();
 
-        public int Szer => w;
-        public int Wys => h;
-
         public void Zacznij(int szer, int wys)
         {
             w = szer; h = wys;

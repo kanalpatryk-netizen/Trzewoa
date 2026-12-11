@@ -66,7 +66,6 @@ namespace Trzewia.Skia
 
         public IPlotno getContext(string rodzaj = "2d") => this;
         public IPlotno canvas => this;
-        public SKCanvas Canvas => c;
 
         public int width { get => szer; set => UstawRozmiar(value, wys); }
         public int height { get => wys; set => UstawRozmiar(szer, value); }
@@ -188,14 +187,6 @@ namespace Trzewia.Skia
             s.dashEfekt = null;
         }
 
-        public double[] getLineDash()
-        {
-            if (s.dash == null) return Array.Empty<double>();
-            var w = new double[s.dash.Length];
-            for (int i = 0; i < w.Length; i++) w[i] = s.dash[i];
-            return w;
-        }
-
         public double lineDashOffset
         {
             get => s.dashOffset;
@@ -279,11 +270,10 @@ namespace Trzewia.Skia
         public void translate(double x, double y) { if (S(x) && S(y)) UstawMacierz(c.TotalMatrix.PreConcat(SKMatrix.CreateTranslation((float)x, (float)y))); }
         public void scale(double x, double y) { if (S(x) && S(y)) UstawMacierz(c.TotalMatrix.PreConcat(SKMatrix.CreateScale((float)x, (float)y))); }
         public void rotate(double kat) { if (S(kat)) UstawMacierz(c.TotalMatrix.PreConcat(SKMatrix.CreateRotation((float)kat))); }
-        public void transform(double a, double b, double cc, double d, double e, double f) =>
-            UstawMacierz(c.TotalMatrix.PreConcat(Macierz.Sk(new DOMMatrix(a, b, cc, d, e, f))));
+
         public void setTransform(double a, double b, double cc, double d, double e, double f) => UstawMacierz(Macierz.Sk(new DOMMatrix(a, b, cc, d, e, f)));
         public void setTransform(DOMMatrix m) => UstawMacierz(Macierz.Sk(m));
-        public void resetTransform() => UstawMacierz(SKMatrix.Identity);
+
         public DOMMatrix getTransform() => Macierz.Z(c.TotalMatrix);
 
         // ───────────────────────────── ścieżka ─────────────────────────────

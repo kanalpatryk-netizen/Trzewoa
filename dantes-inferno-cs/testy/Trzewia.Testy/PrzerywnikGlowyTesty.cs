@@ -15,24 +15,6 @@ public class PrzerywnikGlowyTesty
     readonly ITestOutputHelper wyj;
     public PrzerywnikGlowyTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, wzor = WalkaWzor.Wlaczony;
-        readonly (bool, bool) oprawa = (VisualConfig.Wlaczone, VisualConfig.Przerywniki);
-        public WKregu()
-        {
-            Krag.Ustaw(true); ZmianyKregu.Wlaczone = true; WalkaWzor.Wlaczony = true;
-            VisualConfig.Wlaczone = true; VisualConfig.Przerywniki = true;
-            PrzerywnikGlowy.Nowa();
-        }
-        public void Dispose()
-        {
-            ZmianyKregu.Wlaczone = zmiany; WalkaWzor.Wlaczony = wzor; Krag.Ustaw(false);
-            (VisualConfig.Wlaczone, VisualConfig.Przerywniki) = oprawa;
-            PrzerywnikGlowy.Nowa();
-        }
-    }
-
     static void Krok(Sim sim)
     {
         sim.step();
@@ -47,14 +29,14 @@ public class PrzerywnikGlowyTesty
     public void FilmPrzyKazdymScieciuRycerzaGraRuszaOdSkoku(double ziarno)
     {
         string? koniecBez; double tikBez;
-        using (new WKregu())
+        PrzerywnikGlowy.Nowa();
         {
             var bez = new Sim(ziarno);
             while (bez.ending == null && bez.tick < 400000) Krok(bez);
             koniecBez = bez.ending; tikBez = bez.tick;
         }
 
-        using var _ = new WKregu();
+        PrzerywnikGlowy.Nowa();
         var sim = new Sim(ziarno);
         double teraz = 1000;
         var filmy = new List<(int glowa, int ktora, double tik)>();
@@ -99,21 +81,5 @@ public class PrzerywnikGlowyTesty
         }
         // uderzenie w chwili cięcia już w grze: po filmie każdej głowy prócz ostatniej
         Assert.Equal(filmy.Count(f => f.ktora < 2), dzwieki.Count(d => d.co == "ciecie"));
-    }
-
-    [Fact]
-    public void BezPrzerywnikowFilmuNieMa()
-    {
-        using var _ = new WKregu();
-        VisualConfig.Przerywniki = false;
-        var sim = new Sim(3);
-        double teraz = 1000;
-        while (sim.ending == null && sim.tick < 400000)
-        {
-            Krok(sim);
-            teraz += 1000.0 / 120;
-            Assert.False(PrzerywnikGlowy.PoKroku(sim, teraz));
-        }
-        Assert.False(PrzerywnikGlowy.Trwa);
     }
 }

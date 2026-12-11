@@ -21,9 +21,9 @@ public class UderzenieTesty
 
     sealed class Wlaczona : IDisposable
     {
-        readonly (bool, bool, double, bool) bylo = (VisualConfig.Wlaczone, VisualConfig.Uderzenie, SettingsStore.ustawienia.silaWstrzasu, SettingsStore.ustawienia.ograniczRuch);
-        public Wlaczona() { VisualConfig.Wlaczone = true; VisualConfig.Uderzenie = true; SettingsStore.ustawienia.ograniczRuch = false; }
-        public void Dispose() { (VisualConfig.Wlaczone, VisualConfig.Uderzenie, SettingsStore.ustawienia.silaWstrzasu, SettingsStore.ustawienia.ograniczRuch) = bylo; Uderzenie.Wyczysc(); }
+        readonly (double, bool) bylo = (SettingsStore.ustawienia.silaWstrzasu, SettingsStore.ustawienia.ograniczRuch);
+        public Wlaczona() { SettingsStore.ustawienia.ograniczRuch = false; }
+        public void Dispose() { (SettingsStore.ustawienia.silaWstrzasu, SettingsStore.ustawienia.ograniczRuch) = bylo; Uderzenie.Wyczysc(); }
     }
 
     [Theory]

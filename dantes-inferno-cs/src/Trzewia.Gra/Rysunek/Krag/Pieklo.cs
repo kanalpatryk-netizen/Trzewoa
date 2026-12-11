@@ -281,7 +281,6 @@ namespace Trzewia.Rysunek
         {
             (7, 0.12, 150, 170, 255), (2.6, 0.35, 190, 205, 255), (1, 1, 250, 252, 255),
         };
-        static readonly List<(double x, double y)> pktPioruna = new List<(double, double)>();
 
         /// <summary>
         /// Piorun: zygzak z gałęziami od (x0, y0) w dół do y1. `a` — jasność, `ziarno` — kształt, `gr` — grubość pnia.

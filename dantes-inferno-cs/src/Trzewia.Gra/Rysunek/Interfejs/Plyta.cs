@@ -30,8 +30,6 @@ namespace Trzewia.Rysunek
 
     public static class Plyta
     {
-        const string INK = "rgba(206,192,166,";
-        static Styl ink(double a) => Barwa.Rgba(206, 192, 166, a);
 
         /// <summary>
         /// Płyta i marginesy (komputer): rama płyty z lewej, z prawej i u góry (do 8.12 z prawej stała kolumna minimapy). 2.12 (prośba użytkownika: „przy
@@ -60,9 +58,6 @@ namespace Trzewia.Rysunek
             var o = Przyciski.ukladKsiegi(Przyciski.ukladDolu(p, vh)).zasoby["oddanie"];
             return new Obszar(o.x - o.s / 2, o.y - o.s / 2, o.s + 6 + o.szer, o.s);
         }
-
-        /// <summary>Pasmo dymu Wiary pod górną krawędzią płyty.</summary>
-        public static Obszar obszarWiary(Plate p) => new Obszar(p.x, p.y, p.w, Math.Max(30, p.h * 0.13));
 
         /// <summary>Spis ludu — na komputerze lewa karta księgi.</summary>
         public static Obszar obszarSpisu(Plate p, double vh)
@@ -157,82 +152,6 @@ namespace Trzewia.Rysunek
             }
             dlonie = (obrys, rysy);
             return dlonie.Value;
-        }
-
-        /// <summary>
-        /// Oddanie najwierniejszej nacji: złożone dłonie napełniają się złotem od rękawów po czubki palców, kreska
-        /// w poprzek to próg pielgrzymki. Alpha 1: z `miejsce` — same dłonie (liczbę i dopisek pisze księga).
-        /// </summary>
-        public static void drawOddanie(IPlotno ctx, Plate p, Sim sim, double vh, (double x, double y, double h)? miejsce = null)
-        {
-            var klan = Pielgrzymka.najwierniejsza(sim);
-            var oddanie = klan != null ? klan.devotion : 0;
-            var prog = PIELGRZYMKA.oddanieNacji;
-            var dosc = oddanie > prog;
-            double x, y, bok;
-            if (miejsce is { } m) { x = m.x; y = m.y; bok = m.h; }
-            else { var o = obszarOddania(p, vh); x = o.x; y = o.y; bok = o.h; }
-            var (obrys, rysy) = zlozoneDlonie();
-            var s = bok / 100;
-            var poziom = 100 * (1 - Math.Max(0, Math.Min(1, oddanie)));
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(s, s);
-            // wierni idą pod rdzeń: za dłońmi tli się blask
-            if (dosc)
-            {
-                var tetno = 0.5 + 0.5 * JsM.Sin(Rdzen.Wydajnosc.Teraz() * 0.0021);
-                var g = ctx.createRadialGradient(50, 34, 4, 50, 34, 66);
-                g.addColorStop(0, Barwa.Rgba(240, 200, 120, 0.22 + 0.12 * tetno));
-                g.addColorStop(1, "rgba(240,200,120,0)");
-                ctx.fillStyle = g;
-                ctx.fillRect(-20, -20, 140, 140);
-            }
-            ctx.fillStyle = "rgba(14,9,6,0.96)";
-            ctx.fill(obrys);
-            var zalane = new Path2D();
-            zalane.rect(0, poziom, 100, 100 - poziom);
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.save();
-            ctx.clip(obrys);
-            Fresk.pigment(ctx, zalane, dosc ? FRESK.zloto : FRESK.ugier, 0.85, "zloto");
-            // pod lustrem złota rysy malowane sinopią, nad nim — blady szkic na ciemnym
-            ctx.lineWidth = 1 / s;
-            if (bok >= 26)
-            {
-                ctx.save(); ctx.clip(zalane);
-                ctx.strokeStyle = "rgba(92,31,18,0.8)"; ctx.stroke(rysy);
-                ctx.restore();
-                ctx.strokeStyle = ink(0.22);
-                ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 100, poziom); ctx.clip(); ctx.stroke(rysy); ctx.restore();
-            }
-            ctx.strokeStyle = "rgba(255,236,186,0.95)";
-            ctx.lineWidth = 1.2 / s;
-            ctx.beginPath(); ctx.moveTo(0, poziom); ctx.lineTo(100, poziom); ctx.stroke();
-            ctx.restore();
-            ctx.strokeStyle = dosc ? "rgba(246,216,142,0.95)" : ink(0.8);
-            ctx.lineWidth = 1.1 / s;
-            ctx.stroke(obrys);
-            // kreska progu pielgrzymki: w poprzek dłoni, żeby było widać, ile brakuje
-            var progY = 100 * (1 - prog);
-            ctx.strokeStyle = dosc ? "rgba(246,216,142,0.95)" : "rgba(246,216,142,0.6)";
-            ctx.lineWidth = 1 / s;
-            ctx.setLineDash(2 / s, 2 / s);
-            ctx.beginPath(); ctx.moveTo(-5 / s, progY); ctx.lineTo(100, progY); ctx.stroke();
-            ctx.setLineDash();
-            ctx.restore();
-            if (miejsce != null) return;
-            ctx.save();
-            var ile = $"{Js.Js.S(Math.Floor(oddanie * 100))}%";
-            var dopisek = klan == null ? "nikt nie wierzy" : dosc ? "idą do krypty" : $"pielgrzymka od {Js.Js.S(Math.Floor(prog * 100 + 0.5))}%";
-            ctx.font = $"italic {Js.Js.S(Math.Max(13, bok * 0.3))}px {Ink.SERIF}";
-            ctx.fillStyle = ink(0.9);
-            ctx.textAlign = "left";
-            ctx.fillText($"oddanie {ile}", x + bok + 6, y + bok * 0.55);
-            ctx.fillStyle = dosc ? "rgba(246,216,142,0.95)" : ink(0.7);
-            ctx.fillText(dopisek, x + bok + 6, y + bok * 0.95);
-            ctx.restore();
         }
 
         /// <summary>Wiara: dym ofiarny gęstniejący pod sklepieniem płyty.</summary>

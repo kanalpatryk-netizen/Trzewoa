@@ -228,8 +228,6 @@ namespace Trzewia.Aplikacja
                 Visual.LotyZasobow.Rysuj(ctx, plate, cam, urobki, teraz);
                 if (legenda) Legenda.rysujLegende(ctx, plate, w);
             }
-            // Alpha 1 (komputer): nad płytą nic — zasoby są w księdze, podpowiedź nad płytą nie jest rysowana
-            radaRect = null;
             if (painting) rysujKoszt(ctx, w);
             // (klepsydra tylko na telefonie — na komputerze pauza to spacja, a rama płyty płonie złotem)
             if (zapiski)
@@ -270,15 +268,6 @@ namespace Trzewia.Aplikacja
             ctx.restore();
         }
 
-        // ------------------------------------------------------------------ miejsca dla samouczka i testów
-
-        /// <summary>Prostokąty interfejsu — dla automatycznego testu nakładania (narzędzie deweloperskie).</summary>
-        public List<ObszarHud> obszaryHud()
-        {
-            var okno = polaOkna.FirstOrDefault(p => p.akcja == "tlo");
-            return ObszaryHud.zbierzObszaryHud(plate, app.h, ui, przyciski, null, radaRect, menuRect(), okno != null ? new Obszar(okno.x, okno.y, okno.w, okno.h) : (Obszar?)null);
-        }
-
         /// <summary>Gdzie leży pole „drużyny” (medalion roli, „wyznacz pomieszczenie”) — samouczek je wskazuje.</summary>
         public Obszar? miejscePolaDruzyny(string akcja, string? rola = null)
         {
@@ -305,6 +294,5 @@ namespace Trzewia.Aplikacja
         /// <summary>Gdzie leży przycisk pod płytą — samouczek go wskazuje.</summary>
         public Przycisk? miejscePrzycisku(string akcja) => przyciski.FirstOrDefault(b => b.akcja == akcja);
 
-        Obszar menuRect() => new Obszar(plate.x - (plate.waski ? 38 : 44), plate.y + 8, 34, 30);
     }
 }

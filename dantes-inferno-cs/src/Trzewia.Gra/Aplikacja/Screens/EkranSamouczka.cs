@@ -110,23 +110,6 @@ namespace Trzewia.Aplikacja
             return new Cel { x = dom.Value.x, y = dom.Value.y, r = 3, tekst = "dotknij tutaj" };
         }
 
-        /// <summary>Lita skała tuż obok gniazda — tam ma powstać korytarz.</summary>
-        public Cel? miejsceNaKorytarz()
-        {
-            var dom = gniazdoGoblinow();
-            if (dom == null) return null;
-            var w = gra.sim.world;
-            for (var r = 3; r < 18; r++)
-                for (var k = 0; k < 26; k++)
-                {
-                    var a = (k / 26.0) * Math.PI * 2;
-                    double x = Math.Floor(dom.Value.x + JsMath.Cos(a) * r + 0.5), y = Math.Floor(dom.Value.y + JsMath.Sin(a) * r + 0.5);
-                    if (!w.inb(x, y)) continue;
-                    if (PASSABLE[w.tile[(int)w.idx(x, y)]] != 1) return new Cel { x = x + 0.5, y = y + 0.5, r = 3, tekst = "przeciągnij po skale" };
-                }
-            return null;
-        }
-
         /// <summary>Jedna postać ludu do szeptu (najchętniej o danej roli) — ta sama przez cały rozdział.</summary>
         public Cel? wskazanyGoblin(string tekst, string? rola = null)
         {
@@ -153,12 +136,6 @@ namespace Trzewia.Aplikacja
             var d = dom.Value;
             var wd0 = lista.OrderBy(a => Math.Sqrt(Math.Pow(a.x - d.x, 2) + Math.Pow(a.cel - d.y, 2))).First();
             return new Cel { x = wd0.x + 0.5, y = Math.Max(wd0.y, wd0.sufit) + 0.5, r = 3, tekst = "wiadro z jedzeniem" };
-        }
-
-        public Cel rdzen()
-        {
-            var w = gra.sim.world;
-            return new Cel { x = w.coreX + 0.5, y = w.coreY + 0.5, r = 6, tekst = "twój rdzeń" };
         }
 
         // ------------------------------------------------------------- rozdziały

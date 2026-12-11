@@ -73,10 +73,8 @@ namespace Trzewia.Symulacja
 
     public static class Zapasy
     {
-        /// <summary>Wyłącznik (testy starego wiadra). Działa tylko w Kręgu ze zmianami i poza samouczkiem.</summary>
-        public static bool Wlaczone = true;
 
-        public static bool Aktywne(Sim sim) => Wlaczone && ZmianyKregu.Aktywne && !sim.spokojnySwiat;
+        public static bool Aktywne(Sim sim) => !sim.spokojnySwiat;
 
         public const string ODMOWA_NAKARM = "Z góry nic już nie zjedzie — jest tylko to, co stoi w krypcie, i trupy potępionych na tarasie.";
 
@@ -167,8 +165,6 @@ namespace Trzewia.Symulacja
             return k.powierzchnia;
         }
 
-        static double xa(Sim sim) => 22;
-        static double xb(Sim sim) => sim.world.w - 26;
         /// <summary>Lud chodzi po tarasie w tych granicach (dalej — skraj przepaści i ściany leja).</summary>
         static double ludXa(Sim sim) => 12;
         static double ludXb(Sim sim) => sim.world.w - 20;

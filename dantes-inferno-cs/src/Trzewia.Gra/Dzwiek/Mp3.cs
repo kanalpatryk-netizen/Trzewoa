@@ -13,7 +13,7 @@ namespace Trzewia.Dzwieki
         public readonly short[] probki;
         public readonly int ramek;
         public Dane(short[] probki) { this.probki = probki; ramek = probki.Length / 2; }
-        public double sekundy => ramek / (double)Mp3.SR;
+
     }
 
     public static class Mp3

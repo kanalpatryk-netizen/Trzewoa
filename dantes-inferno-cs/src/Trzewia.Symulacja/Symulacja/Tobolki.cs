@@ -43,7 +43,7 @@ namespace Trzewia.Symulacja
         /// <summary>Pomocnik trzyma się tak blisko tego, za kim niesie (kafle).</summary>
         public const double ZA_BLISKO = 2.5;
 
-        public static bool Aktywne(Sim sim) => ZmianyKregu.Aktywne;
+        public static bool Aktywne(Sim sim) => true;
 
         // ───────────────────────────── ile czego
 

@@ -14,12 +14,6 @@ public class ZapasyTesty
     readonly ITestOutputHelper wyj;
     public ZapasyTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, wzor = WalkaWzor.Wlaczony, zapasy = Zapasy.Wlaczone;
-        public WKregu(bool zmianyKregu = true) { Krag.Ustaw(true); ZmianyKregu.Wlaczone = zmianyKregu; WalkaWzor.Wlaczony = true; Zapasy.Wlaczone = true; }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; WalkaWzor.Wlaczony = wzor; Zapasy.Wlaczone = zapasy; Krag.Ustaw(false); }
-    }
 
     static void Krok(Sim sim, string styl)
     {
@@ -33,7 +27,6 @@ public class ZapasyTesty
     [Fact]
     public void ZapasyStojaWKrypcieIZGoryNicNieZjezdza()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         for (int i = 0; i < 600; i++) Krok(sim, "rozsadny");
         var zapasy = zZapasu(sim);
@@ -73,7 +66,6 @@ public class ZapasyTesty
     [InlineData("speedrun", 1)]
     public void GrabarzeZnosząTrupyACerberMozePozrec(string styl, double ziarno)
     {
-        using var _ = new WKregu();
         var sim = new Sim(ziarno);
         var zywi = new Dictionary<double, Creature>();
         int zGlodu = 0, pozarci = 0;
@@ -117,7 +109,6 @@ public class ZapasyTesty
     [Fact]
     public void CerberGoniIPozeraTegoKtoStanieObokNaTarasie()
     {
-        using var _ = new WKregu();
         var sim = new Sim(3);
         for (int i = 0; i < 1200; i++) sim.step();
         var p = Zapasy.powierzchnia(sim);
@@ -136,21 +127,8 @@ public class ZapasyTesty
     }
 
     [Fact]
-    public void BezZmianKreguJakDawniej()
-    {
-        using var _ = new WKregu(zmianyKregu: false);
-        var sim = new Sim(1);
-        for (int i = 0; i < 120 * 60 * 3; i++) Krok(sim, "rozsadny");
-        Assert.False(Zapasy.Aktywne(sim));
-        Assert.Empty(zZapasu(sim));
-        Assert.Null(sim.lud.krag?.powierzchnia);
-        Assert.Contains(Wiadro.wiadra(sim), w => w.zapas == null);
-    }
-
-    [Fact]
     public void ZapisIWczytanieZTrupami()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         while (sim.tick < 120 * 60 * 8) Krok(sim, "rozsadny");
         var p = sim.lud.krag!.powierzchnia!;

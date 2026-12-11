@@ -17,12 +17,6 @@ public class MiesoTesty
     readonly ITestOutputHelper wyj;
     public MiesoTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, wzor = WalkaWzor.Wlaczony, zapasy = Zapasy.Wlaczone, obled = Obled.Wlaczony;
-        public WKregu() { Krag.Ustaw(true); ZmianyKregu.Wlaczone = true; WalkaWzor.Wlaczony = true; Zapasy.Wlaczone = true; Obled.Wlaczony = true; }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; WalkaWzor.Wlaczony = wzor; Zapasy.Wlaczone = zapasy; Obled.Wlaczony = obled; Krag.Ustaw(false); }
-    }
 
     static List<Creature> lud(Sim sim) => sim.creatures.Where(c => !c.dead && Lud.rolaPostaci(c) != null).ToList();
 
@@ -54,7 +48,6 @@ public class MiesoTesty
     [Fact]
     public void ZPojemnikaNajpierwJablkaPotemMieso()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         var (mx, my) = Mieso.miejsceRzezni(sim);
         var wd = Wiadro.dodajZapas(sim, mx, my, "worek", 5);
@@ -76,7 +69,6 @@ public class MiesoTesty
     [Fact]
     public void TrupKladzieSieWRzezniCwiartujeIMiesoIdzieDoWorka()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         var jablekPrzed = Mieso.jablek(sim);
         var miesaPrzed = Mieso.miesa(sim);
@@ -118,7 +110,6 @@ public class MiesoTesty
     [Fact]
     public void GlodniGryzaTrupaWRzezniNaSurowo()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         foreach (var wd in Wiadro.wiadra(sim)) if (wd.zapas != null) wd.porcje = 0;
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
@@ -141,7 +132,6 @@ public class MiesoTesty
     [Fact]
     public void ZlecenieMiesaPosylaPoTrupa()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         Assert.Equal(0, Mieso.zlecenia(sim));
         for (int i = 0; i < 5; i++) Mieso.zlecMieso(sim);
@@ -177,7 +167,6 @@ public class MiesoTesty
     [Fact]
     public void MalyZapasPakujaNiosaUpuszczajaIBiora()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         var l = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
         var wWorach = Tobolki.wWorach(sim);
@@ -221,7 +210,6 @@ public class MiesoTesty
     [Fact]
     public void NiosacyJeZWoraAZmarlyGoZostawia()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         var l = lud(sim).First(c => Lud.rolaPostaci(c) == "pobozny");
         foreach (var c in lud(sim)) c.hunger = 0;
@@ -257,7 +245,6 @@ public class MiesoTesty
     [Fact]
     public void ZapisZRzezniaIWorami()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
         var (mx, my) = Mieso.miejsceRzezni(sim);
@@ -291,7 +278,6 @@ public class MiesoTesty
     [Fact]
     public void OknoPostaciIKsiega()
     {
-        using var _ = new WKregu();
         var sim = nowa();
         var c = lud(sim).First(x => Lud.rolaPostaci(x) == "robotnik");
         var m = OknoPostaci.mozliwosciPostaci(sim, new List<Creature> { c });

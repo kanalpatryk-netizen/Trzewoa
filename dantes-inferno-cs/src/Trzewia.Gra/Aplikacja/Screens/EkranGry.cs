@@ -115,7 +115,6 @@ namespace Trzewia.Aplikacja
         sealed class Przytrzymanie { public int id; public string v = ""; public double sx, sy, od; public string? verb, tool; }
         Przytrzymanie? przytrzymanie;
         /// <summary>Podpowiedź nad płytą jako odnośnik do miejsca, o którym mówi (na komputerze nie rysowana).</summary>
-        Obszar? radaRect;
         double? slyszanaDlonWstaje, slyszanaDlonChwyt;
         /// <summary>Strażnik auto-pauzy i karta sytuacji, którą właśnie pokazuje.</summary>
         readonly Straznik straznik = new Straznik();
@@ -224,7 +223,7 @@ namespace Trzewia.Aplikacja
                 var s = Zapisy.loadFromStorage();
                 if (s != null)
                 {
-                    sim = s; partiaKregu = Krag.Wlaczony; wstep.przerwij(); wylaczSterowanie(); doSerca(true);
+                    sim = s; partiaKregu = true; wstep.przerwij(); wylaczSterowanie(); doSerca(true);
                     // zapis skończonej gry nie może otwierać zamrożonej płyty bez wyjścia
                     if (s.ending != null) { app.idz("kronika", s); return; }
                 }
@@ -251,8 +250,8 @@ namespace Trzewia.Aplikacja
         bool zapasKregu;
         void zapasTrybu()
         {
-            if (zapasKregu == Krag.Wlaczony) return;
-            zapas.Clear(); zapasKregu = Krag.Wlaczony;
+            if (zapasKregu == true) return;
+            zapas.Clear(); zapasKregu = true;
         }
 
         /// <param name="zWstepem">Krąg Trzeci: film i scena wejścia (nie w samouczku i nie w grze obserwowanej).</param>
@@ -270,7 +269,7 @@ namespace Trzewia.Aplikacja
             // (1.12: postać spod sterowania należała do starej góry)
             wylaczSterowanie(); trzymaneKierunki.Clear();
             zapasTrybu();
-            partiaKregu = Krag.Wlaczony;
+            partiaKregu = true;
             var klucz = ziarno ?? -1;
             zapas.TryGetValue(klucz, out var gotowa);
             zapas.Remove(klucz);
@@ -289,7 +288,7 @@ namespace Trzewia.Aplikacja
             doSerca(true);
             dirty = true;
             wstep.przerwij();
-            if (Krag.Wlaczony && zWstepem && !BOT.wlaczony) wstep.zacznij();
+            if (zWstepem && !BOT.wlaczony) wstep.zacznij();
         }
 
         // ------------------------------------------------------------------ kamera

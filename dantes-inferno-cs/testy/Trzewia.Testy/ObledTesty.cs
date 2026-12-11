@@ -19,15 +19,6 @@ public class ObledTesty
     readonly ITestOutputHelper wyj;
     public ObledTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, wzor = WalkaWzor.Wlaczony, zapasy = Zapasy.Wlaczone, obled = Obled.Wlaczony;
-        public WKregu(bool zmianyKregu = true)
-        {
-            Krag.Ustaw(true); ZmianyKregu.Wlaczone = zmianyKregu; WalkaWzor.Wlaczony = true; Zapasy.Wlaczone = true; Obled.Wlaczony = true;
-        }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; WalkaWzor.Wlaczony = wzor; Zapasy.Wlaczone = zapasy; Obled.Wlaczony = obled; Krag.Ustaw(false); }
-    }
 
     static void Krok(Sim sim, string styl)
     {
@@ -40,7 +31,6 @@ public class ObledTesty
     [Fact]
     public void ObledRosnieZCzasemAZTrupaDuzoMocniej()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         // dwie minuty na jabłkach: tylko czas
         while (sim.tick < 120 * 60 * 2) sim.step();
@@ -68,7 +58,6 @@ public class ObledTesty
     [Fact]
     public void ObLakanyMaNapadyAWPelnymObledzieSieRani()
     {
-        using var _ = new WKregu();
         var sim = new Sim(2);
         for (int i = 0; i < 600; i++) sim.step();
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
@@ -104,7 +93,6 @@ public class ObledTesty
         Assert.Equal(0.008 * 0.35, Obled.ZA_PORCJE_TRUPA, 12);
         Assert.Equal(0.015 * 0.35, Obled.ZA_KES_NA_SUROWO, 12);
         Assert.Equal(0.025 * 0.35, Obled.ZA_POZARTEGO, 12);
-        using var _ = new WKregu();
         var sim = new Sim(1);
         for (int i = 0; i < 600; i++) sim.step();
         var przed = lud(sim).ToDictionary(c => c.id, Obled.Poziom);
@@ -126,7 +114,6 @@ public class ObledTesty
             Assert.Equal(v, Obled.ZeSkali(Obled.Skala(v)), 9);
             Assert.True(Obled.Skala(v + 0.01) > Obled.Skala(v) || v + 0.01 > 1);
         }
-        using var _ = new WKregu();
         var sim = new Sim(1);
         for (int i = 0; i < 600; i++) sim.step();
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
@@ -142,7 +129,6 @@ public class ObledTesty
     [Fact]
     public void ZapisNaDawnychProgachPrzeliczaSieRaz()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         for (int i = 0; i < 600; i++) sim.step();
         Assert.Equal(2, sim.lud.obledProgi);
@@ -174,7 +160,6 @@ public class ObledTesty
         // obłąkany i nie ma napadów — groźne stadia dopiero w długiej grze (obłędu nie da się leczyć). Od 10.12 z kopaniem
         // ziemi budowniczy 1 i speedrun 1 zamiast 2 i 2: tam partia kończy się po 16,5 i 15,2 min, a najbardziej
         // niespokojny ma 29% i 27% — tuż pod progiem niepokoju (30%); na 1 (16,8 i 17,1 min) ktoś już go przekroczył
-        using var _ = new WKregu();
         var sim = new Sim(ziarno);
         while (sim.ending == null && sim.tick < 120 * 60 * 40) Krok(sim, styl);
         var l = lud(sim);
@@ -188,7 +173,6 @@ public class ObledTesty
     [Fact]
     public void ObleduNieDaSieLeczyc()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         for (int i = 0; i < 600; i++) Krok(sim, "rozsadny");
         var o = sim.world.oltarz;
@@ -222,7 +206,6 @@ public class ObledTesty
     [Fact]
     public void UkojenieZeStaregoZapisuPrzerywaSieZeZwrotem()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         for (int i = 0; i < 600; i++) sim.step();
         var mnich = lud(sim).First(c => Lud.rolaPostaci(c) == "pobozny");
@@ -247,7 +230,6 @@ public class ObledTesty
     [Fact]
     public void NiesmiertelnyNieGinieACerberGoWypluwa()
     {
-        using var _ = new WKregu();
         var sim = new Sim(3);
         for (int i = 0; i < 1200; i++) sim.step();
         var c = lud(sim).First(x => Lud.rolaPostaci(x) == "robotnik");
@@ -272,7 +254,6 @@ public class ObledTesty
     [Fact]
     public void Sila4OdRazu()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         sim.step();
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
@@ -289,7 +270,6 @@ public class ObledTesty
     [Fact]
     public void ZapisIWczytanieZObledem()
     {
-        using var _ = new WKregu();
         var sim = new Sim(1);
         for (int i = 0; i < 600; i++) sim.step();
         var g = lud(sim).First(c => Lud.rolaPostaci(c) == "robotnik");
@@ -303,17 +283,5 @@ public class ObledTesty
         for (int i = 0; i < 2400; i++) { sim.step(); r.step(); }
         Assert.Equal(Obled.Poziom(g), Obled.Poziom(q), 9);
         Assert.Equal(sim.stat.napadowObledu, r.stat.napadowObledu);
-    }
-
-    [Fact]
-    public void BezZmianKreguObleduNieMa()
-    {
-        using var _ = new WKregu(zmianyKregu: false);
-        var sim = new Sim(1);
-        for (int i = 0; i < 120 * 60 * 3; i++) Krok(sim, "rozsadny");
-        Assert.All(sim.creatures, c => Assert.Null(c.obled));
-        Assert.Null(sim.stat.napadowObledu);
-        Assert.NotEqual(Obled.RYTUAL, Oltarz.rytualOltarza(sim)?.rodzaj);
-        Assert.NotNull(Oltarz.czemuNie(sim, Obled.RYTUAL));
     }
 }

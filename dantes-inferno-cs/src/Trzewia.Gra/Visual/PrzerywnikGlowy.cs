@@ -34,7 +34,7 @@ namespace Trzewia.Visual
         /// <summary>Głowy, których przerywnik już był w tej partii (bit na numer głowy).</summary>
         static int widziane;
 
-        static bool Aktywny => VisualConfig.Aktywne(VisualConfig.Przerywniki) && ZmianyKregu.Aktywne;
+        static bool Aktywny => true;
 
         /// <summary>Długość filmu (ms): pierwszy krótko, drugi trochę dłużej, ostatni najdłużej.</summary>
         public static double DlugoscMs(int ktora) => ktora switch { 0 => 3400, 1 => 3700, _ => 4300 };

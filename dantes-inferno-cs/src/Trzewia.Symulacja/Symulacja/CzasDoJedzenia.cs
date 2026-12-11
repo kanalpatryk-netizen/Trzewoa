@@ -72,8 +72,6 @@ namespace Trzewia.Symulacja
 
         static Trzewia.Nastawy.Typ_STWORZENIA K => STWORZENIA;
 
-        /// <summary>Przeliczenie działa: Krąg Trzeci ze zmianami po porcie.</summary>
-        public static bool Aktywny => ZmianyKregu.Aktywne;
 
         sealed class Pamiec { public double tik = -1; public readonly Dictionary<double, OcenaGlodu?> oceny = new Dictionary<double, OcenaGlodu?>(); }
         static readonly ConditionalWeakTable<Sim, Pamiec> pamieci = new ConditionalWeakTable<Sim, Pamiec>();
@@ -140,7 +138,7 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static OcenaGlodu? ocen(Sim sim, Creature c)
         {
-            if (!Aktywny || c.dead || rolaPostaci(c) == null || c.hunger < OD_GLODU) return null;
+            if (c.dead || rolaPostaci(c) == null || c.hunger < OD_GLODU) return null;
             // (6.12) niesie wór z małym zapasem — je z niego
             if (Tobolki.maJedzenie(c)) return null;
             var p = pamieci.GetValue(sim, _ => new Pamiec());
@@ -191,7 +189,7 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static bool odcietyGlodny(Sim sim, Creature o, Creature kurier)
         {
-            if (!Aktywny || o.dead || o.id == kurier.id || o.clan != kurier.clan || o.carry > 0 || rolaPostaci(o) == null) return false;
+            if (o.dead || o.id == kurier.id || o.clan != kurier.clan || o.carry > 0 || rolaPostaci(o) == null) return false;
             var oc = ocen(sim, o);
             return oc != null && oc.musi && !oc.zDrogi;
         }
@@ -206,7 +204,7 @@ namespace Trzewia.Symulacja
         /// <summary>Sprawdzenie co SPRAWDZ_CO tików (Stworzenia.krokStworzenia): czy przerwać zajęcie, bo trzeba iść jeść.</summary>
         public static bool przerwacDlaJedzenia(Sim sim, Creature c)
         {
-            if (!Aktywny || c.carry > 0 || rolaPostaci(c) == null || (sim.tick + c.id) % SPRAWDZ_CO != 0) return false;
+            if (c.carry > 0 || rolaPostaci(c) == null || (sim.tick + c.id) % SPRAWDZ_CO != 0) return false;
             if (!przerywa(c.job) || c.polecenie?.dokladnie == true) return false;
             return musiIscJesc(sim, c);
         }

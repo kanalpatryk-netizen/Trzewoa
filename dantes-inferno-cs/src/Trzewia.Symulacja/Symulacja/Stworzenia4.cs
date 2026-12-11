@@ -295,7 +295,7 @@ namespace Trzewia.Symulacja
             // Remake v2: lud nie wisi na ścianie bez końca (bez lin i klamer) — bez podłogi zsunie się na dno
             if (ludRuch(c)) return;
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
-            if (REMAKE && rolaPostaci(c) != null && !stoi(sim, cx, cy) && uchwyt(sim, cx, cy)) { c.wspina = sim.tick; c.vy = 0; }
+            if (rolaPostaci(c) != null && !stoi(sim, cx, cy) && uchwyt(sim, cx, cy)) { c.wspina = sim.tick; c.vy = 0; }
         }
 
         static void doStoi(Sim sim, Creature c)
@@ -327,7 +327,7 @@ namespace Trzewia.Symulacja
             }
             var w = sim.world;
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
-            if (REMAKE && rolaPostaci(c) != null && (Math.Abs(tx - cx) > 1 || Math.Abs(ty - cy) > 1) && !stoi(sim, cx, cy))
+            if (rolaPostaci(c) != null && (Math.Abs(tx - cx) > 1 || Math.Abs(ty - cy) > 1) && !stoi(sim, cx, cy))
             {
                 // Alpha: zgubił drogę, wisząc w szybie — przez chwilę trzyma się ściany i od razu szuka nowej
                 var sciana = ludRuch(c) && (w.solid(cx - 1, cy) || w.solid(cx + 1, cy));

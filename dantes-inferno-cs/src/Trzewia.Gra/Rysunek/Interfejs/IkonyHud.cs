@@ -175,32 +175,6 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        /// <summary>Płyta „Budowa”: łuk wyrobiska, skrzyżowane kilof i dłuto.</summary>
-        public static void ikonaBudowy(IPlotno ctx, double M, double g, double B, double C = 0.85)
-        {
-            ctx.save(); ctx.translate(M, g); ctx.lineJoin = "round"; ctx.lineCap = "round";
-            var o = Math.Max(1, B * 0.035);
-            ctx.strokeStyle = jasny(0.9 * C); ctx.lineWidth = o;
-            var E = new Path2D();
-            E.moveTo(-B * 0.42, B * 0.42); E.lineTo(-B * 0.42, B * 0.12); E.quadraticCurveTo(-B * 0.42, -B * 0.2, 0, -B * 0.22); E.quadraticCurveTo(B * 0.42, -B * 0.2, B * 0.42, B * 0.12); E.lineTo(B * 0.42, B * 0.42); ctx.globalAlpha = 0.55; ctx.stroke(E); ctx.globalAlpha = 1;
-            var Q = new Path2D();
-            Q.moveTo(-B * 0.07, -B * 0.3); Q.lineTo(B * 0.07, -B * 0.3); Q.lineTo(B * 0.05, -B * 0.15); Q.lineTo(-B * 0.05, -B * 0.15); Q.closePath(); ctx.stroke(Q); kreskuj(ctx, Q, B, Math.Max(2, B * 0.05), 0.8, 0.5 * C); ctx.save(); ctx.rotate(-0.7);
-            var I = new Path2D();
-            I.moveTo(0, B * 0.42); I.lineTo(0, -B * 0.08); I.rect(-B * 0.14, -B * 0.2, B * 0.28, B * 0.12); ctx.stroke(I); ctx.restore(); ctx.save(); ctx.rotate(0.7);
-            var Y = new Path2D();
-            Y.moveTo(-B * 0.03, B * 0.42); Y.lineTo(-B * 0.03, B * 0.12); Y.lineTo(B * 0.03, B * 0.12); Y.lineTo(B * 0.03, B * 0.42); Y.moveTo(-B * 0.025, B * 0.12); Y.lineTo(-B * 0.02, -B * 0.12); Y.lineTo(0, -B * 0.18); Y.lineTo(B * 0.02, -B * 0.12); Y.lineTo(B * 0.025, B * 0.12); ctx.stroke(Y); ctx.restore(); ctx.restore();
-        }
-
-        /// <summary>„Odwołaj rozkaz”: chorągiewka i strzałka zawracania.</summary>
-        public static void ikonaOdwolaj(IPlotno ctx, double M, double g, double B, double C = 0.85)
-        {
-            ctx.save(); ctx.translate(M, g); ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = jasny(0.9 * C); ctx.lineWidth = Math.Max(1, B * 0.05);
-            ctx.beginPath(); ctx.moveTo(-B * 0.12, B * 0.42); ctx.lineTo(-B * 0.12, -B * 0.36); ctx.moveTo(-B * 0.12, -B * 0.36); ctx.lineTo(B * 0.22, -B * 0.26); ctx.lineTo(-B * 0.12, -B * 0.14); ctx.stroke();
-            ctx.beginPath(); ctx.arc(B * 0.06, B * 0.14, B * 0.26, -0.3, PI * 0.9); ctx.stroke();
-            double o = B * 0.06 + JsM.Cos(PI * 0.9) * B * 0.26, E = B * 0.14 + JsM.Sin(PI * 0.9) * B * 0.26;
-            ctx.beginPath(); ctx.moveTo(o - B * 0.1, E - B * 0.12); ctx.lineTo(o, E); ctx.lineTo(o + B * 0.12, E - B * 0.06); ctx.stroke(); ctx.restore();
-        }
-
         /// <summary>Ikona możliwości w oknie postaci (cud, modl, przerwij, oltarz, droga, naprawa, kociol, zaInnych, zbroja; warsztat, kuznia, sen — jak pomieszczenia).</summary>
         public static void ikonaMozliwosci(IPlotno ctx, string M, double g, double B, double C, double o, double E = 0.85)
         {

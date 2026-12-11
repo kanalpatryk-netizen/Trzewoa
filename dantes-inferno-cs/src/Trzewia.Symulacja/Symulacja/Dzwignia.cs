@@ -28,8 +28,6 @@ namespace Trzewia.Symulacja
         /// <summary>Dźwignia w dół (pełny ruch) w tyle tików, gdy ciągną dwaj (jeden — wolniej, razy SAM); puszczona wraca w tyle.</summary>
         public const double W_DOL_TIKOW = 90, W_GORE_TIKOW = 60;
 
-        /// <summary>Dźwignia zamiast kotła (Krąg Trzeci ze zmianami).</summary>
-        public static bool Aktywna => ZmianyKregu.Aktywne;
 
         /// <summary>Czy postać ma dość siły, żeby ciągnąć dźwignię.</summary>
         public static bool dosycSilny(Creature c) => Sila.Poziom(c) >= POTRZEBA;

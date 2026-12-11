@@ -107,7 +107,7 @@ namespace Trzewia.Rysunek
             ctx.font = $"{Js.Js.S(i * 0.85)}px {Ink.SERIF}";
             var rolaNapis = string.Join(" ", SLud.NAZWA_ROLI[rola].ToUpperInvariant().ToCharArray());
             ctx.fillStyle = OknoPostaci.barwaRoli(rola, 0.95); ctx.fillText(rolaNapis, x0, ny + i * 2.45);
-            if (Sila.Aktywna) OknoPostaci.napisSily(ctx, $"siła {Js.Js.S(Sila.Poziom(c))}", x0 + ctx.measureText(rolaNapis).width, ny + i * 2.45);
+            OknoPostaci.napisSily(ctx, $"siła {Js.Js.S(Sila.Poziom(c))}", x0 + ctx.measureText(rolaNapis).width, ny + i * 2.45);
             ctx.restore();
 
             // --- życie i sytość obok siebie, pod nimi zamiar

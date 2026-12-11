@@ -104,7 +104,7 @@ namespace Trzewia.Symulacja
             if (st.klan >= 0 && sim.klan(st.klan) != null) return (int)st.klan;
             var w = sim.world;
             var k = sim.newClan(Race.TROLL, w.coreX, w.przedsionekY);
-            k.name = Krag.T("Strażnicy Snu", "Cienie Żarłoków");
+            k.name = "Cienie Żarłoków";
             k.cecha = null;
             k.devotion = 0;
             st.klan = k.id;
@@ -165,9 +165,9 @@ namespace Trzewia.Symulacja
                     foreach (var c in sim.creatures) if (!c.dead && walczacy(c)) c.hp = Math.Max(c.hp, maxHp(sim, c));
                     var w = sim.world;
                     sim.gdzie(w.coreX, w.przedsionekY).log(
-                        st.fala >= S.fale.Length && ZmianyKregu.BezCieni ? $"{aktywnyBoss().nazwa} nie żyje. Nikt już nie strzeże zejścia."
-                        : st.fala >= S.fale.Length ? Krag.T("Ostatni Strażnik Snu rozsypał się w pył. Nikt już nie strzeże twojego snu.", "Ostatni Cień Żarłoka rozsypał się w pył. Nikt już nie strzeże twojego snu.")
-                            : $"{Krag.T("Fala Strażników Snu pokonana. ", "Fala Cieni Żarłoków pokonana. ")}{(POMNIK.wlaczony ? Krag.T("Pomnik", "Pieczęć") : "Skorupa")} znów pęka pod modlitwą (+{JS.S(S.nagrodaWiary)} wiary).", "wiara", $"fala-koniec-{JS.S(st.fala)}");
+                        st.fala >= S.fale.Length ? $"{aktywnyBoss().nazwa} nie żyje. Nikt już nie strzeże zejścia."
+                        : st.fala >= S.fale.Length ? "Ostatni Cień Żarłoka rozsypał się w pył. Nikt już nie strzeże twojego snu."
+                            : $"{"Fala Cieni Żarłoków pokonana. "}{(POMNIK.wlaczony ? "Pieczęć" : "Skorupa")} znów pęka pod modlitwą (+{JS.S(S.nagrodaWiary)} wiary).", "wiara", $"fala-koniec-{JS.S(st.fala)}");
                     zapisz(sim, "rytual", $"fala {JS.S(st.fala)} pokonana", w.coreX, w.przedsionekY);
                 }
                 // zwykła fala bez walki zasypia — skorupa się zrasta
@@ -178,11 +178,11 @@ namespace Trzewia.Symulacja
                     st.fala++;
                     foreach (var k in sim.clans) if (!k.dead && k.rytual > 0) k.rytual = 0;
                     var w = sim.world;
-                    sim.gdzie(w.coreX, w.przedsionekY).log($"{Krag.T("Strażnicy Snu", "Cienie Żarłoków")} nie mieli z kim walczyć i wrócili do skały. {(POMNIK.wlaczony ? "Pomnik zrósł się" : "Skorupa zrosła się")} tam, gdzie pękał{(POMNIK.wlaczony ? "" : "a")}.", "otchlan", $"fala-sen-{JS.S(st.fala)}");
+                    sim.gdzie(w.coreX, w.przedsionekY).log($"{"Cienie Żarłoków"} nie mieli z kim walczyć i wrócili do skały. {(POMNIK.wlaczony ? "Pomnik zrósł się" : "Skorupa zrosła się")} tam, gdzie pękał{(POMNIK.wlaczony ? "" : "a")}.", "otchlan", $"fala-sen-{JS.S(st.fala)}");
                 }
                 var def = fala(st.fala);
                 // Krąg bez Cieni Żarłoków (ZmianyKregu): fale bez bossa przepadają — pieczęć pęka bez przerw aż do Cerbera
-                if (ZmianyKregu.BezCieni && !st.trwa && def != null && def.boss != true)
+                if (!st.trwa && def != null && def.boss != true)
                 {
                     st.fala = Math.Max(st.fala, Array.FindIndex(S.fale, f => f.boss == true));
                     def = fala(st.fala);
@@ -205,7 +205,7 @@ namespace Trzewia.Symulacja
                 if (c.dead || rolaPostaci(c) != "pobozny") continue;
                 // (Krąg, ZmianyKregu — naprawa z 20.11: głodny mnich najpierw idzie jeść; dawniej co pół sekundy wracał do
                 // walki z księgą i umierał z głodu przy pełnych wiadrach)
-                if (ZmianyKregu.Aktywne && c.hunger > LUD.glodSam)
+                if (c.hunger > LUD.glodSam)
                 {
                     if (c.job == Job.FIGHT && sim.creatureById(sim.target.getOr(c.id, -1))?.straznik == true) { sim.target.delete(c.id); c.jt = 0; c.zamiarDo = sim.tick; }
                     continue;
@@ -232,19 +232,11 @@ namespace Trzewia.Symulacja
             foreach (var o in zywiStraznicy(sim)) { var od = ZmianyKregu.Odleglosc(sim, o, c); if (od < zd) { zd = od; zagr = o; } }
             if (zagr != null) { var r = c.x - zagr.x; idzDo(Math.Floor(c.x + JS.Sign(JS.Tak(r) ? r : 1) * 5), Math.Floor(c.y)); return; }
             if (d > K.zasieg) { idzDo(Math.Floor(s.x), Math.Floor(s.y)); return; }
-            if (WalkaWzor.Aktywny)
-            {
-                // walka według wzorów: zamach księgą przez „czas”, promień w chwili trafienia, potem przerwa
-                if (!WalkaWzor.Zamach(sim, c, WalkaWzor.KSIEGA, true, ref c.ksiegaT)) return;
-                for (var k = 1; k <= 5; k++) sim.spark(c.x + (s.x - c.x) * k / 6, c.y - 0.6 + (s.y - c.y) * k / 6, "pray");
-                ranStraznika(sim, s, c, WalkaWzor.O(WalkaWzor.Atak(sim, WalkaWzor.KSIEGA, mnoznik(sim, c, "modlitwa")), WalkaWzor.Pancerz(s)));
-                return;
-            }
-            if (sim.tick - (c.ksiegaT ?? -1e9) < K.co) return;
-            c.ksiegaT = sim.tick;
-            // promień z księgi do bossa
+            // walka według wzorów: zamach księgą przez „czas”, promień w chwili trafienia, potem przerwa
+            if (!WalkaWzor.Zamach(sim, c, WalkaWzor.KSIEGA, true, ref c.ksiegaT)) return;
             for (var k = 1; k <= 5; k++) sim.spark(c.x + (s.x - c.x) * k / 6, c.y - 0.6 + (s.y - c.y) * k / 6, "pray");
-            ranStraznika(sim, s, c, K.rana * mnoznik(sim, c, "modlitwa"));
+            ranStraznika(sim, s, c, WalkaWzor.O(WalkaWzor.Atak(sim, WalkaWzor.KSIEGA, mnoznik(sim, c, "modlitwa")), WalkaWzor.Pancerz(s)));
+            return;
         }
 
         /// <summary>Alpha, etap 5: z gruzów pomnika wstał demon — zaczyna się ostatnia fala (z nim).</summary>
@@ -261,7 +253,7 @@ namespace Trzewia.Symulacja
             var def = S.fale[(int)st.fala];
             var wzrost = 1 + S.wzrostNaFale * st.fala;
             // Krąg bez Cieni Żarłoków (ZmianyKregu): z Cerberem nie wychodzi nikt
-            var ile = ZmianyKregu.BezCieni ? 0 : def.straznikow;
+            var ile = 0;
             for (var i = 0; i < ile; i++)
             {
                 var (x, y) = miejscePojawienia(sim);
@@ -275,19 +267,11 @@ namespace Trzewia.Symulacja
             foreach (var c in sim.creatures) if (!c.dead && rolaPostaci(c) != null && wStrefieStraznikow(sim, c.x, c.y, S.ucieczkaZapas)) c.jt = 0;
             sim.lud.straznicy!.od = sim.tick;
             var w = sim.world;
-            if (ZmianyKregu.BezCieni)
-            {
-                sim.gdzie(w.coreX, w.przedsionekY).log(
+            sim.gdzie(w.coreX, w.przedsionekY).log(
                     def.boss == true ? $"Z kręgu nad trzewiami zeskakuje do rozbitej pieczęci {aktywnyBoss().nazwa}. Rani go tylko rycerz; gdy padnie, droga w dół stoi otworem."
                         : $"Pod pieczęcią coś się budzi. Dopóki trwa, pieczęć nie pęka.", "krew", $"fala-{JS.S(st.fala)}");
-                zapisz(sim, "rytual", $"fala {JS.S(st.fala + 1)}: {(def.boss == true ? "boss" : "bez przeciwników")}", w.coreX, w.przedsionekY);
-                return;
-            }
-            sim.gdzie(w.coreX, w.przedsionekY).log(
-                def.boss == true && POMNIK.wlaczony ? $"{Krag.T("Z gruzów Wielkiego Pomnika wstaje ", "Z kręgu nad trzewiami zeskakuje do rozbitej pieczęci ")}{aktywnyBoss().nazwa}{Krag.T(" — a z nim Strażnicy Snu (", " — a z nim Cienie Żarłoków (")}{JS.S(def.straznikow)}{Krag.T("). Rani go tylko rycerz; gdy padnie, jesteś wolny.", "). Rani go tylko rycerz; gdy padnie, droga w dół stoi otworem.")}"
-                    : def.boss == true ? $"Ostatnia fala: ze ściany przedsionka wynurza się {aktywnyBoss().nazwa}. Skorupa nie pęknie, dopóki stoi."
-                    : $"{Krag.T("Strażnicy Snu", "Cienie Żarłoków")} wychodzą ze skały ({JS.S(def.straznikow)}). Dopóki żyją, {(POMNIK.wlaczony ? Krag.T("pomnik", "pieczęć") : "skorupa")} nie pęka.", "krew", $"fala-{JS.S(st.fala)}");
-            zapisz(sim, "rytual", $"fala {JS.S(st.fala + 1)}: {JS.S(def.straznikow)} Strażników{(def.boss == true ? " + boss" : "")}", w.coreX, w.przedsionekY);
+            zapisz(sim, "rytual", $"fala {JS.S(st.fala + 1)}: {(def.boss == true ? "boss" : "bez przeciwników")}", w.coreX, w.przedsionekY);
+            return;
         }
 
         /// <summary>Rycerze w zasięgu ruszają na najbliższego Strażnika.</summary>
@@ -366,7 +350,7 @@ namespace Trzewia.Symulacja
             if (d <= 0) return;
             // Krąg Trzeci: trzy paski — po jednym na głowę. Rana nie zbija paska bieżącej głowy poniżej zera: pustą głowę
             // trzeba ściąć (rycerz — Walka). Gdy rycerza nie ma wśród żywych, głowę odrąbie ten, kto trafi w pusty pasek.
-            if (Krag.Wlaczony && s.boss == "demon")
+            if (s.boss == "demon")
             {
                 var g = Walka.glowyCerbera(s);
                 if (g.biezaca != null)
@@ -414,17 +398,10 @@ namespace Trzewia.Symulacja
                 return;
             }
             c.face = s.x > c.x ? 1 : -1;
-            if (WalkaWzor.Aktywny)
-            {
-                // walka według wzorów: zamach przez „czas”, trafienie, przerwa (broń ludu × siła względem grabarza)
-                if (WalkaWzor.Zamach(sim, c, WalkaWzor.LUD, true, ref c.ciosT))
+            // walka według wzorów: zamach przez „czas”, trafienie, przerwa (broń ludu × siła względem grabarza)
+            if (WalkaWzor.Zamach(sim, c, WalkaWzor.LUD, true, ref c.ciosT))
                     ranStraznika(sim, s, c, WalkaWzor.O(WalkaWzor.Atak(sim, WalkaWzor.LUD, mnoznik(sim, c, "sila") / WalkaWzor.SILA_LUDU), WalkaWzor.Pancerz(s)));
-                return;
-            }
-            if (sim.tick - (c.ciosT ?? -1e9) < S.rycerzCiosCo) return;
-            c.ciosT = sim.tick;
-            var dmg = RACES[c.race].strength * mnoznik(sim, c, "sila") * (0.8 + sim.rng.next() * 0.4);
-            ranStraznika(sim, s, c, dmg);
+            return;
         }
 
         /// <summary>Ruch Strażnika: przenika skałę, prosto do celu, nie dalej niż `limit` od rdzenia.</summary>
@@ -478,7 +455,7 @@ namespace Trzewia.Symulacja
         {
             if (sim.lud.straznicy != null) sim.lud.straznicy.cios = sim.tick;
             var kier = JS.Sign(c.x - cel.x);
-            var wzor = WalkaWzor.Aktywny;
+            var wzor = true;
             // walka według wzorów: L z broni Cienia (× wzrost fali względem średniego), O po pancerzu celu (tarcza p 25)
             var o0 = wzor
                 ? (c.boss != null
@@ -490,7 +467,7 @@ namespace Trzewia.Symulacja
             cel.hp -= rana;
             oznaczCios(sim, cel, c.boss != null);
             sim.spark(cel.x, cel.y - 0.5, "hit");
-            if (cel.hp <= 0) { sim.kill(cel, c.boss != null ? $"zmiażdżony przez: {aktywnyBoss().nazwa}" : Krag.T("z ręki Strażnika Snu", "z ręki Cienia Żarłoka"), "straznik"); return; }
+            if (cel.hp <= 0) { sim.kill(cel, c.boss != null ? $"zmiażdżony przez: {aktywnyBoss().nazwa}" : "z ręki Cienia Żarłoka", "straznik"); return; }
             if (!walczacy(cel)) ranStraznika(sim, c, cel, wzor ? oddanyCiosWzor(sim, cel, c) : RACES[cel.race].strength * mnoznik(sim, cel, "sila") * S.oddajeCios);
         }
 
@@ -510,21 +487,13 @@ namespace Trzewia.Symulacja
                 if (cel != null) sim.target.set(c.id, cel.id); else sim.target.delete(c.id);
             }
             if (cel == null) { c.atakOd = null; ruchStraznika(sim, c, w.coreX + 0.5 + JS.Sin(sim.tick * 0.01 + c.id) * 6, w.przedsionekY - 3, S.szybkosc * 0.5, S.limitOdRdzenia); return; }
-            if (WalkaWzor.Aktywny)
-            {
-                // walka według wzorów: zamach przez „czas” (w miejscu), trafienie, przerwa; ogłuszony — zamach przepada
-                var wZasiegu = JS.Hypot(cel.x - c.x, cel.y - c.y) <= S.zasieg + (c.atakOd != null ? 0.6 : 0);
-                if (c.atakOd == null && !wZasiegu) { ruchStraznika(sim, c, cel.x, cel.y - 0.3, S.szybkosc, S.limitOdRdzenia); return; }
-                c.face = cel.x > c.x ? 1 : -1;
-                if ((c.ogluszonyAtakDo ?? -1) > sim.tick) { c.atakOd = null; return; }
-                if (WalkaWzor.Zamach(sim, c, WalkaWzor.CIEN, wZasiegu, ref c.ciosT)) ciosStraznika(sim, c, cel, S.sila * wzrost);
-                return;
-            }
-            if (JS.Hypot(cel.x - c.x, cel.y - c.y) > S.zasieg) { ruchStraznika(sim, c, cel.x, cel.y - 0.3, S.szybkosc, S.limitOdRdzenia); return; }
+            // walka według wzorów: zamach przez „czas” (w miejscu), trafienie, przerwa; ogłuszony — zamach przepada
+            var wZasiegu = JS.Hypot(cel.x - c.x, cel.y - c.y) <= S.zasieg + (c.atakOd != null ? 0.6 : 0);
+            if (c.atakOd == null && !wZasiegu) { ruchStraznika(sim, c, cel.x, cel.y - 0.3, S.szybkosc, S.limitOdRdzenia); return; }
             c.face = cel.x > c.x ? 1 : -1;
-            if (sim.tick - (c.ciosT ?? -1e9) < S.ciosCo || (c.ogluszonyAtakDo ?? -1) > sim.tick) return;
-            c.ciosT = sim.tick;
-            ciosStraznika(sim, c, cel, S.sila * wzrost);
+            if ((c.ogluszonyAtakDo ?? -1) > sim.tick) { c.atakOd = null; return; }
+            if (WalkaWzor.Zamach(sim, c, WalkaWzor.CIEN, wZasiegu, ref c.ciosT)) ciosStraznika(sim, c, cel, S.sila * wzrost);
+            return;
         }
     }
 }

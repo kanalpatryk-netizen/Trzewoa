@@ -95,50 +95,19 @@ public class WalkaWzorTesty
     [Fact]
     public void PelnaPartiaKreguZNowaWalka()
     {
-        Krag.Ustaw(true);
-        var bylo = WalkaWzor.Wlaczony;
-        try
+        // ziarna, na których dziś (stara walka) rycerz dochodzi do Cerbera i wygrywa
+        foreach (var z in new[] { 3.0, 5.0, 13.0 })
         {
-            WalkaWzor.Wlaczony = true;
-            // ziarna, na których dziś (stara walka) rycerz dochodzi do Cerbera i wygrywa
-            foreach (var z in new[] { 3.0, 5.0, 13.0 })
-            {
-                var (koniec, walka, tik) = Partia(z);
-                wyj.WriteLine($"ziarno {z}: {koniec} po {tik / 7200:F1} min, walka z Cerberem {walka:F0} s");
-                Assert.StartsWith("uwolnienie", koniec);
-                // stara walka: 46–70 s; nowa trzyma tempo (pomiar 20 ziaren: mediana 54 s wobec 53 s). Po zmianach z 20.11
-                // (bez Cieni, ruchy wieloetapowe, naprawy) — 60 ziaren: mediana 56 s, 90% krótszych niż 82 s, najdłuższa
-                // 180 s. Po naprawach z 22.11 (pusta głowa nie odrasta, Cerber po ataku z dystansu podchodzi, zamiast wisieć
-                // nad rycerzem) — 40 ziaren: mediana 32 s (z tego 6 s to pękanie pieczęci i wyjście Cerbera), 90% krótszych
-                // niż 51 s, najdłuższa 78 s. Użytkownik: „przedłuż” — Cerber ma 2,9 × tyle życia (ZmianyKregu.ZYCIE_CERBERA):
-                // 40 ziaren — mediana 49 s, 90% krótszych niż 76 s, najdłuższa 137 s. Tu: wygrana, i to bez przeciągania.
-                Assert.InRange(walka, 30, 240);
-            }
+            var (koniec, walka, tik) = Partia(z);
+            wyj.WriteLine($"ziarno {z}: {koniec} po {tik / 7200:F1} min, walka z Cerberem {walka:F0} s");
+            Assert.StartsWith("uwolnienie", koniec);
+            // stara walka: 46–70 s; nowa trzyma tempo (pomiar 20 ziaren: mediana 54 s wobec 53 s). Po zmianach z 20.11
+            // (bez Cieni, ruchy wieloetapowe, naprawy) — 60 ziaren: mediana 56 s, 90% krótszych niż 82 s, najdłuższa
+            // 180 s. Po naprawach z 22.11 (pusta głowa nie odrasta, Cerber po ataku z dystansu podchodzi, zamiast wisieć
+            // nad rycerzem) — 40 ziaren: mediana 32 s (z tego 6 s to pękanie pieczęci i wyjście Cerbera), 90% krótszych
+            // niż 51 s, najdłuższa 78 s. Użytkownik: „przedłuż” — Cerber ma 2,9 × tyle życia (ZmianyKregu.ZYCIE_CERBERA):
+            // 40 ziaren — mediana 49 s, 90% krótszych niż 76 s, najdłuższa 137 s. Tu: wygrana, i to bez przeciągania.
+            Assert.InRange(walka, 30, 240);
         }
-        finally { WalkaWzor.Wlaczony = bylo; Krag.Ustaw(false); }
-    }
-
-    [Fact]
-    public void Alpha1BezZmian()
-    {
-        // nowa walka działa tylko w Kręgu: w Alphie 1 ta sama partia z flagą i bez — identyczna
-        string Stan(bool wzor)
-        {
-            var bylo = WalkaWzor.Wlaczony;
-            try
-            {
-                WalkaWzor.Wlaczony = wzor;
-                var sim = new Sim(4);
-                while (sim.ending == null && sim.tick < 60000)
-                {
-                    sim.step();
-                    if (sim.tick % Bot.BOT_CO == 0) { Bot.ruchBota(sim, "rozsadny"); if (sim.wydarzenia.biezace != null) Bot.kartaBota(sim, "rozsadny"); }
-                }
-                return $"{sim.tick} {sim.ending} " + string.Join(";", sim.creatures.Select(c => $"{c.id}:{c.hp:R},{c.x:R},{c.y:R},{c.dead}"));
-            }
-            finally { WalkaWzor.Wlaczony = bylo; }
-        }
-        Assert.False(Krag.Wlaczony);
-        Assert.Equal(Stan(false), Stan(true));
     }
 }

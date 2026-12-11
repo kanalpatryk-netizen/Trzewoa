@@ -40,7 +40,7 @@ namespace Trzewia.Symulacja
 
         /// <summary>Ruchy rycerza po kolei; w trybie kręgu na końcu „Ścięcie głowy” (krag-3-beta: RUCHY_RYCERZA.sciecieGlowy).</summary>
         static readonly string[] KLUCZE_KREGU = Typ_RUCHY_RYCERZA.klucze.Concat(new[] { "sciecieGlowy" }).ToArray();
-        public static string[] kluczeRycerza => Krag.Wlaczony ? KLUCZE_KREGU : Typ_RUCHY_RYCERZA.klucze;
+        public static string[] kluczeRycerza => KLUCZE_KREGU;
 
         /// <summary>Opis ruchu rycerza po nazwie (RR[id]); „Ścięcie głowy” — z nastaw kręgu.</summary>
         public static RuchRycerza Ruch(string id) => id == "sciecieGlowy" ? NastawyKrag.SCIECIE_GLOWY : RR[id];
@@ -128,7 +128,7 @@ namespace Trzewia.Symulacja
         /// <summary>Cios rycerza w Strażnika (albo demona). Zwraca zadaną ranę (ujemną — zablokował ją demon).</summary>
         static double zadajCios(Sim sim, Creature c, Creature s, double mn, RuchRycerza def)
         {
-            var wzor = WalkaWzor.Aktywny;
+            var wzor = true;
             // walka według wzorów: L z broni rycerza (× jego siła względem świeżego rycerza), O po pancerzu celu
             var rana = wzor
                 ? WalkaWzor.O(WalkaWzor.Atak(sim, WalkaWzor.RYCERZ, mnoznik(sim, c, "sila") / WalkaWzor.SILA_RYCERZA), WalkaWzor.Pancerz(s))
@@ -170,7 +170,7 @@ namespace Trzewia.Symulacja
                 else podejdz(Math.Floor(s.x), Math.Floor(s.y));
             }
             // (wzór: przerwa liczona od trafienia — ciosT to tik trafienia, nie końca ruchu)
-            var gotow = sim.tick - (c.ciosT ?? -1e9) >= (WalkaWzor.Aktywny ? WalkaWzor.RYCERZ.PrzerwaT : OB.przerwa);
+            var gotow = sim.tick - (c.ciosT ?? -1e9) >= (WalkaWzor.RYCERZ.PrzerwaT);
             double zDaleka = 0;
             if (gotow && d > zasieg) foreach (var id0 in atakiRycerza(sim, c)) zDaleka = Math.Max(zDaleka, Ruch(id0).zDaleka ?? 0);
             if (d > zasieg && !(zDaleka > 0 && d <= zasieg + zDaleka && ZmianyKregu.RoznicaWysokosci(sim, s, c) < 1.2)) { podejdzDo(); return; }
@@ -180,7 +180,7 @@ namespace Trzewia.Symulacja
             if (id == null) { podejdzDo(); return; }
             var nowy = zacznijRuch(sim, c, id, Ruch(id).dl, s);
             // (wzór: ruch wieloetapowy — seria, młynek — to jedno zwykłe obrażenie na ostatnim cięciu; decyzja użytkownika 20.11)
-            if (WalkaWzor.Aktywny && Ruch(id).traf is { Length: > 0 } tr) WalkaWzor.UstawRytm(nowy, WalkaWzor.RYCERZ, Ruch(id).dl, tr[tr.Length - 1][0]);
+            if (Ruch(id).traf is { Length: > 0 } tr) WalkaWzor.UstawRytm(nowy, WalkaWzor.RYCERZ, Ruch(id).dl, tr[tr.Length - 1][0]);
             c.kombo = OB.kombo[id];
             if (s.boss != null) bossWidziZamach(sim, s, c, Ruch(id));
         }
@@ -272,7 +272,7 @@ namespace Trzewia.Symulacja
             var lezy = R?.id == "powalony" && sim.tick - R.od < R.dl;
             var ostatnieTraf = R?.trafT ?? (def?.traf != null && def.traf.Length > 0 ? def.traf[def.traf.Length - 1][0] : 0);
             var wAtaku = def != null && def.rodzaj == "atak" && R != null && sim.tick - R.od < ostatnieTraf;
-            var wzor = WalkaWzor.Aktywny;
+            var wzor = true;
             var zajety = lezy || wAtaku || (R != null && R.id != "garda" && sim.tick - R.od < R.dl && def?.rodzaj != "atak");
             if (!zajety && !JS.Tak(o.przygniata) && o.ogien != true)
             {
@@ -365,7 +365,7 @@ namespace Trzewia.Symulacja
             // etap 6 (GlowyCerbera): ruch głowy — która głowa atakuje (rysunek, zapowiedź, karmienie)
             if (GlowyCerbera.GlowaRuchu(id) is int gl) r.glowa = gl;
             // walka według wzorów: atak gra się w rytmie broni Cerbera (w etapie 6 — broni głowy) — jedno trafienie po „czasie”
-            if (WalkaWzor.Aktywny && dl == null && tikTrafieniaBossa(RB[id]) is double h) WalkaWzor.UstawRytm(r, GlowyCerbera.BronRuchu(id), RB[id].dl, h);
+            if (dl == null && tikTrafieniaBossa(RB[id]) is double h) WalkaWzor.UstawRytm(r, GlowyCerbera.BronRuchu(id), RB[id].dl, h);
             return r;
         }
 
@@ -401,7 +401,8 @@ namespace Trzewia.Symulacja
             var R = b.ruch;
             // Krąg Trzeci: pada na przednie łapy, gdy pasek bieżącej głowy się opróżni — głowa zwisa, czeka na miecz
             var progi = WB.kleka;
-            if (Krag.Wlaczony) { var g = glowyCerbera(b); if (g.biezaca != null) progi = new[] { (g.dno + 1.5) / max }; }
+            var g = glowyCerbera(b);
+            if (g.biezaca != null) progi = new[] { (g.dno + 1.5) / max };
             foreach (var prog in progi)
             {
                 if (hp0 / max >= prog && b.hp / max < prog)
@@ -426,7 +427,7 @@ namespace Trzewia.Symulacja
             if (sim.lud.straznicy != null) sim.lud.straznicy.cios = sim.tick;
             var sg = JS.Sign(cel.x - b.x);
             var kier = JS.Tak(sg) ? sg : b.face;
-            var wzor = WalkaWzor.Aktywny;
+            var wzor = true;
             double rana;
             if (wzor)
             {
@@ -439,7 +440,7 @@ namespace Trzewia.Symulacja
             {
                 rana = DEMON.sila * mn * (0.85 + sim.rng.next() * 0.3) * ranyZbroi(cel);
                 // Krąg Trzeci: każda ścięta głowa to mniej kłów
-                if (Krag.Wlaczony) rana *= 1 - SG.slabszeKly * (b.glowyOdciete?.Count ?? 0);
+                rana *= 1 - SG.slabszeKly * (b.glowyOdciete?.Count ?? 0);
             }
             var powala = sim.rng.chance(powalaO ?? def.powala ?? 0);
             rana = przyjmijCios(sim, cel, rana, new OpcjeCiosu { kier = -kier, powala = powala, odrzut = def.odrzut, przygniata = def.przygniata, ogien = ogien ? true : (bool?)null });
@@ -467,7 +468,7 @@ namespace Trzewia.Symulacja
         static List<Creature> wokol(Sim sim, Creature b, double r, double dy = 3)
         {
             // (etap 7b, ZmianyKregu) wokół Cerbera: w poziomie od jego łbów, w pionie — różnica posadzek
-            if (ZmianyKregu.Aktywne && b.boss == "demon")
+            if (b.boss == "demon")
                 return sim.creatures.Where(o =>
                 {
                     if (o.dead || rolaPostaci(o) == null) return false;
@@ -552,7 +553,7 @@ namespace Trzewia.Symulacja
                     // stożek ognia przed sobą: tym szerszy, im dalej
                     foreach (var o in wokol(sim, b, def.zasieg ?? 5, 3))
                     {
-                        double dx = (o.x - b.x) * b.face, dy = ZmianyKregu.Aktywne ? ZmianyKregu.RoznicaPoziomow(sim, o, b) : Math.Abs(o.y - (b.y - 0.3));
+                        double dx = (o.x - b.x) * b.face, dy = ZmianyKregu.RoznicaPoziomow(sim, o, b);
                         if (dx > 0.2 && dx <= (def.zasieg ?? 5) && dy <= 1.2 + dx * 0.3) ciosBossa(sim, b, o, def.podmuch ?? 0.1, def, null, true);
                     }
                 }
@@ -590,7 +591,7 @@ namespace Trzewia.Symulacja
                 // stożek ognia przed sobą: tym szerszy, im dalej — jeden podmuch
                 foreach (var o in wokol(sim, b, def.zasieg ?? 5, 3))
                 {
-                    double dx = (o.x - b.x) * b.face, dy = ZmianyKregu.Aktywne ? ZmianyKregu.RoznicaPoziomow(sim, o, b) : Math.Abs(o.y - (b.y - 0.3));
+                    double dx = (o.x - b.x) * b.face, dy = ZmianyKregu.RoznicaPoziomow(sim, o, b);
                     if (dx > 0.2 && dx <= (def.zasieg ?? 5) && dy <= 1.2 + dx * 0.3) ciosBossa(sim, b, o, 1, def, null, true);
                 }
                 R.zadane.Add(1);
@@ -629,7 +630,7 @@ namespace Trzewia.Symulacja
                 // dopiero przy słabnięciu); ruchy kilku paszcz — gdy gryźć mogą co najmniej dwie
                 var glowa = GlowyCerbera.GlowaRuchu(id);
                 if (glowa is int gn && !GlowyCerbera.MozeAtakowac(b, gn)) continue;
-                if (GlowyCerbera.Aktywne && (id == "podwojnyZamach" || id == "zgniecenie") && GlowyCerbera.IleGotowych(b) < 2) continue;
+                if ((id == "podwojnyZamach" || id == "zgniecenie") && GlowyCerbera.IleGotowych(b) < 2) continue;
                 if (def.zycieDo != null && zycie >= def.zycieDo && glowa == null) continue;
                 if (def.od != null && d < def.od) continue;
                 var zasieg = def.zasieg ?? def.promien ?? DEMON.zasieg;
@@ -655,7 +656,7 @@ namespace Trzewia.Symulacja
             // (Krąg, ZmianyKregu — naprawa: póki mnisi razą go księgą, to też modlitwa — nie zrasta się)
             // (Krąg, ZmianyKregu — naprawa z 22.11: pusta głowa czeka na miecz — wtedy też się nie zrasta)
             if (sim.rytual.wierni < SNIACY_KAMIEN.modlitwaWiernych && !ZmianyKregu.KsiegaWstrzymujeZrastanie(sim) && !ZmianyKregu.GlowaCzekaNaMiecz(c))
-                c.hp = Math.Min(Krag.Wlaczony ? Math.Min(hpMax, glowyCerbera(c).gora) : hpMax, c.hp + SNIACY_KAMIEN.zrastanie);
+                c.hp = Math.Min(Math.Min(hpMax, glowyCerbera(c).gora), c.hp + SNIACY_KAMIEN.zrastanie);
             var R = c.ruch;
             if (R != null)
             {
@@ -704,8 +705,8 @@ namespace Trzewia.Symulacja
             if (cel.wDloni == true || cel.lot != null) { c.face = cel.x > c.x ? 1 : -1; return; }
             var d = ZmianyKregu.Odleglosc(sim, cel, c);
             // (etap 6: przerwa broni ostatniego ruchu — głowy albo ciała — krótsza z każdą ściętą głową)
-            var przerwa = WalkaWzor.Aktywny ? GlowyCerbera.BronRuchu(c.ruchPoprz).PrzerwaT : WB.przerwa;
-            if (GlowyCerbera.Aktywne) przerwa = GlowyCerbera.PrzerwaBossaT(c, przerwa);
+            var przerwa = GlowyCerbera.BronRuchu(c.ruchPoprz).PrzerwaT;
+            przerwa = GlowyCerbera.PrzerwaBossaT(c, przerwa);
             var gotow = sim.tick - (c.ciosT ?? -1e9) >= przerwa && (c.ogluszonyAtakDo ?? -1) <= sim.tick;
             // (Krąg, ZmianyKregu — naprawa z 22.11: po ataku z dystansu najpierw podchodzi, nie smaga z góry raz za razem)
             if (gotow && ZmianyKregu.NajpierwPodejdz(sim, c, cel, d)) gotow = false;
@@ -772,7 +773,7 @@ namespace Trzewia.Symulacja
         /// <summary>Czy rycerz może teraz ściąć Cerberowi bieżącą głowę (pasek głowy prawie pusty).</summary>
         public static bool mozeSciac(Creature b)
         {
-            if (!Krag.Wlaczony || b.boss != "demon" || b.dead) return false;
+            if (b.boss != "demon" || b.dead) return false;
             var g = glowyCerbera(b);
             return g.biezaca != null && g.pasek <= SG.sciecieOd;
         }
@@ -833,6 +834,5 @@ namespace Trzewia.Symulacja
             zacznijRuchBossa(sim, b, "zachwianie", null, WB.dlKleku, rr => { rr.wariant = 2; });
         }
 
-        public static string nazwaRuchu(string id) => Ruch(id)?.nazwa ?? RB[id]?.nazwa ?? id;
     }
 }

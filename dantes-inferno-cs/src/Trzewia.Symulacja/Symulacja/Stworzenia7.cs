@@ -32,27 +32,24 @@ namespace Trzewia.Symulacja
         {
             var w = sim.world;
             // po drodze je, co znajdzie; dopiero gdy nie ma nic, zawraca do swoich
-            if (c.hunger > (REMAKE && liczRole(sim).robotnik > 0 ? LUD.glodSam : P.glodSzukaJedzenia))
+            if (c.hunger > (liczRole(sim).robotnik > 0 ? LUD.glodSam : P.glodSzukaJedzenia))
             {
-                var jedzenie = REMAKE ? null : sim.findFood(c.x, c.y, P.zasiegJedzenia, RACES[c.race].swims, t => edible(c.race, t));
-                if (jedzenie != null) { c.job = Job.EAT; c.jx = jedzenie.Value.x; c.jy = jedzenie.Value.y; c.jt = 90; return; }
                 // Remake v2: bez dostawy wraca jeść do wiadra, a gdy żadnego nie ma — do siedziby
                 if (c.hunger > P.glodWraca)
                 {
-                    var wd = REMAKE ? najblizszaSpizarnia(sim, c.x, c.y, true) : null;
+                    var wd = najblizszaSpizarnia(sim, c.x, c.y, true);
                     c.job = Job.WANDER; c.jt = 0; c.jx = wd != null ? wd.x : sim.clans[c.clan].hx; c.jy = wd != null ? wd.y : sim.clans[c.clan].hy;
                     return;
                 }
             }
             var wPrzedsionku = Math.Abs(c.x - w.coreX) < P.przedsionekX && Math.Abs(c.y - w.przedsionekY) < P.przedsionekY;
             // Remake v1: drogi jeszcze nie ma — wraca czekać przy obozie (planer)
-            if (REMAKE && sim.tick % 120 == c.id % 120 && ((!wPrzedsionku && drogaNiegotowa(sim, c)) || falaZwykla(sim))) { c.wyprawa = true; c.jt = 0; return; }
+            if (sim.tick % 120 == c.id % 120 && ((!wPrzedsionku && drogaNiegotowa(sim, c)) || falaZwykla(sim))) { c.wyprawa = true; c.jt = 0; return; }
             // 6.11: stalowa brama lochu zamknięta — pielgrzym, który doszedł na przedproże, czeka pod nią
-            if (!wPrzedsionku && REMAKE && w.brama.x1 >= w.brama.x0 && !w.wLochu(c.x, c.y) && w.wPrzedprozu(Math.Floor(c.x), Math.Floor(c.y)) && !bramaOtwarta(sim))
+            if (!wPrzedsionku && w.brama.x1 >= w.brama.x0 && !w.wLochu(c.x, c.y) && w.wPrzedprozu(Math.Floor(c.x), Math.Floor(c.y)) && !bramaOtwarta(sim))
             {
                 c.droga = null;
-                c.zamiar = Dzwignia.Aktywna ? $"czeka pod stalową bramą lochu — podniesie ją dźwignia w starej komnacie (ciągnie ten, kto ma siłę co najmniej {JS.S(Dzwignia.POTRZEBA)})"
-                    : Krag.T("czeka pod stalową bramą lochu — podniosą ją pobożni zaklęciami przy kotle", "czeka pod stalową bramą lochu — podniosą ją mnisi zaklęciami przy kotle");
+                c.zamiar = $"czeka pod stalową bramą lochu — podniesie ją dźwignia w starej komnacie (ciągnie ten, kto ma siłę co najmniej {JS.S(Dzwignia.POTRZEBA)})";
                 c.zamiarDo = sim.tick + 120;
                 return;
             }
@@ -61,9 +58,7 @@ namespace Trzewia.Symulacja
                 var plan = sim.planDrogi;
                 if (plan != null && plan.klan == c.clan && idzPlanem(sim, c, plan.sciezka)) return;
                 // Remake v1: daleko od kreski — prawdziwą drogą do niej albo do przedsionka
-                if (REMAKE)
-                {
-                    if (c.droga == null && budzetDrog() > 2)
+                if (c.droga == null && budzetDrog() > 2)
                     {
                         var naKresce = plan != null ? new HashSet<double>(plan.sciezka) : null;
                         var d = szukajDrogi(sim, c, (i, x, y) => (naKresce != null && naKresce.Contains(i) && !w.solid(x, y))
@@ -77,21 +72,20 @@ namespace Trzewia.Symulacja
                             c.jx = jx; c.jy = jy;
                         }
                     }
-                    if (c.droga != null && c.drogaKopie == true)
+                if (c.droga != null && c.drogaKopie == true)
                     {
                         var k = c.droga[c.droga.Count - 1];
                         idz(sim, c, k % w.w, JS.ToInt32(k / w.w), false);
                         return;
                     }
-                    if (c.droga != null)
+                if (c.droga != null)
                     {
                         var n = nastepnyKafel(sim, c);
                         if (n >= 0) { krok(sim, c, n); return; }
                         c.droga = null;
                     }
-                }
                 // (Alpha: pobożny nie kuje — na przełaj tylko tam, gdzie da się przejść)
-                walkTo(sim, c, c.jx, c.jy, !REMAKE);
+                walkTo(sim, c, c.jx, c.jy, false);
                 return;
             }
             // Dopiero na miejscu widać, czy skorupa już puściła
@@ -107,7 +101,6 @@ namespace Trzewia.Symulacja
                 if (Math.Abs(c.x - przed) < 0.001) c.jx = Math.Floor(c.x);   // nie ma przejścia — zostaje tu
             }
             c.devotion = Math.Min(1, c.devotion + P.modlitwaOddanie);
-            if (!REMAKE) c.hunger = Math.Max(0, c.hunger - P.modlitwaKarmi);
             sim.wiara += P.modlitwaWiara * sim.incomeMult() * (maZabytek(sim, "ksiega") ? ZABYTKI.skutki.ksiega.wiara : 1);
             if (sim.tick % P.mysliCo == 0 && sim.rng.chance(P.mysliSzansa)) sim.efekt(c.x, c.y - 0.4, "mysl");
         }
@@ -225,7 +218,7 @@ namespace Trzewia.Symulacja
             var foe = sim.creatureById(sim.target.getOr(c.id, -1));
             if (foe == null || foe.dead) { sim.target.delete(c.id); c.jt = 0; return; }
             // Remake v1: swój na swojego nie idzie
-            if (REMAKE && rolaPostaci(c) != null && rolaPostaci(foe) != null) { sim.target.delete(c.id); c.jt = 0; return; }
+            if (rolaPostaci(c) != null && rolaPostaci(foe) != null) { sim.target.delete(c.id); c.jt = 0; return; }
             // etap 3: ze Strażnikiem Snu walczy się w rytmie ciosów, nie co tik
             if (foe.straznik == true)
             {
@@ -236,20 +229,17 @@ namespace Trzewia.Symulacja
                     var wPrzedsionku = Math.Abs(c.x - w.coreX) < P.przedsionekX && Math.Abs(c.y - w.przedsionekY) < P.przedsionekY;
                     if (foe.boss != null && plan != null && plan.sciezka.Count > 0 && !wPrzedsionku)
                     {
-                        if (idzPlanem(sim, c, plan.sciezka)) { if (ZmianyKregu.Aktywne) c.droga = null; return; }
+                        if (idzPlanem(sim, c, plan.sciezka)) { c.droga = null; return; }
                         // Krąg (ZmianyKregu, błąd z 20.11): zszedł z kreski dalej niż o krok (np. do bocznej komory przy szybie,
                         // w drodze do wiadra) — szuka drogi do najbliższego jej kafla. Dawniej szedł do końca kreski w sali
                         // „na przełaj” i parł w ścianę komory do końca gry.
-                        if (ZmianyKregu.Aktywne)
-                        {
-                            if (c.droga == null && (sim.tick + c.id) % 30 == 0 && budzetDrog() > 0)
+                        if (c.droga == null && (sim.tick + c.id) % 30 == 0 && budzetDrog() > 0)
                             {
                                 var naKresce = new HashSet<double>(plan.sciezka);
                                 var dk = szukajDrogi(sim, c, (i, _x, _y) => naKresce.Contains(i), 4000);
                                 if (dk != null && dk.Count > 0) { c.droga = dk; c.drogaI = 0; c.drogaKopie = false; }
                             }
-                            if (c.droga != null) { var n = nastepnyKafel(sim, c); if (n >= 0) { krok(sim, c, n); return; } c.droga = null; }
-                        }
+                        if (c.droga != null) { var n = nastepnyKafel(sim, c); if (n >= 0) { krok(sim, c, n); return; } c.droga = null; }
                         // daleko od ścieżki — najpierw do jej końca w sali (krótka droga), potem nią w dół
                         var kon = plan.sciezka[plan.sciezka.Count - 1];
                         idz(sim, c, kon % w.w, JS.ToInt32(kon / w.w), false);
@@ -268,43 +258,20 @@ namespace Trzewia.Symulacja
                 return;
             }
             var dist = JS.Hypot(foe.x - c.x, foe.y - c.y);
-            if (WalkaWzor.Aktywny)
-            {
-                // walka według wzorów (Krąg): zamiast ran co tik — zamach przez „czas”, jedno trafienie, przerwa
-                var wZasiegu = dist < K.walkaZasieg + (c.atakOd != null ? 0.3 : 0);
-                if (c.atakOd == null && !wZasiegu) { if (dist > K.walkaGubi) { sim.target.delete(c.id); c.jt = 0; } else walkTo(sim, c, foe.x, foe.y); return; }
-                var rycerz = rolaPostaci(c) == "rycerz";
-                var bron = rycerz ? WalkaWzor.RYCERZ : WalkaWzor.LUD;
-                if (!WalkaWzor.Zamach(sim, c, bron, wZasiegu, ref c.ciosT)) return;
-                var skala = RACES[c.race].strength / RACES[Race.GOBLIN].strength * mnoznik(sim, c, "sila") / (rycerz ? WalkaWzor.SILA_RYCERZA : WalkaWzor.SILA_LUDU)
+            // walka według wzorów (Krąg): zamiast ran co tik — zamach przez „czas”, jedno trafienie, przerwa
+            var wZasiegu = dist < K.walkaZasieg + (c.atakOd != null ? 0.3 : 0);
+            if (c.atakOd == null && !wZasiegu) { if (dist > K.walkaGubi) { sim.target.delete(c.id); c.jt = 0; } else walkTo(sim, c, foe.x, foe.y); return; }
+            var rycerz = rolaPostaci(c) == "rycerz";
+            var bron = rycerz ? WalkaWzor.RYCERZ : WalkaWzor.LUD;
+            if (!WalkaWzor.Zamach(sim, c, bron, wZasiegu, ref c.ciosT)) return;
+            var skala = RACES[c.race].strength / RACES[Race.GOBLIN].strength * mnoznik(sim, c, "sila") / (rycerz ? WalkaWzor.SILA_RYCERZA : WalkaWzor.SILA_LUDU)
                             * cechaNacji(sim.clans[c.clan]).sila * (1 + c.mad);
-                foe.hp -= WalkaWzor.O(WalkaWzor.Atak(sim, bron, skala * Sila.Mnoznik(c)), WalkaWzor.Pancerz(foe));
-                Sila.Cios(sim, c);
-                foe.fear = Math.Min(1, foe.fear + K.walkaStrach);
-                sim.spark(foe.x, foe.y, "hit");
-                if (foe.hp <= 0) zabitWBojce(sim, c, foe);
-                return;
-            }
-            if (dist < K.walkaZasieg)
-            {
-                var dmg = RACES[c.race].strength * mnoznik(sim, c, "sila") * cechaNacji(sim.clans[c.clan]).sila * (K.walkaMin + sim.rng.next() * K.walkaRozrzut) * (1 + c.mad);
-                foe.hp -= dmg * ranyZbroi(foe) * Sila.Mnoznik(c);
-                Sila.Cios(sim, c);
-                foe.fear = Math.Min(1, foe.fear + K.walkaStrach);
-                sim.spark(foe.x, foe.y, "hit");
-                if (foe.hp <= 0)
-                {
-                    // pierwsza krew: dotąd żadna z nacji nie miała do drugiej urazy — to początek wojny
-                    var pierwsza = c.clan != foe.clan && !JS.Tak(sim.clans[c.clan].grudge.getOr(foe.clan, 0)) && !JS.Tak(sim.klan(foe.clan)?.grudge.getOr(c.clan, 0) ?? 0);
-                    sim.kill(foe, $"z ręki {sim.clans[c.clan].name}", "walka");
-                    if (RACES[c.race].eatsMeat) c.hunger = Math.Max(0, c.hunger - K.zjadaOfiare);
-                    sim.feud(c.clan, foe.clan);
-                    if (pierwsza) zglosWojne(sim, c.clan, foe.clan, foe.x, foe.y);
-                    sim.wojnaBudzi(c.clan, foe.clan);
-                }
-            }
-            else if (dist > K.walkaGubi) { sim.target.delete(c.id); c.jt = 0; }
-            else walkTo(sim, c, foe.x, foe.y);
+            foe.hp -= WalkaWzor.O(WalkaWzor.Atak(sim, bron, skala * Sila.Mnoznik(c)), WalkaWzor.Pancerz(foe));
+            Sila.Cios(sim, c);
+            foe.fear = Math.Min(1, foe.fear + K.walkaStrach);
+            sim.spark(foe.x, foe.y, "hit");
+            if (foe.hp <= 0) zabitWBojce(sim, c, foe);
+            return;
         }
 
         /// <summary>Śmierć w bójce (walka według wzorów) — to samo, co w zwykłej bójce wyżej.</summary>
@@ -320,7 +287,7 @@ namespace Trzewia.Symulacja
 
         static void doFlee(Sim sim, Creature c)
         {
-            if (REMAKE && c.droga != null) { if (idz(sim, c, c.jx, c.jy, false)) c.jt = 0; return; }
+            if (c.droga != null) { if (idz(sim, c, c.jx, c.jy, false)) c.jt = 0; return; }
             walkTo(sim, c, c.jx, c.jy, false);
         }
 
@@ -338,7 +305,7 @@ namespace Trzewia.Symulacja
         static void doHaul(Sim sim, Creature c)
         {
             var clan = sim.clans[c.clan];
-            if (REMAKE && rolaPostaci(c) != null)
+            if (rolaPostaci(c) != null)
             {
                 if (Math.Abs(c.jx - Math.Floor(c.x)) <= 2 && Math.Abs(c.jy - Math.Floor(c.y)) <= 2)
                 {

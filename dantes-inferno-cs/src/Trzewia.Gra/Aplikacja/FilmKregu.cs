@@ -339,16 +339,6 @@ namespace Trzewia.Aplikacja
             return m;
         }
 
-        /// <summary>Ofiara w paszczy: rysowana w punkcie paszczy (piksele), obrót, poza.</summary>
-        static void wPaszczy(IPlotno ctx, Widok v, (double x, double y) m, PozaLudzika p, double kat, double skala = 1)
-        {
-            ctx.save();
-            ctx.translate(m.x, m.y); ctx.rotate(kat);
-            ctx.translate(-v.k.s * 0.17 * skala, v.k.s * 0.02);
-            Ludzik.rysujLudzika(ctx, v.k.s * skala, p);
-            ctx.restore();
-        }
-
         /// <summary>Krople krwi kapiące z paszczy.</summary>
         static void kapie(IPlotno ctx, (double x, double y) m, double s, double czas, double moc = 1)
         {
@@ -425,7 +415,7 @@ namespace Trzewia.Aplikacja
             // sylwetka: ciemna, z odrobiną barwy szaty
             B.clearRect(0, 0, W, Hh); B.drawImage(A, 0, 0, W, Hh, 0, 0, W, Hh);
             // (etap 7d: nowa postać — strój widać przez deszcz, tylko przygaszony; dawna sylwetka prawie czarna)
-            var nowi = Visual.VisualConfig.Aktywne(Visual.VisualConfig.Ludzie);
+            var nowi = true;
             B.globalCompositeOperation = "source-atop";
             B.fillStyle = nowi ? (zywy ? "rgba(26,10,8,0.34)" : "rgba(14,16,18,0.36)") : zywy ? "rgba(30,7,6,0.86)" : "rgba(15,16,16,0.86)";
             B.fillRect(0, 0, W, Hh); B.globalCompositeOperation = "source-over";
@@ -476,47 +466,8 @@ namespace Trzewia.Aplikacja
 
         static void wedrowiecRys(IPlotno ctx, double h, bool zywy, double krok, double reka, double schyla)
         {
-            if (Visual.VisualConfig.Aktywne(Visual.VisualConfig.Ludzie)) { wedrowiecNowy(ctx, h, zywy, krok, reka, schyla); return; }
-            ctx.save();
-            ctx.lineJoin = "round"; ctx.lineCap = "round";
-            ctx.strokeStyle = "rgba(6,4,4,0.4)"; ctx.lineWidth = Math.Max(0.6, h * 0.008);
-            var szata = ctx.createLinearGradient(-h * 0.2, -h * 0.7, h * 0.2, 0);
-            szata.addColorStop(0, zywy ? "rgb(120,30,26)" : "rgb(92,98,92)"); szata.addColorStop(0.55, zywy ? "rgb(84,18,16)" : "rgb(60,64,60)"); szata.addColorStop(1, zywy ? "rgb(40,8,8)" : "rgb(30,32,30)");
-            const string sk = "rgb(176,150,124)";
-            var n = Math.Sin(krok) * h * 0.07;
-            ctx.fillStyle = "rgb(40,30,24)";
-            ctx.beginPath(); ctx.ellipse(-h * 0.06 + n, -h * 0.02, h * 0.06, h * 0.025, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(h * 0.06 - n, -h * 0.02, h * 0.06, h * 0.025, 0, 0, Math.PI * 2); ctx.fill();
-            // schylanie: tułów obraca się wokół bioder
-            ctx.translate(0, -h * 0.42); ctx.rotate(schyla * 1.1); ctx.translate(0, h * 0.42);
-            ctx.fillStyle = szata;
-            ctx.beginPath();
-            ctx.moveTo(-h * 0.18, -h * 0.03); ctx.lineTo(-h * 0.12, -h * 0.62); ctx.quadraticCurveTo(0, -h * 0.72, h * 0.12, -h * 0.62);
-            ctx.lineTo(h * 0.2, -h * 0.03); ctx.closePath(); ctx.fill(); ctx.stroke();
-            // fałdy
-            ctx.strokeStyle = "rgba(14,10,8,0.4)";
-            for (int i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-h * 0.06 + i * h * 0.06, -h * 0.55); ctx.lineTo(-h * 0.1 + i * h * 0.08, -h * 0.05); ctx.stroke(); }
-            ctx.strokeStyle = szata; ctx.lineWidth = h * 0.07;
-            double rx = h * (0.12 + 0.2 * reka + 0.1 * schyla), ry = -h * (0.42 + 0.38 * reka - 0.3 * schyla);
-            ctx.beginPath(); ctx.moveTo(h * 0.06, -h * 0.58); ctx.lineTo(rx, ry); ctx.stroke();
-            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(1, h * 0.018);
-            ctx.beginPath(); ctx.moveTo(h * 0.06, -h * 0.58); ctx.lineTo(rx, ry); ctx.stroke();
-            ctx.fillStyle = sk; ctx.beginPath(); ctx.arc(rx, ry, h * 0.03, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = sk;
-            ctx.beginPath(); ctx.arc(h * 0.02, -h * 0.8, h * 0.085, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            if (zywy)
-            {
-                ctx.fillStyle = szata;
-                ctx.beginPath(); ctx.arc(0, -h * 0.82, h * 0.1, Math.PI * 0.95, Math.PI * 2.1); ctx.lineTo(-h * 0.1, -h * 0.72); ctx.closePath(); ctx.fill(); ctx.stroke();
-            }
-            else
-            {
-                ctx.strokeStyle = "rgb(110,140,70)"; ctx.lineWidth = Math.Max(1, h * 0.022);
-                ctx.beginPath(); ctx.arc(h * 0.02, -h * 0.83, h * 0.09, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
-                ctx.fillStyle = "rgb(200,196,186)";
-                ctx.beginPath(); ctx.moveTo(-h * 0.02, -h * 0.76); ctx.lineTo(h * 0.09, -h * 0.76); ctx.lineTo(h * 0.04, -h * 0.68); ctx.closePath(); ctx.fill();
-            }
-            ctx.restore();
+            wedrowiecNowy(ctx, h, zywy, krok, reka, schyla);
+            return;
         }
 
         // ---------------------------------------------------------------- kino: napisy, ziarno, winieta
@@ -697,18 +648,6 @@ namespace Trzewia.Aplikacja
             ctx.beginPath(); ctx.moveTo(0, -s * 0.9); ctx.lineTo(0, 0); ctx.stroke();
             ctx.fillStyle = "rgb(110,108,100)"; ctx.strokeStyle = TUSZ; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(-s * 0.1, 0); ctx.lineTo(s * 0.1, 0); ctx.lineTo(s * 0.07, s * 0.25); ctx.lineTo(0, s * 0.3); ctx.lineTo(-s * 0.07, s * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.restore();
-        }
-
-        static void miecz(IPlotno ctx, double x, double y, double s, double kat)
-        {
-            ctx.save(); ctx.translate(x, y); ctx.rotate(kat);
-            ctx.fillStyle = "rgb(150,140,124)"; ctx.strokeStyle = TUSZ; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(-s * 0.03, 0); ctx.lineTo(s * 0.03, 0); ctx.lineTo(s * 0.02, -s * 0.85); ctx.lineTo(0, -s * 0.92); ctx.lineTo(-s * 0.02, -s * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "rgb(110,80,40)"; ctx.fillRect(-s * 0.13, -s * 0.02, s * 0.26, s * 0.04); ctx.strokeRect(-s * 0.13, -s * 0.02, s * 0.26, s * 0.04);
-            ctx.fillStyle = "rgb(70,50,30)"; ctx.fillRect(-s * 0.025, 0, s * 0.05, s * 0.16);
-            // rdza i błoto
-            ctx.fillStyle = "rgba(120,60,30,0.6)"; ctx.fillRect(-s * 0.015, -s * 0.5, s * 0.03, s * 0.2);
             ctx.restore();
         }
 

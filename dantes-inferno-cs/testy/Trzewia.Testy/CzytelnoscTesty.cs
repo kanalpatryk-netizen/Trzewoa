@@ -79,9 +79,8 @@ public class CzytelnoscTesty
         const int W = 1280, H = 560;
         using var p = new PlotnoSkia(W, H);
         Czytelnosc.SkalaUi = 1; Czytelnosc.PlytaX = 20; Czytelnosc.PlytaY = 20;
-        // panel paska i dymek na ekranie (płyta od 20, 20) — tam, gdzie postacie mają swoje etykiety
+        // panel paska na ekranie (płyta od 20, 20) — tam, gdzie postacie mają swoje etykiety
         PasekBossa.PanelX = 500; PasekBossa.PanelY = 30; PasekBossa.PanelW = 440; PasekBossa.PanelH = 90;
-        PasekBossa.DymekX = 600; PasekBossa.DymekY = 130; PasekBossa.DymekW = 340; PasekBossa.DymekH = 50;
         try
         {
             Czytelnosc.PoczatekKlatki(p);
@@ -90,30 +89,21 @@ public class CzytelnoscTesty
             foreach (var e in Czytelnosc.UlozoneEtykiety())
             {
                 Assert.False(Czytelnosc.Nachodza(e.x, e.y, e.w, e.h, 480, 10, 440, 90), $"etykieta na pasku bossa: {e}");
-                Assert.False(Czytelnosc.Nachodza(e.x, e.y, e.w, e.h, 580, 110, 340, 50), $"etykieta pod dymkiem: {e}");
             }
         }
-        finally { PasekBossa.PanelW = 0; PasekBossa.DymekW = 0; Czytelnosc.PlytaX = Czytelnosc.PlytaY = 0; }
+        finally { PasekBossa.PanelW = 0; Czytelnosc.PlytaX = Czytelnosc.PlytaY = 0; }
     }
 
     [Fact]
-    public void GlifyTylkoZOprawa()
+    public void GlifyBezObcychZnakow()
     {
-        var bylo = (VisualConfig.Wlaczone, VisualConfig.Czytelnosc);
-        try
-        {
-            VisualConfig.Wlaczone = true; VisualConfig.Czytelnosc = true;
-            Assert.Equal("Planuj »", Glify.Popraw("Planuj →"));
-            Assert.Equal("puść czas »", Glify.Popraw("puść czas ▸"));
-            Assert.Equal("zwiń", Glify.Popraw("zwiń ▴"));
-            Assert.Equal("·  CERBER  ·", Glify.Popraw("✠  CERBER  ✠"));
-            Assert.Equal("w górę", Glify.Popraw("↑"));
-            // napis bez obcych znaków — ten sam obiekt (bez alokacji)
-            var zwykly = "Zetnij Cerberowi trzy głowy — zejdziecie niżej";
-            Assert.Same(zwykly, Glify.Popraw(zwykly));
-            VisualConfig.Wlaczone = false;
-            Assert.Equal("Planuj →", Glify.Popraw("Planuj →"));
-        }
-        finally { (VisualConfig.Wlaczone, VisualConfig.Czytelnosc) = bylo; }
+        Assert.Equal("Planuj »", Glify.Popraw("Planuj →"));
+        Assert.Equal("puść czas »", Glify.Popraw("puść czas ▸"));
+        Assert.Equal("zwiń", Glify.Popraw("zwiń ▴"));
+        Assert.Equal("·  CERBER  ·", Glify.Popraw("✠  CERBER  ✠"));
+        Assert.Equal("w górę", Glify.Popraw("↑"));
+        // napis bez obcych znaków — ten sam obiekt (bez alokacji)
+        var zwykly = "Zetnij Cerberowi trzy głowy — zejdziecie niżej";
+        Assert.Same(zwykly, Glify.Popraw(zwykly));
     }
 }

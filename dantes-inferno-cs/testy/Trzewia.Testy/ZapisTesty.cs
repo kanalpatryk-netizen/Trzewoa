@@ -1,5 +1,3 @@
-using System.IO.Compression;
-using System.Text.Json;
 using Trzewia.Rdzen;
 using Trzewia.Symulacja;
 using Xunit.Abstractions;
@@ -7,19 +5,13 @@ using Xunit.Abstractions;
 namespace Trzewia.Testy;
 
 /// <summary>
-/// Zapis gry (core/save.ts → Symulacja/Zapis.cs): partia z botem do tiku, zapis, wczytanie i dalsza gra wczytanej partii —
-/// skróty porównane z TS w Chromium (narzedzia/wzorce/zapis.ts → testy/zlote/zapis-rozsadny.json). Skrót zapisu liczony
-/// z danych (JSON.parse, kanon), więc kolejność kluczy w pliku nie gra roli. Drugi test wczytuje prawdziwy zapis z gry TS.
+/// Zapis gry (Symulacja/Zapis.cs): partia z botem do tiku, zapis i wczytanie. Wczytana partia ma ten sam tik, te same
+/// zasoby, tę samą górę i te same żywe postacie (miejsce, zdrowie, rola) — i daje się grać dalej.
 /// </summary>
 public class ZapisTesty
 {
     readonly ITestOutputHelper wyj;
     public ZapisTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
-
-    sealed record Wzor(int ziarno, double tik, string zapis, string poWczytaniu, string poKrokach, double tikPo);
-
-    static readonly Lazy<List<Wzor>> Wzory = new(() =>
-        JsonSerializer.Deserialize<List<Wzor>>(File.ReadAllText(Path.Combine(Sciezka.Testy, "zlote", "zapis-rozsadny.json")))!);
 
     const int DALEJ = 6000;
 
@@ -32,51 +24,25 @@ public class ZapisTesty
         }
     }
 
-    public static IEnumerable<object[]> Przypadki() => Enumerable.Range(0, 5).Select(i => new object[] { i });
+    static string Stan(Sim s) => string.Join("|", new object[] { s.tick, s.wiara, s.krew, s.zelazo, s.zloto, s.ending ?? "" }
+        .Concat(s.creatures.Where(c => !c.dead).OrderBy(c => c.id).Select(c => $"{c.id}:{c.race}:{c.x}:{c.y}:{c.hp}:{Lud.rolaPostaci(c)}"))
+        .Append(Kanon.Fnv64(string.Join(",", s.world.tile.d))));
 
     [Theory]
-    [MemberData(nameof(Przypadki))]
-    public void ZapisIWczytanieJakWTs(int nr)
+    [InlineData(1, 12000)]
+    [InlineData(3, 35000)]
+    [InlineData(6, 60000)]
+    public void WczytanaPartiaMaTenSamStan(int ziarno, int tik)
     {
-        var w = Wzory.Value[nr];
-        var sim = new Sim(w.ziarno);
-        Graj(sim, w.tik);
-        Assert.Equal(w.tik, sim.tick);
+        var sim = new Sim(ziarno);
+        Graj(sim, tik);
         var tekst = Zapis.serialize(sim);
-        Porownaj("zapis", Kanon.Zapisz(Json.Czytaj(tekst)), w.zapis);
-
         var r = Zapis.restore(tekst);
         Assert.NotNull(r);
-        Porownaj("stan po wczytaniu", Kanon.Zapisz(r), w.poWczytaniu);
-        for (int i = 0; i < DALEJ && r!.ending == null; i++)
-        {
-            r.step();
-            if (r.tick % Bot.BOT_CO == 0) Bot.ruchBota(r, "rozsadny");
-        }
-        Assert.Equal(w.tikPo, r!.tick);
-        Porownaj($"stan po {DALEJ} tikach", Kanon.Zapisz(r), w.poKrokach);
-        wyj.WriteLine($"ziarno {w.ziarno}, tik {w.tik}: zapis {tekst.Length} znaków, zgodny z TS; wczytana partia zgodna do tiku {r.tick}");
-
-        void Porownaj(string co, string kanon, string wzor)
-        {
-            if (ZloteTesty.Fnv64(kanon) == wzor) return;
-            var plik = Path.Combine(Path.GetTempPath(), $"trzewia-zapis-cs-z{w.ziarno}-{co.Replace(' ', '-')}.json");
-            File.WriteAllText(plik, kanon);
-            Assert.Fail($"ziarno {w.ziarno}, tik {w.tik}: {co} różni się od TS. Kanon C#: {plik}");
-        }
-    }
-
-    /// <summary>Zapis z gry w TS (ziarno 3, tik 35 000) wczytany w C# daje ten sam stan, co wczytany w TS.</summary>
-    [Fact]
-    public void ZapisZGryTsWczytujeSie()
-    {
-        var w = Wzory.Value.First(x => x.ziarno == 3);
-        using var gz = new GZipStream(File.OpenRead(Path.Combine(Sciezka.Testy, "zlote", "zapis-ts-ziarno3.json.gz")), CompressionMode.Decompress);
-        var tekst = new StreamReader(gz).ReadToEnd();
-        Assert.Equal(w.zapis, ZloteTesty.Fnv64(Kanon.Zapisz(Json.Czytaj(tekst))));
-        var r = Zapis.restore(tekst);
-        Assert.NotNull(r);
-        Assert.Equal(w.poWczytaniu, ZloteTesty.Fnv64(Kanon.Zapisz(r)));
+        Assert.Equal(Stan(sim), Stan(r!));
+        Graj(r!, r!.tick + DALEJ);
+        Assert.True(r.tick >= tik + DALEJ || r.ending != null);
+        wyj.WriteLine($"ziarno {ziarno}, tik {tik}: zapis {tekst.Length} znaków; wczytana partia doszła do tiku {r.tick}");
     }
 
     [Fact]

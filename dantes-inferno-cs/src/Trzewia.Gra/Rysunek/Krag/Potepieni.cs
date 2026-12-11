@@ -80,8 +80,7 @@ namespace Trzewia.Rysunek
             // (Krąg, ZmianyKregu — użytkownik 22.11: „ludzie obok pomnika Cerbera oraz w jego krypcie — do usunięcia
             // natychmiast”): nikogo w lochu z kryptą, na przedprożu ani w komorze pomnika
             var pom = Pomnik.miejscePomnika(sim);
-            bool przyPomniku(double x, double y) => ZmianyKregu.Aktywne
-                && (w.wLochu(x, y, 2) || w.wPrzedprozu(x, y) || (Math.Abs(x - pom.x) < 16 && y > pom.y - 16 && y < pom.y + 4));
+            bool przyPomniku(double x, double y) => (w.wLochu(x, y, 2) || w.wPrzedprozu(x, y) || (Math.Abs(x - pom.x) < 16 && y > pom.y - 16 && y < pom.y + 4));
             for (var y = SURFACE_Y + 3; y < w.h - 3; y++)
             {
                 double ostatni = -9;
@@ -134,7 +133,7 @@ namespace Trzewia.Rysunek
             double xL = cam.toWorldX(0) - 2, xP = cam.toWorldX(cam.vw) + 2, yG = cam.toWorldY(0) - 3, yD = cam.toWorldY(cam.vh) + 2;
             // (Krąg ze zmianami, 6.12 — użytkownik: „usuń potępionych z każdego miejsca oprócz samego tarasu”): w trzewiach
             // (jaskinie, ruiny, sala, krypta) nikogo — tłum leży tylko na tarasie kręgu
-            var tylkoTaras = ZmianyKregu.Aktywne;
+            var tylkoTaras = true;
             ctx.save();
             foreach (var p in t.lista)
             {
@@ -191,9 +190,6 @@ namespace Trzewia.Rysunek
             }
             ctx.restore();
         }
-
-        /// <summary>Ilu potępionych zalega krąg (do testów i podpisu).</summary>
-        public static int liczbaPotepionych(Sim sim) => tlumy.TryGetValue(sim, out var t) ? t.lista.Count : 0;
 
         /// <summary>Poza żarłoka z tłumu według jego czynności.</summary>
         static PozaLudzika pozaTlumu(Typ typ, double t, double z)

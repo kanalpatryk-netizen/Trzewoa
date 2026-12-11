@@ -36,16 +36,7 @@ static class Program
             return 1;
         }
         Uruchomienie.Ustaw(args);
-        if (Uruchomienie.Oprawa is bool oprawa) Trzewia.Visual.VisualConfig.Wlaczone = oprawa;
         if (Uruchomienie.ZwinietaKsiega) Trzewia.Visual.VisualConfig.ZwinietaKsiega = true;
-        if (Uruchomienie.Czytelnosc is bool czyt) Trzewia.Visual.VisualConfig.Czytelnosc = czyt;
-        if (Uruchomienie.Uderzenie is bool ud) Trzewia.Visual.VisualConfig.Uderzenie = ud;
-        if (Uruchomienie.Przerywniki is bool prz) Trzewia.Visual.VisualConfig.Przerywniki = prz;
-        if (Uruchomienie.Rycina is bool ryc) Trzewia.Visual.VisualConfig.Rycina = ryc;
-        if (Uruchomienie.Ludzie is bool lu) Trzewia.Visual.VisualConfig.Ludzie = lu;
-        if (Uruchomienie.WalkaWzory is bool wz) Trzewia.Symulacja.WalkaWzor.Wlaczony = wz;
-        if (Uruchomienie.ZmianyKregu is bool zk) Trzewia.Symulacja.ZmianyKregu.Wlaczone = zk;
-        if (Uruchomienie.Kopanie is bool kz) Trzewia.Symulacja.KopanieZiemi.Wlaczone = kz;
         var sciezki = new Sciezki();
         // zrzuty walki bez okna: dane gry z folderu, ale ustawienia domyślne i nic w plikach gracza (Gospodarz.Pliki w pamięci)
         if (Uruchomienie.ZrzutyWalki != null)
@@ -74,10 +65,6 @@ static class Program
             $"Trzewia {typeof(Program).Assembly.GetName().Version} — {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
             $"system: {System.Runtime.InteropServices.RuntimeInformation.OSDescription}, .NET {Environment.Version}, " +
             $"procesor: {Environment.ProcessorCount} wątków, argumenty: {string.Join(' ', args)}");
-        // gra to tylko Dante's Inferno (30.11: bez Alphy 1 w menu) — tryb Kręgu Trzeciego od razu, przed nastawami:
-        // --wypisz-nastawy zapisuje liczby Dante's Inferno, a liczby z dane/nastawy nakładają się na nie (wcześniej krąg
-        // włączał się dopiero w Start.Zbuduj i nadpisywał te z jego różnic)
-        Trzewia.Symulacja.Krag.Ustaw(true);
         if (Uruchomienie.WypiszNastawy) return WypiszNastawy();
         // liczby gry z dane/nastawy/*.json (jeśli są) — zastępują te z kodu (decyzja użytkownika 9.11)
         foreach (var o in NastawyJson.WczytajWszystkie(p => { using var s = sciezki.Otworz(p); return s == null ? null : new StreamReader(s).ReadToEnd(); }))

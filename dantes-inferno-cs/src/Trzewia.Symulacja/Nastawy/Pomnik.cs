@@ -31,7 +31,7 @@ namespace Trzewia.Nastawy
         /// <summary>Kto śpi w pomniku — boss ostatniej fali (sim/boss.ts: demon). Liczby walki jak Śniącego Kamienia.</summary>
         public static Typ_DEMON DEMON = new Typ_DEMON
         {
-            nazwa = "Demon z pomnika",
+            nazwa = "Cerber",
             hp = 500,
             sila = 10,
             ciosCo = 160,

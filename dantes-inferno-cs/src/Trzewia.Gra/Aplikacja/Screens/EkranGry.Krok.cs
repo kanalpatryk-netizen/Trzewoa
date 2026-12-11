@@ -158,8 +158,7 @@ namespace Trzewia.Aplikacja
             {
                 g.rozpadPomnika();
                 // oprawa (etap 4): scena wejścia bossa trzyma kamerę sama — bez starego, natychmiastowego skoku
-                if (Visual.VisualConfig.Aktywne(Visual.VisualConfig.Przerywniki) && Krag.Wlaczony) Visual.Cutscena.RozpocznijWejscie(sim, cam, teraz);
-                else if (nasluch == null) pokazMiejsce(w.coreX + 0.5, w.coreY - 2, Math.Max(cam.zoom, 14));
+                Visual.Cutscena.RozpocznijWejscie(sim, cam, teraz);
             }
             else if (p.faza == "wychodzi") g.pekniecie();
             else if (p.faza == "kona")
@@ -368,7 +367,7 @@ namespace Trzewia.Aplikacja
                         endingObsluzone = true;
                         // (scena gra też w grze obserwowanej/bocie — tylko przejście do kroniki niżej czeka na nią,
                         // a to i tak dotyczy wyłącznie żywego gracza: w BOT/nasluch ten ekran nie zmienia się samo)
-                        if (Visual.VisualConfig.Aktywne(Visual.VisualConfig.Przerywniki) && Krag.Wlaczony && nasluch == null)
+                        if (nasluch == null)
                         {
                             var zmarly = sim.creatures.FirstOrDefault(c => c.boss != null);
                             if (zmarly != null) Visual.Cutscena.RozpocznijSmierc(sim, cam, teraz, zmarly);
@@ -389,7 +388,7 @@ namespace Trzewia.Aplikacja
             if (!wstep.trwa()) Visual.Cutscena.Krok(sim, cam, teraz);
             if (cutscenaByla && !Visual.Cutscena.Trwa) { recznaKamera = false; camTarget.x = cam.x; camTarget.y = cam.y; }
             // oprawa (etap 2, za flagą ZwinietaKsiega): w walce z bossem księga zwinięta do paska — płyta wyższa
-            var zwinieta = Visual.VisualConfig.Aktywne(Visual.VisualConfig.ZwinietaKsiega) && !wstep.trwa() && Visual.KameraBossa.WalkaZBossem(sim, out _);
+            var zwinieta = Visual.VisualConfig.ZwinietaKsiega && !wstep.trwa() && Visual.KameraBossa.WalkaZBossem(sim, out _);
             if (zwinieta != Przyciski.KsiegaZwinieta && szerEkranu > 0) { Przyciski.KsiegaZwinieta = zwinieta; rozmiar(szerEkranu, wysEkranu); }
             // oprawa (etap 2): w walce z bossem kamera płynnie bliżej i wraca po walce (Visual/KameraBossa.cs) — także w pauzie
             if (!wstep.trwa() && !Visual.Cutscena.Trwa)

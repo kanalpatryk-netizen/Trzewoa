@@ -326,22 +326,6 @@ namespace Trzewia.Symulacja
             return wd;
         }
 
-        /// <summary>Zabiera do `n` porcji z wiader (najpierw z najpełniejszych). Zwraca, ile zabrało.</summary>
-        public static double zabierzPorcje(Sim sim, double n)
-        {
-            var zostalo = n;
-            var pelne = JS.Sort(wiadra(sim).Where(wd => wd.porcje > 0 && wd.faza != "odjezdza").ToList(), (a, b) => b.porcje - a.porcje);
-            foreach (var wd in pelne)
-            {
-                if (zostalo <= 0) break;
-                var k = Math.Min(zostalo, wd.porcje);
-                wd.porcje -= k;
-                if (wd.mieso != null) wd.mieso = Math.Min(wd.mieso.Value, wd.porcje);
-                zostalo -= k;
-            }
-            return n - zostalo;
-        }
-
         /// <summary>Wiadro na start partii albo z karty: od razu, szybem. Zwraca false, gdy szyb zasypano.</summary>
         public static bool wiadroTeraz(Sim sim, double? porcje = null)
         {

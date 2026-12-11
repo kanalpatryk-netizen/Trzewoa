@@ -25,19 +25,10 @@ public class CerberObrazkiTesty
     }
 
     [Fact]
-    public void ObaZestawyObrazkowCerberaSaWDanych()
+    public void ObrazkiCerberaSaWDanych()
     {
         Gospodarz.Dane = new Dane(Path.Combine(Sciezka.Testy, "..", "dane"));
         Plotno.Fabryka ??= new FabrykaSkia();
-        bool byloW = VisualConfig.Wlaczone, byloR = VisualConfig.Rycina;
-        try
-        {
-            VisualConfig.Wlaczone = true;
-            VisualConfig.Rycina = false;
-            Assert.True(RysCerber.Gotowy());
-            VisualConfig.Rycina = true;
-            Assert.True(RysCerber.Gotowy());
-        }
-        finally { VisualConfig.Wlaczone = byloW; VisualConfig.Rycina = byloR; }
+        Assert.True(RysCerber.Gotowy());
     }
 }

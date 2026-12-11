@@ -54,7 +54,7 @@ namespace Trzewia.Nastawy
             ludzie = new Typ_DAR_wpis
             {
                 nazwa = "Dar ludzi",
-                opis = "stawia przy ołtarzu nowego robotnika",
+                opis = "stawia przy ołtarzu nowego grabarza",
             },
             krew = new Typ_DAR_wpis
             {

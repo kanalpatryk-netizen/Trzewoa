@@ -239,8 +239,7 @@ namespace Trzewia.Aplikacja
         public void rytual(string faza, bool krwawy) => zagraj($"swiat/rytual/{faza}-{(krwawy ? "krwi" : "zwykly")}");
         /// <summary>Kropla krwi wpada do misy albo do licznika.</summary>
         public void kropla() => zagraj("swiat/kropla");
-        /// <summary>Góra zawala się nad ludem — długi, niski łoskot kamienia.</summary>
-        public void zawal() => zagraj("swiat/zawal");
+
         /// <summary>Cud słychać jako uderzenie w skałę, nie jako fanfarę.</summary>
         public void toll() => zagraj("swiat/cud");
     }
@@ -430,14 +429,6 @@ namespace Trzewia.Aplikacja
                 s.Zagraj(SpisDzwiekow.Losowy("muzyka/niepokoj/chor"), Szyna.Muzyka, teraz + 0.1, (0.8 + napiecie * 0.9) / 0.8);
                 nastepnyChor = teraz + (N.chorCo + los.NextDouble() * N.chorRozrzut) * gesciej;
             }
-        }
-
-        /// <summary>Szept z ciemności z jednej strony (przy dłoni z otchłani).</summary>
-        public void szept(int strona = 0)
-        {
-            if (!zaczeta) return;
-            if (strona == 0) strona = los.NextDouble() < 0.5 ? -1 : 1;
-            Silnik.Ten.Zagraj(SpisDzwiekow.Losowy(strona < 0 ? "muzyka/niepokoj/szept-z-lewej" : "muzyka/niepokoj/szept-z-prawej"), Szyna.Muzyka);
         }
 
         /// <summary>Otchłań otwiera oczy: narastający pomruk i szept (w pliku).</summary>

@@ -69,7 +69,7 @@ namespace Trzewia.Rysunek
             g.globalAlpha = 1;
             g.clearRect(0, 0, W, H);
             // suwak jasności rozjaśnia też mrok
-            var tylko = Ciemnosc.TylkoPochodnie;
+            var tylko = true;
             var ciemnosc = (tylko ? (pauza ? Ciemnosc.KryciePauza : Ciemnosc.Krycie) : (pauza ? MROK.ciemnoscPauza : MROK.ciemnosc)) / Math.Max(1, ustawienia.jasnosc);
             g.fillStyle = Barwa.Rgba(6, 3, 2, ciemnosc);
             g.fillRect(0, 0, W, H);

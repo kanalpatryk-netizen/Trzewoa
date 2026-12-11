@@ -133,7 +133,7 @@ namespace Trzewia.Visual
             var w = sim.world; var S = MROK.swiatlo;
             // 8.12 (Ciemnosc.TylkoPochodnie): bez siedziby, obozów, rdzenia, pomieszczeń i ognia lochu — krypta startowa,
             // pochodnie ludu, Cud, boss i piec
-            var tylko = Rysunek.Ciemnosc.TylkoPochodnie;
+            var tylko = true;
             var klan = tylko ? null : SLud.klanLudu(sim);
             if (klan != null) dodaj(klan.hx + 0.5, klan.hy + 0.5, S.siedziba, 1, RodzajSwiatla.Lampa);
             if (!tylko) foreach (var o in sim.lud.obozy) dodaj(o.x + 0.5, o.y + 0.5, S.oboz, 1, RodzajSwiatla.Lampa);
@@ -159,8 +159,8 @@ namespace Trzewia.Visual
                 odswiezLoch(sim);
                 var k = w.kociol;
                 // (etap 8, Krąg ze zmianami: zamiast kotła — latarnia przy dźwigni)
-                if (Dzwignia.Aktywna) { var (lx, ly) = RysLoch.LatarniaDzwigni(sim); if (RysLoch.widziany(sim, k.x, k.y)) dodaj(lx, ly, 6.5 * C.PromienOgnia, 0.9 * migot(teraz, 1.1), RodzajSwiatla.Ogien); }
-                else if (RysLoch.widziany(sim, k.x, k.y)) dodaj(k.x + 0.5, k.y - 0.6, 7 * C.PromienOgnia, 0.95 * migot(teraz, 1.1), RodzajSwiatla.Ogien);
+                var (lx, ly) = RysLoch.LatarniaDzwigni(sim);
+                if (RysLoch.widziany(sim, k.x, k.y)) dodaj(lx, ly, 6.5 * C.PromienOgnia, 0.9 * migot(teraz, 1.1), RodzajSwiatla.Ogien);
                 foreach (var (px, py) in swiece) if (RysLoch.widziany(sim, Math.Floor(px), Math.Floor(py))) dodaj(px, py, 4.2 * C.PromienOgnia, 0.8 * migot(teraz, px * 0.7), RodzajSwiatla.Ogien);
                 foreach (var (px, py) in pochodnie) if (RysLoch.widziany(sim, Math.Floor(px), Math.Floor(py))) dodaj(px, py, 5.6 * C.PromienOgnia, 0.95 * migot(teraz, px * 3.1), RodzajSwiatla.Ogien);
                 foreach (var (px, py) in kosze) if (RysLoch.widziany(sim, px, py)) dodaj(px + 0.5, py - 0.6, 8 * C.PromienOgnia, 0.95 * migot(teraz, px * 1.7), RodzajSwiatla.Ogien);
@@ -355,7 +355,7 @@ namespace Trzewia.Visual
 
             // 1. mapa: otoczenie + światła addytywnie (niebo i powierzchnia bez przyciemnienia)
             // 8.12 (Ciemnosc): ciemniej tam, gdzie nie sięga żadne światło — „bez ciemności” (tryb deweloperski) jak dawniej
-            var otoczenie = Rysunek.Ciemnosc.TylkoPochodnie && !(Symulacja.Dziennik.DEV.bezMroku && ustawienia.trybDeweloperski) ? Rysunek.Ciemnosc.Otoczenie : C.Otoczenie;
+            var otoczenie = !(Symulacja.Dziennik.DEV.bezMroku && ustawienia.trybDeweloperski) ? Rysunek.Ciemnosc.Otoczenie : C.Otoczenie;
             if (otoczenieDla != otoczenie)
             {
                 otoczenieDla = otoczenie;

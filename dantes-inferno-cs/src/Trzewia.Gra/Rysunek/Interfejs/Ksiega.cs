@@ -78,38 +78,6 @@ namespace Trzewia.Rysunek
             return h;
         }
 
-        // ------------------------------------------------------------------ pismo
-
-        /// <summary>
-        /// Napis odręcznym pismem: lekko przechylony (każdy napis po swojemu, ale zawsze tak samo), z rozlanym
-        /// atramentem i cieniem. Zwraca szerokość napisu. (Księga pisze prostym krojem — `napis`.)
-        /// </summary>
-        public static double pismo(IPlotno ctx, string tekst, double x, double y, double rozmiar, (double r, double g, double b)? barwa = null,
-            string? align = null, double? maxW = null, double? alfa = null, Styl? blask = null, double? blaskR = null)
-        {
-            var b = barwa ?? ATRAMENT;
-            ctx.save();
-            ctx.font = $"{S(rozmiar)}px {Ink.SERIF_PISMO}";
-            ctx.textAlign = align ?? "left";
-            ctx.textBaseline = "alphabetic";
-            var t = tekst;
-            if (maxW is { } mw && mw != 0) while (ctx.measureText(t).width > mw && t.Length > 3) t = t.Substring(0, t.Length - 1);
-            double szer = ctx.measureText(t).width, a = alfa ?? 1, przechyl = (los(hashTekstu(t)) - 0.5) * 0.018;
-            ctx.translate(x, y);
-            ctx.rotate(przechyl);
-            if (blask != null)
-            {
-                ctx.shadowColor = blask.Value; ctx.shadowBlur = blaskR ?? 8;
-                ctx.fillStyle = rgbA(b, 0.9 * a); ctx.fillText(t, 0, 0);
-            }
-            ctx.shadowColor = rgbA(b, 0.35 * a); ctx.shadowBlur = Math.Max(0.6, rozmiar * 0.05);
-            ctx.fillStyle = rgbA(b, 0.88 * a); ctx.fillText(t, 0, 0);
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = rgbA(b, 0.22 * a); ctx.fillText(t, rozmiar * 0.025, rozmiar * 0.02);
-            ctx.restore();
-            return szer;
-        }
-
         /// <summary>
         /// Prosty napis krojem `kroj` (`waga` — np. "600"): bez przechyłu i cieni; za szeroki (`maxW`) ściska się
         /// w poziomie. Zwraca szerokość.
@@ -412,9 +380,6 @@ namespace Trzewia.Rysunek
             ctx.drawImage(okladkaCien.c, okladkaCien.X, okladkaCien.Y);
             ctx.restore();
         }
-
-        /// <summary>Czyści pamięć księgi (testy obrazu: następna klatka liczy wszystko od nowa).</summary>
-        public static void wyczyscPamiecKsiegi() { okladkaCien = null; }
 
         // ------------------------------------------------------------------ ramki ról
 
@@ -829,7 +794,7 @@ namespace Trzewia.Rysunek
         static void stronaLudu(IPlotno ctx, Karta K)
         {
             var sim = K.sim; var u = K.u; var kursor = K.kursor; var zaznaczeni = K.zaznaczeni; var czas = K.czas; var pola = K.pola;
-            naglowekKarty(ctx, Krag.T("Twój lud", "Twoi potępieni"), u.lewa.x + u.lewa.w / 2, u.lewa.y + u.naglowek * 0.95, u.naglowek, u.lewa.w);
+            naglowekKarty(ctx, "Twoi potępieni", u.lewa.x + u.lewa.w / 2, u.lewa.y + u.naglowek * 0.95, u.naglowek, u.lewa.w);
             foreach (var m in u.medaliony)
             {
                 var lud = Druzyna.ludRoli(sim, m.rola); var zazn = lud.Count(c => zaznaczeni.Contains(c.id));

@@ -20,25 +20,6 @@ namespace Trzewia.Rysunek
         /// <summary>Liczba w napisie (font, rgba) — jak w JS.</summary>
         public static string S(double v) => Js.Js.S(v);
 
-        /// <summary>Kreskowanie jako wzór — te same ukośne linie, co w skale.</summary>
-        static readonly Dictionary<string, CanvasPattern> wzory = new Dictionary<string, CanvasPattern>();
-        public static Styl wzorKreski(IPlotno ctx, string kolor, double odstep = 5, double grubosc = 1)
-        {
-            var klucz = kolor + "|" + S(odstep) + "|" + S(grubosc);
-            if (wzory.TryGetValue(klucz, out var gotowy)) return gotowy;
-            var c = Plotno.Nowe((int)odstep, (int)odstep);
-            var g = c;
-            g.strokeStyle = kolor;
-            g.lineWidth = grubosc;
-            g.beginPath();
-            g.moveTo(-1, odstep); g.lineTo(odstep, -1);
-            g.moveTo(1, odstep + 1); g.lineTo(odstep + 1, 1);
-            g.stroke();
-            var p = ctx.createPattern(c, "repeat");
-            if (p != null) { wzory[klucz] = p; return p; }
-            return kolor;
-        }
-
         /// <summary>Linia rysowana drżącą ręką — nic w tej grze nie jest idealnie proste.</summary>
         public static void kreska(IPlotno ctx, double x1, double y1, double x2, double y2, double amp = 1.2, double krok = 14)
         {
@@ -135,25 +116,6 @@ namespace Trzewia.Rysunek
             return Barwa.Rgba((n >> 16) & 255, (n >> 8) & 255, n & 255, a);
         }
 
-        /// <summary>Barwa atramentu zmienia się z głębokością: kość na górze, czerwień na dnie.</summary>
-        public static Styl atramentGlebi(double d, double a = 1)
-        {
-            var A = ATRAMENT_GLEBI;
-            var k = 1 - d * A.przyciemnienie;
-            int c(int i) => Js.Js.ToInt32((A.gora[i] - d * A.spadek[i]) * k);
-            return Barwa.Rgba(c(0), c(1), c(2), a);
-        }
-    }
-
-    /// <summary>
-    /// Własne grafiki (grafiki/grafiki.ts): w TS obrazki z `src/grafiki/pliki/` podmieniały rysunki gry. Folder jest
-    /// pusty, więc tu zawsze „brak obrazka” — wołający rysuje swoją rycinę (jak w TS).
-    /// </summary>
-    public static class Grafiki
-    {
-        public static bool maGrafike(string klucz) => false;
-        public static string? pierwszaGrafika(params string[] klucze) => null;
-        public static bool rysujGrafike(IPlotno ctx, string klucz, double x, double y, double wys) => false;
     }
 
     public static class Stany

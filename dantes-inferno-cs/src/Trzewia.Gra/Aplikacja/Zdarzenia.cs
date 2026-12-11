@@ -18,7 +18,7 @@ public sealed class Wskaznik
     public bool shiftKey, ctrlKey, altKey;
     public int pointerId = 1;
     public string pointerType = "mouse";
-    public void preventDefault() { }
+
 }
 
 /// <summary>Zdarzenie kółka w pikselach logicznych; deltaY &gt; 0 — kółko do siebie (oddala), jak WheelEvent.</summary>
@@ -27,9 +27,9 @@ public sealed class Kolko
     public double clientX, clientY;
     /// <summary>Jeden ząbek kółka to 100 (tyle podaje Chrome na Windows), przewijanie płytką dotykową — mniej.</summary>
     public double deltaX, deltaY;
-    public int deltaMode;
+
     public bool shiftKey, ctrlKey;
-    public void preventDefault() { }
+
 }
 
 /// <summary>Zdarzenie klawisza: key jak KeyboardEvent.key (' ', 'Escape', 'ArrowUp', 'q', 'Q', '+'), code jak KeyboardEvent.code.</summary>

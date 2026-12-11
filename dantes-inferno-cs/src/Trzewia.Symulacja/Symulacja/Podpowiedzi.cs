@@ -69,26 +69,13 @@ namespace Trzewia.Symulacja
                 kandydaci.Add(new Podpowiedz
                 {
                     tekst = $"{nazwa} {odmien(r, "jest", "są")} o krok od wygaśnięcia. {rada}",
-                    cel = klan != null && !walka ? new CelPodpowiedzi { x = klan.hx, y = klan.hy, r = 5, tekst = REMAKE ? podpisSiedziby(sim, klan) : nazwa, klan = klan.id } : null,
+                    cel = klan != null && !walka ? new CelPodpowiedzi { x = klan.hx, y = klan.hy, r = 5, tekst = podpisSiedziby(sim, klan), klan = klan.id } : null,
                     waga = 100 - ilu,
                 });
             }
 
             // 2. jedna rasa rośnie ponad miarę
             var rytualnyKlan = sim.rytual.klan >= 0 && sim.rytual.postep > 0.05 ? JS.At(sim.clans, sim.rytual.klan) : null;
-            // (Alpha: jeden lud zawsze „bierze górę”, a szeptu „prorokuj” nie ma — ta rada zasłaniała wszystkie inne)
-            // rytualnyKlan?.race !== sim.domRace: brak klanu (undefined) też jest „różny”
-            if (!REMAKE && sim.dominance > 0.72 && sim.domRace >= 0 && (rytualnyKlan == null || rytualnyKlan.race != sim.domRace))
-            {
-                var nazwa = RACES[(int)sim.domRace].name;
-                var klan = Pierwszy(sim.clans.FindAll(k => !k.dead && k.race == sim.domRace && k.pop > 0), (a, b) => b.pop - a.pop);
-                kandydaci.Add(new Podpowiedz
-                {
-                    tekst = $"{nazwa} {odmien(sim.domRace, "bierze", "biorą")} górę. Szepnij komuś z nich „prorokuj” — nacja pęknie na dwie. Klęski z kart kieruj na nich.",
-                    cel = klan != null && !walka ? new CelPodpowiedzi { x = klan.hx, y = klan.hy, r = 5, tekst = REMAKE ? podpisSiedziby(sim, klan) : nazwa, klan = klan.id } : null,
-                    waga = 80 + sim.dominance * 20,
-                });
-            }
 
             // 3. senność
             if (sim.sen > 0.25)
@@ -118,7 +105,7 @@ namespace Trzewia.Symulacja
                 var w = sim.world;
                 var b = sim.lud.brama;
                 // etap 8 (Krąg ze zmianami): zamiast kotła — dźwignia; podnosi, gdy ciągnie ktoś z siłą co najmniej 4
-                var dzw = Dzwignia.Aktywna;
+                var dzw = true;
                 var podnosza = dzw ? (b?.ciagnie ?? 0) > 0 : b != null && b.zaklina >= BRAMA.potrzeba;
                 if (w.brama.x1 >= w.brama.x0 && !(b?.wolne == true) && !podnosza
                     && sim.creatures.Exists(c => !c.dead && c.straznik != true && c.race == Race.GOBLIN && w.wPrzedprozu(c.x, c.y)))
@@ -127,7 +114,7 @@ namespace Trzewia.Symulacja
                     {
                         tekst = dzw
                             ? $"Pod stalową bramą lochu czekają twoi. Wyślij „Do dźwigni” w starej komnacie kogoś z siłą co najmniej {JS.S(Dzwignia.POTRZEBA)} (siła rośnie od chodzenia, kopania i walki) — sam pociągnie wolno (100 s do pełna), dwaj tacy — 40 s. Puszczona krata powoli opada."
-                            : $"Pod stalową bramą lochu czekają twoi. Zaznacz {JS.S(BRAMA.potrzeba)}{Krag.T(" pobożnych i wyślij ich „Do kotła” w starej komnacie — ich zaklęcia podniosą bramę (40 s do pełna), a potem krata powoli opadnie.", " mnichów i wyślij ich „Do kotła” w starej komnacie — ich zaklęcia podniosą bramę (40 s do pełna), a potem krata powoli opadnie.")}",
+                            : $"Pod stalową bramą lochu czekają twoi. Zaznacz {JS.S(BRAMA.potrzeba)}{" mnichów i wyślij ich „Do kotła” w starej komnacie — ich zaklęcia podniosą bramę (40 s do pełna), a potem krata powoli opadnie."}",
                         cel = new CelPodpowiedzi { x = w.kociol.x + 0.5, y = w.kociol.y, r = 5, tekst = dzw ? "dźwignia" : "kocioł" },
                         waga = 88,
                     });
@@ -140,7 +127,7 @@ namespace Trzewia.Symulacja
             {
                 kandydaci.Add(new Podpowiedz
                 {
-                    tekst = Krag.T("Twoi wierni modlą się w krypcie i kruszą Wielki Pomnik. Nie przeszkadzaj im — i nie daj im umrzeć z głodu.", "Twoi wierni modlą się w krypcie i kruszą pieczęć zejścia. Nie przeszkadzaj im — i nie daj im umrzeć z głodu."),
+                    tekst = "Twoi wierni modlą się w krypcie i kruszą pieczęć zejścia. Nie przeszkadzaj im — i nie daj im umrzeć z głodu.",
                     cel = new CelPodpowiedzi { x = sim.world.coreX, y = sim.world.przedsionekY, r = 7, tekst = "rytuał" },
                     waga = 85,
                 });
@@ -151,24 +138,13 @@ namespace Trzewia.Symulacja
                 // i bez drogi powrotnej; drogę do domu można jej wydrążyć, ale nie trzeba.
                 var w = sim.world;
                 // (Alpha: warcie jedzenie z jedynego wiadra donoszą robotnicy — Nakarm i tak spuszcza je tylko szybem do sali)
-                if (!REMAKE && sim.jedzeniePrzedsionka < PIELGRZYMKA.jedzenieWPrzedsionku)
-                {
-                    kandydaci.Add(new Podpowiedz
-                    {
-                        tekst = $"{najwierniejszy.name} wierzą dość mocno, by zejść pod twój rdzeń. {(REMAKE ? "Spuść wiadro nad przedsionek rytem „Nakarm”" : "Nakarm przedsionek nad rdzeniem")} — z tym jedzeniem ich warta przeżyje pod skorupą.",
-                        cel = new CelPodpowiedzi { x = w.coreX, y = w.przedsionekY, r = 7, tekst = "nakarm tutaj" },
-                        waga = 65,
-                    });
-                }
-                else
-                {
-                    var plan = najwierniejszy.powrotOk == false ? aktualnyPlan(sim) : null;
-                    if (plan != null && plan.kopac.Count > 0)
+                var plan = najwierniejszy.powrotOk == false ? aktualnyPlan(sim) : null;
+                if (plan != null && plan.kopac.Count > 0)
                     {
                         var i = plan.kopac[plan.kopac.Count - 1];
                         kandydaci.Add(new Podpowiedz
                         {
-                            tekst = $"{sim.clans[plan.klan].name}{Krag.T(" schodzą do krypty. Jeśli chcesz, żeby wracali, zaznacz robotników i każ im kopać drogę wiernych — szyb ze schodami od wnęki przy sali.", " schodzą do krypty. Jeśli chcesz, żeby wracali, zaznacz grabarzy i każ im kopać drogę wiernych — szyb ze schodami od wnęki przy sali.")}",
+                            tekst = $"{sim.clans[plan.klan].name}{" schodzą do krypty. Jeśli chcesz, żeby wracali, zaznacz grabarzy i każ im kopać drogę wiernych — szyb ze schodami od wnęki przy sali."}",
                             cel = new CelPodpowiedzi { x = (i % w.w) + 0.5, y = JS.ToInt32(i / w.w) + 0.5, r = 3, tekst = "drąż tutaj" },
                             waga = 35,
                         });
@@ -177,26 +153,23 @@ namespace Trzewia.Symulacja
                     {
                         kandydaci.Add(new Podpowiedz
                         {
-                            tekst = $"{najwierniejszy.name}{Krag.T(" schodzą do krypty pod Wielkim Pomnikiem. ", " schodzą do krypty pod pieczęcią zejścia. ")}{(REMAKE ? "Pilnuj, żeby wiadra docierały do warty przy przedsionku." : "Pilnuj, żeby grzyb przy przedsionku nie zniknął.")}",
+                            tekst = $"{najwierniejszy.name}{" schodzą do krypty pod pieczęcią zejścia. "}{("Pilnuj, żeby wiadra docierały do warty przy przedsionku.")}",
                             cel = new CelPodpowiedzi { x = w.coreX, y = w.przedsionekY, r = 7, tekst = "przedsionek" },
                             waga = 35,
                         });
                     }
-                }
             }
 
             // 6b. droga do wolności, krok „oddanie": nikt jeszcze nie wierzy dość mocno
             // (Alpha: lud ma stałe sześć głów — próg „dużej nacji” go nie dotyczy; liczy się tylko twój lud)
-            var duzeWierne = Pierwszy(sim.clans.FindAll(k => !k.dead && (REMAKE ? k.race == Race.GOBLIN && k.pop > 0 : k.pop >= 8) && RACES[k.race].faithGain > 0),
+            var duzeWierne = Pierwszy(sim.clans.FindAll(k => !k.dead && ((k.race == Race.GOBLIN && k.pop > 0)) && RACES[k.race].faithGain > 0),
                 (a, b) => b.devotion - a.devotion);
             if (sim.tick > 3000 && !walka && sim.rytual.pekniecia == 0 && duzeWierne != null && duzeWierne.devotion <= PIELGRZYMKA.oddanieNacji)
             {
                 kandydaci.Add(new Podpowiedz
                 {
-                    tekst = REMAKE
-                        ? Krag.T("Żeby cię uwolnić, lud musi uwierzyć mocniej. Zrób Cud przy siedzibie albo szepnij pobożnym „módl się”.", "Żeby cię uwolnić, lud musi uwierzyć mocniej. Zrób Cud przy siedzibie albo szepnij mnichem „módl się”.")
-                        : $"Żeby cię uwolnić, jedna nacja musi uwierzyć mocniej. {duzeWierne.name}{Krag.T(" są najbliżej — postaw Znak przy ich gnieździe albo szepnij pobożnym „módl się”.", " są najbliżej — postaw Znak przy ich gnieździe albo szepnij mnichem „módl się”.")}",
-                    cel = new CelPodpowiedzi { x = duzeWierne.hx, y = duzeWierne.hy, r = 5, tekst = REMAKE ? podpisSiedziby(sim, duzeWierne) : duzeWierne.name, klan = duzeWierne.id },
+                    tekst = "Żeby cię uwolnić, lud musi uwierzyć mocniej. Zrób Cud przy siedzibie albo szepnij mnichem „módl się”.",
+                    cel = new CelPodpowiedzi { x = duzeWierne.hx, y = duzeWierne.hy, r = 5, tekst = podpisSiedziby(sim, duzeWierne), klan = duzeWierne.id },
                     waga = 25,
                 });
             }
@@ -223,7 +196,7 @@ namespace Trzewia.Symulacja
                 {
                     kandydaci.Add(new Podpowiedz
                     {
-                        tekst = Krag.T("Pod salą leży rdzawa ruda. Zaznacz robotnika i wskaż ją — wykuje całą kępę, a żelazo samo spłynie do licznika.", "Pod salą leży rdzawa ruda. Zaznacz grabarza i wskaż ją — wykuje całą kępę, a żelazo samo spłynie do licznika."),
+                        tekst = "Pod salą leży rdzawa ruda. Zaznacz grabarza i wskaż ją — wykuje całą kępę, a żelazo samo spłynie do licznika.",
                         cel = new CelPodpowiedzi { x = best.Value.x, y = best.Value.y, r = 3, tekst = "żelazo" },
                         waga = 40,
                     });

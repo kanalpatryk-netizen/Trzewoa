@@ -8,12 +8,20 @@ using Trzewia.Rdzen;
 namespace Trzewia.Testy;
 
 /// <summary>
-/// Kanoniczny zapis stanu symulacji — ten sam co w narzedzia/wzorce/stan.ts (TS liczy go w Chromium). Obiekty: pola
+/// Kanoniczny zapis stanu symulacji (do porównania dwóch stanów, np. przed zapisem i po wczytaniu). Obiekty: pola
 /// publiczne po nazwie (posortowane), bez null; JsMap — lista par; słowniki — obiekty; tablice typowane dłuższe niż 64 —
 /// skrót FNV-1a; Rng — jego stan; liczby — jak String(x) w JS.
 /// </summary>
 public static class Kanon
 {
+    /// <summary>Skrót FNV-1a (64 bity, szesnastkowo) tekstu kanonu.</summary>
+    public static string Fnv64(string s)
+    {
+        ulong h = 0xcbf29ce484222325;
+        foreach (var ch in s) { h ^= ch; h = unchecked(h * 0x100000001b3); }
+        return h.ToString("x16");
+    }
+
     static readonly HashSet<string> POMIN = new() { "byId", "hash", "zajete", "hashW", "hashH", "CELL", "pozWpisu", "fungusList", "podsumowanie", "noise", "ziarno", "flip", "slowaKafli" };
 
     static uint Fnv32(Func<int, double> el, int n)

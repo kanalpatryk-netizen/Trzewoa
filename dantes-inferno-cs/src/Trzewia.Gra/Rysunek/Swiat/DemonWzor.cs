@@ -240,7 +240,5 @@ namespace Trzewia.Rysunek
             return new PunktyDemona { wrF = doH(WZOR.dlonP), wrB = doH(WZOR.dlonL), glowa = doH(WZOR.glowa), piers = doH(WZOR.piers) };
         }
 
-        /// <summary>Wysokość całego rysunku (z aureolą) w H.</summary>
-        public const double WYSOKOSC_WZORU = WZOR.wysokosc;
     }
 }

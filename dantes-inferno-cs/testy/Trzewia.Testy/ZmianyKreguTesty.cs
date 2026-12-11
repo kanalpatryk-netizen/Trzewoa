@@ -14,12 +14,6 @@ public class ZmianyKreguTesty
     readonly ITestOutputHelper wyj;
     public ZmianyKreguTesty(ITestOutputHelper wyj) { this.wyj = wyj; }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone, wzor = WalkaWzor.Wlaczony;
-        public WKregu() { Krag.Ustaw(true); ZmianyKregu.Wlaczone = true; WalkaWzor.Wlaczony = true; }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; WalkaWzor.Wlaczony = wzor; Krag.Ustaw(false); }
-    }
 
     static void Krok(Sim sim)
     {
@@ -30,7 +24,6 @@ public class ZmianyKreguTesty
     [Fact]
     public void BezCieniTylkoCerber()
     {
-        using var _ = new WKregu();
         var sim = new Sim(3);
         var widziani = new HashSet<double>();
         var bossBył = false;
@@ -52,7 +45,6 @@ public class ZmianyKreguTesty
     [Fact]
     public void RuchyWieloetapoweJednoObrazenieNaOstatnim()
     {
-        using var _ = new WKregu();
         // Cerber: rytm liczy się do ostatniego ugryzienia (dwie paszcze — 118. tik, łapa na piersi — 150.)
         Assert.Equal(118, Walka.tikTrafieniaBossa(NastawyWalka.RUCHY_BOSSA["podwojnyZamach"]));
         Assert.Equal(150, Walka.tikTrafieniaBossa(NastawyWalka.RUCHY_BOSSA["przygniecenie"]));
@@ -87,7 +79,6 @@ public class ZmianyKreguTesty
     [Fact]
     public void KrataLochuWyrwanaWWalceZCerberem()
     {
-        using var _ = new WKregu();
         var sim = new Sim(12);
         var sprawdzono = false;
         while (sim.ending == null && sim.tick < 200000)
@@ -114,7 +105,6 @@ public class ZmianyKreguTesty
     [InlineData(47)]
     public void NaprawioneZiarnaKonczaSieWygrana(double ziarno)
     {
-        using var _ = new WKregu();
         var sim = new Sim(ziarno);
         while (sim.ending == null && sim.tick < 250000) Krok(sim);
         wyj.WriteLine($"ziarno {ziarno}: {sim.ending} po {sim.tick / 7200.0:F1} min");
@@ -131,7 +121,6 @@ public class ZmianyKreguTesty
     [InlineData(109)]
     public void OstatniaDeskaPartiaSieKonczy(double ziarno)
     {
-        using var _ = new WKregu();
         var sim = new Sim(ziarno);
         // (sami mnisi z księgami walczą długo — ziarno 35 kończy się po ok. 34 min gry)
         while (sim.ending == null && sim.tick < 400000) Krok(sim);
@@ -150,7 +139,6 @@ public class ZmianyKreguTesty
     [InlineData(11)]
     public void WalkaNaprzeciwBezKreceniaSie(double ziarno)
     {
-        using var _ = new WKregu();
         var sim = new Sim(ziarno);
         double tikWalki = 0, obrR = 0, obrB = 0, wSrodku = 0;
         double? fR = null, fB = null;
@@ -174,16 +162,5 @@ public class ZmianyKreguTesty
         Assert.True(obrR / min < 15, $"rycerz kręci się: {obrR / min:F1} obrotów na minutę");
         Assert.True(obrB / min < 10, $"Cerber kręci się: {obrB / min:F1} obrotów na minutę");
         Assert.True(wSrodku / tikWalki < 0.05, $"rycerz stoi w Cerberze przez {100 * wSrodku / tikWalki:F1}% walki");
-    }
-
-    [Fact]
-    public void BezZmianKragJakWTS()
-    {
-        // wyłącznik zmian gasi też walkę według wzorów (TS jej nie ma)
-        using var _ = new WKregu();
-        ZmianyKregu.Wlaczone = false;
-        Assert.False(ZmianyKregu.Aktywne);
-        Assert.False(WalkaWzor.Aktywny);
-        Assert.False(ZmianyKregu.BezCieni);
     }
 }

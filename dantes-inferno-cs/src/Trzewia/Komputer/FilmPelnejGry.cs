@@ -99,8 +99,6 @@ static class FilmPelnejGry
         Plotno.Fabryka = new FabrykaSkia();
         Fonts.zaladujKroje();
 
-        // gra to tylko Dante's Inferno (tryb Kręgu Trzeciego) — od pomiaru do kroniki
-        Krag.Ustaw(true);
         // pomiar: ile gry (tików) do pęknięcia pieczęci — na surowej symulacji, bez rysunku
         var tikPekniecia = ZmierzTikPekniecia(ziarno);
         Console.WriteLine($"film pełnej gry: ziarno {ziarno}, {W}×{H}, katalog {katalog}");

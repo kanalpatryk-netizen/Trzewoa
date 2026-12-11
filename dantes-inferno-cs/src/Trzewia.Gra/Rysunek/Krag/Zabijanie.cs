@@ -411,7 +411,5 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        /// <summary>Krótki opis sposobu (do kroniki i testów).</summary>
-        public static readonly string[] SPOSOBY_ZABIJANIA = { "szarpie i ciska trupem", "rozrywa na pół", "połyka w całości", "miażdży łapą i żre", "podrzuca i chwyta w paszczę" };
     }
 }

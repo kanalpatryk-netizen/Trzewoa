@@ -46,7 +46,7 @@ namespace Trzewia.Visual
             widziane.Clear();
         }
 
-        static bool Aktywna => VisualConfig.Aktywne(VisualConfig.Przerywniki) && Krag.Wlaczony;
+        static bool Aktywna => true;
 
         /// <summary>Krótszy przebieg, gdy tę scenę gracz już widział w tej partii (więcej walk z bossem w jednej sesji).</summary>
         static double Skrot(string scena) => widziane.Contains(scena) ? C.SkrocenieDrugiRaz : 1;

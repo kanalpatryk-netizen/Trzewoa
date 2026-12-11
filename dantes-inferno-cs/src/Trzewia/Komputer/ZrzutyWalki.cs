@@ -84,14 +84,7 @@ static class ZrzutyWalki
         Directory.CreateDirectory(katalog);
         int W = Uruchomienie.RozmiarW > 0 ? Uruchomienie.RozmiarW : 1920, H = Uruchomienie.RozmiarH > 0 ? Uruchomienie.RozmiarH : 1080;
         double ziarno = Uruchomienie.Ziarno ?? 3, coIle = Uruchomienie.CoIleS > 0 ? Uruchomienie.CoIleS : 0.5;
-        if (Uruchomienie.Oprawa is bool op) VisualConfig.Wlaczone = op;
         if (Uruchomienie.ZwinietaKsiega) VisualConfig.ZwinietaKsiega = true;
-        if (Uruchomienie.Czytelnosc is bool czyt) Trzewia.Visual.VisualConfig.Czytelnosc = czyt;
-        if (Uruchomienie.Uderzenie is bool ud) Trzewia.Visual.VisualConfig.Uderzenie = ud;
-        if (Uruchomienie.Przerywniki is bool prz) Trzewia.Visual.VisualConfig.Przerywniki = prz;
-        if (Uruchomienie.Rycina is bool ryc) Trzewia.Visual.VisualConfig.Rycina = ryc;
-        // Dante's Inferno (Krąg Trzeci): boss to Cerber (nastawy, symulacja i rysunek trybu kręgu) — zawsze, bez Alphy 1
-        Symulacja.Krag.Ustaw(true);
         // okno zapisu (s od początku zapisu): --od, --najdluzej — do szybkich prób strojenia
         double odS = Math.Max(0, Uruchomienie.OdS), najdluzejS = Uruchomienie.NajdluzejS > 0 ? Uruchomienie.NajdluzejS : NAJDLUZEJ_S;
 
@@ -112,7 +105,7 @@ static class ZrzutyWalki
         if (Uruchomienie.PodgladPrzerywnikow) return PodgladPrzerywnikow(katalog, W, H, Uruchomienie.CoIleS > 0 ? Uruchomienie.CoIleS : 0.1);
         if (Uruchomienie.PodgladWstepu) return PodgladWstepu(katalog, W, H, ziarno, Uruchomienie.CoIleS > 0 ? Uruchomienie.CoIleS : 0.5,
                                                             odS, Uruchomienie.NajdluzejS > 0 ? Uruchomienie.NajdluzejS : FilmKregu.DLUGOSC_FILMU);
-        Console.WriteLine($"zrzuty walki (Dante's Inferno): ziarno {ziarno.ToString(CultureInfo.InvariantCulture)}, {W}×{H}, oprawa {(VisualConfig.Wlaczone ? "włączona" : "wyłączona")}, katalog {katalog}");
+        Console.WriteLine($"zrzuty walki (Dante's Inferno): ziarno {ziarno.ToString(CultureInfo.InvariantCulture)}, {W}×{H}, oprawa {("włączona")}, katalog {katalog}");
         var zegar = System.Diagnostics.Stopwatch.StartNew();
 
         // przejście 1: kiedy pomnik pęka (bez rysunku)
@@ -192,7 +185,7 @@ static class ZrzutyWalki
 
         var json = JsonSerializer.Serialize(new
         {
-            ziarno, szerokosc = W, wysokosc = H, oprawa = VisualConfig.Wlaczone, krag = true, tikPekniecia,
+            ziarno, szerokosc = W, wysokosc = H, oprawa = true, krag = true, tikPekniecia,
             pas = new { opis = $"cała szerokość pola gry, od {PAS_GORA} kafli nad stopami bossa (albo pomnika) do {PAS_DOL} kafla pod nimi" },
             akcja = new { opis = $"ten sam pas, tylko {AKCJA_BOK} kafli w lewo i w prawo od bossa (albo pomnika)" },
             klatki,
@@ -338,7 +331,7 @@ static class ZrzutyWalki
             akcja = new[] { ax0, sy0, Math.Max(0, ax1 - ax0), Math.Max(0, sy1 - sy0) },
             zoom = Math.Round(cam.zoom, 3),
             boss = new[] { Math.Round(pl.x + cam.toScreenX(bx), 1), Math.Round(pl.y + cam.toScreenY(by), 1) },
-            bossHp = boss?.hp, oprawa = VisualConfig.Wlaczone,
+            bossHp = boss?.hp, oprawa = true,
         };
     }
 }

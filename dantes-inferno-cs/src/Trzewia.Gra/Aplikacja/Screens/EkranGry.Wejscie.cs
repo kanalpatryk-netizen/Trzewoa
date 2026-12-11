@@ -19,7 +19,6 @@ namespace Trzewia.Aplikacja
 {
     public sealed partial class EkranGry
     {
-        static bool w(Obszar p, double x, double y) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
 
         /// <summary>
         /// Alpha 1 (komputer): dotknięcie okna postaci, „Budowy” albo księgi. Zwraca true, gdy dotknięcie zostało obsłużone
@@ -161,7 +160,7 @@ namespace Trzewia.Aplikacja
             if (pauza) ui.say("Szept czeka — usłyszą go, gdy puścisz czas.", sim.tick);
             else
             {
-                sim.log(ile == 1 ? $"Szepnąłeś {Krag.T("pobożnemu", "mnichowi")}: „{t.label}\". Usłyszał." : $"Szepnąłeś {ile} {Krag.T("pobożnym", "mnichom")}: „{t.label}\". Usłyszeli.", "wiara");
+                sim.log(ile == 1 ? $"Szepnąłeś {"mnichowi"}: „{t.label}\". Usłyszał." : $"Szepnąłeś {ile} {"mnichom"}: „{t.label}\". Usłyszeli.", "wiara");
                 ui.say(narzedzie == "modl" ? (ile == 1 ? "Idzie modlić się pod pomnikiem." : $"Idą modlić się pod pomnikiem: {ile}.") : "Wraca do swoich.", sim.tick);
             }
             app.gesty.klik();
@@ -332,7 +331,7 @@ namespace Trzewia.Aplikacja
         void kopDroge()
         {
             var robotnicy = zaznaczeniZywi().Where(c => SLud.rolaPostaci(c) == "robotnik").ToList();
-            if (robotnicy.Count == 0) { ui.say(Krag.T("Kopią tylko robotnicy — zaznacz robotnika.", "Kopią tylko grabarze — zaznacz grabarza."), sim.tick); app.gesty.odmowa(); return; }
+            if (robotnicy.Count == 0) { ui.say("Kopią tylko grabarze — zaznacz grabarza.", sim.tick); app.gesty.odmowa(); return; }
             var r = Polecenia.drogaGrupie(sim, robotnicy.Select(c => c.id).ToList());
             if (r.przyjeli > 0) { ui.say(r.przyjeli == 1 ? "Idzie kopać drogę wiernych." : $"Idą kopać drogę wiernych ({Js.Js.S(r.przyjeli)}).", sim.tick); app.gesty.klik(); }
             else { krzyzykPodKursorem(); app.gesty.odmowa(); }
@@ -447,7 +446,7 @@ namespace Trzewia.Aplikacja
             var pom = k != null ? Pomieszczenia.pomieszczenieW(sim, k.Value.x, k.Value.y) : null;
             if (pom == null) return null;
             var lud = zaznaczeniZywi();
-            if (lud.Count == 0) return new PodKursorem { pom = pom, akcja = pom.gotowe ? $"{NAZWA_POMIESZCZENIA[pom.rodzaj]} — zaznacz kogoś i wskaż" : Krag.T("plan — zaznacz robotników i wskaż go", "plan — zaznacz grabarzy i wskaż go"), ok = true };
+            if (lud.Count == 0) return new PodKursorem { pom = pom, akcja = pom.gotowe ? $"{NAZWA_POMIESZCZENIA[pom.rodzaj]} — zaznacz kogoś i wskaż" : "plan — zaznacz grabarzy i wskaż go", ok = true };
             var rob = lud.Count(c => SLud.rolaPostaci(c) == "robotnik");
             var ryc = lud.Count(c => SLud.rolaPostaci(c) == "rycerz");
             var (akcja, ok) = Pokoje.akcjaNaPomieszczeniu(pom, rob, lud.Count - rob, ryc, Zbroja.naWieszaku(sim).Count);
@@ -486,13 +485,13 @@ namespace Trzewia.Aplikacja
             {
                 var pw = Polecenia.przywolajDoOltarza(sim);
                 if (pw != null) { ui.say($"Nikt nie przyjdzie: {pw}.", sim.tick); app.gesty.odmowa(); }
-                else { ui.say(Krag.T("Pobożny idzie do ołtarza.", "Mnich idzie do ołtarza."), sim.tick); app.gesty.klik(); }
+                else { ui.say("Mnich idzie do ołtarza.", sim.tick); app.gesty.klik(); }
                 return;
             }
             if (b.rodzaj == null) return;
             var powod = Oltarz.odprawRytual(sim, b.rodzaj, b.cel);
             if (powod != null) { ui.say($"{Oltarz.nazwaRytualu(b.rodzaj)} — teraz nie: {powod}.", sim.tick); app.gesty.odmowa(); return; }
-            ui.say(Krag.T($"{Oltarz.nazwaRytualu(b.rodzaj)} — pobożny klęka przy ołtarzu.", $"{Oltarz.nazwaRytualu(b.rodzaj)} — mnich klęka przy ołtarzu."), sim.tick);
+            ui.say($"{Oltarz.nazwaRytualu(b.rodzaj)} — mnich klęka przy ołtarzu.", sim.tick);
             app.gesty.klik();
             oknoOltarza = false;
             nasluch?.Invoke(new ZdarzenieGry { typ = "oltarz", rodzaj = b.rodzaj });
@@ -527,7 +526,7 @@ namespace Trzewia.Aplikacja
             }
             Pomieszczenia.polozPlan(sim, p);
             falaRozkazu = new FalaRozkazu { x = p.x + p.w / 2, y = p.y + p.h, t = Wydajnosc.Teraz(), ok = true };
-            ui.say(Krag.T($"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]}. Zaznacz robotników i dotknij planu — wykują go.", $"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]}. Zaznacz grabarzy i dotknij planu — wykują go."), sim.tick);
+            ui.say($"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]}. Zaznacz grabarzy i dotknij planu — wykują go.", sim.tick);
             app.gesty.klik();
             nasluch?.Invoke(new ZdarzenieGry { typ = "plan", rodzaj = p.rodzaj });
             dirty = true;
@@ -593,7 +592,7 @@ namespace Trzewia.Aplikacja
                 app.gesty.klik();
                 return;
             }
-            if (wr.rob.Count == 0) { ui.say(Krag.T("Zaznacz robotników — wtedy ramka oznaczy skałę do wykucia.", "Zaznacz grabarzy — wtedy ramka oznaczy skałę do wykucia."), sim.tick); return; }
+            if (wr.rob.Count == 0) { ui.say("Zaznacz grabarzy — wtedy ramka oznaczy skałę do wykucia.", sim.tick); return; }
             var o = Polecenia.wydajObszar(sim, wr.rob.Select(c => c.id).ToList(), wr.lite);
             falaRozkazu = new FalaRozkazu { x = (wr.k.x0 + wr.k.x1 + 1) / 2, y = (wr.k.y0 + wr.k.y1 + 1) / 2, t = Wydajnosc.Teraz(), ok = o.przyjeli > 0 };
             if (o.przyjeli == 0) { krzyzykPodKursorem(); app.gesty.odmowa(); }
@@ -657,7 +656,7 @@ namespace Trzewia.Aplikacja
             }
             // etap 3c: plan albo pomieszczenie pod palcem — robotnicy kują plan, pracują w warsztacie i kuźni, każdy śpi w sypialni
             var pom = Pomieszczenia.pomieszczenieW(sim, Math.Floor(fx), Math.Floor(fy));
-            if (pom != null && ids.Count == 0) { ui.say(pom.gotowe ? $"{NAZWA_POMIESZCZENIA[pom.rodzaj]} — zaznacz kogoś i wskaż." : Krag.T("Plan — zaznacz robotników i wskaż go, a wykują.", "Plan — zaznacz grabarzy i wskaż go, a wykują."), sim.tick); return; }
+            if (pom != null && ids.Count == 0) { ui.say(pom.gotowe ? $"{NAZWA_POMIESZCZENIA[pom.rodzaj]} — zaznacz kogoś i wskaż." : "Plan — zaznacz grabarzy i wskaż go, a wykują.", sim.tick); return; }
             if (ids.Count == 0) return;
             var wr = pom != null ? Polecenia.wydajNaPomieszczenie(sim, ids, pom) : Polecenia.wydajGrupie(sim, ids, Math.Floor(fx), Math.Floor(fy));
             falaRozkazu = new FalaRozkazu { x = fx, y = fy, t = Wydajnosc.Teraz(), ok = wr.przyjeli > 0 };
@@ -753,14 +752,6 @@ namespace Trzewia.Aplikacja
             // oprawa (etap 7b): klik pomija przerywnik ścięcia głowy — gra rusza od skoku rycerza, cięcie już w grze
             if (Visual.PrzerywnikGlowy.Trwa) { if (faza == Faza.dol) Visual.PrzerywnikGlowy.Pomin(); return; }
             ui.pointer = (e.clientX, e.clientY);
-            // oprawa (etap 2): dymek z instrukcją przy pasku bossa znika po kliknięciu; kliknięcie w sam dymek nic więcej nie robi
-            if (faza == Faza.dol && Visual.PasekBossa.DymekW > 0)
-            {
-                var wDymku = e.clientX >= Visual.PasekBossa.DymekX && e.clientX <= Visual.PasekBossa.DymekX + Visual.PasekBossa.DymekW
-                    && e.clientY >= Visual.PasekBossa.DymekY && e.clientY <= Visual.PasekBossa.DymekY + Visual.PasekBossa.DymekH;
-                Visual.PasekBossa.ZamknijDymek();
-                if (wDymku) return;
-            }
             // okienko dewelopera (w C# rysowane na płótnie) bierze dotknięcia nad sobą
             if (panelDev != null && ustawienia.trybDeweloperski && nasluch == null && panelDev.dotyk(e, faza)) return;
             // tryb deweloperski: kafel pod kursorem, a Shift+klik wybiera postać do inspektora
@@ -1178,7 +1169,7 @@ namespace Trzewia.Aplikacja
                     else if (akcja == Akcja.znak)
                     {
                         if (zaznaczeniZywi().Any(c => SLud.rolaPostaci(c) == "pobozny")) wykonajMozliwosc("cud");
-                        else { ui.say(Krag.T("Cud sprowadza pobożny — zaznacz pobożnego (S) i wybierz „Cud” w jego oknie.", "Cud sprowadza mnich — zaznacz mnicha (S) i wybierz „Cud” w jego oknie."), sim.tick); app.gesty.odmowa(); }
+                        else { ui.say("Cud sprowadza mnich — zaznacz mnicha (S) i wybierz „Cud” w jego oknie.", sim.tick); app.gesty.odmowa(); }
                     }
                     else wykonajMozliwosc("modl");
                     break;
@@ -1188,16 +1179,6 @@ namespace Trzewia.Aplikacja
                 case Akcja.narzedzie4: wybierzNarzedzie(3); break;
                 default: break;
             }
-        }
-
-        public void wybierzCzasownik(string v)
-        {
-            if (dozwolone != null && !dozwolone.Contains(v)) return;
-            ui.verb = ui.verb == v ? null : v;
-            ui.tool = ui.verb != null ? Moce.TOOLS[ui.verb][0].id : null;
-            ui.selected = null;
-            if (ui.verb != null) { zaznaczeni.Clear(); kolejnoscZaznaczenia.Clear(); }
-            nasluch?.Invoke(new ZdarzenieGry { typ = "wybranoCzasownik", czasownik = ui.verb });
         }
 
         void wybierzNarzedzie(int i)

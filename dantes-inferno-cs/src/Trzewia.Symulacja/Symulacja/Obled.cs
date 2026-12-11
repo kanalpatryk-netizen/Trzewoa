@@ -32,9 +32,7 @@ namespace Trzewia.Symulacja
 {
     public static class Obled
     {
-        /// <summary>Wyłącznik (testy dawnego świata bez obłędu).</summary>
-        public static bool Wlaczony = true;
-        public static bool Aktywny(Sim sim) => Wlaczony && ZmianyKregu.Aktywne && !sim.spokojnySwiat;
+        public static bool Aktywny(Sim sim) => !sim.spokojnySwiat;
 
         // ───────────────────────────── narastanie
         /// <summary>(7.12) Obrażenia psychiczne o 65% mniejsze niż w 6.12 — każdy przyrost niżej jest ×0,35.</summary>
@@ -123,10 +121,6 @@ namespace Trzewia.Symulacja
             if (co != "szybkosc" && co != "kopanie" && co != "modlitwa") return 1;
             return s >= 2 ? MNOZNIK_OBLED : s == 1 ? MNOZNIK_NIEPOKOJ : 1;
         }
-
-        /// <summary>Obłąkani ludu, najciężsi pierwsi (od progu `od`).</summary>
-        public static List<Creature> Oblakani(Sim sim, double od = OBLED) =>
-            sim.creatures.Where(c => !c.dead && Lud.rolaPostaci(c) != null && Poziom(c) >= od).OrderByDescending(Poziom).ThenBy(c => c.id).ToList();
 
         // ───────────────────────────── narastanie
 
@@ -268,9 +262,9 @@ namespace Trzewia.Symulacja
         {
             var rola = Lud.rolaPostaci(c) switch
             {
-                "robotnik" => mianownik ? Krag.T("Robotnik", "Grabarz") : Krag.T("robotnika", "grabarza"),
+                "robotnik" => mianownik ? "Grabarz" : "grabarza",
                 "rycerz" => mianownik ? "Rycerz" : "rycerza",
-                _ => mianownik ? Krag.T("Pobożny", "Mnich") : Krag.T("pobożnego", "mnicha"),
+                _ => mianownik ? "Mnich" : "mnicha",
             };
             return $"{rola} #{JS.S(c.id)}";
         }

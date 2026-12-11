@@ -69,9 +69,6 @@ namespace Trzewia.Symulacja
     {
         static Typ_POLECENIA P => POLECENIA;
 
-        /// <summary>Czy postać właśnie odmawia (dymek jeszcze wisi).</summary>
-        public static bool odmawia(Sim sim, Creature c) => c.odmowa != null && sim.tick - c.odmowa.od < P.odmowaTikow;
-
         /// <summary>Odmowa: zapisuje ją postaci (rysunek) i zwraca tekst dla gracza.</summary>
         public static string odmow(Sim sim, Creature c, string tekst)
         {
@@ -156,7 +153,7 @@ namespace Trzewia.Symulacja
             if (c.dead || rola == null) return "To nie twój lud.";
             if (typ == "droga")
             {
-                if (rola != "robotnik") return odmow(sim, c, Krag.T("kopią tylko robotnicy", "kopią tylko grabarze"));
+                if (rola != "robotnik") return odmow(sim, c, "kopią tylko grabarze");
                 var cz = czoloDrogi(sim);
                 if (cz < 0)
                 {
@@ -440,9 +437,9 @@ namespace Trzewia.Symulacja
             {
                 var rola = rolaPostaci(c);
                 string? powod;
-                if (!pom.gotowe) powod = rola == "robotnik" ? kujPlan(sim, c, pom) : odmow(sim, c, Krag.T("kują tylko robotnicy", "kują tylko grabarze"));
+                if (!pom.gotowe) powod = rola == "robotnik" ? kujPlan(sim, c, pom) : odmow(sim, c, "kują tylko grabarze");
                 else if (pom.rodzaj == "sypialnia") powod = doPomieszczenia(sim, c, pom, "sen", zajete);
-                else if (pom.rodzaj == "dol") powod = odmow(sim, c, Krag.T("do gotowego dołu robotnicy sami wynoszą urobek", "do gotowego dołu grabarze sami wynoszą urobek"));
+                else if (pom.rodzaj == "dol") powod = odmow(sim, c, "do gotowego dołu grabarze sami wynoszą urobek");
                 else if (rola == "robotnik") powod = doPomieszczenia(sim, c, pom, "praca", zajete);
                 else if (rola == "rycerz" && pom.rodzaj == "kuznia") powod = poZbroje(sim, c, pom);
                 else { var (mx, my, _) = miejsceWPom(pom, 2); powod = wydajPolecenie(sim, c, "idz", mx, my); }
@@ -614,7 +611,7 @@ namespace Trzewia.Symulacja
             var o = sim.world.oltarz;
             var pobozni = JS.Sort(sim.creatures.Where(c => !c.dead && rolaPostaci(c) == "pobozny").ToList(),
                 (a, b) => JS.Hypot(a.x - o.x, a.y - o.y) - JS.Hypot(b.x - o.x, b.y - o.y));
-            if (pobozni.Count == 0) return Krag.T("nie żyje żaden pobożny", "nie żyje żaden mnich");
+            if (pobozni.Count == 0) return "nie żyje żaden mnich";
             string? powod = "nie dojdzie";
             foreach (var c in pobozni)
             {

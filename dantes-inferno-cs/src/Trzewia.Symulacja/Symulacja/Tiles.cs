@@ -61,27 +61,5 @@ namespace Trzewia.Symulacja
             return h;
         }
 
-        /// <summary>Kolory — dobierane też przez głębokość, to jest baza.</summary>
-        public static readonly int[][] COLOR =
-        {
-            new[] { 10, 8, 12 },     // AIR
-            new[] { 26, 30, 46 },    // SKY
-            new[] { 74, 54, 38 },    // SOIL
-            new[] { 52, 48, 54 },    // ROCK
-            new[] { 120, 96, 44 },   // ORE
-            new[] { 92, 70, 150 },   // CRYSTAL
-            new[] { 38, 36, 42 },    // STONE
-            new[] { 86, 120, 74 },   // FUNGUS
-            new[] { 156, 148, 130 }, // BONES
-            new[] { 150, 128, 96 },  // SHRINE
-            new[] { 170, 90, 50 },   // FORGE
-            new[] { 130, 130, 145 }, // WEB
-            new[] { 110, 80, 60 },   // NEST
-            new[] { 190, 50, 70 },   // CORE
-            new[] { 220, 200, 120 }, // GLYPH
-            new[] { 70, 60, 52 },    // MIEKKA
-            new[] { 34, 32, 40 },    // TWARDA
-            new[] { 200, 160, 60 },  // ZLOTO
-        };
     }
 }

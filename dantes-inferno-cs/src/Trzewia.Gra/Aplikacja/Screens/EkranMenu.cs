@@ -162,7 +162,7 @@ namespace Trzewia.Aplikacja
         {
             var gra = app.ekran("gra") as EkranGry;
             // wraca tylko partia tego samego trybu (w grze zawsze Dante's Inferno; Alpha 1 bywa już tylko w testach)
-            return gra?.sim != null && gra.sim.tick > 0 && gra.sim.ending == null && gra.partiaKregu == Krag.Wlaczony;
+            return gra?.sim != null && gra.sim.tick > 0 && gra.sim.ending == null && gra.partiaKregu == true;
         }
 
         /// <summary>
@@ -234,17 +234,15 @@ namespace Trzewia.Aplikacja
 
             // ---- tryb Dante's Inferno: tytuł wersji pod logo (dantes-inferno-beta-1.0/src/app/screens/menu.ts)
             double pt = 0;
-            if (Krag.Wlaczony)
-            {
-                pt = Math.Max(12, lh * PODTYTUL_WYS);
-                ctx.save();
-                ctx.globalAlpha = wygladz(odWejscia / M.wejscieMs);
-                ctx.font = $"italic {JS.S(pt)}px {Ink.SERIF}";
-                ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-                ctx.fillStyle = PODTYTUL_BARWA;
-                ctx.fillText(M.wersja, w / 2, ly + lh + pt * 0.95);
-                ctx.restore();
-            }
+            pt = Math.Max(12, lh * PODTYTUL_WYS);
+            ctx.save();
+            ctx.globalAlpha = wygladz(odWejscia / M.wejscieMs);
+            ctx.font = $"italic {JS.S(pt)}px {Ink.SERIF}";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillStyle = PODTYTUL_BARWA;
+            ctx.fillText(M.wersja, w / 2, ly + lh + pt * 0.95);
+            ctx.restore();
 
             // ---- spis: pod logo, pośrodku; na niskim ekranie gęstnieje, potem pismo maleje
             var n = pozycje.Count;

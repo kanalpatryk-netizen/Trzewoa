@@ -233,12 +233,6 @@ namespace Trzewia.Rysunek
             pojedyncza(sceny[0], koniec);
         }
 
-        public void odtworz(Scena s, Action koniec)
-        {
-            kolejka = new List<Scena>(); razem = 1; nr = 0;
-            pojedyncza(s, koniec);
-        }
-
         void pojedyncza(Scena s, Action koniec)
         {
             scena = s;
@@ -248,8 +242,6 @@ namespace Trzewia.Rysunek
             znaki = 0;
             zamykanie = 0;
         }
-
-        public bool aktywna => scena != null;
 
         public void krok(double dt)
         {

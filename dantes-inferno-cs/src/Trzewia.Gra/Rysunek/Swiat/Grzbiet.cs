@@ -61,8 +61,7 @@ namespace Trzewia.Rysunek
             if (plac != null) r.przedzialy.Add((plac.Value.x0, plac.Value.x1));
             r.droga = plac != null ? plac.Value.x1 : double.PositiveInfinity;
             // (6.12, teren tarasu) grzęzawiska leżą w nieckach: grzbiet schodzi w nich do powierzchni (lustro błota — poziome)
-            if (TerenTarasu.WGrze)
-                foreach (var o in TerenTarasu.odcinkiSwiata(w))
+            foreach (var o in TerenTarasu.odcinkiSwiata(w))
                     if (o.rodzaj == "bagno") r.przedzialy.Add((o.x0 - 0.3, o.x1 + 0.3));
             rowne.Add(w, r);
             return r;

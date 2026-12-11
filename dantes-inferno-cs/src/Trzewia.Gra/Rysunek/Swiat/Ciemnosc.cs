@@ -14,8 +14,6 @@ namespace Trzewia.Rysunek
 {
     public static class Ciemnosc
     {
-        /// <summary>Wyłącznik: false — dawne światła Alphy 1 (lampki, siedziba, obozy, pomieszczenia, ogień lochu…).</summary>
-        public static bool TylkoPochodnie = true;
 
         /// <summary>
         /// Krycie mroku poza światłem (Alpha 1: 0,58; w pauzie 0,38) — dzielone jak dotąd przez suwak jasności

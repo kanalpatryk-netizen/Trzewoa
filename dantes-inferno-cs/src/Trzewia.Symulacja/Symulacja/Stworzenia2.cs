@@ -47,7 +47,7 @@ namespace Trzewia.Symulacja
                 return -1;
             }
             // Łup i tak trafia do klanu: chowają go po drodze.
-            if (c.carry > 0 && !(REMAKE && rolaPostaci(c) != null) && (c.job == Job.HAUL || c.carryT > K.lupChowaPo))
+            if (c.carry > 0 && !(rolaPostaci(c) != null) && (c.job == Job.HAUL || c.carryT > K.lupChowaPo))
             {
                 clan.stock += c.carry; c.carry = 0; c.carryT = 0;
             }
@@ -88,9 +88,9 @@ namespace Trzewia.Symulacja
                         c.devotion = Math.Max(c.devotion, P.szeptOddanie);
                         c.wyprawa = true;
                         // Alpha: droga wiernych jeszcze niewykopana — czeka przy obozie (planer)
-                        if (REMAKE && drogaNiegotowa(sim, c)) { c.jt = 0; c.zamiarDo = sim.tick; break; }
+                        if (drogaNiegotowa(sim, c)) { c.jt = 0; c.zamiarDo = sim.tick; break; }
                         c.job = Job.PIELGRZYM;
-                        if (REMAKE) { c.zamiar = "schodzi do krypty i modli się przy pomniku"; c.zamiarDo = sim.tick + P.wyprawaTikow; }
+                        { c.zamiar = "schodzi do krypty i modli się przy pomniku"; c.zamiarDo = sim.tick + P.wyprawaTikow; }
                         c.jx = miejsceWSzeregu(sim, c);
                         c.jy = w.przedsionekY;
                         c.jt = P.wyprawaTikow; c.dig = 0; return;
@@ -128,7 +128,7 @@ namespace Trzewia.Symulacja
             var foe = sim.nearestCreature(c.x, c.y, K.wrogZasieg, o => sim.hostile(c, o));
             // (Krąg ze zmianami, 5.12) kto nie jest rycerzem, a musi już iść jeść, nie zostaje przy wrogu — dawniej mnich
             // w walce z Cerberem co chwilę wracał do „unosi księgę” i umierał z głodu (Symulacja/CzasDoJedzenia.cs)
-            if (foe != null && CzasDoJedzenia.Aktywny && c.carry == 0 && rolaPostaci(c) != null && !walczacy(c) && CzasDoJedzenia.musiIscJesc(sim, c)) foe = null;
+            if (foe != null && c.carry == 0 && rolaPostaci(c) != null && !walczacy(c) && CzasDoJedzenia.musiIscJesc(sim, c)) foe = null;
             if (foe != null)
             {
                 var scary = RACES[foe.race].strength > d.strength * K.strasznyWrog;
@@ -144,7 +144,7 @@ namespace Trzewia.Symulacja
             }
 
             // Remake v1: lud nie losuje zajęć co chwilę — planer daje każdemu zamiar z celem
-            if (REMAKE && rolaPostaci(c) != null) { planujLud(sim, c); return; }
+            if (rolaPostaci(c) != null) { planujLud(sim, c); return; }
 
             if (c.hunger > K.idzieJesc && c.race != Race.DWARF)
             {
@@ -219,30 +219,8 @@ namespace Trzewia.Symulacja
                 }
             }
 
-            // rytuał: ofiara z własnych dzieci (Remake v1: ofiara tylko z twojej woli)
-            if (!REMAKE && c.race == Race.GOBLIN && clan.devotion > K.ofiaraOddanie && clan.pop > K.ofiaraMinKlan && sim.rng.chance(K.ofiaraSzansa))
-            {
-                double oltarz = -1;
-                var droga = szukajDrogi(sim, c, (_i, x, y) => (oltarz = swietoscObok(x, y, t => t == T.SHRINE || t == T.GLYPH)) >= 0, K.ofiaraLimit);
-                if (droga != null && oltarz >= 0) { naDroge(droga, oltarz % w.w, JS.ToInt32(oltarz / w.w)); c.job = Job.SACRIFICE; c.jt = K.ofiaraTikow + droga.Count * K.tikowNaKafel; return; }
-                var shrine = sim.findTile(c.x, c.y, K.ofiaraZasieg, (t, _x, _y) => t == T.SHRINE || t == T.GLYPH);
-                if (shrine != null) { c.job = Job.SACRIFICE; c.jx = shrine.Value.x; c.jy = shrine.Value.y; c.jt = K.ofiaraTikow; return; }
-            }
-
             // Rozmnaża się wyłącznie Ślepy Lud (Remake v1: nikt się nie rodzi)
             var miejsce = Math.Max(0, Math.Min(1, (K.rozrodTlok - sim.crowding[c.race]) * K.rozrodCzulosc));
-            if (!REMAKE && c.race == Race.GOBLIN && clan.pop < clan.cap && miejsce > 0
-                && sim.popByRace[c.race] < sim.raceCap[c.race]
-                && c.hunger < K.rozrodGlod && c.age > K.rozrodWiek && sim.rng.chance(RACES[c.race].breedRate * cechaNacji(clan).rozrod * miejsce))
-            {
-                c.job = Job.BREED; c.jt = K.rozrodTikow;
-                if (JS.Hypot(clan.hx - c.x, clan.hy - c.y) > K.rozrodDoGniazda)
-                {
-                    var droga = szukajDrogi(sim, c, (_i, x, y) => Math.Abs(x - clan.hx) <= K.noszenieBliskoGniazda && Math.Abs(y - clan.hy) <= K.noszenieBliskoGniazda, K.rozrodLimit);
-                    if (droga != null) { naDroge(droga, clan.hx, clan.hy); c.jt = K.rozrodTikow + droga.Count * K.tikowNaKafel; }
-                }
-                return;
-            }
 
             // modlitwa albo praca — zależnie od tego, jak dana rasa cię czci
             if (d.faithGain > 0 && c.race != Race.TROLL && sim.tick >= (c.bezModlitwyDo ?? 0) && sim.rng.chance((K.modlitwaSzansa + clan.devotion * K.modlitwaOdOddania) * mnoznik(sim, c, "modlitwa")))
@@ -293,7 +271,7 @@ namespace Trzewia.Symulacja
             }
             c.jx = c.x + sim.rng.range(-K.spacerX, K.spacerX);
             // Remake v1: lud spaceruje w poziomie
-            c.jy = REMAKE && rolaPostaci(c) != null ? c.y + sim.rng.range(-1, 1) : c.y + sim.rng.range(-K.spacerY, K.spacerY);
+            c.jy = rolaPostaci(c) != null ? c.y + sim.rng.range(-1, 1) : c.y + sim.rng.range(-K.spacerY, K.spacerY);
         }
     }
 }

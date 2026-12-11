@@ -253,10 +253,8 @@ namespace Trzewia.Atlas
             RysPomnik.gruz(ctx, w / 2, y, H, 1, t, H / POMNIK.wysokosc);
             var k = Math.Min(1, (t % 5200) / 4200);
             // Krąg Trzeci: pieczęć pękła — z góry zeskakuje Cerber, ląduje w pyle i wyje (render/pomnik.ts kręgu)
-            if (Krag.Wlaczony) { RysPomnik.rysujWstajacegoCerbera(ctx, w / 2, y, h * 0.62, k, t); return; }
-            ctx.save(); ctx.translate(w / 2, y);
-            DuszkiDemona.rysujWstajacego(ctx, h * 0.62, k);
-            ctx.restore();
+            RysPomnik.rysujWstajacegoCerbera(ctx, w / 2, y, h * 0.62, k, t);
+            return;
         }
 
         /// <summary>Ostatnie uderzenie: złote światło rozsadza demona od środka, pada na kolana i rozsypuje się w popiół.</summary>
@@ -277,8 +275,7 @@ namespace Trzewia.Atlas
             ctx.save();
             ctx.translate(x, y);
             ctx.scale(-1, 1);
-            if (Krag.Wlaczony) RysPomnik.rysujKonajacegoCerbera(ctx, hh, k, t, null);
-            else DuszkiDemona.rysujKonajacego(ctx, hh, k);
+            RysPomnik.rysujKonajacegoCerbera(ctx, hh, k, t, null);
             ctx.restore();
             // ostrze rycerza: jasna smuga cięcia na początku
             if (k < 0.15)
@@ -516,51 +513,6 @@ namespace Trzewia.Atlas
         static readonly string[] POKAZ_DEMONA = { "zGory", "zamach", "podwojnyZamach", "zgniecenie", "przygniecenie", "tupniecie", "tchnienie", "wybuchAureoli", "biczLancucha", "szarza", "uderzenieWZiemie", "ryk", "blok", "zachwianie" };
 
         /// <summary>
-        /// 6.11 — Kocioł i stalowa brama: dwóch zakapturzonych rzuca zaklęcia nad kotłem, krata bramy podnosi się, póki
-        /// zaklinają, i powoli opada, gdy przestaną; z boku progi „przejdzie” i „przeczołga się”.
-        /// </summary>
-        public static void bramaRycina(PlotnoRyciny P)
-        {
-            var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
-            sklepienie(ctx, w, h, 31);
-            const double okres = 4000 + 11000 + 2000;
-            var f = t % okres;
-            var otw = f < 4000 ? f / 4000 : f < 15000 ? Math.Max(0, 1 - (f - 4000) / 11000) : 0;
-            var zaklina = f < 4000;
-            var y = h * 0.84;
-            // kocioł
-            double kx = w * 0.3, kr = h * 0.13;
-            var zg = ctx.createRadialGradient(kx, y - kr * 0.3, 0, kx, y - kr * 0.3, kr * 2.4);
-            zg.addColorStop(0, Barwa.Rgba(110, 220, 196, zaklina ? 0.4 : 0.18)); zg.addColorStop(1, "rgba(40,120,110,0)");
-            ctx.fillStyle = zg; ctx.fillRect(kx - kr * 3, y - kr * 4, kr * 6, kr * 5);
-            ctx.fillStyle = "rgb(30,31,35)";
-            ctx.beginPath(); ctx.moveTo(kx - kr, y - kr * 1.1); ctx.quadraticCurveTo(kx - kr * 1.1, y - kr * 0.1, kx, y - kr * 0.05); ctx.quadraticCurveTo(kx + kr * 1.1, y - kr * 0.1, kx + kr, y - kr * 1.1); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = Barwa.Rgba(120, 224, 200, zaklina ? 0.85 : 0.5); ctx.beginPath(); ctx.ellipse(kx, y - kr * 1.1, kr * 0.92, kr * 0.13, 0, 0, PI * 2); ctx.fill();
-            ctx.strokeStyle = "rgb(30,31,35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(kx - kr * 1.1, y); ctx.lineTo(kx - kr * 0.7, y - kr * 0.6); ctx.moveTo(kx + kr * 1.1, y); ctx.lineTo(kx + kr * 0.7, y - kr * 0.6); ctx.stroke();
-            // dwóch zaklinających: zakapturzone sylwetki z uniesionymi dłońmi
-            foreach (var s in new double[] { -1, 1 })
-            {
-                double px = kx + s * kr * 2.1, ph = h * 0.3;
-                ctx.fillStyle = "rgb(208,198,176)";
-                ctx.beginPath(); ctx.moveTo(px - ph * 0.16, y); ctx.lineTo(px - ph * 0.1, y - ph * 0.72); ctx.quadraticCurveTo(px, y - ph * 1.02, px + ph * 0.1, y - ph * 0.72); ctx.lineTo(px + ph * 0.16, y); ctx.closePath(); ctx.fill();
-                ctx.strokeStyle = "rgba(20,12,8,0.9)"; ctx.lineWidth = 1.4; ctx.stroke();
-                double hx = px - s * ph * 0.2, hy = y - ph * (zaklina ? 0.78 : 0.55);
-                ctx.strokeStyle = "rgb(208,198,176)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px - s * ph * 0.05, y - ph * 0.6); ctx.lineTo(hx, hy); ctx.stroke();
-                if (zaklina)
-                {
-                    ctx.strokeStyle = "rgba(150,236,214,0.75)"; ctx.lineWidth = 1.5;
-                    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + kx) / 2, hy - kr * 1.2 + JsM.Sin(t * 0.006 + s) * kr * 0.3, kx, y - kr * 1.1); ctx.stroke();
-                }
-            }
-            krataRyciny(ctx, w, h, y, otw, zaklina, (150, 236, 214));
-            ctx.save();
-            ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 4;
-            ctx.fillStyle = "rgba(240,228,204,0.95)"; ctx.font = $"{Js.Js.S(Math.Floor(h * 0.055 + 0.5))}px Georgia, serif"; ctx.textAlign = "center";
-            ctx.fillText(zaklina ? "zaklinają — krata się unosi" : otw > 0 ? "cisza — krata powoli opada" : "brama zamknięta", w / 2, h * 0.1);
-            ctx.restore();
-        }
-
-        /// <summary>
         /// Stalowa brama na rycinie (6.11; wydzielona w etapie 8 — tę samą rysuje rycina kotła i dźwigni): ościeże, nadproże
         /// z pięcioma runami (zapalają się kolejno, ile otwarta; `zywa` — w barwie `barwa`), krata uniesiona o `otw` i progi
         /// „przejdzie” / „przeczołga się”.
@@ -694,8 +646,8 @@ namespace Trzewia.Atlas
             var dlR = def.dl != 0 ? def.dl : 120;
             ctx.save(); ctx.translate(w * 0.5, h * 0.9);
             // Krąg Trzeci: ruchy odgrywa Cerber (szkielet z Rysunek/Krag/Cerber.cs), pyskami w prawo jak demon
-            if (Krag.Wlaczony) { ctx.translate(-h * 0.1, 0); RysCerber.podgladWalki(ctx, h * 0.55, id0, Math.Min(k, dlR - 1), dlR, t); }
-            else DuszkiDemona.podgladWalki(ctx, h * 0.6, id0, Math.Min(k, dlR - 1), dlR, 1);
+            ctx.translate(-h * 0.1, 0);
+            RysCerber.podgladWalki(ctx, h * 0.55, id0, Math.Min(k, dlR - 1), dlR, t);
             ctx.restore();
             ctx.save();
             ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 4;

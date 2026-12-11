@@ -26,7 +26,7 @@ namespace Trzewia.Visual
     public static class Czytelnosc
     {
         /// <summary>Etap 2 włączony (flaga i F9).</summary>
-        public static bool Aktywna => VisualConfig.Aktywne(VisualConfig.Czytelnosc);
+        public static bool Aktywna => true;
 
         /// <summary>Wysokość ekranu / 1080 — ekran gry ustawia ją co klatkę (wielkości w px @1080p).</summary>
         public static double SkalaUi = 1;
@@ -65,7 +65,7 @@ namespace Trzewia.Visual
         public static double BossX0, BossY0, BossX1, BossY1;
         static readonly double[] glX = new double[3], glY = new double[3], znX = new double[3], znY = new double[3];
         static readonly bool[] glJest = new bool[3];
-        static readonly int[] porzadek = new int[3];
+
         /// <summary>Wysokość Cerbera na płycie (px).</summary>
         static double wysBossa;
 
@@ -109,8 +109,6 @@ namespace Trzewia.Visual
         struct Zapis { public IObraz? obraz; public double sx, sy, w, h, dx, dy, dw, dh, alfa; public DOMMatrix t; }
         static readonly Zapis[] zapisy = new Zapis[48];
         static int ileZapisow;
-        static IPlotno? plotnoSylwetki;
-        static readonly double[] KIERUNKI_OBRYSU = { 1, 0, -1, 0, 0, 1, 0, -1, 0.71, 0.71, -0.71, 0.71, 0.71, -0.71, -0.71, -0.71 };
 
         /// <summary>Duszek.Rysuj: klatka postaci, która właśnie idzie na płytę (te same liczby co jej drawImage).</summary>
         public static void Duszek(IPlotno ctx, IObraz obraz, double sx, double sy, double w, double h, double dx, double dy, double dw, double dh)
@@ -123,15 +121,7 @@ namespace Trzewia.Visual
             }
             if (TrybDuszka != 2) return;
             // (etap 7b, przy zmianach kręgu: postacie bez obramowań — przed Cerberem i tak widać je całe)
-            if (Przenikanie) return;
-            var t = ctx.getTransform();
-            var g = sylwetka(obraz, sx, sy, w, h, dw, dh, t, out var pw, out var ph, out var kx, out var ky);
-            var o = C.ObrysPx * Math.Max(0.75, SkalaUi);
-            var a = ctx.globalAlpha;
-            ctx.globalAlpha = a * C.ObrysAlfa;
-            for (int i = 0; i < KIERUNKI_OBRYSU.Length; i += 2)
-                ctx.drawImage(g, 0, 0, pw, ph, dx - 1 / kx + KIERUNKI_OBRYSU[i] * o / kx, dy - 1 / ky + KIERUNKI_OBRYSU[i + 1] * o / ky, pw / kx, ph / ky);
-            ctx.globalAlpha = a;
+            return;
         }
 
         /// <summary>
@@ -141,26 +131,11 @@ namespace Trzewia.Visual
         public static void SylwetkiPoBossie(IPlotno ctx)
         {
             if (ileZapisow == 0) return;
-            if (Przenikanie)
-            {
-                if (warstwaGotowa && warstwaBossa != null) przenikanie(ctx, warstwaBossa);
-                for (int i = 0; i < ileZapisow; i++) zapisy[i].obraz = null;
-                ileZapisow = 0; warstwaGotowa = false;
-                return;
-            }
-            ctx.save();
-            for (int i = 0; i < ileZapisow; i++)
-            {
-                ref var z = ref zapisy[i];
-                if (z.obraz == null) continue;
-                var g = sylwetka(z.obraz, z.sx, z.sy, z.w, z.h, z.dw, z.dh, z.t, out var pw, out var ph, out var kx, out var ky);
-                ctx.setTransform(z.t);
-                ctx.globalAlpha = z.alfa * C.SylwetkaAlfa;
-                ctx.drawImage(g, 0, 0, pw, ph, z.dx - 1 / kx, z.dy - 1 / ky, pw / kx, ph / ky);
-                z.obraz = null;
-            }
-            ctx.restore();
+            if (warstwaGotowa && warstwaBossa != null) przenikanie(ctx, warstwaBossa);
+            for (int i = 0; i < ileZapisow; i++) zapisy[i].obraz = null;
             ileZapisow = 0;
+            warstwaGotowa = false;
+            return;
         }
 
         // ───────────── etap 7b: postać za Cerberem przenika przez niego na szaro ─────────────
@@ -169,8 +144,6 @@ namespace Trzewia.Visual
         // i na niego nachodzi, Cerber rysuje się na osobnej warstwie (PlotnoBossa); po nim tamte postacie wracają matowo
         // szare z kryciem 0,5 — tylko tam, gdzie zakrywa je Cerber. Co wystaje zza niego (zwykle głowa), zostaje normalne.
 
-        /// <summary>Przenikanie postaci za Cerberem (zamiast pergaminowej sylwetki) — przy zmianach kręgu.</summary>
-        public static bool Przenikanie => ZmianyKregu.Aktywne;
         static IPlotno? warstwaBossa, plotnoPrzenikania;
         static bool warstwaGotowa;
 
@@ -178,7 +151,7 @@ namespace Trzewia.Visual
         public static IPlotno PlotnoBossa(IPlotno ctx)
         {
             warstwaGotowa = false;
-            if (!Przenikanie || ileZapisow == 0) return ctx;
+            if (ileZapisow == 0) return ctx;
             var g = warstwaBossa = czystePlotno(warstwaBossa, ctx.width, ctx.height);
             g.setTransform(ctx.getTransform());
             warstwaGotowa = true;
@@ -233,27 +206,6 @@ namespace Trzewia.Visual
             return p;
         }
 
-        /// <summary>Klatka duszka zalana pergaminem na płótnie pomocniczym w pikselach ekranu (z marginesem 1 px).</summary>
-        static IPlotno sylwetka(IObraz obraz, double sx, double sy, double w, double h, double dw, double dh, DOMMatrix t,
-            out int pw, out int ph, out double kx, out double ky)
-        {
-            kx = Math.Sqrt(t.a * t.a + t.b * t.b); ky = Math.Sqrt(t.c * t.c + t.d * t.d);
-            if (kx <= 0) kx = 1;
-            if (ky <= 0) ky = 1;
-            pw = (int)Math.Ceiling(dw * kx) + 2; ph = (int)Math.Ceiling(dh * ky) + 2;
-            var g = plotnoSylwetki ??= Plotno.Nowe(Math.Max(64, pw), Math.Max(64, ph));
-            if (g.width < pw || g.height < ph) { g.width = Math.Max(g.width, pw); g.height = Math.Max(g.height, ph); }
-            g.setTransform(1, 0, 0, 1, 0, 0);
-            g.globalCompositeOperation = "source-over";
-            g.clearRect(0, 0, pw, ph);
-            g.drawImage(obraz, sx, sy, w, h, 1, 1, pw - 2, ph - 2);
-            g.globalCompositeOperation = "source-in";
-            g.fillStyle = Pergamin(1);
-            g.fillRect(0, 0, pw, ph);
-            g.globalCompositeOperation = "source-over";
-            return g;
-        }
-
         // ───────────── barwy i kroje ─────────────
 
         public static Barwa Pergamin(double a) => Barwa.Rgba(C.BarwaPergaminu[0], C.BarwaPergaminu[1], C.BarwaPergaminu[2], a);
@@ -272,62 +224,6 @@ namespace Trzewia.Visual
             return k;
         }
 
-        // ───────────── znaki głów ─────────────
-
-        static readonly string[] CYFRY = { "I", "II", "III" };
-        static IPlotno? plamkaZlota, plamkaCzerwona;
-
-        static IPlotno plamka(ref IPlotno? p, double r, double g, double b)
-        {
-            if (p != null) return p;
-            const int R = 64;
-            p = Plotno.Nowe(R * 2, R * 2);
-            var gr = p.createRadialGradient(R, R, 0, R, R, R);
-            gr.addColorStop(0, Barwa.Rgba(r, g, b, 1)); gr.addColorStop(0.45, Barwa.Rgba(r, g, b, 0.45)); gr.addColorStop(1, Barwa.Rgba(r, g, b, 0));
-            p.fillStyle = gr; p.fillRect(0, 0, R * 2, R * 2);
-            return p;
-        }
-
-        /// <summary>Numer znaku głowy `nr` (0 doberman, 1 wilk, 2 pitbull): pozycja w kolejności ścinania (0 → „I”).</summary>
-        public static int NumerZnaku(int nr) => Math.Max(0, Array.IndexOf(SG.SCIECIE_GLOW.kolejnosc, (double)nr));
-
-        /// <summary>
-        /// Znak głowy w stylu księgi: krążek pergaminu z rzymską cyfrą atramentem. `stan`: 0 — czeka w kolejce, 1 — tę teraz
-        /// bijemy, 2 — pusty pasek, czeka na miecz, 3 — ścięta. `puls` 0…1. `alfa` — krycie całości.
-        /// </summary>
-        public static void ZnakGlowy(IPlotno ctx, double x, double y, double r, int numer, int stan, double puls, double alfa = 1)
-        {
-            ctx.save();
-            ctx.globalAlpha *= alfa;
-            if (stan == 1 || stan == 2)
-            {
-                // pierścień: bieżąca — złoty, oddycha; czekająca na miecz — czerwony, szybciej i szerzej
-                var rr = r * (stan == 2 ? 1.28 + 0.22 * puls : 1.2 + 0.1 * puls);
-                ctx.lineWidth = Math.Max(1.5, r * (stan == 2 ? 0.26 : 0.18));
-                ctx.strokeStyle = stan == 2 ? Barwa.Rgba(232, 64, 40, 0.55 + 0.45 * puls) : Barwa.Rgba(236, 188, 106, 0.55 + 0.4 * puls);
-                ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.stroke();
-            }
-            // krążek: ciemny brzeg, pergamin w środku (ścięta — przygaszony)
-            ctx.fillStyle = Atrament(0.92);
-            ctx.beginPath(); ctx.arc(x, y, r + Math.Max(1.2, r * 0.12), 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = stan == 3 ? Barwa.Rgba(120, 100, 86, 1) : stan == 0 ? Barwa.Rgba(206, 192, 162, 1) : Pergamin(1);
-            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = stan == 3 ? Barwa.Rgba(70, 40, 30, 0.9) : Barwa.Rgba(120, 82, 44, 0.9);
-            ctx.lineWidth = Math.Max(0.8, r * 0.08);
-            ctx.beginPath(); ctx.arc(x, y, r * 0.82, 0, Math.PI * 2); ctx.stroke();
-            ctx.font = Kroj(Ink.SERIF_TYTUL, r * (numer == 2 ? 1.05 : 1.25));
-            ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillStyle = stan == 3 ? Barwa.Rgba(52, 30, 22, 0.85) : stan == 2 ? Barwa.Rgba(120, 14, 8, 1) : Atrament(1);
-            ctx.fillText(CYFRY[Math.Max(0, Math.Min(2, numer))], x, y + r * 0.06);
-            if (stan == 3)
-            {
-                // ścięta: skreślona ukośnie
-                ctx.strokeStyle = Barwa.Rgba(150, 26, 18, 0.95);
-                ctx.lineWidth = Math.Max(1.2, r * 0.16); ctx.lineCap = "round";
-                ctx.beginPath(); ctx.moveTo(x - r * 0.75, y + r * 0.75); ctx.lineTo(x + r * 0.75, y - r * 0.75); ctx.stroke();
-            }
-            ctx.restore();
-        }
 
         /// <summary>Puls głowy do ścięcia 0…1 (zegar ekranu; przy „ogranicz ruch” stoi).</summary>
         public static double Puls(double czas, bool czeka)
@@ -335,90 +231,6 @@ namespace Trzewia.Visual
             if (Rdzen.SettingsStore.ustawienia.ograniczRuch) return 0.7;
             var hz = czeka ? C.PulsCzekaHz : C.PulsHz;
             return 0.5 + 0.5 * Math.Sin(czas * 0.001 * hz * Math.PI * 2);
-        }
-
-        /// <summary>Znaki nad głowami Cerbera (po mapie świateł). Pozycje rozsuwane, żeby znaki nie nachodziły na siebie.</summary>
-        static void rysujZnakiGlow(IPlotno ctx, Sim sim, double czas)
-        {
-            if (!bossTeraz || !Krag.Wlaczony) return;
-            Creature? boss = null;
-            foreach (var c in sim.creatures) if (!c.dead && c.boss == "demon") { boss = c; break; }
-            if (boss == null) return;
-            if (sim.lud.pomnik?.faza == "kona") return;
-            var st = Walka.glowyCerbera(boss);
-            var czeka = Walka.glowaCzeka(boss);
-            var r = Math.Max(C.ZnakMin * SkalaUi, Math.Min(C.ZnakMax * SkalaUi, wysBossa * C.ZnakGlowy));
-            // Głowy leżą blisko siebie, jedna nad drugą — znaki stają w jednym rzędzie nad najwyższą z nich, w kolejności
-            // głów od lewej do prawej (kreski się nie krzyżują), rozsunięte na co najmniej średnicę × odstęp.
-            var gora = double.MaxValue;
-            int ile = 0;
-            for (int i = 0; i < 3; i++)
-            {
-                if (!glJest[i]) continue;
-                gora = Math.Min(gora, glY[i]);
-                porzadek[ile++] = i;
-            }
-            if (ile == 0) return;
-            for (int i = 1; i < ile; i++)
-            {
-                var k = porzadek[i]; var j = i - 1;
-                while (j >= 0 && glX[porzadek[j]] > glX[k]) { porzadek[j + 1] = porzadek[j]; j--; }
-                porzadek[j + 1] = k;
-            }
-            var rzad = gora - wysBossa * C.ZnakNad - r;
-            var min = r * 2 * C.ZnakOdstep;
-            double srodek = 0;
-            for (int i = 0; i < ile; i++) srodek += glX[porzadek[i]];
-            srodek /= ile;
-            // od lewej: każdy co najmniej `min` za poprzednim; potem cały rząd przesunięty, by jego środek stał nad głowami
-            for (int i = 0; i < ile; i++)
-            {
-                var g = porzadek[i];
-                znX[g] = i == 0 ? glX[g] : Math.Max(glX[g], znX[porzadek[i - 1]] + min);
-                znY[g] = rzad;
-            }
-            double sr = 0;
-            for (int i = 0; i < ile; i++) sr += znX[porzadek[i]];
-            var przes = srodek - sr / ile;
-            for (int i = 0; i < ile; i++) znX[porzadek[i]] += przes;
-            ctx.save();
-            for (int i = 0; i < 3; i++)
-            {
-                if (!glJest[i]) continue;
-                var numer = NumerZnaku(i);
-                var biezaca = st.biezaca == i;
-                var stan = biezaca ? (czeka ? 2 : 1) : 0;
-                var puls = biezaca ? Puls(czas, czeka) : 0;
-                // głowa do ścięcia pulsuje: poświata wokół łba
-                if (biezaca)
-                {
-                    var R = wysBossa * C.PoswiataGlowy * (0.9 + 0.2 * puls);
-                    var p = czeka ? plamka(ref plamkaCzerwona, 255, 60, 30) : plamka(ref plamkaZlota, 255, 206, 120);
-                    ctx.globalCompositeOperation = "lighter";
-                    ctx.globalAlpha = (czeka ? C.PoswiataCzekaAlfa : C.PoswiataAlfa) * (0.55 + 0.45 * puls);
-                    ctx.drawImage(p, glX[i] - R, glY[i] - R, R * 2, R * 2);
-                    ctx.globalCompositeOperation = "source-over";
-                    ctx.globalAlpha = 1;
-                }
-                // kreska od znaku do głowy: ciemna z jasnym rdzeniem (widać ją na ciemnym i na jasnym), kończy się nad ślepiami
-                double kx = glX[i], ky = glY[i] - wysBossa * 0.035;
-                ctx.lineCap = "round";
-                ctx.strokeStyle = Atrament(0.8); ctx.lineWidth = Math.Max(2.4, r * 0.24);
-                ctx.beginPath(); ctx.moveTo(znX[i], znY[i] + r); ctx.lineTo(kx, ky); ctx.stroke();
-                ctx.strokeStyle = biezaca && czeka ? Barwa.Rgba(232, 80, 52, 0.95) : Pergamin(0.85); ctx.lineWidth = Math.Max(1, r * 0.1);
-                ctx.stroke();
-                ctx.fillStyle = Pergamin(0.95);
-                ctx.beginPath(); ctx.arc(kx, ky, Math.Max(1.6, r * 0.16), 0, Math.PI * 2); ctx.fill();
-                ZnakGlowy(ctx, znX[i], znY[i], r, numer, stan, puls);
-                if (ileZnakow < 3)
-                {
-                    var rr = r * 1.5;
-                    przeszkody[ileZnakow * 4] = znX[i] - rr; przeszkody[ileZnakow * 4 + 1] = znY[i] - rr;
-                    przeszkody[ileZnakow * 4 + 2] = rr * 2; przeszkody[ileZnakow * 4 + 3] = rr * 2;
-                    ileZnakow++;
-                }
-            }
-            ctx.restore();
         }
 
         // ───────────── etykiety nad postaciami ─────────────
@@ -509,11 +321,9 @@ namespace Trzewia.Visual
             for (int i = 0; i < ileZnakow; i++)
                 if (Nachodza(x, y - odstep * 0.5, w, h + odstep, przeszkody[i * 4], przeszkody[i * 4 + 1], przeszkody[i * 4 + 2], przeszkody[i * 4 + 3]))
                 { gora = przeszkody[i * 4 + 1]; dol = gora + przeszkody[i * 4 + 3]; return true; }
-            // pasek bossa i dymek pod nim (z poprzedniej klatki — rysują się po płycie) zakryłyby etykietę
+            // pasek bossa (z poprzedniej klatki — rysuje się po płycie) zakryłby etykietę
             if (PasekBossa.PanelW > 0 && Nachodza(x, y, w, h, PasekBossa.PanelX - PlytaX, PasekBossa.PanelY - PlytaY, PasekBossa.PanelW, PasekBossa.PanelH))
             { gora = PasekBossa.PanelY - PlytaY; dol = gora + PasekBossa.PanelH; return true; }
-            if (PasekBossa.DymekW > 0 && Nachodza(x, y, w, h, PasekBossa.DymekX - PlytaX, PasekBossa.DymekY - PlytaY - 12, PasekBossa.DymekW, PasekBossa.DymekH + 12))
-            { gora = PasekBossa.DymekY - PlytaY - 12; dol = gora + PasekBossa.DymekH + 12; return true; }
             for (int i = 0; i < ile; i++)
             {
                 ref var e = ref etykiety[kolejnosc[i]];
@@ -587,8 +397,6 @@ namespace Trzewia.Visual
         /// <summary>PlytaSwiata, po warstwie światła: znaki głów, potem etykiety (napisy na wierzchu świata).</summary>
         public static void NadSwiatlem(IPlotno ctx, Sim sim, Camera cam, double czas)
         {
-            // (Krąg, ZmianyKregu — decyzja użytkownika 22.11: znaczników głów nad Cerberem nie ma)
-            if (!ZmianyKregu.Aktywne) rysujZnakiGlow(ctx, sim, czas);
             RysujEtykiety(ctx, cam.vw, cam.vh);
             WKlatce = false;
             TrybDuszka = 0;

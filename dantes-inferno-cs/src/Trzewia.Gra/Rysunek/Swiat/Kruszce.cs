@@ -92,9 +92,6 @@ namespace Trzewia.Rysunek
         /// <summary>Błysk licznika po doleceniu okrucha: 1 tuż po, 0 po OKRUCH.blyskMs.</summary>
         public double blysk(string rodzaj, double teraz) => Math.Max(0, 1 - (teraz - doleciale[rodzaj]) / OKRUCH.blyskMs);
 
-        /// <summary>Chwila ostatniego dolotu — ziarno kierunków iskier, stałe przez cały błysk.</summary>
-        public double dolot(string rodzaj) => doleciale[rodzaj];
-
         /// <summary>W świecie (pod kamerą): rozbłysk w miejscu rozbitego kafla — złoty przy złocie, iskry przy żelazie.</summary>
         public void rysujNaMapie(IPlotno ctx, Camera cam, double teraz)
         {

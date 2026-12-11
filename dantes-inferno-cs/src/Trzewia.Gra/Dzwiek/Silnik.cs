@@ -131,7 +131,7 @@ namespace Trzewia.Dzwieki
         bool wyciszana;
         /// <summary>Gdzie jest w pętli (s od początku) — oddech skały i bieżący akord liczą się z tego.</summary>
         public double Pozycja => strumien.Pozycja / (double)Mp3.SR;
-        public double Dlugosc => strumien.Dlugosc / (double)Mp3.SR;
+
         public Petla(StrumienPetli strumien, Szyna szyna, double glosnosc, double start) : base(szyna, glosnosc, 0)
         {
             this.strumien = strumien; this.start = start;

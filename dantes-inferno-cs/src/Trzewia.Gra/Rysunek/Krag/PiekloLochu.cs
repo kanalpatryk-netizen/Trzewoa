@@ -127,7 +127,7 @@ namespace Trzewia.Rysunek
             var h = Math.Max(16, z * 1.9 * ustawienia.wielkoscSylwetek);
             // (Krąg, ZmianyKregu — użytkownik 22.11: „zostają tylko czaszki w lochu”): bez wisielców (z łańcuchami, kałużami
             // i kapiącą krwią), bez kości na posadzce i bez smug po wleczonych ciałach; kopce czaszek zostają
-            var tylkoCzaszki = ZmianyKregu.Aktywne;
+            var tylkoCzaszki = true;
             // wisielcy w przęsłach bez łańcuchów (nieparzystych) — po dwóch, z dala od nawy
             int kk = 0;
             for (var x = l.x0 + L.przeslo / 2; x < l.x1 && !tylkoCzaszki; x += L.przeslo, kk++)
@@ -199,32 +199,7 @@ namespace Trzewia.Rysunek
             var w = sim.world; var z = cam.zoom; var l = w.loch;
             if (l.x1 < l.x0) return;
             // (8.12, Ciemnosc: kosze ognia zgaszone — bez żaru i iskier)
-            if (Ciemnosc.TylkoPochodnie) return;
-            var t = Nastroj.wolnoRuszac() ? czas / 1000 : 0;
-            ctx.save();
-            ctx.globalCompositeOperation = "lighter";
-            var kosze = RysLoch.koszeOgnia(sim);
-            foreach (var (kx, ky) in kosze)
-            {
-                if (!RysLoch.widziany(sim, kx, ky)) continue;
-                double sx = cam.toScreenX(kx + 0.5), sy = cam.toScreenY(ky - 0.8);
-                var R = z * 7.5;
-                if (sx + R < 0 || sx - R > cam.vw || sy + R < 0 || sy - R > cam.vh) continue;
-                var m = Nastroj.wolnoRuszac() ? Fresk.migotLampy(czas + kx * 17) : 0.5;
-                var g = ctx.createRadialGradient(sx, sy, 0, sx, sy, R);
-                g.addColorStop(0, Barwa.Rgba(255, 96, 30, 0.3 + 0.08 * m));
-                g.addColorStop(0.35, Barwa.Rgba(190, 40, 14, 0.14 + 0.04 * m));
-                g.addColorStop(1, "rgba(120,20,8,0)");
-                ctx.fillStyle = g; ctx.fillRect(sx - R, sy - R, R * 2, R * 2);
-            }
-            ctx.globalCompositeOperation = "source-over";
-            foreach (var (kx, ky) in kosze)
-            {
-                if (!RysLoch.widziany(sim, kx, ky)) continue;
-                double sx = cam.toScreenX(kx + 0.5), sy = cam.toScreenY(ky - 0.9);
-                Pieklo.iskry(ctx, sx - z * 1.2, sx + z * 1.2, sy - z * 6, sy, 10, t, kx);
-            }
-            ctx.restore();
+            return;
         }
     }
 }

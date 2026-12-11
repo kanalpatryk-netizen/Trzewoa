@@ -21,18 +21,5 @@ using static Trzewia.Nastawy.NastawyBarwy;
 
 namespace Trzewia.Visual
 {
-    /// <summary>Paleta stylu rycina (etap 5) — aliasy do BARWA/FRESK pod nazwami ról z planu, do użytku w rysunku i w opisie narzędzia.</summary>
-    public static class Palette
-    {
-        public static string Tusz => BARWA.sadza;
-        public static string Cien => BARWA.sadzaJasna;
-        public static string Kamien => FRESK.sciana;
-        public static string Pergamin => BARWA.papier;
-        public static string Kosc => BARWA.atrament;
-        public static string Krew => BARWA.krew;
-        public static string KrewJasna => BARWA.krewJasna;
-        public static string Ogien => BARWA.zar;
-        public static string Zar => BARWA.zarBlady;
-        public static string Zloto => FRESK.zloto;
-    }
+
 }

@@ -25,9 +25,9 @@ namespace Trzewia.Symulacja
         static void doWander(Sim sim, Creature c)
         {
             // Remake v1: lud nie kopie na spacerze — chyba że zbłąkany wraca w stronę siedziby
-            if (REMAKE && rolaPostaci(c) != null && c.carry == 0 && c.hunger > LUD.glodSam && (sim.tick + c.id) % 60 == 0) { c.jt = 0; return; }
+            if (rolaPostaci(c) != null && c.carry == 0 && c.hunger > LUD.glodSam && (sim.tick + c.id) % 60 == 0) { c.jt = 0; return; }
             // (na przełaj kuje tylko ten, kto się przekopuje — z rozkazu albo z odciętej kieszeni)
-            if (REMAKE && rolaPostaci(c) != null)
+            if (rolaPostaci(c) != null)
             {
                 idz(sim, c, c.jx, c.jy, c.zamiar?.StartsWith("wkopuje", StringComparison.Ordinal) == true || c.zamiar?.StartsWith("przekopuje", StringComparison.Ordinal) == true);
                 return;
@@ -192,15 +192,11 @@ namespace Trzewia.Symulacja
                     var cz = czoloDrogi(sim);
                     double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
                     // kopanie ziemi: wisząc w szybie, kuć będzie z dna (tam zejdzie) — zasięg liczy się stamtąd
-                    if (KopanieZiemi.Aktywne && rolaPostaci(c) == "robotnik") cy = KopanieZiemi.dnoPod(sim, cx, cy);
+                    if (rolaPostaci(c) == "robotnik") cy = KopanieZiemi.dnoPod(sim, cx, cy);
                     bool wZasiegu(double i) => Math.Abs((i % w.w) - cx) <= 1 && Math.Abs(JS.ToInt32(i / w.w) - cy) <= 1;
                     double nast;
-                    if (!REMAKE) nast = cz;
-                    else
-                    {
-                        nast = -1;
-                        foreach (var i in new[] { cz }.Concat(nieWykopane(sim))) if (i >= 0 && wZasiegu(i)) { nast = i; break; }
-                    }
+                    nast = -1;
+                    foreach (var i in new[] { cz }.Concat(nieWykopane(sim))) if (i >= 0 && wZasiegu(i)) { nast = i; break; }
                     if (nast >= 0) { c.jx = nast % w.w; c.jy = JS.ToInt32(nast / w.w); c.dig = 0; c.droga = null; return; }
                 }
                 c.jt = 0;
@@ -213,7 +209,7 @@ namespace Trzewia.Symulacja
             var near = siega(Math.Floor(c.x), Math.Floor(c.y));
             // kopanie ziemi: wisi na drabinie w szybie (albo na linie) — nie kuje z powietrza. Idzie dalej swoją drogą (wiedzie
             // na stanowisko na gruncie); bez drogi schodzi na dno, gdy stamtąd kafel sięga, a gdy nie — szuka stanowiska od nowa
-            if (KopanieZiemi.Aktywne && rolaPostaci(c) == "robotnik" && KopanieZiemi.wisi(sim, Math.Floor(c.x), Math.Floor(c.y)))
+            if (rolaPostaci(c) == "robotnik" && KopanieZiemi.wisi(sim, Math.Floor(c.x), Math.Floor(c.y)))
             {
                 if (c.droga != null) idz(sim, c, c.jx, c.jy);
                 else if (siega(Math.Floor(c.x), KopanieZiemi.dnoPod(sim, Math.Floor(c.x), Math.Floor(c.y)))) zejdzNaDno(sim, c);
@@ -224,7 +220,7 @@ namespace Trzewia.Symulacja
             if (near && (!ludRuch(c) || stoi(sim, Math.Floor(c.x), Math.Floor(c.y)))) digTile(sim, c, c.jx, c.jy);
             // kopanie ziemi: zszedł z drabiny na dno, a stąd czoła drogi nie sięgnie — nie kuje schodów w górę na przełaj,
             // tylko szuka miejsca przy czole od nowa (rozkaz drogi: stanowisko na gruncie)
-            else if (KopanieZiemi.Aktywne && c.kopieDroge == true && c.droga == null && rolaPostaci(c) == "robotnik"
+            else if (c.kopieDroge == true && c.droga == null && rolaPostaci(c) == "robotnik"
                 && c.jy < Math.Floor(c.y) - 1 && KopanieZiemi.naGruncie(sim, Math.Floor(c.x), Math.Floor(c.y))) c.jt = 0;
             else idz(sim, c, c.jx, c.jy);
         }
@@ -277,7 +273,7 @@ namespace Trzewia.Symulacja
             {
                 // nie doszedł — na chwilę odpuszcza to wiadro. (Krąg ze zmianami, 5.12: gdy głód pilny, szuka drogi znów
                 // po chwili — dawniej odpuszczał jedzenie na 10 s kafel przed wiadrem i wracał do pracy umrzeć z głodu)
-                if (c.jt <= 1) c.bezSpizarniDo = sim.tick + (CzasDoJedzenia.Aktywny && (c.hunger > LUD.glodSam || CzasDoJedzenia.musiIscJesc(sim, c)) ? CzasDoJedzenia.PONOW_PO : LUD.spizarniaPrzerwa);
+                if (c.jt <= 1) c.bezSpizarniDo = sim.tick + ((c.hunger > LUD.glodSam || CzasDoJedzenia.musiIscJesc(sim, c)) ? CzasDoJedzenia.PONOW_PO : LUD.spizarniaPrzerwa);
                 idz(sim, c, c.jx, c.jy);
                 return;
             }
@@ -298,7 +294,7 @@ namespace Trzewia.Symulacja
                 c.hp = Math.Min(maxHp(sim, c), c.hp + K.kesLeczy * leczenieZabytkow(sim) * Racje.leczenie(sim));
             }
             // Krąg Trzeci: żarłok — gdy jedzenia w bród, sięga po więcej (obżarstwo)
-            if (Krag.Wlaczony && sp != null) Krag.zarloczy(sim, c, glodPrzedPosilkiem, sp.wez);
+            if (sp != null) Krag.zarloczy(sim, c, glodPrzedPosilkiem, sp.wez);
             // (6.12) mięso z worka w krypcie — obłęd za każdą porcję
             if (sp != null) Obled.ZjadlTrupa(sim, c, sp.wzietoMiesa - miesaPrzed);
             c.jt = 0;
@@ -337,7 +333,7 @@ namespace Trzewia.Symulacja
                 // (Krąg ze zmianami, 6.12) pojedynczy wolny kafel wśród gruzu (dołek po jednym kafelku) to nie koniec zasypanego
                 // odcinka — ostrożny lud do niego nie zejdzie i stał nad nim w miejscu (rycerz w walce z Cerberem kręcił się
                 // minutami, póki grabarze nie odkopali kreski). Celem jest dopiero kafel, za którym kreska dalej jest wolna.
-                if (ZmianyKregu.Aktywne && k > 0 && !wolny(k - 1)) continue;
+                if (k > 0 && !wolny(k - 1)) continue;
                 var t = k;
                 for (var n = 0; n < 2 && t > 0 && wolny(t - 1); n++) t--;
                 double gx = sciezka[t] % w.w, gy = JS.ToInt32(sciezka[t] / w.w);
@@ -376,17 +372,13 @@ namespace Trzewia.Symulacja
                 if (bd <= 1 && w.solid(bx, by))
                 {
                     if (w.hardness(bx, by) <= 0) return false;
-                    if (REMAKE && poGruzie(sim, c, sciezka, best)) return true;
+                    if (poGruzie(sim, c, sciezka, best)) return true;
                     // Alpha: pobożny nie kuje — czeka, aż robotnicy wykują kreskę
-                    if (REMAKE) return true;
-                    digTile(sim, c, bx, by);
                     return true;
                 }
                 if (bd <= 1) { krok(sim, c, sciezka[best]); return true; }
                 if (bd == 2 && Math.Abs(bx - tx) == 1 && Math.Abs(by - ty) == 1 && !w.solid(bx, by)) { krok(sim, c, sciezka[best]); return true; }
-                if (REMAKE) return false;
-                walkTo(sim, c, bx, by);
-                return true;
+                return false;
             }
             if (k == 0) return false;
             var nast = sciezka[k - 1];
@@ -394,9 +386,7 @@ namespace Trzewia.Symulacja
             if (w.solid(nx, ny))
             {
                 if (w.hardness(nx, ny) <= 0) return false;
-                if (REMAKE && poGruzie(sim, c, sciezka, k - 1)) return true;
-                if (REMAKE) return true;
-                digTile(sim, c, nx, ny);
+                if (poGruzie(sim, c, sciezka, k - 1)) return true;
                 return true;
             }
             krok(sim, c, nast);

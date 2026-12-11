@@ -23,7 +23,6 @@ namespace Trzewia.Rysunek
         /// <summary>Stan kucia w chwili zamówienia odbitki — z wątku gry (słownik świata zmienia się co tik).</summary>
         public static Dictionary<int, float>? Zdjecie(World w)
         {
-            if (!KopanieZiemi.Aktywne) return null;
             var d = new Dictionary<int, float>(w.kucie.size);
             foreach (var kv in w.kucie)
                 if (kv.Value > 0) d[(int)kv.Key] = (float)kv.Value;

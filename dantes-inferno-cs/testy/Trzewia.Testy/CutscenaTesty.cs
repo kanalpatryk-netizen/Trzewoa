@@ -17,8 +17,8 @@ public class CutscenaTesty
 
     sealed class WTrybieKregu : IDisposable
     {
-        public WTrybieKregu() { Krag.Ustaw(true); }
-        public void Dispose() => Krag.Ustaw(false);
+        public WTrybieKregu() { }
+        public void Dispose() { }
     }
 
     /// <summary>Partia kręgu tuż przed pęknięciem pieczęci (faza wciąż „stoi”, następny krok ją przełamie).</summary>
@@ -41,10 +41,8 @@ public class CutscenaTesty
     public void WejscieTrzymaKamereIChowaHudDopokiTrwa()
     {
         using var tryb = new WTrybieKregu();
-        var bylo = (VisualConfig.Wlaczone, VisualConfig.Przerywniki);
         try
         {
-            VisualConfig.Wlaczone = true; VisualConfig.Przerywniki = true;
             Cutscena.Nowa();
             var sim = DoRozpadu(3, out _);
             var cam = new Camera(1280, 720) { x = 50, y = 50, zoom = 14 };
@@ -61,17 +59,15 @@ public class CutscenaTesty
             Assert.True(Math.Abs(cam.x - m.x) < Math.Abs(x0 - m.x), "kamera nie zbliżyła się do pieca");
             wyj.WriteLine($"po {teraz - 1000:F0} ms: kamera ({cam.x:F1},{cam.y:F1}) → cel ({m.x:F1},{m.y:F1})");
         }
-        finally { (VisualConfig.Wlaczone, VisualConfig.Przerywniki) = bylo; Cutscena.Nowa(); }
+        finally { Cutscena.Nowa(); }
     }
 
     [Fact]
     public void PominiecieKonczyScenaNiezwlocznieBezZmianyTiku()
     {
         using var tryb = new WTrybieKregu();
-        var bylo = (VisualConfig.Wlaczone, VisualConfig.Przerywniki);
         try
         {
-            VisualConfig.Wlaczone = true; VisualConfig.Przerywniki = true;
             Cutscena.Nowa();
             var sim = DoRozpadu(3, out _);
             var tik = sim.tick;
@@ -85,34 +81,15 @@ public class CutscenaTesty
             // symulacja stała cały czas obok (ani jednego tiku z powodu przerywnika) — pominięcie tego nie zmienia
             Assert.Equal(tik, sim.tick);
         }
-        finally { (VisualConfig.Wlaczone, VisualConfig.Przerywniki) = bylo; Cutscena.Nowa(); }
-    }
-
-    [Fact]
-    public void BezOprawyScenaWcaleNieStartuje()
-    {
-        using var tryb = new WTrybieKregu();
-        var bylo = (VisualConfig.Wlaczone, VisualConfig.Przerywniki);
-        try
-        {
-            VisualConfig.Wlaczone = false; VisualConfig.Przerywniki = true;
-            Cutscena.Nowa();
-            var sim = DoRozpadu(3, out _);
-            var cam = new Camera(1280, 720) { x = 50, y = 50, zoom = 14 };
-            Cutscena.RozpocznijWejscie(sim, cam, 1000);
-            Assert.False(Cutscena.Trwa, "z F9 wyłączonym przerywnik nie powinien w ogóle ruszyć");
-        }
-        finally { (VisualConfig.Wlaczone, VisualConfig.Przerywniki) = bylo; Cutscena.Nowa(); }
+        finally { Cutscena.Nowa(); }
     }
 
     [Fact]
     public void SmierKonczySieSamaPoCalejSekwencji()
     {
         using var tryb = new WTrybieKregu();
-        var bylo = (VisualConfig.Wlaczone, VisualConfig.Przerywniki);
         try
         {
-            VisualConfig.Wlaczone = true; VisualConfig.Przerywniki = true;
             Cutscena.Nowa();
             var sim = new Sim(3);
             var cam = new Camera(1280, 720) { x = 50, y = 50, zoom = 14 };
@@ -130,6 +107,6 @@ public class CutscenaTesty
             Assert.True(Math.Abs(trwala - suma) < 200, $"czas sceny {trwala} odbiega od sumy kroków {suma}");
             Assert.False(Cutscena.UkryjHud(teraz));
         }
-        finally { (VisualConfig.Wlaczone, VisualConfig.Przerywniki) = bylo; Cutscena.Nowa(); }
+        finally { Cutscena.Nowa(); }
     }
 }

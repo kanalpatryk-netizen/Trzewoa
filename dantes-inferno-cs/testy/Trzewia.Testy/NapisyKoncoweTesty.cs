@@ -10,7 +10,7 @@ namespace Trzewia.Testy;
 
 /// <summary>
 /// Oprawa walki, etap 7b (Aplikacja/Screens/EkranNapisow.cs): po wygranej w Kręgu Trzecim napisy końcowe płyną same
-/// i same przechodzą do kroniki; spacja / Esc / klik — od razu kronika; po przegranej (i w Kręgu jak w TS) napisów nie
+/// i same przechodzą do kroniki; spacja / Esc / klik — od razu kronika; po przegranej napisów nie
 /// ma. Zrzuty do testy/wyniki/napisy-*.png. 10.12 (prośba użytkownika: „napisy końcowe mają być czarne i z czcionką Arial
 /// pogrubioną… Sekcja muzyka ma mieć kolor czarno-biały i daj tam gdzieś logo tego Pillow Bleach, mają być mocno
 /// wyróżnieni”): czarne tło, krój o miarach Ariala, w sekcji muzyki biała plama z czarnym logo (nie pas przez cały
@@ -43,12 +43,6 @@ public class NapisyKoncoweTesty
         public Ekran? ekran(string nazwa) => ekrany.TryGetValue(nazwa, out var e) ? e : null;
     }
 
-    sealed class WKregu : IDisposable
-    {
-        readonly bool zmiany = ZmianyKregu.Wlaczone;
-        public WKregu() { Krag.Ustaw(true); ZmianyKregu.Wlaczone = true; }
-        public void Dispose() { ZmianyKregu.Wlaczone = zmiany; Krag.Ustaw(false); }
-    }
 
     sealed class DaneZFolderu : IDaneGry
     {
@@ -84,7 +78,6 @@ public class NapisyKoncoweTesty
     [Fact]
     public void PoWygranejNapisyPlynaISamePrzechodzaDoKroniki()
     {
-        using var _ = new WKregu();
         przygotuj();
         const int W = 1280, H = 720;
         using var p = new PlotnoSkia(W, H);
@@ -118,7 +111,6 @@ public class NapisyKoncoweTesty
     [Fact]
     public void CzarneTloArialIMuzykaZBialaPlamaILogo()
     {
-        using var _ = new WKregu();
         przygotuj();
         const int W = 1280, H = 720;
         using var p = new PlotnoSkia(W, H);
@@ -250,7 +242,6 @@ public class NapisyKoncoweTesty
         Assert.Equal(2, obrazki.Length);
         Assert.All(obrazki, o => Assert.True(Zasoby.Istnieje(o), $"brak {o}"));
 
-        using var _ = new WKregu();
         const int W = 1280, H = 720;
         using var p = new PlotnoSkia(W, H);
         var app = new Kontekst { ctx = p, w = W, h = H };
@@ -278,7 +269,6 @@ public class NapisyKoncoweTesty
     [Fact]
     public void PominiecieOdRazuDoKroniki()
     {
-        using var _ = new WKregu();
         przygotuj();
         using var p = new PlotnoSkia(640, 360);
         var app = new Kontekst { ctx = p, w = 640, h = 360 };
@@ -299,18 +289,10 @@ public class NapisyKoncoweTesty
     }
 
     [Fact]
-    public void PoPrzegranejIBezZmianKreguNapisowNieMa()
+    public void PoPrzegranejNapisowNieMa()
     {
-        using (new WKregu())
-        {
-            Assert.False(EkranNapisow.PoPartii(Skonczona("upadek:Lud")));
-            Assert.False(EkranNapisow.PoPartii(Skonczona("sen")));
-            Assert.True(EkranNapisow.PoPartii(Skonczona("uwolnienie:Rycerze")));
-        }
-        using (new WKregu())
-        {
-            ZmianyKregu.Wlaczone = false;
-            Assert.False(EkranNapisow.PoPartii(Skonczona("uwolnienie:Pobożni")));
-        }
+        Assert.False(EkranNapisow.PoPartii(Skonczona("upadek:Lud")));
+        Assert.False(EkranNapisow.PoPartii(Skonczona("sen")));
+        Assert.True(EkranNapisow.PoPartii(Skonczona("uwolnienie:Rycerze")));
     }
 }

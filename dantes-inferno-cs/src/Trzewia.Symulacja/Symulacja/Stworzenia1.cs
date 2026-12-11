@@ -92,7 +92,7 @@ namespace Trzewia.Symulacja
                 if (hot) c.hunger = Math.Max(0, c.hunger - K.cieploKarmi);
             }
             // Remake v1: kto niesie jedzenie i już słabnie z głodu, zjada swój ładunek
-            if (REMAKE && c.carry > 0 && c.hunger > LUD.zjadaNiesione && rolaPostaci(c) != null)
+            if (c.carry > 0 && c.hunger > LUD.zjadaNiesione && rolaPostaci(c) != null)
             {
                 // (6.12) niesione mięso syci bardziej (Mieso.SYCI)
                 // (7.12) kęs — tyle, ile racja (Racje.cs)
@@ -109,11 +109,11 @@ namespace Trzewia.Symulacja
             // --- szaleństwo głębi: im niżej, tym mniej z niego zostaje
             var depth = w.depth(ty);
             var przyRdzeniu = Math.Abs(c.x - w.coreX) < P.ochronaZasieg && Math.Abs(c.y - w.coreY) < P.ochronaZasieg;
-            var podRdzeniem = (REMAKE && rolaPostaci(c) != null && przyRdzeniu) || (c.devotion > P.ochronaOddanie
+            var podRdzeniem = (rolaPostaci(c) != null && przyRdzeniu) || (c.devotion > P.ochronaOddanie
                 && (c.job == Job.PIELGRZYM || przyRdzeniu));
             var odpornosc = c.race == Race.DWARF ? K.odpornoscZuzlowcow : 1;
             // (etap 3e: wzięta księga — głębia szybciej miesza w głowach i wolniej puszcza)
-            var ksiega = REMAKE && rolaPostaci(c) != null && maZabytek(sim, "ksiega");
+            var ksiega = rolaPostaci(c) != null && maZabytek(sim, "ksiega");
             if (!podRdzeniem && depth > K.szalenstwoOdGlebokosci && c.race != Race.TROLL && sim.rng.chance(K.szalenstwoSzansa * (depth - K.szalenstwoPunkt) * 10 * odpornosc * (ksiega ? ZABYTKI.skutki.ksiega.szalenstwo : 1)))
             {
                 c.mad = Math.Min(1, c.mad + K.szalenstwoSkok);
@@ -233,7 +233,7 @@ namespace Trzewia.Symulacja
                 if (Math.Abs(c.x - c.lx) < K.zakleszczenieRuch && Math.Abs(c.y - c.ly) < K.zakleszczenieRuch) c.stall++;
                 else c.stall = 0;
                 c.lx = c.x; c.ly = c.y;
-                if (c.stall > K.zakleszczenieLimit && REMAKE && rolaPostaci(c) != null)
+                if (c.stall > K.zakleszczenieLimit && rolaPostaci(c) != null)
                 {
                     // lud: zamiar się nie udał — planowanie od nowa (bez losowego spaceru)
                     c.stall = 0;
@@ -266,7 +266,7 @@ namespace Trzewia.Symulacja
             }
 
             // Remake v1: sięga po niego dłoń z otchłani — stoi jak wryty (sim/dlon.ts)
-            if (REMAKE && c.zamarlyDo != null && sim.tick < c.zamarlyDo && !sim.przyMagmie(tx, ty, 1) && w.water[w.idx(tx, ty)] < LUD.wodaUcieka)
+            if (c.zamarlyDo != null && sim.tick < c.zamarlyDo && !sim.przyMagmie(tx, ty, 1) && w.water[w.idx(tx, ty)] < LUD.wodaUcieka)
             {
                 c.fear = 1;
                 c.droga = null;
@@ -276,12 +276,12 @@ namespace Trzewia.Symulacja
 
             // --- ogień tuż obok: ucieka, zanim spłynie
             var przechodzi = false;
-            if (REMAKE && rolaPostaci(c) != null && c.droga != null)
+            if (rolaPostaci(c) != null && c.droga != null)
             {
                 var n = JS.At(c.droga, Math.Min(c.droga.Count - 1, c.drogaI ?? 0));
                 przechodzi = n != null && w.magma[n.Value] == 0 && w.magma[w.idx(tx, ty)] == 0;
             }
-            if ((c.id + sim.tick) % K.ogienSprawdzCo == 0 && c.job != Job.FLEE && !przechodzi && !(REMAKE && c.job == Job.PIELGRZYM && w.prog[w.idx(tx, ty)] == 1) && sim.przyMagmie(tx, ty, 1))
+            if ((c.id + sim.tick) % K.ogienSprawdzCo == 0 && c.job != Job.FLEE && !przechodzi && !(c.job == Job.PIELGRZYM && w.prog[w.idx(tx, ty)] == 1) && sim.przyMagmie(tx, ty, 1))
             {
                 double mx = 0, my = 0;
                 for (var dy = -K.ogienZasieg; dy <= K.ogienZasieg; dy++) for (var dx = -K.ogienZasieg; dx <= K.ogienZasieg; dx++)
@@ -290,11 +290,11 @@ namespace Trzewia.Symulacja
                 }
                 c.job = Job.FLEE; c.droga = null;
                 c.odOgnia = sim.tick;
-                if (REMAKE && rolaPostaci(c) != null) { c.zamiar = "ucieka od ognia"; c.zamiarDo = sim.tick + K.ogienTikow; }
+                if (rolaPostaci(c) != null) { c.zamiar = "ucieka od ognia"; c.zamiarDo = sim.tick + K.ogienTikow; }
                 c.jx = tx - JS.Sign(JS.Tak(mx) ? mx : c.face) * K.ogienUciekaX; c.jy = ty - (my >= 0 ? K.ogienUciekaWGore : -K.ogienUciekaWDol);
                 c.jt = K.ogienTikow; c.fear = 1;
                 // Remake v1: prawdziwą drogą do najbliższego miejsca z dala od ognia
-                if (REMAKE && rolaPostaci(c) != null)
+                if (rolaPostaci(c) != null)
                 {
                     var dr = szukajDrogi(sim, c, (_i, x, y) => !sim.przyMagmie(x, y, 3) && stoi(sim, x, y), 3000);
                     if (dr != null) { c.droga = dr; c.drogaI = 0; c.drogaKopie = false; var k = dr[dr.Count - 1]; c.jx = k % w.w; c.jy = JS.ToInt32(k / w.w); }
@@ -302,7 +302,7 @@ namespace Trzewia.Symulacja
             }
 
             // Remake v1: woda podchodzi — lud wychodzi w górę
-            if (REMAKE && rolaPostaci(c) != null && c.job != Job.FLEE && (c.id + sim.tick) % 20 == 0 && w.water[w.idx(tx, ty)] >= LUD.wodaUcieka
+            if (rolaPostaci(c) != null && c.job != Job.FLEE && (c.id + sim.tick) % 20 == 0 && w.water[w.idx(tx, ty)] >= LUD.wodaUcieka
                 && !(c.hunger > LUD.glodSam && w.water[w.idx(tx, ty)] <= K.toniePowyzej))
             {
                 c.job = Job.FLEE; c.droga = null;
@@ -311,7 +311,7 @@ namespace Trzewia.Symulacja
             }
 
             // Remake v2: głodny przerywa wartę, stanie, kopanie i modlitwę, gdy gdzieś stoi wiadro z jedzeniem
-            if (REMAKE && c.carry == 0 && c.hunger > LUD.glodSam && (sim.tick + c.id) % 120 == 0 && rolaPostaci(c) != null
+            if (c.carry == 0 && c.hunger > LUD.glodSam && (sim.tick + c.id) % 120 == 0 && rolaPostaci(c) != null
                 && (c.job == Job.STOI || c.job == Job.WARTA || c.job == Job.DIG || c.job == Job.PRAY || c.job == Job.BUILD)
                 && najblizszaSpizarnia(sim, c.x, c.y, true) != null) c.jt = 0;
             // (Krąg ze zmianami, 5.12) przeliczenie drogi do jedzenia: kto z marginesem błędu nie zdąży już później,
@@ -319,7 +319,7 @@ namespace Trzewia.Symulacja
             if (CzasDoJedzenia.przerwacDlaJedzenia(sim, c)) c.jt = 0;
 
             // kopanie ziemi (prośba z 10.12): grabarz przygotowuje narzędzia, przenosi pochodnię, wynosi urobek
-            if (KopanieZiemi.Aktywne && krokKopacza(sim, c)) { if (ludRuch(c)) rozstaw(sim, c); return; }
+            if (krokKopacza(sim, c)) { if (ludRuch(c)) rozstaw(sim, c); return; }
 
             // --- wybór zajęcia
             if (c.jt-- <= 0) pickJob(sim, c);

@@ -11,32 +11,11 @@ namespace Trzewia.Visual
 {
     public static class VisualConfig
     {
-        /// <summary>Główny wyłącznik nowej oprawy (F9). Wyłączony — żaden nowy efekt nie rysuje się i nie liczy.</summary>
-        public static bool Wlaczone = true;
-
-        /// <summary>Czy dany efekt ma działać: jego flaga i główny wyłącznik naraz.</summary>
-        public static bool Aktywne(bool flaga) => Wlaczone && flaga;
 
         // ───────────── flagi etapów (planu) — wypełniane w kolejnych etapach ─────────────
 
-        /// <summary>Etap 1: światło i kontrast (mapa świateł, trzy plany, jasna krawędź, winieta, błyski zdarzeń).</summary>
-        public static bool Swiatlo = true;
-        /// <summary>Etap 2: czytelność (sylwetki przy bossie, znaki głów, pasek bossa, etykiety, przybliżenie).</summary>
-        public static bool Czytelnosc = true;
         /// <summary>Etap 2, za flagą i domyślnie wyłączone (prośba z planu): księga zwinięta do paska w walce z bossem.</summary>
         public static bool ZwinietaKsiega = false;
-        /// <summary>Etap 3: „uderzenie” (zatrzymanie trafień, błysk, wstrząs, cząsteczki, loty zasobów).</summary>
-        public static bool Uderzenie = true;
-        /// <summary>Etap 4: przerywniki (wejście i śmierć bossa).</summary>
-        public static bool Przerywniki = true;
-        /// <summary>Etap 5: jeden styl („rycina”) — zestaw grafik po narzędziu tools/ink-pipeline.</summary>
-        public static bool Rycina = true;
-        /// <summary>
-        /// Etap 7d: nowi ludzie — arkusze z dane/grafika/duszki-ludzie (postać rysowana kodem, Rysunek/Ludzie, upieczona
-        /// przez Komputer/PiekarniaLudzi.cs) zamiast starych; żarłoki, Dante i Wergiliusz na żywo tą samą postacią.
-        /// Wyłączone (albo F9) — starzy ludzie, do porównania.
-        /// </summary>
-        public static bool Ludzie = true;
 
         // ───────────── etap 1: światło i kontrast (Visual/SwiatloOprawy.cs, Visual/LightEvents.cs) ─────────────
 
@@ -117,8 +96,6 @@ namespace Trzewia.Visual
             /// <summary>Pergamin (etykiety, sylwetki, znaki głów) i atrament (obrysy, cyfry).</summary>
             public static double[] BarwaPergaminu = { 238, 226, 194 }, BarwaAtramentu = { 26, 16, 10 };
 
-            /// <summary>Postać za bossem, która na niego nachodzi: po bossie jeszcze raz jako sylwetka w pergaminie — krycie.</summary>
-            public static double SylwetkaAlfa = 0.35;
             /// <summary>Postać przed bossem, która na niego nachodzi: jasny obrys — grubość (px) i krycie.</summary>
             public static double ObrysPx = 1.6, ObrysAlfa = 0.85;
             /// <summary>
@@ -141,10 +118,6 @@ namespace Trzewia.Visual
             public static double CelMs = 5000, CelGasnieMs = 600;
             /// <summary>Pasek ściętej głowy pęka i gaśnie przez tyle ms; zostaje z niego tyle krycia.</summary>
             public static double PekniecieMs = 900, PoPeknieciuAlfa = 0.38;
-            /// <summary>Pas paska bossa węższy niż tyle px (ok. 720p) — pasek ciaśniejszy (mniejszy tytuł i odstępy).</summary>
-            public static double PasekCiasnyPonizej = 700;
-            /// <summary>Dymek z instrukcją przy pasku bossa: znika po tylu ms (albo po kliknięciu).</summary>
-            public static double DymekMs = 6000;
 
             /// <summary>Etykiety nad postaciami: krój księgi, wielkość (px @1080p, nie mniej niż `EtykietaMin`), obrys (px).</summary>
             public static double EtykietaPx = 18, EtykietaMin = 14, EtykietaObrys = 3;
@@ -238,20 +211,6 @@ namespace Trzewia.Visual
             public static double SmiercNapisPo = 400, SmiercNapisMs = 2200;
             /// <summary>Po napisie: tyle ms jeszcze, zanim pasy się schowają i przejście do kroniki ruszy dalej.</summary>
             public static double SmiercKoniecMs = 500;
-        }
-
-        // ───────────── klawisz debug ─────────────
-
-        /// <summary>Kiedy ostatnio przełączono F9 (ms zegara gry) — krótki napis w rogu ekranu.</summary>
-        public static double PrzelaczonoO = double.NegativeInfinity;
-        /// <summary>Jak długo widać napis po F9 (ms).</summary>
-        public const double NapisF9Ms = 1500;
-
-        /// <summary>F9: wszystkie nowe efekty naraz włącz/wyłącz.</summary>
-        public static void Przelacz(double teraz)
-        {
-            Wlaczone = !Wlaczone;
-            PrzelaczonoO = teraz;
         }
 
         /// <summary>„--oprawa wl|wyl” i podobne: „wl”, „on”, „1”, „tak” — włączona; „wyl”, „off”, „0”, „nie” — wyłączona.</summary>

@@ -173,12 +173,6 @@ namespace Trzewia.Nastawy
             },
         };
 
-        /// <summary>Rezonans świata: niski ton kamienia, praca i modlitwa.</summary>
-        public static Typ_REZONANS REZONANS = new Typ_REZONANS
-        {
-            glosnosc = 0.55,
-        };
-
         public static Typ_MIKSER MIKSER = new Typ_MIKSER
         {
             wzmocnienie = 1.6,
@@ -492,13 +486,6 @@ namespace Trzewia.Nastawy
         /// <summary>Pomruk otchłani, gdy z głębi zaczyna się wznosić dłoń (Koszmar: dłoń z otchłani).</summary>
         public double otchlanGlos;
         public double[][] formanty;
-    }
-
-    /// <summary>Rezonans świata: niski ton kamienia, praca i modlitwa.</summary>
-    public sealed partial class Typ_REZONANS
-    {
-        /// <summary>Udział rezonansu we wspólnej głośności.</summary>
-        public double glosnosc;
     }
 
     public sealed partial class Typ_MIKSER

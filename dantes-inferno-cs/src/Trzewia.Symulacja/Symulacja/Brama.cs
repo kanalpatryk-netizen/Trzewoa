@@ -103,7 +103,7 @@ namespace Trzewia.Symulacja
             var b = stanBramy(sim);
             // etap 8 (Krąg ze zmianami): zamiast kotła — dźwignia; ciągną ci z siłą co najmniej 4 — dwaj w pełnym tempie,
             // jeden sam wolniej (Dzwignia.tempo)
-            var dzwignia = Dzwignia.Aktywna;
+            var dzwignia = true;
             var ilu = dzwignia ? 0 : zaklinajacy(sim).Count;
             var tempo = dzwignia ? Dzwignia.tik(sim, b) : ilu >= BRAMA.potrzeba ? 1 : 0;
             var przed = b.otwarcie;
@@ -123,7 +123,7 @@ namespace Trzewia.Symulacja
             {
                 if (przed == 0)
                     sim.gdzie(w.kociol.x, w.kociol.y).log(dzwignia ? "W starej komnacie dźwignia poszła w dół, łańcuch zgrzytnął w posadzce. W dole, w murze lochu, drgnęła stalowa brama."
-                        : Krag.T("Nad kotłem w starej komnacie pobożni rzucają zaklęcia. W dole, w murze lochu, drgnęła stalowa brama.", "Nad kotłem w starej komnacie mnisi rzucają zaklęcia. W dole, w murze lochu, drgnęła stalowa brama."), "wiara", "brama-drgnela");
+                        : "Nad kotłem w starej komnacie mnisi rzucają zaklęcia. W dole, w murze lochu, drgnęła stalowa brama.", "wiara", "brama-drgnela");
                 b.szczyt = Math.Max(b.szczyt ?? 0, b.otwarcie);
                 if (przed < BRAMA.idzieOd && b.otwarcie >= BRAMA.idzieOd) sim.gdzie(x, y).log("Brama lochu podniesiona — można przejść wyprostowanym.", "wiara", "brama-idzie");
                 if (przed < 1 && b.otwarcie >= 1)

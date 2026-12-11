@@ -11,8 +11,7 @@ namespace Trzewia.Symulacja
     public static class Job
     {
         public const int WANDER = 0, DIG = 1, EAT = 2, PRAY = 3, BUILD = 4, FIGHT = 5, FLEE = 6, BREED = 7, HAUL = 8, SLAVE = 9, DESCEND = 10;
-        /// <summary>Puste miejsce po najeździe z powierzchni (wycięty) — zostaje, żeby numery zajęć w zapisach się nie przesunęły.</summary>
-        public const int RAID = 11;
+
         public const int SACRIFICE = 12;
         /// <summary>Trol nie umiera z głodu — zasypia w skale i czeka, aż coś przejdzie obok.</summary>
         public const int SLEEP = 13;

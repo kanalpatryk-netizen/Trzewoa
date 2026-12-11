@@ -107,26 +107,8 @@ public static class Uruchomienie
     public static double CoIleS;
     /// <summary>Okno zapisu zrzutów walki: od tylu sekund od początku zapisu, najdłużej tyle sekund (0 — do końca).</summary>
     public static double OdS, NajdluzejS;
-    /// <summary>Nowa oprawa walki (Visual/VisualConfig.cs) na starcie: true/false; null — domyślnie (włączona). W grze: F9.</summary>
-    public static bool? Oprawa;
     /// <summary>Oprawa, etap 2: księga zwinięta w walce z bossem (VisualConfig.ZwinietaKsiega) — domyślnie wyłączona.</summary>
     public static bool ZwinietaKsiega;
-    /// <summary>Oprawa, etap 2: sama czytelność (VisualConfig.Czytelnosc) włączona albo wyłączona — do pomiaru jej kosztu.</summary>
-    public static bool? Czytelnosc;
-    /// <summary>Oprawa, etap 3: samo „uderzenie” (VisualConfig.Uderzenie) włączone albo wyłączone — do pomiaru jego kosztu.</summary>
-    public static bool? Uderzenie;
-    /// <summary>Oprawa, etap 4: same przerywniki (VisualConfig.Przerywniki) włączone albo wyłączone — do pomiaru kosztu.</summary>
-    public static bool? Przerywniki;
-    /// <summary>Oprawa, etap 5: sam styl „rycina” (VisualConfig.Rycina) włączony albo wyłączony — do pomiaru kosztu.</summary>
-    public static bool? Rycina;
-    /// <summary>Oprawa, etap 7d: nowi ludzie (VisualConfig.Ludzie) włączeni albo wyłączeni — do porównania ze starymi.</summary>
-    public static bool? Ludzie;
-    /// <summary>Walka w Kręgu: true — według wzorów użytkownika (WalkaWzor), false — stara, jak w TS; null — domyślnie.</summary>
-    public static bool? WalkaWzory;
-    /// <summary>Zmiany Kręgu po porcie (ZmianyKregu: bez Cieni, naprawy, etap 6) włączone albo wyłączone (Krąg jak w TS).</summary>
-    public static bool? ZmianyKregu;
-    /// <summary>Kopanie ziemi (urobek, dół na urobek, pochodnie na ścianie — 10.12) włączone albo wyłączone (stare kucie kaflami).</summary>
-    public static bool? Kopanie;
     /// <summary>Zrzuty walki: ile sekund przed pęknięciem pieczęci zacząć (domyślnie 3).</summary>
     public static double? PrzedS;
     /// <summary>Zrzuty walki jako film: tylko klatki co --co-ile (bez serii przy zdarzeniach) — równy odstęp do wideo.</summary>
@@ -165,21 +147,7 @@ public static class Uruchomienie
           --ekran nazwa    bez filmu intro, po ładowaniu od razu ten ekran: gra (nowa partia), samouczek, ustawienia,
                            osiagniecia, bestiariusz (atlas), menu; „proba” — ekran próbny bez ładowania
           --wypisz-nastawy zapisz wszystkie liczby gry do dane/nastawy/*.json (punkt wyjścia do zmian) i zakończ
-          --oprawa wl|wyl  nowa oprawa walki z bossem na starcie włączona albo wyłączona (w grze przełącza F9)
           --zwinieta-ksiega  w walce z bossem księga zwinięta do paska (próba z planu oprawy, domyślnie wyłączona)
-          --czytelnosc wl|wyl  sama czytelność walki (etap 2 oprawy) włączona albo wyłączona
-          --uderzenie wl|wyl   samo „uderzenie” (etap 3 oprawy: zatrzymanie trafień, wstrząs, cząsteczki) włączone albo wyłączone
-          --przerywniki wl|wyl same przerywniki (etap 4 oprawy: wejście/śmierć bossa) włączone albo wyłączone
-          --rycina wl|wyl    sam styl „rycina” (etap 5 oprawy: zestaw grafik z tools/ink-pipeline) włączony albo wyłączony
-          --ludzie wl|wyl    nowi ludzie (etap 7d: postać rysowana kodem, arkusze z dane/grafika/duszki-ludzie)
-                             włączeni albo wyłączeni — wyłączeni: starzy ludzie, do porównania (domyślnie: wl)
-          --walka stara|wzory
-                           walka w Kręgu: stara (jak w wersji TS) albo według wzorów (domyślnie: wzory)
-          --krag-zmiany wl|wyl
-                           zmiany Kręgu po porcie (bez Cieni Żarłoków, naprawy błędów, ataki głów, karmienie, dłoń,
-                           wybór głowy) włączone albo wyłączone — wyłączone: Krąg jak w wersji TS (domyślnie: wl)
-          --kopanie wl|wyl  kopanie ziemi (przy zmianach Kręgu): skała odłupywana kawałkami, urobek w koszach do dołu,
-                           pochodnie na ścianie — wyłączone: dawne kucie kaflami (domyślnie: wl)
           --przed S          zrzuty walki: zacznij S sekund przed pęknięciem pieczęci (domyślnie 3)
           --film             zrzuty walki: tylko klatki co --co-ile, bez serii przy zdarzeniach, JPEG (do złożenia filmu)
           --zrzuty-walki KATALOG
@@ -235,26 +203,15 @@ public static class Uruchomienie
                     i++; break;
                 case "--wypisz-nastawy": WypiszNastawy = true; break;
                 case "--zrzuty-walki": ZrzutyWalki = nast; i++; break;
-                // dawniej tryb Kręgu Trzeciego zamiast Alphy 1; od 30.11 gra jest tylko Dante's Inferno — przyjmowany
-                // dalej (stare polecenia z docs/plan-oprawy-cerber.md), niczego nie zmienia
-                case "--krag": break;
                 case "--ziarno": Ziarno = double.Parse(nast, System.Globalization.CultureInfo.InvariantCulture); i++; break;
                 case "--co-ile": CoIleS = double.Parse(nast, System.Globalization.CultureInfo.InvariantCulture); i++; break;
                 case "--od": OdS = double.Parse(nast, System.Globalization.CultureInfo.InvariantCulture); i++; break;
                 case "--najdluzej": NajdluzejS = double.Parse(nast, System.Globalization.CultureInfo.InvariantCulture); i++; break;
-                case "--oprawa":
-                    Oprawa = Trzewia.Visual.VisualConfig.Czytaj(nast);
-                    if (Oprawa == null) Console.Error.WriteLine($"--oprawa: nie rozumiem „{nast}” (wl albo wyl)");
-                    i++; break;
                 case "--zwinieta-ksiega": ZwinietaKsiega = true; break;
                 case "--przed": PrzedS = double.Parse(nast, System.Globalization.CultureInfo.InvariantCulture); i++; break;
                 case "--film": Film = true; break;
                 case "--podglad-przerywnikow": PodgladPrzerywnikow = true; break;
                 case "--podglad-wstepu": PodgladWstepu = true; break;
-                case "--uderzenie":
-                    Uderzenie = Trzewia.Visual.VisualConfig.Czytaj(nast);
-                    if (Uderzenie == null) Console.Error.WriteLine($"--uderzenie: nie rozumiem „{nast}” (wl albo wyl)");
-                    i++; break;
                 case "--film-pelny": FilmPelnejGry = nast; i++; break;
                 case "--zwykle-tempo": ZwykleTempo = true; break;
                 case "--klatki":
@@ -266,34 +223,6 @@ public static class Uruchomienie
                 case "--podglad-ludzi": PodgladLudzi = nast; i++; break;
                 case "--wypiecz-ludzi": WypieczLudzi = nast; i++; break;
                 case "--tylko": TylkoArkusz = nast; i++; break;
-                case "--przerywniki":
-                    Przerywniki = Trzewia.Visual.VisualConfig.Czytaj(nast);
-                    if (Przerywniki == null) Console.Error.WriteLine($"--przerywniki: nie rozumiem „{nast}” (wl albo wyl)");
-                    i++; break;
-                case "--ludzie":
-                    Ludzie = Trzewia.Visual.VisualConfig.Czytaj(nast);
-                    if (Ludzie == null) Console.Error.WriteLine($"--ludzie: nie rozumiem „{nast}” (wl albo wyl)");
-                    i++; break;
-                case "--rycina":
-                    Rycina = Trzewia.Visual.VisualConfig.Czytaj(nast);
-                    if (Rycina == null) Console.Error.WriteLine($"--rycina: nie rozumiem „{nast}” (wl albo wyl)");
-                    i++; break;
-                case "--walka":
-                    WalkaWzory = nast switch { "stara" => false, "wzory" => true, "wzor" => true, _ => null };
-                    if (WalkaWzory == null) Console.Error.WriteLine($"--walka: nie rozumiem „{nast}” (stara albo wzory)");
-                    i++; break;
-                case "--krag-zmiany":
-                    ZmianyKregu = Trzewia.Visual.VisualConfig.Czytaj(nast);
-                    if (ZmianyKregu == null) Console.Error.WriteLine($"--krag-zmiany: nie rozumiem „{nast}” (wl albo wyl)");
-                    i++; break;
-                case "--kopanie":
-                    Kopanie = Trzewia.Visual.VisualConfig.Czytaj(nast);
-                    if (Kopanie == null) Console.Error.WriteLine($"--kopanie: nie rozumiem „{nast}” (wl albo wyl)");
-                    i++; break;
-                case "--czytelnosc":
-                    Czytelnosc = Trzewia.Visual.VisualConfig.Czytaj(nast);
-                    if (Czytelnosc == null) Console.Error.WriteLine($"--czytelnosc: nie rozumiem „{nast}” (wl albo wyl)");
-                    i++; break;
                 case "--pomoc": case "-h": case "--help": Console.WriteLine(Pomoc); Environment.Exit(0); break;
             }
         }

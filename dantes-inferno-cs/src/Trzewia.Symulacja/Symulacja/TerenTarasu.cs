@@ -25,9 +25,7 @@ namespace Trzewia.Symulacja
 
     public static class TerenTarasu
     {
-        /// <summary>Wyłącznik (testy dawnej, płaskiej drogi).</summary>
-        public static bool Wlaczony = true;
-        public static bool Aktywny(Sim sim) => Wlaczony && Zapasy.Aktywne(sim);
+        public static bool Aktywny(Sim sim) => Zapasy.Aktywne(sim);
 
         /// <summary>Ile razy wolniej idzie lud: w grzęzawisku, po głazach, po ciałach.</summary>
         public const double BAGNO_LUD = 0.38, GLAZY_LUD = 0.5, CIALA_LUD = 0.7;
@@ -115,11 +113,6 @@ namespace Trzewia.Symulacja
             : o.rodzaj == "glazy" ? (cerber ? GLAZY_CERBER : GLAZY_LUD)
             : (cerber ? CIALA_CERBER : CIALA_LUD);
 
-        /// <summary>
-        /// Czy teren tarasu jest w tej grze w ogóle (bez partii — dla rysunku grzbietu: grzęzawiska leżą w nieckach).
-        /// Samouczek (spokojny świat) tego nie wie — tam niecki zostają bez błota.
-        /// </summary>
-        public static bool WGrze => Wlaczony && Zapasy.Wlaczone && ZmianyKregu.Aktywne && Krag.Wlaczony;
 
         /// <summary>Odcinki terenu świata bez sprawdzania partii (rysunek grzbietu).</summary>
         public static IReadOnlyList<OdcinekTerenu> odcinkiSwiata(World w) => dane(w).odcinki;

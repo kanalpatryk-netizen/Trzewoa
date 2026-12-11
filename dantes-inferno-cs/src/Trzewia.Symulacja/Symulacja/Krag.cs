@@ -2,14 +2,8 @@
 // (obżarstwo, ulewa, okup dla Cerbera, Cerber krążący po powierzchni). Nastawy: Nastawy/Krag.cs (KRAG),
 // rysunek: Trzewia.Gra (krąg). Stan: sim.lud.krag.
 //
-// C#: krąg jest TRYBEM obok Alphy 1 (decyzja użytkownika 16.11), a nie osobną kompilacją jak w TS. Tryb przełącza
-// Krag.Ustaw(true/false): nastawy różniące się od Alphy (nazwa bossa, nazwy ruchów walki, kamera nad tarasem…)
-// nakłada się z KragNadpisy, a powrót do Alphy przywraca zapamiętane wartości. Kod symulacji pyta o tryb przez
-// Krag.Wlaczony — w Alphie 1 każda zmiana kręgu jest wyłączona i symulacja liczy się bit w bit jak dotąd.
-//
-// dantes-inferno-cs (30.11, prośba użytkownika: „usuń z gry alphę, zostaw tylko wersję Dante's Inferno”): gra włącza
-// tryb na stałe przy starcie (Program.Main, Start.Zbuduj, narzędzia bez okna), a menu nie ma już przełącznika na Alphę 1.
-// Alpha 1 (Krag.Wlaczony == false) została tylko jako podstawa, na której stoi krąg — testy zgodności z TS liczą ją dalej.
+// Od 11.12 (prośba użytkownika: usunąć każdą pozostałość po dawnych wersjach, także ukryty kod Alphy 1) gra jest tylko
+// Dante's Inferno: nie ma już trybu Alphy 1 ani przełącznika Krag.Ustaw — nastawy kręgu są wpisane wprost w Nastawy.
 using System;
 using System.Collections.Generic;
 using Trzewia.Js;
@@ -61,49 +55,6 @@ namespace Trzewia.Symulacja
 
     public static class Krag
     {
-        // ───────────────────────────── tryb ─────────────────────────────
-
-        /// <summary>Czy gra jest w trybie Kręgu Trzeciego (inaczej — Alpha 1).</summary>
-        public static bool Wlaczony { get; private set; }
-
-        /// <summary>Tekst według trybu: Alpha 1 albo krąg.</summary>
-        public static string T(string alfa, string krag) => Wlaczony ? krag : alfa;
-
-        /// <summary>Nastawy Alphy sprzed włączenia kręgu (pliki z różnicami) — wracają przy wyłączeniu.</summary>
-        static Dictionary<string, string>? alfa;
-
-        /// <summary>
-        /// Włącza albo wyłącza tryb kręgu: nastawy różne od Alphy (KragNadpisy — różnice policzone z modułów TS obu
-        /// wersji), nazwy ludu w rasach. Wołać przed `new Sim` (świat i nazwy klanów biorą się z nastaw i ras).
-        /// </summary>
-        public static void Ustaw(bool krag)
-        {
-            if (krag == Wlaczony) return;
-            if (krag)
-            {
-                alfa = new Dictionary<string, string>();
-                foreach (var kv in KragNadpisy.Pliki)
-                {
-                    var typ = KragNadpisy.Typ(kv.Key);
-                    if (typ == null) continue;
-                    alfa[kv.Key] = NastawyJson.Wypisz(typ);
-                    NastawyJson.Wczytaj(typ, kv.Value, kv.Key + " (krąg)");
-                }
-            }
-            else if (alfa != null)
-            {
-                foreach (var kv in alfa)
-                {
-                    var typ = KragNadpisy.Typ(kv.Key);
-                    if (typ != null) NastawyJson.Wczytaj(typ, kv.Value, kv.Key + " (Alpha 1)");
-                }
-                alfa = null;
-            }
-            Wlaczony = krag;
-            Races.nazwyKregu(krag);
-            Boss.odswiezBossow();
-        }
-
         // ───────────────────────────── mechaniki kręgu ─────────────────────────────
 
         public static StanKregu stanKregu(Sim sim)
@@ -211,36 +162,6 @@ namespace Trzewia.Symulacja
             Creature? boss = null;
             if (sim.lud.pomnik?.faza == "walka")
                 foreach (var c in sim.creatures) if (!c.dead && c.boss != null) { boss = c; break; }
-            // (Krąg, ZmianyKregu — decyzja użytkownika 22.11: karmienia Cerbera w walce nie ma wcale)
-            if (boss != null && !GlowyCerbera.Aktywne && sim.tick - k.okupT >= KRAG.okup.co)
-            {
-                // rzuca ten, kto niesie jedzenie (kurierzy noszą je do krypty), a gdy nikt nie niesie — porcje z wiadra
-                Creature? kto = null; double best = double.PositiveInfinity;
-                var wiadro = Wiadro.porcjiWWiadrach(sim) >= KRAG.okup.porcji;
-                foreach (var c in sim.creatures)
-                {
-                    if (c.dead || c.race != Race.GOBLIN || (c.ogluszonyDo ?? 0) > sim.tick) continue;
-                    var d = JS.Hypot(c.x - boss.x, c.y - boss.y);
-                    if (d > KRAG.okup.zasieg) continue;
-                    var ocena = d - (c.carry > 0 ? 100 : 0);
-                    if ((c.carry > 0 || wiadro) && ocena < best) { best = ocena; kto = c; }
-                }
-                double rzucil = 0;
-                if (kto != null)
-                {
-                    if (kto.carry > 0) { rzucil = Math.Min(kto.carry, KRAG.okup.porcji); kto.carry -= rzucil; }
-                    else rzucil = Wiadro.zabierzPorcje(sim, KRAG.okup.porcji);
-                }
-                if (kto != null && rzucil > 0)
-                {
-                    k.okupT = sim.tick; k.okupX = kto.x; k.okupY = kto.y - 1; k.okupKto = kto.id; k.okupow++;
-                    boss.ogluszonyAtakDo = Math.Max(boss.ogluszonyAtakDo ?? 0, sim.tick + KRAG.okup.zre);
-                    kto.face = boss.x > kto.x ? 1 : -1;
-                    sim.efekt(kto.x, kto.y - 1.2, "mysl", "garść jedzenia w paszczę!");
-                    sim.gdzie(boss.x, boss.y).log("Jak Wergiliusz: garść jedzenia w trzy paszcze. Cerber żre i na chwilę zapomina o gryzieniu.", "swiat", "okup",
-                        n => $"Okup dla Cerbera — garść jedzenia w paszcze ({JS.S(n)}).");
-                }
-            }
         }
 
         /// <summary>Cerber żre okup (do rysunku): 1 → 0 przez KRAG.okup.zre tików od okupu.</summary>

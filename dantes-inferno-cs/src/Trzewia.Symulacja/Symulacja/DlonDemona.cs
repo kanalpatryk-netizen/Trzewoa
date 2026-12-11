@@ -156,41 +156,7 @@ namespace Trzewia.Symulacja
             if (!string.IsNullOrEmpty(st.akcja)) { krokAkcji(sim, st, dm); return; }
             if (p.faza != "walka" || dm == null) return;
             // (Krąg, ZmianyKregu — decyzja użytkownika 22.11: dłoni z otchłani w walce z Cerberem nie ma wcale)
-            if (GlowyCerbera.Aktywne) return;
-            if (st.nastT == 0) st.nastT = sim.tick + D.pierwszaPo;
-            if (sim.tick < st.nastT || (sim.lud.dlon != null && sim.lud.dlon.faza != "brak")) return;
-            var r = rycerzPrzy(sim, dm);
-            if (r == null) { st.nastT = sim.tick + 120; return; }
-            wybierz(sim, st, dm, r);
-        }
-
-        sealed class Mozliwa { public string a = ""; public double waga; public Func<bool> ustaw = () => false; }
-
-        /// <summary>Wybiera akcję, która ma teraz sens (losowo według wag, nie tę samą co przed chwilą, jeśli jest inna).</summary>
-        static void wybierz(Sim sim, StanDloniDemona st, Creature dm, Creature r)
-        {
-            var odl = JS.Hypot(r.x - dm.x, r.y - dm.y);
-            var mozliwe = new List<Mozliwa>();
-            var stoiNaZiemi = sim.world.solid(Math.Floor(r.x), Math.Floor(r.y) + 1);
-            if (odl <= D.rzut.zasieg && stoiNaZiemi && st.sciana == null) mozliwe.Add(new Mozliwa { a = "rzut", waga = D.wagi.rzut ?? double.NaN, ustaw = () => ustawRzut(sim, st, dm, r) });
-            if (odl <= D.tarcza.zasieg && st.sciana == null) mozliwe.Add(new Mozliwa { a = "tarcza", waga = D.wagi.tarcza ?? double.NaN, ustaw = () => ustawTarcze(sim, st, dm, r) });
-            var dx = Math.Abs(r.x - dm.x);
-            if (dx >= D.zawal.minOdstep && dx <= D.zawal.maxOdstep && Math.Abs(r.y - dm.y) <= D.zawal.maxRoznicaWys && st.sciana == null) mozliwe.Add(new Mozliwa { a = "zawal", waga = D.wagi.zawal ?? double.NaN, ustaw = () => ustawZawal(sim, st, dm, r) });
-            var inne = mozliwe.Where(m => m.a != st.ostatnia).ToList();
-            var lista = inne.Count > 0 ? inne : mozliwe;
-            while (lista.Count > 0)
-            {
-                double suma = 0;
-                foreach (var m0 in lista) suma += m0.waga;
-                var los = sim.rng.next() * suma;
-                var idx = -1;
-                for (var k = 0; k < lista.Count; k++) { los -= lista[k].waga; if (los < 0) { idx = k; break; } }
-                var i = Math.Max(0, idx);
-                var m = lista[i];
-                if (m.ustaw()) { zacznij(sim, st, m.a, r); return; }
-                lista.RemoveAt(i);
-            }
-            st.nastT = sim.tick + 120;
+            return;
         }
 
         static bool ustawRzut(Sim sim, StanDloniDemona st, Creature dm, Creature r)
@@ -256,7 +222,7 @@ namespace Trzewia.Symulacja
             }
             else if (a == "tarcza")
             {
-                sim.gdzie(st.x, st.y).log(Krag.T("Przed demonem wyrasta z podłogi dłoń z otchłani — otwarta, wnętrzem do rycerza. Ciosy się od niej odbijają.", "Przed Cerberem wyrasta z podłogi dłoń z otchłani — otwarta, wnętrzem do rycerza. Ciosy się od niej odbijają."), "otchlan", "dlon-tarcza");
+                sim.gdzie(st.x, st.y).log("Przed Cerberem wyrasta z podłogi dłoń z otchłani — otwarta, wnętrzem do rycerza. Ciosy się od niej odbijają.", "otchlan", "dlon-tarcza");
             }
             else
             {
@@ -264,7 +230,7 @@ namespace Trzewia.Symulacja
                 r.zamiar = "staje — przed nim pęka strop, sypie się gruz"; r.zamiarDo = r.przystanDo;
                 sim.gdzie(st.x + 1, st.y).log("Ze stropu krypty wyłaniają się szpony dłoni z otchłani — drą skałę nad przejściem.", "otchlan", "dlon-zawal");
             }
-            zapisz(sim, "swiat", $"{Krag.T("Dłoń z otchłani pomaga demonowi: ", "Dłoń z otchłani pomaga Cerberowi: ")}{a} → {kogo}", Math.Floor(st.x), Math.Floor(st.y));
+            zapisz(sim, "swiat", $"{"Dłoń z otchłani pomaga Cerberowi: "}{a} → {kogo}", Math.Floor(st.x), Math.Floor(st.y));
         }
 
         /// <summary>Rycerz w dłoni: unoszony i kołysany razem z nią.</summary>
@@ -345,7 +311,7 @@ namespace Trzewia.Symulacja
             for (var k = 0; k < 12; k++) sim.spark(st.x + sim.rng.range(0, D.zawal.szer), st.strop.Value + 1 + sim.rng.range(0, st.dno.Value - st.strop.Value - 1), "dust");
             st.sciana = new ScianaGruzu { kafle = kafle, x = st.x, strop = st.strop.Value, dno = st.dno.Value, od = sim.tick, @do = sim.tick + D.zawal.trwa };
             sim.stat.zawalow = sim.stat.zawalow + 1;
-            sim.gdzie(st.x + 1, st.dno.Value - 1).log(Krag.T("Strop krypty zawalił się między rycerzem a demonem. Demon jest odcięty — i zrasta się szybciej. Robotnicy mogą rozkuć gruz.", "Strop krypty zawalił się między rycerzem a Cerberem. Cerber jest odcięty — i zrasta się szybciej. Grabarze mogą rozkuć gruz."), "krew", "zawal");
+            sim.gdzie(st.x + 1, st.dno.Value - 1).log("Strop krypty zawalił się między rycerzem a Cerberem. Cerber jest odcięty — i zrasta się szybciej. Grabarze mogą rozkuć gruz.", "krew", "zawal");
             zapisz(sim, "swiat", $"zawał: ściana gruzu {kafle.Count} kafli", st.x, st.dno.Value - 1);
         }
 
@@ -395,17 +361,17 @@ namespace Trzewia.Symulacja
         /// <summary>Narzędzie dewelopera: akcja dłoni od razu (w walce z demonem).</summary>
         public static string devDlonDemona(Sim sim, string a)
         {
-            if (sim.lud.pomnik?.faza != "walka") return Krag.T("Dłoń pomaga tylko w walce z demonem (najpierw „rozbij pomnik”).", "Dłoń pomaga tylko w walce z Cerberem (najpierw „rozbij pomnik”).");
+            if (sim.lud.pomnik?.faza != "walka") return "Dłoń pomaga tylko w walce z Cerberem (najpierw „rozbij pomnik”).";
             var st = stanDloniDemona(sim);
             if (!string.IsNullOrEmpty(st.akcja)) return "Dłoń już coś robi.";
             var dm = demon(sim);
             var r = dm != null ? rycerzPrzy(sim, dm) : null;
-            if (dm == null || r == null) return Krag.T("Nie ma demona albo rycerza.", "Nie ma Cerbera albo rycerza.");
+            if (dm == null || r == null) return "Nie ma Cerbera albo rycerza.";
             var ok = a == "rzut" ? ustawRzut(sim, st, dm, r) : a == "tarcza" ? ustawTarcze(sim, st, dm, r) : ustawZawal(sim, st, dm, r);
-            if (!ok) return a == "zawal" ? Krag.T("Rycerz za blisko albo za daleko od demona — nie ma gdzie zawalić stropu.", "Rycerz za blisko albo za daleko od Cerbera — nie ma gdzie zawalić stropu.") : "Nie ma gdzie wyrosnąć dłoni.";
+            if (!ok) return a == "zawal" ? "Rycerz za blisko albo za daleko od Cerbera — nie ma gdzie zawalić stropu." : "Nie ma gdzie wyrosnąć dłoni.";
             if (st.sciana != null && a == "zawal") return "Ściana gruzu już stoi.";
             zacznij(sim, st, a, r);
-            return $"Dłoń z otchłani: {(a == "rzut" ? "rzut rycerzem" : a == "tarcza" ? Krag.T("tarcza przed demonem", "tarcza przed Cerberem") : "zawał stropu")}.";
+            return $"Dłoń z otchłani: {(a == "rzut" ? "rzut rycerzem" : a == "tarcza" ? "tarcza przed Cerberem" : "zawał stropu")}.";
         }
     }
 }

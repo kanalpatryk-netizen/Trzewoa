@@ -76,48 +76,5 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        /// <summary>Płótno obszyte ściegiem — tło medalionów postaci.</summary>
-        public static void panelPlotno(IPlotno ctx, double x, double y, double w, double h)
-        {
-            ctx.save();
-            ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
-            zaokraglony(ctx, x, y, w, h, 4);
-            var g = ctx.createLinearGradient(x, y, x, y + h);
-            g.addColorStop(0, "rgba(112,92,66,0.96)"); g.addColorStop(1, "rgba(86,70,50,0.96)");
-            ctx.fillStyle = g; ctx.fill();
-            ctx.shadowColor = "transparent";
-            ctx.save(); ctx.clip();
-            // splot: osnowa i wątek co 3 px, nierówne jak w samodziale
-            ctx.lineWidth = 1;
-            for (var yy = y + 1; yy < y + h; yy += 3) { ctx.strokeStyle = Barwa.Rgba(40, 28, 16, 0.14 + 0.1 * los(round(yy))); ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke(); }
-            for (var xx = x + 1; xx < x + w; xx += 3) { ctx.strokeStyle = Barwa.Rgba(214, 190, 150, 0.05 + 0.06 * los(round(xx) * 5)); ctx.beginPath(); ctx.moveTo(xx, y); ctx.lineTo(xx, y + h); ctx.stroke(); }
-            // przetarcia i przybrudzenia ku brzegom
-            var v = ctx.createRadialGradient(x + w / 2, y + h / 2, Math.Min(w, h) * 0.2, x + w / 2, y + h / 2, Math.Max(w, h) * 0.7);
-            v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(20,12,6,0.45)");
-            ctx.fillStyle = v; ctx.fillRect(x, y, w, h);
-            ctx.restore();
-            // obszycie: ścieg przerywaną nicią i brzeg tkaniny
-            zaokraglony(ctx, x + 4, y + 4, w - 8, h - 8, 3);
-            ctx.setLineDash(4, 3); ctx.strokeStyle = "rgba(222,196,146,0.55)"; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash();
-            zaokraglony(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 4);
-            ctx.strokeStyle = "rgba(40,26,14,0.9)"; ctx.lineWidth = 1.5; ctx.stroke();
-            ctx.restore();
-        }
-
-        /// <summary>Przegródki panelu przycisków: osobna wnęka na każdy przycisk (środek, promień).</summary>
-        public static void przegrodki(IPlotno ctx, IEnumerable<(double x, double y, double r)> wneki)
-        {
-            ctx.save();
-            foreach (var b in wneki)
-            {
-                var s = b.r * 1.08;
-                zaokraglony(ctx, b.x - s, b.y - s, s * 2, s * 2, 5);
-                var g = ctx.createLinearGradient(0, b.y - s, 0, b.y + s);
-                g.addColorStop(0, "rgba(8,6,5,0.55)"); g.addColorStop(1, "rgba(40,32,26,0.35)");
-                ctx.fillStyle = g; ctx.fill();
-                ctx.strokeStyle = ZLOTO(0.45); ctx.lineWidth = 1; ctx.stroke();
-            }
-            ctx.restore();
-        }
     }
 }

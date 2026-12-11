@@ -81,14 +81,14 @@ namespace Trzewia.Symulacja
             var ocenaGlodu = c.carry == 0 ? CzasDoJedzenia.ocen(sim, c) : null;
             var musiJesc = ocenaGlodu?.musi == true;
             // limit czasu na drogę do jedzenia: z przeliczeniem — czas drogi z marginesem (nie mniej niż dawniej)
-            PodrozF podrozDoJedzenia = d => CzasDoJedzenia.Aktywny ? Math.Max(podroz(d), CzasDoJedzenia.limitWedrowki(CzasDoJedzenia.czasDrogi(sim, c, d))) : podroz(d);
+            PodrozF podrozDoJedzenia = d => Math.Max(podroz(d), CzasDoJedzenia.limitWedrowki(CzasDoJedzenia.czasDrogi(sim, c, d)));
 
             // etap 3: zwykła fala Strażników — kto nie jest rycerzem, odchodzi spod rdzenia
             var glodnyBezpieczny = c.hunger > LUD.glodSam && !zywiStraznicy(sim).Any(s => JS.Hypot(s.x - c.x, s.y - c.y) < STRAZNICY.glodnyNieUciekaOd);
             var czeka = walczacy(c) && rycerzeCzekaja(sim);
             // (Krąg, ZmianyKregu — naprawa z 20.11: kurier, który niesie jedzenie walczącemu z Cerberem, nie zawraca w pół
             // drogi — dawniej rycerz umierał z głodu w walce, choć jedzenie było już w drodze do niego)
-            var kurierDoWalki = ZmianyKregu.Aktywne && c.carry > 0 && c.job == Job.DOSTAWA && c.zamiar?.StartsWith("niesie jedzenie: rycerz", StringComparison.Ordinal) == true;
+            var kurierDoWalki = c.carry > 0 && c.job == Job.DOSTAWA && c.zamiar?.StartsWith("niesie jedzenie: rycerz", StringComparison.Ordinal) == true;
             if ((falaZwykla(sim) || czeka) && (!walczacy(c) || czeka) && !(rola == "pobozny" && trybWiernych(sim)) && !glodnyBezpieczny && !kurierDoWalki && wStrefieStraznikow(sim, c.x, c.y, STRAZNICY.ucieczkaZapas))
             {
                 var skraj = czeka ? droga((x, y) => !wStrefieStraznikow(sim, x, y, STRAZNICY.ucieczkaZapas) && wStrefieStraznikow(sim, x, y, STRAZNICY.ucieczkaZapas + 6) && stoi(sim, x, y) && !sim.przyMagmie(x, y, 3), LUD.dostawaLimit) : null;
@@ -113,7 +113,7 @@ namespace Trzewia.Symulacja
                     if (stanPrzyObozie(sim, c, naDroge, droga))
                     {
                         c.modliPrzyObozie = true;
-                        zamiar(Krag.T("czeka przy obozie, aż robotnicy dokopią drogę do krypty", "czeka przy obozie, aż grabarze dokopią drogę do krypty"), Job.STOI, Z);
+                        zamiar("czeka przy obozie, aż grabarze dokopią drogę do krypty", Job.STOI, Z);
                         return;
                     }
                 }
@@ -178,11 +178,11 @@ namespace Trzewia.Symulacja
                     var d = krata
                         ? droga((x, y) => x == kx && y == ky, LUD.dostawaLimit)
                         : droga((x, y) => Math.Abs(x - kx) <= 1 && Math.Abs(y - ky) <= 1, LUD.dostawaLimit);
-                    if (d != null || (!REMAKE && budzetDrog() > 0))
+                    if (d != null)
                     {
                         c.jx = kx; c.jy = ky;
                         if (d != null) naDroge(d, c.jx, c.jy);
-                        zamiar($"niesie jedzenie: {(komu.rola == "rycerz" ? "rycerz" : Krag.T("pobożny", "mnich"))} #{JS.S(komu.id)}", Job.DOSTAWA, d != null ? podroz(d) : Z);
+                        zamiar($"niesie jedzenie: {(komu.rola == "rycerz" ? "rycerz" : "mnich")} #{JS.S(komu.id)}", Job.DOSTAWA, d != null ? podroz(d) : Z);
                         return;
                     }
                     if (budzetDrog() <= 0) { zamiar("zastanawia się, którędy iść", Job.STOI, 30); return; }
@@ -193,7 +193,7 @@ namespace Trzewia.Symulacja
                 if (sp != null)
                 {
                     var d = droga((x, y) => Math.Abs(x - sp.x) <= 1 && Math.Abs(y - sp.y) <= 1, LUD.dostawaLimit);
-                    if (d != null || !REMAKE)
+                    if (d != null)
                     {
                         c.jx = sp.x; c.jy = sp.y;
                         if (d != null) naDroge(d, sp.x, sp.y);
@@ -226,7 +226,7 @@ namespace Trzewia.Symulacja
                     if (drogaNiegotowa(sim, c) && stanPrzyObozie(sim, c, naDroge, droga))
                     {
                         c.modliPrzyObozie = true;
-                        zamiar(Krag.T("czeka przy obozie, aż robotnicy dokopią drogę do krypty", "czeka przy obozie, aż grabarze dokopią drogę do krypty"), Job.STOI, Z);
+                        zamiar("czeka przy obozie, aż grabarze dokopią drogę do krypty", Job.STOI, Z);
                         return;
                     }
                     c.jx = miejsceWSzeregu(sim, c); c.jy = w.przedsionekY; c.dig = 0;
@@ -375,7 +375,7 @@ namespace Trzewia.Symulacja
                     if (d != null)
                     {
                         naDroge(d, sp.x, sp.y); c.dostawaDla = komu.id; c.bezczynnyOd = null;
-                        zamiar($"bierze jedzenie z wiadra dla: {(komu.rola == "rycerz" ? "rycerz" : Krag.T("pobożny", "mnich"))} #{JS.S(komu.id)}", Job.ZBIERA, podroz(d));
+                        zamiar($"bierze jedzenie z wiadra dla: {(komu.rola == "rycerz" ? "rycerz" : "mnich")} #{JS.S(komu.id)}", Job.ZBIERA, podroz(d));
                         return;
                     }
                 }

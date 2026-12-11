@@ -61,7 +61,7 @@ namespace Trzewia.Rysunek.Duszki
             var tF = ZegarGry.tikZUlamkiem(sim, czas);
             var R = c.ruch;
             // (Krąg Trzeci: dochodzi „Ścięcie głowy” — osobny arkusz rycerz-6-zK-sciecie, zob. rysujLud)
-            if (R != null && (Typ_RUCHY_RYCERZA.klucze.Contains(R.id) || (Krag.Wlaczony && R.id == "sciecieGlowy")) && tF - R.od < R.dl + 0.5 && tF >= R.od)
+            if (R != null && (Typ_RUCHY_RYCERZA.klucze.Contains(R.id) || (R.id == "sciecieGlowy")) && tF - R.od < R.dl + 0.5 && tF >= R.od)
             {
                 var t = Math.Max(0, tF - R.od);
                 // (walka według wzorów: ruch w swoim tempie — poza uderzenia dokładnie w chwili trafienia)
@@ -123,13 +123,13 @@ namespace Trzewia.Rysunek.Duszki
             // (6.12) z workiem także grabarz z worem małego zapasu (Tobolki)
             bool niesie = rola == "robotnik" && (c.carry > 0 || ((c.tobolek ?? 0) > 0 && c.tobolekStan != "pakuje"));
             // kopanie ziemi: praca przy przodku (narzędzia, pochodnia, łopata, kosz) — własne animacje
-            if (rola == "robotnik" && KopanieZiemi.Aktywne && c.kopFaza != null)
+            if (rola == "robotnik" && c.kopFaza != null)
             {
                 var kk = klatkaKopania(d, sim, c, czas);
                 if (kk >= 0) return kk;
             }
             // pochodnia grabarza tkwi na ścianie: przy postaci jej nie ma, na plecach kosz na urobek (warianty „-kosz”)
-            bool koszem = rola == "robotnik" && KopanieZiemi.Aktywne && c.pochodnia != null && c.kopFaza != "zdejmuje";
+            bool koszem = rola == "robotnik" && c.pochodnia != null && c.kopFaza != "zdejmuje";
             // animacja o tej nazwie; robotnik z workiem bierze wariant „-niesie”, gdy taki jest
             AnimacjaDuszka? A(string n) => (koszem ? d.Animacja(n + "-kosz") : null) ?? (niesie ? d.Animacja(n + "-niesie") : null) ?? d.Animacja(n);
             int Spoczynek() => (A("stoi") ?? d.animacje.Values.First()).KlatkaZegara(czas, id);
@@ -203,7 +203,7 @@ namespace Trzewia.Rysunek.Duszki
                         }
                         // walka według wzorów (Krąg): zamach w rytmie trafienia — kilof w górę przez „czas”, w dół dokładnie
                         // w chwili trafienia (klatka ZAMACH_TRAF arkusza „walczy”), przez przerwę — dokończenie ciosu
-                        if (WalkaWzor.Aktywny && A("walczy") is { } aw)
+                        if (A("walczy") is { } aw)
                         {
                             var b = WalkaWzor.LUD;
                             if (c.atakOd is double od)
@@ -226,7 +226,7 @@ namespace Trzewia.Rysunek.Duszki
                 case "czyta":
                     {
                         // walka według wzorów (Krąg): zamach księgą — blask narasta przez „czas” i rozbłyska w chwili trafienia
-                        if (WalkaWzor.Aktywny && c.atakOd is double odK && d.Animacja("czyta") is { } narasta)
+                        if (c.atakOd is double odK && d.Animacja("czyta") is { } narasta)
                             return narasta.Klatka(1 - Math.Max(0, Math.Min(0.999, (sim.tick - odK) / WalkaWzor.KSIEGA.CzasT)));
                         // błysk po uniesieniu księgi gaśnie przez 60 tików, potem czyta
                         var blysk = c.ksiegaT != null ? Math.Max(0, Math.Min(1, 1 - (sim.tick - c.ksiegaT.Value) / 60)) : 0;
@@ -280,7 +280,7 @@ namespace Trzewia.Rysunek.Duszki
             if (d == null || d.klatek == 0) { Zastepczo(ctx, c, h); return; }
             int k = -1;
             // Krąg Trzeci: „Ścięcie głowy” Cerbera — sam ten ruch upieczony w osobnym arkuszu (narzedzia/duszki: rycerz-6-zK-sciecie)
-            if (Krag.Wlaczony && rola == "rycerz" && c.ruch?.id == "sciecieGlowy" && stanWalki(sim, c, cz, czas) is { id: "sciecieGlowy" } st
+            if (rola == "rycerz" && c.ruch?.id == "sciecieGlowy" && stanWalki(sim, c, cz, czas) is { id: "sciecieGlowy" } st
                 && Duszek.Daj(nazwaDuszka(c, rola) + "-sciecie") is { } ds && ds.Animacja("sciecieGlowy") is { } sc)
             { d = ds; k = sc.Klatka(st.u); }
             if (k < 0) k = klatka(d, sim, c, rola, czas, cz, faza, fazaPion, zegar);

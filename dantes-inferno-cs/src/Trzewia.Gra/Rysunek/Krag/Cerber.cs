@@ -90,7 +90,6 @@ namespace Trzewia.Rysunek
             return this;
         }
 
-        public static PozaCerbera Nowa() => new PozaCerbera().Zeruj();
     }
 
     /// <summary>Punkty Cerbera w pikselach układu, w którym go narysowano: obroża na karku, paszcze trzech głów, brzuch.</summary>
@@ -205,7 +204,7 @@ namespace Trzewia.Rysunek
         /// </summary>
         static Dictionary<string, Czesc> Czesci()
         {
-            var rycina = Visual.VisualConfig.Aktywne(Visual.VisualConfig.Rycina);
+            var rycina = true;
             ref var cache = ref (rycina ? ref czesciRycina : ref czesciOryginal);
             if (cache != null) return cache;
             var wynik = new Dictionary<string, Czesc>();

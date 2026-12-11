@@ -106,34 +106,6 @@ namespace Trzewia.Rysunek
             return B.v;
         }
 
-        /// <summary>Płyta „Budowa”, „odwołaj rozkaz” i (gdy otwarte) menu kafli.</summary>
-        public static List<PoleBudowy> rysujBudowe(IPlotno ctx, Plate M, double g, StanBudowy B)
-        {
-            var C = Przyciski.ukladDolu(M, g); var o = new List<PoleBudowy>();
-            bool E(Obszar D) => B.kursor.x >= D.x && B.kursor.x <= D.x + D.w && B.kursor.y >= D.y && B.kursor.y <= D.y + D.h;
-            var Q = C.buduj; var I = wygladz("buduj", E(Q) || B.menu ? 1 : 0, B.czas);
-            panelCiemny(ctx, Q, I, B.menu);
-            var Y = Math.Min(Q.h * 0.7, Q.w * 0.34);
-            IkonyHud.ikonaBudowy(ctx, Q.x + 12 + Y / 2, Q.y + Q.h / 2, Y, 0.6 + 0.4 * I);
-            double i = Q.x + 20 + Y, w = Math.Max(13, Math.Min(19, Q.h * 0.24));
-            napisRozstrzelony(ctx, "Budowa", i, Q.y + Q.h * 0.5, w, B.menu ? "rgba(236,200,130,1)" : jasny(0.78 + 0.2 * I), "left", Q.x + Q.w - i - 8);
-            ctx.save(); ctx.font = $"italic {Js.Js.S(Math.Max(11, w * 0.72))}px {Ink.SERIF}"; ctx.textAlign = "left"; ctx.fillStyle = jasny(0.45);
-            ctx.fillText(B.menu ? B.szablon != null ? NAZWA_POMIESZCZENIA[B.szablon] : "co wykuć?" : "wykuj w skale", i, Q.y + Q.h * 0.5 + w * 1.15, Q.x + Q.w - i - 8);
-            ctx.font = $"{Js.Js.S(Math.Max(10, w * 0.62))}px {Ink.SERIF}"; ctx.textAlign = "right"; ctx.fillStyle = jasny(0.3);
-            ctx.fillText(Keybinds.nazwaKlawisza(Keybinds.klawisze[Akcja.planuj]).ToUpperInvariant(), Q.x + Q.w - 9, Q.y + Math.Max(15, w * 0.95)); ctx.restore();
-            o.Add(new PoleBudowy { akcja = "buduj", x = Q.x, y = Q.y, w = Q.w, h = Q.h });
-            var G = C.odwolaj; var h = wygladz("odwolaj", B.maRozkaz && E(G) ? 1 : 0, B.czas);
-            panelCiemny(ctx, G, h, false, 5);
-            var a = G.h * 0.62;
-            IkonyHud.ikonaOdwolaj(ctx, G.x + 10 + a / 2, G.y + G.h / 2, a, B.maRozkaz ? 0.65 + 0.35 * h : 0.25); ctx.save();
-            var k = Math.Max(12, Math.Min(15, G.h * 0.4));
-            ctx.font = $"italic {Js.Js.S(k)}px {Ink.SERIF}"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = B.maRozkaz ? jasny(0.75 + 0.25 * h) : jasny(0.25);
-            ctx.fillText("odwołaj rozkaz", G.x + 16 + a, G.y + G.h / 2 + 1, G.x + G.w - (G.x + 16 + a) - 6); ctx.restore();
-            o.Add(new PoleBudowy { akcja = "odwolaj", x = G.x, y = G.y, w = G.w, h = G.h });
-            if (B.menu) o.AddRange(menuBudowy(ctx, M, Q, B));
-            return o;
-        }
-
         /// <summary>
         /// 2.12 (prośba użytkownika): płyta „Budowa” i „odwołaj rozkaz” usunięte — menu budowy otwiera medalion z młotkiem
         /// obok medalionu z księgą (EkranGry.PanelDolny.cs). To samo menu kafli, nad wskazanym miejscem (`kotwica` — pole

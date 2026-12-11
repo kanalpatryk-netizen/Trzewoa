@@ -16,8 +16,6 @@ namespace Trzewia.Plotna
 
         public Barwa(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
 
-        public Barwa ZAlfa(float alfa) => new Barwa(r, g, b, alfa);
-
         public bool Equals(Barwa o) => r == o.r && g == o.g && b == o.b && a == o.a;
         public override bool Equals(object? o) => o is Barwa b2 && Equals(b2);
         public override int GetHashCode() => HashCode.Combine(r, g, b, a);

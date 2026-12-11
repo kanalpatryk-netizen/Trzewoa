@@ -102,8 +102,8 @@ namespace Trzewia.Symulacja
         /// z klanu Strażników) zbijały je z 500 do 83 — potem zrastał się w kółko i partia stała bez końca — a rycerzowi
         /// obcinały życie z roli do życia goblina. Teraz Strażników i bossa pomijają, a lud leczą do życia jego roli.
         /// </summary>
-        static bool pomin(Creature c) => ZmianyKregu.Aktywne && c.straznik == true;
-        static double pelneHp(Sim sim, Creature c) => ZmianyKregu.Aktywne && Lud.rolaPostaci(c) != null ? Math.Max(c.hp, Lud.maxHp(sim, c)) : RACES[c.race].maxHp;
+        static bool pomin(Creature c) => c.straznik == true;
+        static double pelneHp(Sim sim, Creature c) => Lud.rolaPostaci(c) != null ? Math.Max(c.hp, Lud.maxHp(sim, c)) : RACES[c.race].maxHp;
 
         static Typ_WYDARZENIA W => WYDARZENIA;
 
@@ -566,22 +566,6 @@ namespace Trzewia.Symulacja
             st.biezace.rozsadny = stac(sim, st.biezace.wybory[0]) ? 0 : 1;
             st.ile++;
             return true;
-        }
-
-        /// <summary>Karta wymuszona z zewnątrz — nowe plemię zeszło w pustą górę.</summary>
-        public static void kartaPlemienia(Sim sim, Clan k)
-        {
-            var st = sim.wydarzenia;
-            if (st.biezace != null || sim.spokojnySwiat) return;
-            st.biezace = new Wydarzenie
-            {
-                rodzaj = "plemie", tytul = $"{k.name} zeszli w górę", tekst = $"{nazwaNacji(k)} — pustka ich przyciągnęła. Nie wiedzą, co tu zastaną.",
-                wybory = new List<Wybor>
-                {
-                    wybor("karm", "Nakarm ich na powitanie", "Przy gnieździe wyrośnie jedzenie — przeżyją pierwsze dni.", W.plemieNakarm),
-                    wybor("nic", "Niech radzą sobie sami", "Może przeżyją, może nie."),
-                }, domyslny = 1, rozsadny = sim.krew >= W.plemieNakarm ? 0 : 1, cel = gniazdo(k), od = sim.tick, klan = k.id,
-            };
         }
 
         // ---------------------------------------------------------------- skutki

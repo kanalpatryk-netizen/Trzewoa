@@ -196,7 +196,7 @@ namespace Trzewia.Symulacja
             var lud = newClan(Race.GOBLIN, hx, hy);
             lud.name = "Pobożni";
             lud.cecha = null;
-            lud.stock = REMAKE ? 0 : LUD.jedzenieStart;     // Remake v2: bez spiżarni — jedzenie zjeżdża w wiadrach
+            lud.stock = 0;     // Remake v2: bez spiżarni — jedzenie zjeżdża w wiadrach
             foreach (var rola in new[] { "pobozny", "robotnik", "rycerz" })
             {
                 var ile = rola == "pobozny" ? LUD.start.pobozny : rola == "robotnik" ? LUD.start.robotnik : LUD.start.rycerz;
@@ -226,7 +226,7 @@ namespace Trzewia.Symulacja
             nakarmSwiat(Z.spizarnia);
 
             // pierwsza grzybnia — tam, gdzie mokro (Remake v2: grzyba już nie ma)
-            for (var k = 0; k < (REMAKE ? 0 : GORA.grzybniaStartProby); k++)
+            for (var k = 0; k < (0); k++)
             {
                 double x = 2 + rng.@int(w.w - 4), y = World.SURFACE_Y + rng.@int(w.h - World.SURFACE_Y - 4);
                 var i = w.idx(x, y);
@@ -534,8 +534,7 @@ namespace Trzewia.Symulacja
             }
             double x = Math.Floor(c.x), y = Math.Floor(c.y);
             // Remake v2: ciało ludu zostaje na ziemi (sim/trupy.ts) — bez kości w kaflach
-            if (REMAKE) zostawTrupa(this, c, tag);
-            else if (world.passable(x, y) && world.get(x, y) == T.AIR) world.set(x, y, T.BONES);
+            zostawTrupa(this, c, tag);
             // Strażnik Snu jest z kamienia: rozsypuje się w pył, nie krwawi
             spark(c.x, c.y, c.straznik == true ? "dust" : "hit");
             efekt(c.x, c.y, c.straznik == true ? "zawal" : "smierc");
@@ -551,8 +550,6 @@ namespace Trzewia.Symulacja
         /// <summary>Ktoś zobaczył kawałek ciebie, o którym nikt nie wiedział. Otchłani ubywa sama.</summary>
         public void onVisit(double _freshTiles) { /* liczone w spisie nieznanego */ }
 
-        public void onCrystal(double x, double y) { spark(x + 0.5, y + 0.5, "glint"); }
-
         /// <summary>Wydanie Otchłani domalowuje część twojego nieznanego — nieodwracalnie.</summary>
         public bool spendOtchlan(double amount)
         {
@@ -561,38 +558,6 @@ namespace Trzewia.Symulacja
             var done = world.seal(tiles, tick, rng);
             if (done > 0) log("Zasklepiłeś kawałek własnego nieznanego. Już go nie odzyskasz.", "otchlan");
             return true;
-        }
-
-        public void maddenCreature(Creature c)
-        {
-            var L = LUDY;
-            var clan = clans[c.clan];
-            // koniec drogi kogoś, kto kopał za głęboko: przestaje być sobą
-            if (c.mad >= L.trolSzalenstwo && world.depth(c.y) > L.trolGlebokosc && c.race != Race.TROLL)
-            {
-                var was = RACES[c.race].dopelniacz;
-                var home = clans.FirstOrDefault(k => !k.dead && k.race == Race.TROLL)
-                    ?? newClan(Race.TROLL, Math.Floor(c.x), Math.Floor(c.y));
-                clan.pop--; c.clan = home.id; home.pop++;
-                c.race = Race.TROLL;
-                c.hp = RACES[Race.TROLL].maxHp;
-                c.age = 0; c.mad = 1; c.prophet = false; c.slave = false;
-                gdzie(c.x, c.y).log($"Ktoś z {was} zszedł za głęboko i wrócił trolem.", "otchlan");
-                return;
-            }
-            c.thought = Thought.DIG_DOWN;                        // co raz usłyszał głębię, ciągnie niżej
-            if (rng.chance(L.sektaSzansa) && clan.pop > L.sektaMinNacja)
-            {
-                var nc = newClan(c.race, Math.Floor(c.x), Math.Floor(c.y));
-                nc.devotion = clan.devotion * L.sektaOddanie;
-                clan.pop--; c.clan = nc.id; nc.pop++;
-                feud(nc.id, clan.id);
-                log($"{(c.mad > 0.8 ? "Szaleniec" : "Odszczepieniec")} z {clan.name} założył {nc.name} na głębokości {JS.S(Math.Floor(c.y))}.", "otchlan");
-            }
-            else
-            {
-                c.thought = Thought.KILL_KIN;
-            }
         }
 
         public void makeProphet(Creature c)
@@ -673,7 +638,7 @@ namespace Trzewia.Symulacja
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
             var need = c.race == Race.GOBLIN ? L.kosztOltarza : c.race == Race.DWARF ? L.kosztKuzni : 0;
             // Remake v2: ołtarz stawiają tylko pobożni, bez spiżarni — za darmo, ale najwyżej raz na `LUD.oltarzCo`
-            if (REMAKE && c.race == Race.GOBLIN) { if (c.rola != "pobozny" || tick < (lud.oltarzPo ?? 0)) return false; }
+            if (c.race == Race.GOBLIN) { if (c.rola != "pobozny" || tick < (lud.oltarzPo ?? 0)) return false; }
             else if (clan.stock < need) return false;
             var R = L.budowaZasieg;
             (double, double)? best = null;
@@ -686,7 +651,7 @@ namespace Trzewia.Symulacja
                     if (!w.inb(x, y) || w.tile[w.idx(x, y)] != T.AIR) continue;
                     if (w.water[w.idx(x, y)] > 2 || w.magma[w.idx(x, y)] > 0) continue;
                     if (!w.solid(x, y + 1)) continue;                 // musi mieć na czym stanąć
-                    if (REMAKE && (JS.Hypot(x - w.coreX, y - w.coreY) < LUD.strefaRdzenia || w.prog[w.idx(x, y)] == 1)) continue;
+                    if ((JS.Hypot(x - w.coreX, y - w.coreY) < LUD.strefaRdzenia || w.prog[w.idx(x, y)] == 1)) continue;
                     // Alpha, etap 3d: nie w sali z ołtarzem
                     if (w.wSali(x, y)) continue;
                     if (c.race == Race.DWARF)
@@ -715,9 +680,9 @@ namespace Trzewia.Symulacja
             // ołtarz i kuźnia są lite — postawione na kimś zamurowywały go żywcem
             if (creatures.Any(o => !o.dead && Math.Floor(o.x) == c.jx && Math.Floor(o.y) == c.jy)) return false;
             var clan = clans[c.clan];
-            if (c.race == Race.GOBLIN && (REMAKE || clan.stock >= L.kosztOltarza))
+            if (c.race == Race.GOBLIN)
             {
-                if (REMAKE) lud.oltarzPo = tick + LUD.oltarzCo; else clan.stock -= L.kosztOltarza;
+                lud.oltarzPo = tick + LUD.oltarzCo;
                 w.set(c.jx, c.jy, T.SHRINE);
                 clan.devotion = Math.Min(1, clan.devotion + L.oltarzOddanie);
                 if (rng.chance(0.4)) gdzie(c.jx, c.jy).log($"{clan.name} postawili ci kapliczkę.", "wiara",
@@ -856,50 +821,6 @@ namespace Trzewia.Symulacja
         /// <summary>Grzybnia rośnie wyłącznie ze zwłok: każda śmierć to paliwo na kilka kafli.</summary>
         public double fungusBudget = GORA.grzybniaStart;
 
-        void tickMycelium()
-        {
-            var G = GORA;
-            var w = world;
-            if (tick % G.grzybniaSpisCo == 0)
-            {
-                fungusList.Clear();
-                double bones = 0;
-                for (var i = 0; i < w.tile.length; i++)
-                {
-                    if (w.tile[i] == T.FUNGUS) fungusList.Add(i);
-                    else if (w.tile[i] == T.BONES) bones++;
-                }
-                fungusTiles = fungusList.Count;
-                bonesTiles = bones;
-            }
-            var list = fungusList;
-            if (list.Count == 0) return;
-            var tries = Math.Max(G.grzybniaProbyMin, Math.Min(G.grzybniaProbyMax, Math.Ceiling(list.Count * G.grzybniaProby)));
-            for (var k = 0; k < tries; k++)
-            {
-                var i = list[rng.@int(list.Count)];
-                if (w.tile[i] != T.FUNGUS) continue;
-                double x = i % w.w, y = JS.ToInt32(i / w.w);
-                var dirs = new[] { (1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0) };
-                var (dx, dy) = dirs[rng.@int(4)];
-                if (!w.inb(x + dx, y + dy)) continue;
-                var j = w.idx(x + dx, y + dy);
-                var t = w.tile[j];
-                if (w.magma[j] > 0) continue;
-                var wet = w.water[j] > 0 || w.water[i] > 0;
-                if (fungusBudget <= 0) break;
-                var fromCorpse = t == T.BONES;
-                if (fromCorpse || (t == T.AIR && wet && rng.chance(G.grzybniaMokro)) || (t == T.AIR && rng.chance(G.grzybniaSucho)))
-                {
-                    w.tile[j] = T.FUNGUS;
-                    list.Add(j);
-                    fungusTiles++;
-                    fungusBudget -= fromCorpse ? G.grzybniaKosztKosci : G.grzybniaKoszt;
-                }
-                if (rng.chance(0.015)) spark(x + 0.5, y + 0.5, "spore");
-            }
-        }
-
         // ---------------------------------------------------------------- przypływ
 
         void tides()
@@ -908,58 +829,7 @@ namespace Trzewia.Symulacja
             if (spokojnySwiat) return;
             double alive = 0;
             foreach (var c in creatures) alive += c.dead ? 0 : 1;
-            // Remake v1: nikt obcy nie schodzi w pustą górę
-            if (!REMAKE && alive < PP.pustkaPonizej && tick > lastSettlers + PP.osadnicyOdstep && przybyszow < PP.maxPrzybyszow && ending == null)
-            {
-                settlers();
-                var nowy = clans.Count > 0 ? clans[clans.Count - 1] : null;
-                if (nowy != null && !nowy.dead) kartaPlemienia(this, nowy);
-                return;
-            }
             // WERSJA ANDROID: powodzie, zarazy i żyły szaleństwa przychodzą jako karty wydarzeń z wyborem
-        }
-
-        /// <summary>Nowe plemię schodzi w pustą górę. To nie litość — to głód, który cię karmi.</summary>
-        public void settlers()
-        {
-            var PP = PRZYPLYWY;
-            var w = world;
-            lastSettlers = tick;
-            var ofiar = popByRace[Race.GOBLIN] + popByRace[Race.DWARF];
-            var kandydaci = ofiar >= PP.przadkiOfiar ? new[] { Race.GOBLIN, Race.DWARF, Race.SPINNER } : new[] { Race.GOBLIN, Race.DWARF };
-            int race = Race.GOBLIN; var najmniej = double.PositiveInfinity;
-            foreach (var r in kandydaci)
-            {
-                var ilu = popByRace[r] + (r == Race.GOBLIN ? PP.slepyLudPremia : 0);   // Ślepy Lud i tak się rodzi
-                if (ilu < najmniej) { najmniej = ilu; race = r; }
-            }
-            double x = 10 + rng.@int(w.w - 20), y = World.SURFACE_Y + 2;
-            var miejsce = race == Race.DWARF
-                ? miejsceWCieple(0.3, 0.7) ?? miejscePrzyJedzeniu()
-                : miejscePrzyJedzeniu();
-            if (miejsce != null) { x = miejsce.Value.x; y = miejsce.Value.y; }
-            else for (var k = 0; k < 60; k++)
-            {
-                double xx = 10 + rng.@int(w.w - 20);
-                for (var yy = World.SURFACE_Y; yy < w.h * 0.3; yy++)
-                {
-                    if (w.passable(xx, yy) && !w.passable(xx, yy + 1)) { x = xx; y = yy; k = 60; break; }
-                }
-            }
-            var clan = newClan(race, x, y);
-            clan.devotion = PP.osadnicyOddanie + rng.next() * PP.osadnicyOddanieRozrzut;
-            var n = (race == Race.GOBLIN ? PP.osadnicySlepyLud : PP.osadnicyInni) + rng.@int(PP.osadnicyRozrzut);
-            for (var i = 0; i < n; i++)
-            {
-                var c = spawn(race, clan.id, x + rng.@int(5) - 2, y);
-                if (c != null) c.age = rng.@int(PP.osadnicyWiek);
-            }
-            if (race == Race.DWARF) clan.stock = PP.zuzlowcyRuda;
-            zapasy(clan, PP.osadnicySpizarnia);
-            clan.founded = tick;
-            przybyszow++;
-            lastTide = "nowe plemię"; tideTick = tick;
-            gdzie(clan.hx, clan.hy).log($"{clan.name} zeszli w pustą górę. Nie wiedzą, co ich tu ściągnęło.", "swiat");
         }
 
         /// <summary>Obcy lud: garstka wymarłej rasy wychodzi ze szczelin w głębi. Zwraca false, gdy nie ma kogo ani gdzie wypuścić.</summary>
@@ -1015,20 +885,6 @@ namespace Trzewia.Symulacja
             return true;
         }
 
-        (double x, double y)? miejscePrzyJedzeniu()
-        {
-            var w = world;
-            for (var k = 0; k < 500; k++)
-            {
-                double x = 6 + rng.@int(w.w - 12);
-                var y = World.SURFACE_Y + 2 + rng.@int(Math.Floor(w.h * 0.55));
-                if (!w.passable(x, y) || w.passable(x, y + 1)) continue;
-                if (w.water[w.idx(x, y)] > 2 || w.magma[w.idx(x, y)] > 0) continue;
-                if (findFood(x, y, 8, false, t => t == T.FUNGUS || t == T.BONES) != null) return (x, y);
-            }
-            return null;
-        }
-
         (double x, double y)? miejsceWCieple(double minD, double maxD)
         {
             var w = world;
@@ -1070,15 +926,9 @@ namespace Trzewia.Symulacja
             var Z = ZASIEDLENIE;
             var ileJ = ile ?? Z.nakarmJedzenie;
             // Remake v2: zamiast grzyba przy gniazdach — wiadro z jedzeniem od razu
-            if (REMAKE)
-            {
-                if (creatures.Count > 0) wiadroTeraz(this);
-                foreach (var c in creatures) if (!c.dead) c.hunger = Math.Min(c.hunger, Z.nakarmGlod);
-                return;
-            }
-            foreach (var klan in clans) if (!klan.dead) zapasy(klan, ileJ);
-            fungusBudget += Z.nakarmGrzybnia;
+            if (creatures.Count > 0) wiadroTeraz(this);
             foreach (var c in creatures) if (!c.dead) c.hunger = Math.Min(c.hunger, Z.nakarmGlod);
+            return;
         }
 
         /// <summary>Spiżarnia przy gnieździe — z tego, co dana krew je.</summary>
@@ -1086,53 +936,8 @@ namespace Trzewia.Symulacja
         {
             if (klan.race == Race.DWARF || klan.race == Race.HUMAN) return;
             // Remake v2: jedzenie z kart i wydarzeń zjeżdża wiadrem (porcja na dwa dawne grzyby)
-            if (REMAKE) { wiadroTeraz(this, Math.Max(4, JS.Round(ile / 2))); return; }
-            var w = world;
-            var kafel = klan.race == Race.GOBLIN ? T.FUNGUS : T.BONES;
-            double poszlo = 0;
-            for (var k = 0; k < 600 && poszlo < ile; k++)
-            {
-                var x = klan.hx + rng.@int(19) - 9;
-                var y = klan.hy + rng.@int(13) - 6;
-                if (!w.inb(x, y)) continue;
-                var i = w.idx(x, y);
-                if (w.tile[i] != T.AIR || w.water[i] > 0) continue;
-                if (w.passable(x, y + 1)) continue;
-                w.set(x, y, kafel);
-                poszlo++;
-            }
-        }
-
-        /// <summary>Odsuwa całą nację od podanego punktu.</summary>
-        public void odsunKlany(int race, double odX, double odY, double minimum = 45)
-        {
-            var w = world;
-            foreach (var klan in clans)
-            {
-                if (klan.dead || klan.race != race) continue;
-                if (JS.Hypot(klan.hx - odX, klan.hy - odY) >= minimum) continue;
-                (double, double)? cel = null;
-                for (var k = 0; k < 900 && cel == null; k++)
-                {
-                    double x = 6 + rng.@int(w.w - 12);
-                    var y = World.SURFACE_Y + 4 + rng.@int(Math.Floor(w.h * 0.5));
-                    if (JS.Hypot(x - odX, y - odY) < minimum) continue;
-                    if (!w.passable(x, y) || w.passable(x, y + 1)) continue;
-                    if (w.water[w.idx(x, y)] > 0 || w.magma[w.idx(x, y)] > 0) continue;
-                    cel = (x, y);
-                }
-                if (cel == null) continue;
-                var (cx, cy) = cel.Value;
-                klan.hx = cx; klan.hy = cy;
-                if (w.passable(klan.hx, klan.hy)) w.set(klan.hx, klan.hy, T.NEST);
-                foreach (var c in creatures)
-                {
-                    if (c.dead || c.clan != klan.id) continue;
-                    c.x = cx + rng.range(-2, 2);
-                    c.y = cy;
-                    c.job = 0; c.jt = 0;
-                }
-            }
+            wiadroTeraz(this, Math.Max(4, JS.Round(ile / 2)));
+            return;
         }
 
         /// <summary>Powódź; `nadX` — woda płynie nad tym miejscem.</summary>
@@ -1286,7 +1091,6 @@ namespace Trzewia.Symulacja
             var w = world;
             w.tickFluids(tick);
             if (tick % 3 == 0) w.tickSoil(tick);
-            if (!REMAKE) tickMycelium();      // Remake v2: grzybnia nie rośnie
             rehash();
 
             // for…of po tablicy: urodzeni w trakcie tiku też robią krok (indeks sprawdzany na bieżąco)
@@ -1362,7 +1166,7 @@ namespace Trzewia.Symulacja
             tikZbroi(this);
             tikOltarza(this);
             // Krąg Trzeci (tryb): ulewa, obżarstwo, okup dla Cerbera
-            if (Krag.Wlaczony) Krag.tikKregu(this);
+            Krag.tikKregu(this);
             if (wiara > GORA.wiaraMax) wiara = GORA.wiaraMax;
             if (krew > GORA.krewMax) krew = GORA.krewMax;
         }

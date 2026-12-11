@@ -112,7 +112,7 @@ namespace Trzewia.Nastawy
                 dl = 120,
                 traf = new double[][] { new double[] { 86, 2.8 } },
                 waga = 0.8,
-                opis = "Weteran: udaje cięcie z góry, a gdy wróg się zasłoni — nagłe pchnięcie dołem. Demon nie zdąży zasłonić się ręką.",
+                opis = "Weteran: udaje cięcie z góry, a gdy wróg się zasłoni — nagłe pchnięcie dołem. Cerber nie zdąży zasłonić się ręką.",
                 zasieg = 0.35,
                 weteran = true,
                 nieDoZablokowania = true,
@@ -243,7 +243,7 @@ namespace Trzewia.Nastawy
                 nazwa = "Powalony",
                 rodzaj = "reakcja",
                 dl = 148,
-                opis = "Najcięższe ciosy demona zwalają go z nóg: pada na plecy, leży i wstaje, podpierając się mieczem.",
+                opis = "Najcięższe ciosy Cerbera zwalają go z nóg: pada na plecy, leży i wstaje, podpierając się mieczem.",
             },
             garda = new RuchRycerza
             {
@@ -308,79 +308,79 @@ namespace Trzewia.Nastawy
         {
             zGory = new RuchBossa
             {
-                nazwa = "Cios z góry",
+                nazwa = "Kłapnięcie z góry",
                 rodzaj = "atak",
                 dl = 150,
                 traf = new double[][] { new double[] { 70, 1.35 } },
                 zasieg = 2.4,
                 powala = 0.5,
                 waga = 1,
-                opis = "Ręka nad głowę, odchylenie i cios pięścią w dół — powala rycerza, jeśli się nie obroni.",
+                opis = "Staje lekko dęba, łeb w górę i z całej siły paszczą w dół — powala rycerza, jeśli się nie obroni.",
             },
             zamach = new RuchBossa
             {
-                nazwa = "Zamach pazurami",
+                nazwa = "Szarpnięcie łapą",
                 rodzaj = "atak",
                 dl = 130,
                 traf = new double[][] { new double[] { 64, 1.1 } },
                 zasieg = 2.7,
                 waga = 1,
-                opis = "Ręka przez pierś i łukiem przed siebie — pazury ciągną smugę ognia i trafiają każdego w zasięgu.",
+                opis = "Przednia łapa wysoko w górę i łukiem przed siebie — pazury rozdzierają każdego w zasięgu.",
                 luk = true,
             },
             podciecie = new RuchBossa
             {
-                nazwa = "Podcięcie od dołu",
+                nazwa = "Chwyt za nogi",
                 rodzaj = "atak",
                 dl = 140,
                 traf = new double[][] { new double[] { 70, 1.2 } },
                 zasieg = 2.3,
                 powala = 0.45,
                 waga = 0.9,
-                opis = "Przysiad, ręka przy ziemi i cios w górę — wyrzuca rycerza z nóg.",
+                opis = "Przysiad i najniższa głowa nisko nad ziemią — zęby w łydki i szarpnięcie, wyrzuca rycerza z nóg.",
                 odrzut = 0.8,
             },
             podwojnyZamach = new RuchBossa
             {
-                nazwa = "Podwójny zamach",
+                nazwa = "Dwie paszcze",
                 rodzaj = "atak",
                 dl = 190,
                 traf = new double[][] { new double[] { 70, 0.75 }, new double[] { 118, 0.75 } },
                 zasieg = 2.6,
                 waga = 0.8,
-                opis = "Najpierw jedna ręka, zaraz druga — dwa zamachy pazurami z obrotem tułowia.",
+                opis = "Najpierw kłapie jedna głowa, zaraz druga — dwa ugryzienia jedno po drugim.",
             },
             zgniecenie = new RuchBossa
             {
-                nazwa = "Zgniecenie oburącz",
+                nazwa = "Trzy paszcze naraz",
                 rodzaj = "atak",
                 dl = 170,
                 traf = new double[][] { new double[] { 92, 1.5 } },
                 zasieg = 2.3,
                 waga = 0.7,
-                opis = "Obie ręce rozłożone szeroko i klaśnięcie na rycerzu — fala uderzeniowa, rycerz ogłuszony.",
+                opis = "Przysiad i trzy głowy jednocześnie w jedno miejsce — kły zamykają się na rycerzu, ogłuszony.",
                 ogluszenie = 60,
             },
             przygniecenie = new RuchBossa
             {
-                nazwa = "Przygniecenie dłonią",
+                nazwa = "Łapa na piersi",
                 rodzaj = "atak",
                 dl = 230,
                 traf = new double[][] { new double[] { 80, 1 }, new double[] { 150, 0.45 } },
                 zasieg = 2.4,
                 waga = 0.35,
-                opis = "Otwarta dłoń spada na rycerza i przygniata go do ziemi — dociska jeszcze raz, potem puszcza.",
+                opis = "Przednia łapa spada na rycerza i przygniata go do ziemi, głowy szarpią — dociska jeszcze raz, potem puszcza.",
                 przygniata = 110,
             },
             odepchniecie = new RuchBossa
             {
-                nazwa = "Odepchnięcie",
+                nazwa = "Uderzenie łbem",
                 rodzaj = "atak",
                 dl = 100,
                 traf = new double[][] { new double[] { 50, 0.8 } },
                 zasieg = 1.7,
                 waga = 0.6,
-                opis = "Gdy rycerz podejdzie za blisko: grzbietem dłoni na odlew — odrzuca go daleko.",
+                opis = "Gdy rycerz podejdzie za blisko: skok do przodu i łbem w pierś — odrzuca go daleko.",
                 odrzut = 1.6,
             },
             tupniecie = new RuchBossa
@@ -390,7 +390,7 @@ namespace Trzewia.Nastawy
                 dl = 140,
                 traf = new double[][] { new double[] { 76, 0.75 } },
                 waga = 0.8,
-                opis = "Kolano w górę i stopa w posadzkę — fala ziemi rani i chwieje każdego wokół.",
+                opis = "Staje dęba i oboma przednimi łapami w posadzkę — fala ziemi rani i chwieje każdego wokół.",
                 promien = 3.2,
                 ogluszenie = 40,
             },
@@ -401,19 +401,19 @@ namespace Trzewia.Nastawy
                 dl = 220,
                 zasieg = 5.2,
                 waga = 0.9,
-                opis = "Gdy słabnie: wciąga powietrze, odchyla głowę i zieje ogniem przed siebie — pali każdego w płomieniach.",
+                opis = "Gdy słabnie: środkowa głowa wciąga powietrze, odchyla się i zieje ogniem przed siebie — pali każdego w płomieniach.",
                 oddech = new double[] { 84, 174, 10 },
                 podmuch = 0.13,
                 zycieDo = 0.65,
             },
             wybuchAureoli = new RuchBossa
             {
-                nazwa = "Wybuch aureoli",
+                nazwa = "Wycie trzech gardeł",
                 rodzaj = "obszar",
                 dl = 200,
                 traf = new double[][] { new double[] { 118, 0.95 } },
                 waga = 0.7,
-                opis = "Od połowy życia: skulony zbiera ogień w aureoli — i rozrzuca ręce, a krąg ognia zwala z nóg tych blisko.",
+                opis = "Od połowy życia: kuli się, a potem trzy łby wyją w górę — fala wycia i żaru zwala z nóg tych blisko.",
                 promien = 4.6,
                 powalaDo = 2.6,
                 odrzut = 1.2,
@@ -421,13 +421,13 @@ namespace Trzewia.Nastawy
             },
             biczLancucha = new RuchBossa
             {
-                nazwa = "Bicz z łańcucha",
+                nazwa = "Bicz z ogona",
                 rodzaj = "dystans",
                 dl = 160,
                 traf = new double[][] { new double[] { 86, 1 } },
                 zasieg = 5.6,
                 waga = 1.1,
-                opis = "Zerwany łańcuch z kajdanów jak bicz — sięga rycerza z pięciu kafli.",
+                opis = "Wężowy ogon w łuskach smaga jak bicz — sięga rycerza z pięciu kafli.",
                 od = 2.2,
             },
             szarza = new RuchBossa
@@ -439,7 +439,7 @@ namespace Trzewia.Nastawy
                 zasieg = 7,
                 powala = 0.8,
                 waga = 0.8,
-                opis = "Pochyla głowę i rusza na rycerza z kilku kafli — przy zderzeniu go powala i odrzuca.",
+                opis = "Przysiada, łby nisko — i rzuca się na rycerza z kilku kafli; przy zderzeniu go powala i odrzuca.",
                 od = 3,
                 odrzut = 1.6,
                 przemieszcza = new double[] { 48, 104, 5 },
@@ -450,7 +450,7 @@ namespace Trzewia.Nastawy
                 rodzaj = "zdolnosc",
                 dl = 220,
                 traf = new double[][] { new double[] { 110, 0 } },
-                opis = "Co jakiś czas: ręce w górę z rykiem i obie pięści w ziemię — zasypuje kawałek drogi wiernych.",
+                opis = "Co jakiś czas: staje dęba z rykiem i całym ciężarem spada przednimi łapami — zasypuje kawałek drogi wiernych.",
                 promien = 3,
                 ogluszenie = 30,
             },
@@ -459,7 +459,7 @@ namespace Trzewia.Nastawy
                 nazwa = "Ryk",
                 rodzaj = "zdolnosc",
                 dl = 130,
-                opis = "Po zabiciu kogoś, po klęknięciu i w ciszy: głowa w tył, szczęka otwarta, ręce szeroko.",
+                opis = "Po zabiciu kogoś, po klęknięciu i w ciszy: trzy łby w górę, paszcze rozwarte, wyje na trzy gardła.",
             },
             rozkazRzut = new RuchBossa
             {
@@ -484,17 +484,17 @@ namespace Trzewia.Nastawy
             },
             blok = new RuchBossa
             {
-                nazwa = "Blok przedramieniem",
+                nazwa = "Zasłona łapą",
                 rodzaj = "obrona",
                 dl = 0,
-                opis = "Gdy rycerz bierze zamach, czasem zasłania się przedramieniem — cios zostawia połowę rany (fintę przepuszcza).",
+                opis = "Gdy rycerz bierze zamach, czasem unosi przednią łapę i odbija ostrze pazurami — cios zostawia połowę rany (fintę przepuszcza).",
             },
             zachwianie = new RuchBossa
             {
                 nazwa = "Zachwianie",
                 rodzaj = "reakcja",
                 dl = 96,
-                opis = "Po ciężkim ciosie zatacza się i nie bije; przy połowie i ćwierci życia pada na kolano, a potem ryczy.",
+                opis = "Po ciężkim ciosie zatacza się i nie gryzie; przy połowie i ćwierci życia pada na przednie łapy, a potem ryczy.",
             },
         };
 

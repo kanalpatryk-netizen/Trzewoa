@@ -137,7 +137,7 @@ namespace Trzewia.Rysunek
             if (wspina && !naSchodach) return "wspina";
             // Alpha: na linie (nie na podłodze pod nią) — wisi na rękach i wspina się, ręka za ręką
             // (kopanie ziemi: na kładce nad dołem, skąd zwisa lina, się stoi)
-            if (w.inb(lx, ly) && w.lina[w.idx(lx, ly)] == 1 && !w.solid(lx, ly + 1) && !(KopanieZiemi.Aktywne && KopanieZiemi.naKladce(sim, lx, ly))) return "wspina";
+            if (w.inb(lx, ly) && w.lina[w.idx(lx, ly)] == 1 && !w.solid(lx, ly + 1) && !(KopanieZiemi.naKladce(sim, lx, ly))) return "wspina";
             bool przy(double x, double y, double d) => Math.Abs(x + 0.5 - c.x) <= d && Math.Abs(y + 0.5 - c.y) <= d + 0.6;
             var stoi = r.v < 0.6;
             // Alpha, etap 3c: przy stole albo kowadle — z młotkiem; w sypialni — leży na posłaniu
@@ -164,7 +164,7 @@ namespace Trzewia.Rysunek
                     {
                         // walka według wzorów (Krąg): zamach przez „czas” — grabarz bierze zamach kilofem, mnich unosi księgę;
                         // po trafieniu, przez przerwę, grabarz kończy cios (DuszkiLudu: klatki zamachu w rytmie trafienia)
-                        if (WalkaWzor.Aktywny && c.rola != "rycerz")
+                        if (c.rola != "rycerz")
                         {
                             var mnich = Trzewia.Symulacja.Lud.rolaPostaci(c) == "pobozny";
                             if (c.atakOd != null) return mnich ? "czyta" : "walczy";
@@ -344,7 +344,7 @@ namespace Trzewia.Rysunek
                 // (6.11: na schodach kręconych dalsza strona spirali leży wyżej — render/schody.ts)
                 // Krąg Trzeci: Cerber nie lewituje jak dawny demon — gdy nie skacze, stoi na posadzce pod swoim miejscem
                 var podloga = 0;
-                if (Krag.Wlaczony && c.boss == "demon" && Math.Abs(c.vy) < 0.3)
+                if (c.boss == "demon" && Math.Abs(c.vy) < 0.3)
                 {
                     var fx = Math.Floor(c.x);
                     while (podloga < 8 && sim.world.passable(fx, Math.Floor(c.y) + 1 + podloga)) podloga++;
@@ -391,7 +391,7 @@ namespace Trzewia.Rysunek
 
                 // Krąg Trzeci: ścięte głowy Cerbera — spadają z karku po łuku, koziołkując, i leżą na posadzce we krwi
                 // (oprawa, etap 3: lot z fizyką rysuje się po Cerberze — w locie głowa jest przed nim, nie za nim)
-                if (Krag.Wlaczony && c.boss == "demon" && !Visual.Uderzenie.Aktywne) scieteGlowy(ctx, sim, c, h, czas, left, top, z);
+                if (c.boss == "demon" && !Visual.Uderzenie.Aktywne) scieteGlowy(ctx, sim, c, h, czas, left, top, z);
                 string cz;
                 // oprawa (etap 2): postać nachodzi na bossa — rysowana przed nim (stoi za nim): zapis, po bossie wróci jako
                 // sylwetka w pergaminie; rysowana po nim (stoi przed nim): jasny obrys (Visual.Czytelnosc)
@@ -419,7 +419,7 @@ namespace Trzewia.Rysunek
                 Lud.Oswietlenie.ustawSwiatlo(null);
                 // etap 8 (Krąg ze zmianami): ciągnący dźwignię — lina od pierścienia na szczycie ramienia do jego dłoni
                 // (dłonie z pozy tej samej klatki „ciagnie”, którą pokazał arkusz)
-                if (cz == "ciagnie" && n == 1 && Dzwignia.Aktywna && Symulacja.Lud.rolaPostaci(c) is { } rolaLiny)
+                if (cz == "ciagnie" && n == 1 && Symulacja.Lud.rolaPostaci(c) is { } rolaLiny)
                 {
                     var an = Duszek.Daj(DuszkiLudu.nazwaDuszka(c, rolaLiny))?.Animacja("ciagnie");
                     var u = an != null && an.n > 0 ? (an.KlatkaZegara(czas, c.id) - an.od + 0.5) / an.n : 0.5;
@@ -430,7 +430,7 @@ namespace Trzewia.Rysunek
                     Visual.Czytelnosc.TrybDuszka = 0;
                     if (c.boss != null) { bossJuz = true; Visual.Czytelnosc.SylwetkiPoBossie(ctx); }
                 }
-                if (Krag.Wlaczony && c.boss == "demon" && Visual.Uderzenie.Aktywne) scieteGlowy(ctx, sim, c, h, czas, left, top, z);
+                if (c.boss == "demon" && Visual.Uderzenie.Aktywne) scieteGlowy(ctx, sim, c, h, czas, left, top, z);
                 // 6.11: na schodach kręconych to, co leży bliżej widza (słup, gdy jest za nim, stopnie po drugiej stronie),
                 // rysuje się na postaci — znika za słupem
                 if (naSchodach) Schody.zaslonNaSchodach(ctx, sim, cam, c, c.x + dx, c.y + 1 + przesuniecieY(c), h, czas);

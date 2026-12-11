@@ -78,7 +78,7 @@ namespace Trzewia.Symulacja
                 // etap 3: dopóki trwa fala Strażników Snu, skorupa nie pęka
                 if (falaTrwa(sim)) continue;
                 // droga wiernych (25.10): pomnik słucha tylko tych, którzy zeszli wykopaną drogą
-                if (REMAKE && sim.planDrogi?.szyb != null && czoloDrogi(sim) >= 0) continue;
+                if (sim.planDrogi?.szyb != null && czoloDrogi(sim) >= 0) continue;
                 var klan = sim.klan(id);
                 if (klan == null) continue;
                 if (klan.dead && n > 0) klan.dead = false;
@@ -91,7 +91,7 @@ namespace Trzewia.Symulacja
                 if (przed < R.kronikaStart && klan.rytual >= R.kronikaStart)
                 {
                     sim.gdzie(w.coreX, w.przedsionekY)
-                        .log(POMNIK.wlaczony ? $"{klan.name}{Krag.T(" zeszli do krypty nad Wielkim Pomnikiem i nie chcą odejść. Modlą się, a kamienny demon drży.", " zeszli do krypty nad pieczęcią zejścia i nie chcą odejść. Modlą się, a pieczęć zejścia drży.")}"
+                        .log(POMNIK.wlaczony ? $"{klan.name}{" zeszli do krypty nad pieczęcią zejścia i nie chcą odejść. Modlą się, a pieczęć zejścia drży."}"
                             : $"{klan.name} zeszli pod twój rdzeń i nie chcą odejść. Modlą się do kamienia.", "wiara", $"rytual-start{JS.S(id)}");
                 }
                 else if (przed < R.kronikaPolowa && klan.rytual >= R.kronikaPolowa)
@@ -184,9 +184,9 @@ namespace Trzewia.Symulacja
                 if (przyRdzeniu(x, y)) return true;
                 var naPodlodze = stoi(sim, x, y);
                 var wisi = !naPodlodze && uchwyt(sim, x, y);
-                if (!naPodlodze && y + 1 <= y1 && wolny(sim, i + W, false) && !(REMAKE && wisi && przepasc(sim, x, y + 1))) dodaj(i + W);
+                if (!naPodlodze && y + 1 <= y1 && wolny(sim, i + W, false) && !(wisi && przepasc(sim, x, y + 1))) dodaj(i + W);
                 if (!naPodlodze && !wisi) continue;
-                if (y - 1 >= y0 && wolny(sim, i - W, false) && (REMAKE ? naPodlodze : uchwyt(sim, x, y - 1))) dodaj(i - W);
+                if (y - 1 >= y0 && wolny(sim, i - W, false) && (naPodlodze)) dodaj(i - W);
                 foreach (var dx in new double[] { -1, 1 })
                 {
                     var nx = x + dx;
@@ -196,7 +196,7 @@ namespace Trzewia.Symulacja
                     var tamStoi = stoi(sim, nx, y);
                     if (wisi && !tamStoi) continue;
                     if (!tamStoi && nadOgniem(sim, nx, y)) continue;
-                    if (REMAKE && przepasc(sim, nx, y)) continue;
+                    if (przepasc(sim, nx, y)) continue;
                     dodaj(j);
                 }
             }
@@ -248,19 +248,7 @@ namespace Trzewia.Symulacja
         /// <summary>Jedzenie dla warty pod rdzeniem (Remake v2: porcje w wiadrach).</summary>
         public static double policzJedzeniePrzedsionka(Sim sim)
         {
-            if (REMAKE) return porcjiWWiadrach(sim);
-            var w = sim.world;
-            double n = 0;
-            for (var y = w.coreY - P.jedzenieOd; y <= w.coreY - P.jedzenieDo; y++)
-            {
-                for (var x = w.coreX - P.jedzeniePolSzerokosci; x <= w.coreX + P.jedzeniePolSzerokosci; x++)
-                {
-                    if (!w.inb(x, y) || !w.suchaStrefa(x, y)) continue;
-                    var t = w.tile[w.idx(x, y)];
-                    if (t == T.FUNGUS || t == T.BONES) n++;
-                }
-            }
-            return n;
+            return porcjiWWiadrach(sim);
         }
 
         /// <summary>Kruszy kamień od strony przedsionka w głąb (kolumną, od środka).</summary>

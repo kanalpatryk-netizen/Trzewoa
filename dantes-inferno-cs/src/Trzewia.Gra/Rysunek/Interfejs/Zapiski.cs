@@ -188,59 +188,6 @@ namespace Trzewia.Rysunek
         }
     }
 
-    public static class Tempo
-    {
-        /// <summary>Gdzie leży klepsydra — to także przycisk pauzy (dotknięcie ją przewraca).</summary>
-        public static (double x, double y, double r, double s) miejsceKlepsydry(Plate p)
-        {
-            var s = Math.Max(15, Math.Min(22, p.w * 0.017));
-            // wąski ekran nie ma marginesu nad płytą — klepsydra wchodzi do środka, w róg
-            var x = p.waski ? p.x + p.w - s * 1.5 : p.x + p.w - s * 1.6;
-            var y = p.waski ? p.y + s * 1.6 : p.y - Math.Max(s * 1.35, p.top * 0.3);
-            return (x, y, Math.Max(24, s * 1.4), s);
-        }
-
-        /// <summary>
-        /// Klepsydra przy krawędzi płyty: widać, czy czas stoi, sączy się, czy płynie. Mnożnik (×2, ×½…) pojawia się tylko
-        /// w trybie deweloperskim — w grze czas jest jeden. stan: 'stoi' | 'zwalnia' | 'plynie'.
-        /// </summary>
-        public static void rysujTempo(IPlotno ctx, Plate p, string stan, double mnoznik, double teraz)
-        {
-            var (x, y, _, s) = miejsceKlepsydry(p);
-            var zywa = stan == "plynie" ? 1 : stan == "zwalnia" ? 0.45 : 0;
-            var puls = stan == "stoi" ? 0.55 + 0.2 * JsM.Sin(teraz * 0.0024) : 0.9;
-
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.strokeStyle = Barwa.Rgba(226, 210, 180, puls);
-            ctx.lineWidth = 1.5;
-            ctx.lineJoin = "round";
-            ctx.beginPath();                               // klepsydra: dwa trójkąty i ramki
-            ctx.moveTo(-s * 0.42, -s * 0.5); ctx.lineTo(s * 0.42, -s * 0.5);
-            ctx.lineTo(-s * 0.42, s * 0.5); ctx.lineTo(s * 0.42, s * 0.5);
-            ctx.closePath();
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(-s * 0.5, -s * 0.56); ctx.lineTo(s * 0.5, -s * 0.56);
-            ctx.moveTo(-s * 0.5, s * 0.56); ctx.lineTo(s * 0.5, s * 0.56);
-            ctx.stroke();
-
-            if (zywa > 0)
-            {                                // sypiący się piasek
-                var faza = (teraz * 0.004 * zywa) % 1;
-                ctx.fillStyle = Barwa.Rgba(240, 222, 186, 0.5 + 0.4 * zywa);
-                ctx.fillRect(-0.8, -s * 0.2 + faza * s * 0.6, 1.6, s * 0.22);
-            }
-
-            ctx.textAlign = "right";
-            ctx.font = $"italic {Js.Js.S(s * 0.82)}px {Ink.SERIF}";
-            ctx.fillStyle = Barwa.Rgba(216, 200, 172, stan == "stoi" ? puls : 0.8);
-            var podpis = stan == "stoi" ? "czas stoi" : stan == "zwalnia" ? "czas sączy się" : mnoznik == 1 ? "" : $"×{Przyciski.mnoznikNapis(mnoznik)}";
-            ctx.fillText(podpis, -s * 0.8, s * 0.36);
-            ctx.restore();
-        }
-    }
-
     /// <summary>
     /// render/dev.ts — rysunki trybu deweloperskiego: śledzona postać z jej drogą i celem, obrys kafla pod kursorem,
     /// a na życzenie drogi wszystkich postaci. Rysowane w układzie płyty, na wierzchu świata.

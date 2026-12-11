@@ -208,7 +208,7 @@ namespace Trzewia.Symulacja
                 return false;
             }
             // Remake v1: lud nie wchodzi w przepaść — chyba że już w niej wisi albo spada
-            var ostrozny = REMAKE && rolaPostaci(c) != null && c.job != Job.DESCEND;
+            var ostrozny = rolaPostaci(c) != null && c.job != Job.DESCEND;
             bool free(double x, double y) => w.passable(x, y) && !deepWater(x, y) && w.magma[w.idx(x, y)] == 0
                 && !nadOgniemL(x, y);
             var speed = d.speed * mnoznik(sim, c, "szybkosc")
@@ -278,21 +278,21 @@ namespace Trzewia.Symulacja
             var hard = w.hardness(x, y);
             if (hard <= 0) return;
             // Nikt przy zdrowych zmysłach nie przebija ściany, za którą płynie ogień (patrz TS)
-            if (t != T.CORE && (c.mad < K.kopanieOgienSzalenstwo || c.race == Race.TROLL || (REMAKE && rolaPostaci(c) != null)) && c.job != Job.DESCEND
+            if (t != T.CORE && (c.mad < K.kopanieOgienSzalenstwo || c.race == Race.TROLL || (rolaPostaci(c) != null)) && c.job != Job.DESCEND
                 && (sim.przyMagmie(x, y, K.kopanieOgienZasieg) || nadOgniem(sim, x, y)))
             {
                 c.dig = 0; c.jt = 0; return;
             }
             // Alpha (jedno wiadro): podłogi pod drogą wiernych nikt z ludu nie kuje
-            if (REMAKE && rolaPostaci(c) != null && podDroga(sim, w.idx(x, y))) { c.dig = 0; c.jt = 0; c.droga = null; return; }
+            if (rolaPostaci(c) != null && podDroga(sim, w.idx(x, y))) { c.dig = 0; c.jt = 0; c.droga = null; return; }
             // blok pod wiadrem — tylko na wyraźny rozkaz (droga.ts: blokWiadra)
-            if (REMAKE && rolaPostaci(c) != null && w.idx(x, y) == blokWiadra(sim)) { c.dig = 0; c.jt = 0; c.droga = null; return; }
+            if (rolaPostaci(c) != null && w.idx(x, y) == blokWiadra(sim)) { c.dig = 0; c.jt = 0; c.droga = null; return; }
             // kopanie ziemi: kafla, który jest celem roboty, nikt nie kuje z drabiny w surowym szybie ani z liny — wisząc
             // w powietrzu, najpierw schodzi na dno (kucie po drodze — przejście przez skałę — zostaje jak było)
-            if (KopanieZiemi.Aktywne && rolaPostaci(c) == "robotnik" && kopieZRozkazu(c) && x == c.jx && y == c.jy
+            if (rolaPostaci(c) == "robotnik" && kopieZRozkazu(c) && x == c.jx && y == c.jy
                 && KopanieZiemi.wisi(sim, Math.Floor(c.x), Math.Floor(c.y))) { zejdzNaDno(sim, c); return; }
             // kopanie ziemi (prośba z 10.12): najpierw narzędzia i pochodnia na ścianie, urobek przy przodku trzeba wynieść
-            if (KopanieZiemi.Aktywne && !przedKuciem(sim, c, x, y)) return;
+            if (!przedKuciem(sim, c, x, y)) return;
             // rysunek: kuje właśnie ten kafel
             c.kujeT = sim.tick; c.kujeX = x; c.kujeY = y;
             // (etap 8, Krąg ze zmianami: silniejszy kuje lekko szybciej — Sila.Mnoznik; poza tym ×1)
@@ -304,13 +304,13 @@ namespace Trzewia.Symulacja
             var i = w.idx(x, y);
             var postep = (w.kucie.TryGet(i, out var kk) ? kk : 0) + sila / (hard * K.kopanieProg * tempo);
             // kopanie ziemi: z kafla sypie się urobek kawałek po kawałku — tyle, ile przybyło postępu
-            if (KopanieZiemi.Aktywne && t != T.CORE) KopanieZiemi.urobekKucia(sim, c, t, x, y, Math.Min(1, postep) - kk);
+            if (t != T.CORE) KopanieZiemi.urobekKucia(sim, c, t, x, y, Math.Min(1, postep) - kk);
             if (postep < 1) { w.kucie.set(i, postep); return; }
             w.kucie.delete(i);
             // Remake v1: bez rudy i kryształów jako łupu — kopie się drogę, nie skarby
             if (t == T.CORE) { sim.reachCore(c); return; }
             w.set(x, y, T.AIR);
-            if (KopanieZiemi.Aktywne) KopanieZiemi.wykuty(sim, x, y);
+            KopanieZiemi.wykuty(sim, x, y);
             sim.dug++;
             // etap 8 (Krąg ze zmianami): wykuty kafel dokłada siły temu, kto go wykuł
             Sila.Kucie(sim, c);

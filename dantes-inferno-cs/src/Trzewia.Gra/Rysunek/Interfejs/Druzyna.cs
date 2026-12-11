@@ -44,8 +44,6 @@ namespace Trzewia.Rysunek
 
     public static class Druzyna
     {
-        /// <summary>Kolejność medalionów pod płytą.</summary>
-        public static readonly string[] ROLE_DRUZYNY = { "robotnik", "pobozny", "rycerz" };
 
         /// <summary>Barwy ról: biel wapienna pobożnych, ugier robotników, błękit rycerzy.</summary>
         public static readonly Dictionary<string, (double r, double g, double b)> BARWA_ROLI = new Dictionary<string, (double, double, double)>

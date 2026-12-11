@@ -29,7 +29,7 @@ namespace Trzewia.Symulacja
         public string nazwa = "";
         /// <summary>opis na karcie i w atlasie (Alpha 1) i w trybie kręgu — `opis` daje ten z bieżącego trybu</summary>
         public string opisAlfa = "", opisKregu = "";
-        public string opis => Krag.Wlaczony && opisKregu != "" ? opisKregu : opisAlfa;
+        public string opis => opisKregu != "" ? opisKregu : opisAlfa;
         /// <summary>wielkość rysunku (× zwykła postać)</summary>
         public double rozmiar;
         public Func<Sim, Creature?> pojaw = _ => null;
@@ -50,12 +50,6 @@ namespace Trzewia.Symulacja
         static KsiegaBossa ksiegaK() => new KsiegaBossa { zasieg = K.ksiegaZasieg, co = K.ksiegaCo, rana = K.ksiegaRana, cofa = K.ksiegaCofa, widzi = K.ksiegaWidzi };
 
         static BossDef? sniacyKamien, demon;
-
-        /// <summary>
-        /// Opisy bossów biorą nazwę i liczby z nastaw w chwili utworzenia — po zmianie trybu (Krag.Ustaw: „Cerber” zamiast
-        /// „Demon z pomnika”) trzeba je utworzyć od nowa.
-        /// </summary>
-        public static void odswiezBossow() { sniacyKamien = null; demon = null; }
 
         static BossDef SniacyKamien
         {
@@ -126,7 +120,7 @@ namespace Trzewia.Symulacja
                     {
                         double lewa = sc.x - 0.7, prawa = sc.x + DLON.demon.zawal.szer + 0.7;
                         if (c.x < (lewa + prawa) / 2) c.x = Math.Min(c.x, lewa); else c.x = Math.Max(c.x, prawa);
-                        c.hp = Math.Min(Krag.Wlaczony && c.boss == "demon" ? Walka.glowyCerbera(c).gora : c.hpMax ?? DEMON.hp, c.hp + K.zrastanie * (DLON.demon.zawal.zrastanie - 1));
+                        c.hp = Math.Min(c.boss == "demon" ? Walka.glowyCerbera(c).gora : c.hpMax ?? DEMON.hp, c.hp + K.zrastanie * (DLON.demon.zawal.zrastanie - 1));
                     }
                 };
                 return demon = b;
@@ -137,7 +131,7 @@ namespace Trzewia.Symulacja
         static void tikKamienny(Sim sim, Creature c, double hp, double sila, double ciosCo, double zasieg, double szybkosc)
         {
             // (Krąg Trzeci: Cerber zrasta się tylko w pasku bieżącej głowy — ścięte nie odrastają)
-            if (modlacych(sim) < K.modlitwaWiernych) c.hp = Math.Min(Krag.Wlaczony && c.boss == "demon" ? Walka.glowyCerbera(c).gora : c.hpMax ?? hp, c.hp + K.zrastanie);
+            if (modlacych(sim) < K.modlitwaWiernych) c.hp = Math.Min(c.boss == "demon" ? Walka.glowyCerbera(c).gora : c.hpMax ?? hp, c.hp + K.zrastanie);
             if (sim.tick - (c.zasypT ?? 0) >= K.zasypCo) { c.zasypT = sim.tick; zasypDroge(sim, c); }
             var cel = sim.creatureById(sim.target.getOr(c.id, -1));
             if (cel == null || cel.dead || sim.tick % 90 == 0)
@@ -168,7 +162,7 @@ namespace Trzewia.Symulacja
             var w = sim.world;
             if (plan == null || sim.rytual.otwarta) return;
             // (Krąg, ZmianyKregu — naprawa z 20.11: gdy nie ma już grabarzy, nikt by drogi nie odkopał — gra stała bez końca)
-            if (ZmianyKregu.Aktywne && !sim.creatures.Any(o => !o.dead && rolaPostaci(o) == "robotnik")) return;
+            if (!sim.creatures.Any(o => !o.dead && rolaPostaci(o) == "robotnik")) return;
             var zajete = new HashSet<double>();
             foreach (var o in sim.creatures) if (!o.dead) zajete.Add(w.idx(Math.Floor(o.x), Math.Floor(o.y)));
             var kandydaci = plan.sciezka.Where(i =>
@@ -184,13 +178,13 @@ namespace Trzewia.Symulacja
             {
                 var i = kandydaci[start + k];
                 w.tile[i] = T.ROCK;
-                if (ZmianyKregu.Aktywne) (Krag.stanKregu(sim).zasypane ??= new List<double>()).Add(i);
+                (Krag.stanKregu(sim).zasypane ??= new List<double>()).Add(i);
                 ile++;
             }
             if (ile == 0) return;
             var i0 = kandydaci[start];
             sim.efekt(c.x, c.y, "cud");
-            sim.gdzie(i0 % w.w, JS.ToInt32(i0 / w.w)).log($"{K.nazwa}{Krag.T(" uderza w ziemię — zasypał kawałek drogi wiernych. Robotnicy muszą ją odkopać.", " uderza w ziemię — zasypał kawałek drogi wiernych. Grabarze muszą ją odkopać.")}", "swiat", "boss-zasyp");
+            sim.gdzie(i0 % w.w, JS.ToInt32(i0 / w.w)).log($"{K.nazwa}{" uderza w ziemię — zasypał kawałek drogi wiernych. Grabarze muszą ją odkopać."}", "swiat", "boss-zasyp");
         }
 
         public static BossDef bossowie(string id) => id == "demon" ? Demon : SniacyKamien;

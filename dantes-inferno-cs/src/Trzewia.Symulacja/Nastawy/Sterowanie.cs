@@ -20,7 +20,7 @@ namespace Trzewia.Nastawy
             min = 2.5,
             max = 26,
             minNaDuzymEkranie = 3,
-            niebo = 9,
+            niebo = 42,
             krokKolka = 1.25,
             krokKlawisza = 1.15,
             powrotMaxZoom = 16,

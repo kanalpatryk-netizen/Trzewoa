@@ -429,15 +429,6 @@ namespace Trzewia.Rysunek
                     if (teraz - t < SCHODY.swiezyMs) nowe.Add((x, y, t));
                 }
             if (nowe.Count == 0) return;
-            // nowe kopanie: bez jasnego kwadratu na całym kaflu — kafel odchodził bryła po bryle (Odlamki)
-            if (!KopanieZiemi.Aktywne)
-            foreach (var q in nowe)
-            {
-                var f = (teraz - q.t) / SCHODY.swiezyMs;
-                if (f < 0 || f >= 1) continue;
-                ctx.fillStyle = Barwa.Rgba(255, 238, 206, 0.2 * (1 - f) * (1 - f));
-                ctx.fillRect(cam.toScreenX(q.x), cam.toScreenY(q.y), z + 0.5, z + 0.5);
-            }
             if (!Nastroj.wolnoRuszac()) return;
             foreach (var q in nowe)
             {

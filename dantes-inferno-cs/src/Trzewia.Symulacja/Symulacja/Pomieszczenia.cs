@@ -77,7 +77,7 @@ namespace Trzewia.Symulacja
         /// <summary>
         /// Szablony w menu „Budowa” i pod klawiszem B (SZABLONY z TS) — przy kopaniu ziemi dochodzi dół na urobek.
         /// </summary>
-        public static string[] szablony() => KopanieZiemi.Aktywne ? SZABLONY.Append("dol").ToArray() : SZABLONY;
+        public static string[] szablony() => SZABLONY.Append("dol").ToArray();
 
         public static (double w, double h) szablon(string r) => r switch
         {
@@ -246,7 +246,7 @@ namespace Trzewia.Symulacja
             sim.pomieszczenia.Add(pom);
             // dół na urobek: liny przy krawędziach (tam, gdzie już jest pusto — resztę dowiesza się przy kuciu)
             if (pom.rodzaj == "dol") KopanieZiemi.linyDolu(sim, pom);
-            if (JS.Tak(pom.doKucia)) sim.gdzie(p.x + p.w / 2, p.y + p.h / 2).log($"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]}{Krag.T(" — zaznacz robotników i wskaż im plan.", " — zaznacz grabarzy i wskaż im plan.")}", "swiat");
+            if (JS.Tak(pom.doKucia)) sim.gdzie(p.x + p.w / 2, p.y + p.h / 2).log($"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]}{" — zaznacz grabarzy i wskaż im plan."}", "swiat");
             pom.postep = 0;
             return pom;
         }
@@ -356,7 +356,7 @@ namespace Trzewia.Symulacja
                     }
                     if (pom.rodzaj == "dol") KopanieZiemi.dolGotowy(sim, pom);
                     zdarzenie(sim, new ZdarzeniePom { rodzaj = "gotowe", pom = pom.id, tik = sim.tick });
-                    sim.gdzie(pom.x + pom.w / 2, pom.y + pom.h / 2).log(pom.doKucia == 0 ? $"Urządziłeś {BIERNIK_POMIESZCZENIA[pom.rodzaj]}." : $"{Krag.T("Robotnicy wykuli ", "Grabarze wykuli ")}{BIERNIK_POMIESZCZENIA[pom.rodzaj]}.", "swiat");
+                    sim.gdzie(pom.x + pom.w / 2, pom.y + pom.h / 2).log(pom.doKucia == 0 ? $"Urządziłeś {BIERNIK_POMIESZCZENIA[pom.rodzaj]}." : $"{"Grabarze wykuli "}{BIERNIK_POMIESZCZENIA[pom.rodzaj]}.", "swiat");
                     foreach (var c in sim.creatures)
                     {
                         if (c.polecenie?.pom != pom.id || c.polecenie.typ != "kop") continue;

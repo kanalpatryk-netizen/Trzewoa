@@ -75,7 +75,7 @@ namespace Trzewia.Symulacja
         {
             var w = sim.world;
             if (!w.inb(tx, ty)) return false;
-            if (REMAKE && tool == "grzyb") return nakarm(sim, tx, ty, zaplac) == null;
+            if (tool == "grzyb") return nakarm(sim, tx, ty, zaplac) == null;
             if (zaplac && !pay(sim, "zasiej", tool)) return false;
             var r = MOCE.zasiewPromien;
             var szansa = MOCE.zasiewSzansa;

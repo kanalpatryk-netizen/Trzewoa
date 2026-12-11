@@ -75,11 +75,6 @@ namespace Trzewia.Symulacja
 
     public static class KopanieZiemi
     {
-        /// <summary>Własny wyłącznik (do porównań i testów); działa razem ze zmianami kręgu.</summary>
-        public static bool Wlaczone = true;
-
-        /// <summary>Kopanie ziemi liczy się w tej partii (Krąg Trzeci ze zmianami).</summary>
-        public static bool Aktywne => Wlaczone && ZmianyKregu.Aktywne;
 
         // ------------------------------------------------------------------------------------------------ liczby (tiki: 120 na sekundę)
 
@@ -131,7 +126,7 @@ namespace Trzewia.Symulacja
         public static bool ziemia(double t) => t == T.SOIL || t == T.MIEKKA;
 
         /// <summary>Mnożnik siły kucia: grabarz z przygotowanymi narzędziami — KILOF, reszta — 1.</summary>
-        public static double mnoznikKucia(Creature c) => Aktywne && c.narzedzia == true ? KILOF : 1;
+        public static double mnoznikKucia(Creature c) => c.narzedzia == true ? KILOF : 1;
 
         public static double ile(Kupka k) => k.ziemia + k.kamien;
 
@@ -221,11 +216,11 @@ namespace Trzewia.Symulacja
         /// Miejsce pracy grabarza: da się tu stać (Droga.stoi) — a przy kopaniu ziemi tylko na gruncie (bez kopania ziemi
         /// tak jak dawniej, bit w bit).
         /// </summary>
-        public static bool stanowisko(Sim sim, double x, double y) => stoi(sim, x, y) && (!Aktywne || naGruncie(sim, x, y));
+        public static bool stanowisko(Sim sim, double x, double y) => stoi(sim, x, y) && (naGruncie(sim, x, y));
 
         /// <summary>Wisi nad pustką na drabinie surowego szybu albo na linie — stąd się nie pracuje, najpierw schodzi się na dno.</summary>
         public static bool wisi(Sim sim, double x, double y) =>
-            Aktywne && sim.world.inb(x, y + 1) && sim.world.passable(x, y + 1) && stoi(sim, x, y) && !naGruncie(sim, x, y);
+            sim.world.inb(x, y + 1) && sim.world.passable(x, y + 1) && stoi(sim, x, y) && !naGruncie(sim, x, y);
 
         /// <summary>Dno pod (x, y): gdzie stanie ten, kto zejdzie po drabinie albo linie (rząd; bez zejścia — y).</summary>
         public static double dnoPod(Sim sim, double x, double y)
@@ -393,7 +388,7 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static void tik(Sim sim)
         {
-            if (!Aktywne || sim.tick % 30 != 0) return;
+            if (sim.tick % 30 != 0) return;
             var st = sim.lud.kopanie;
             var w = sim.world;
             if (st != null)
@@ -467,10 +462,6 @@ namespace Trzewia.Symulacja
             }
         }
 
-        /// <summary>Dół i jego plan: miejsce przy pochodni dla rysunku nie jest potrzebne — rysunek czyta pola wprost.</summary>
-        public static string opisDolu(Pomieszczenie d) => d.gotowe
-            ? $"dół na urobek: {JS.S(Math.Round(100 * (d.urobek ?? 0) / Math.Max(1, pojemnosc(d))))}% pełny"
-            : "dół na urobek — do wykopania";
     }
 
     public static partial class Stworzenia

@@ -83,11 +83,8 @@ namespace Trzewia.Rysunek
             return czesci;
         }
 
-        /// <summary>Czy obrazki żarłoka są w danych gry.</summary>
-        public static bool Gotowy() => Nowy || Czesci().Count > 0;
-
         /// <summary>Oprawa, etap 7d: żarłok rysowany nową postacią (Rysunek/Ludzie) zamiast składania z obrazków.</summary>
-        static bool Nowy => Visual.VisualConfig.Aktywne(Visual.VisualConfig.Ludzie);
+        static bool Nowy => true;
 
         static readonly Stroj ZARLOK = new Stroj { rola = "zarlok" };
 
@@ -240,9 +237,6 @@ namespace Trzewia.Rysunek
             czesc(ctx, "zarlok-kikut-reki", h, (0, 0), kat + Math.PI);
         }
 
-        /// <summary>Dowolna wypieczona część żarłoka po nazwie (np. zbliżenie głowy do filmu).</summary>
-        public static void rysujCzescZarloka(IPlotno ctx, string nazwa, double h, (double x, double y) a, double kat) => czesc(ctx, nazwa, h, a, kat);
-
         // ---------------------------------------------------------------- pozy w czasie
 
         /// <summary>Leży twarzą w błocie, drga; `t` — sekundy.</summary>
@@ -312,15 +306,7 @@ namespace Trzewia.Rysunek
             p.udoL = -1.2; p.kolanoL = 0.1; p.udoP = -1.6; p.kolanoP = -0.3; p.usta = 0.7; p.bloto = 1; p.krew = 1;
             return p;
         }
-        /// <summary>Wstaje z błota (`k` 0…1: z leżenia na kolana i do stania).</summary>
-        public static PozaLudzika pozaWstaje(double k)
-        {
-            var a = pozaLezy(0); var b = pozaStoi();
-            double m(double x, double y) => x + (y - x) * k;
-            b.tulow = m(a.tulow, b.tulow); b.glowa = m(a.glowa, b.glowa); b.ramieL = m(a.ramieL, 0.4); b.lokiecL = m(a.lokiecL, 0.5); b.ramieP = m(a.ramieP, 0.6); b.lokiecP = m(a.lokiecP, 0.4);
-            b.udoL = m(a.udoL, -0.05); b.kolanoL = m(a.kolanoL, 0.05); b.udoP = m(a.udoP, 0.4 * (1 - k)); b.kolanoP = m(a.kolanoP, 0.05); b.bloto = 1;
-            return b;
-        }
+
         /// <summary>Błąka się: zgarbiony, ciężki krok, ręce zwisają.</summary>
         public static PozaLudzika pozaIdzie(double t, double z = 0)
         {

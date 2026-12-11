@@ -59,7 +59,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Remake v2: czy to lud gracza — on chodzi po nowemu: najwyżej stopień w górę, wyżej kuje schody.</summary>
-        public static bool ludRuch(Creature c) => REMAKE && c.race == 0 && c.straznik != true;
+        public static bool ludRuch(Creature c) => c.race == 0 && c.straznik != true;
 
         /// <summary>Czy w tym kafelku da się wisieć — ściana z boku albo krawędź pod ręką.</summary>
         public static bool uchwyt(Sim sim, double x, double y)

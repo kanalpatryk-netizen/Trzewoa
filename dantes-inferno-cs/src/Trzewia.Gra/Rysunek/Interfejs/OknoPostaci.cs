@@ -33,17 +33,13 @@ namespace Trzewia.Rysunek
 
     public static class OknoPostaci
     {
-        /// <summary>Odmiana nazwy roli: 1 robotnik, 2 robotników… (jedna, dopełniacz, mnoga).</summary>
-        static readonly Dictionary<string, (string g, string B, string C)> ODMIANA_ROLI_ALFA = new Dictionary<string, (string, string, string)>
-        {
-            ["robotnik"] = ("robotnik", "robotników", "robotnicy"), ["pobozny"] = ("pobożny", "pobożnych", "pobożni"), ["rycerz"] = ("rycerz", "rycerzy", "rycerze"),
-        };
+
         /// <summary>Krąg Trzeci: grabarze i mnisi zamiast robotników i pobożnych.</summary>
         static readonly Dictionary<string, (string g, string B, string C)> ODMIANA_ROLI_KREGU = new Dictionary<string, (string, string, string)>
         {
             ["robotnik"] = ("grabarz", "grabarzy", "grabarze"), ["pobozny"] = ("mnich", "mnichów", "mnisi"), ["rycerz"] = ("rycerz", "rycerzy", "rycerze"),
         };
-        static Dictionary<string, (string g, string B, string C)> ODMIANA_ROLI => Krag.Wlaczony ? ODMIANA_ROLI_KREGU : ODMIANA_ROLI_ALFA;
+        static Dictionary<string, (string g, string B, string C)> ODMIANA_ROLI => ODMIANA_ROLI_KREGU;
         static string liczebnik(double A, string M)
         {
             var (g, B, C) = ODMIANA_ROLI[M]; double o = A % 10, E = A % 100;
@@ -81,7 +77,7 @@ namespace Trzewia.Rysunek
                 // 6.11: szyb wykopany, schody w budowie (sim/budowa-schodow.ts) — ten sam rozkaz posyła do budowy schodów
                 var bud = Y < 0 && !A.rytual.otwarta && BudowaSchodow.trwaBudowaSchodow(A);
                 Q.Add(bud ? new Mozliwosc { akcja = "droga", nazwa = "Buduj schody drogi wiernych", opis = "szyb jest wykopany — od dołu osadzają w nim kamienne stopnie: dwóch murarzy na rusztowaniu, jeden kręci kołowrotem, który opuszcza im stopnie", ids = E(B), ok = true }
-                    : new Mozliwosc { akcja = "droga", nazwa = "Kop drogę wiernych", opis = $"kopią drogę wiernych: szyb od wnęki przy sali w dół do starej komnaty z {(Dzwignia.Aktywna ? "dźwignią" : "kotłem")}, a z niej drugi szyb w dół, na przedproże lochu; schody stawia się w wykopanym szybie, od dołu", ids = E(B), ok = Y >= 0, powod = i });
+                    : new Mozliwosc { akcja = "droga", nazwa = "Kop drogę wiernych", opis = $"kopią drogę wiernych: szyb od wnęki przy sali w dół do starej komnaty z {("dźwignią")}, a z niej drugi szyb w dół, na przedproże lochu; schody stawia się w wykopanym szybie, od dołu", ids = E(B), ok = Y >= 0, powod = i });
                 if (I("warsztat") != null) Q.Add(new Mozliwosc { akcja = "warsztat", nazwa = "Pracuj w warsztacie", opis = "ze złota robią krzyże — każdy staje się wiarą", ids = E(B), ok = A.zloto > 0, powod = "nie ma złota" });
                 if (I("kuznia") != null) Q.Add(new Mozliwosc { akcja = "kuznia", nazwa = "Pracuj w kuźni", opis = "z żelaza wykuwają części zbroi rycerza", ids = E(B), ok = A.zelazo > 0, powod = "nie ma żelaza" });
             }
@@ -151,7 +147,7 @@ namespace Trzewia.Rysunek
         static Mozliwosc? mozliwoscDzwigni(Sim sim, List<Creature> zaznaczeni)
         {
             var w = sim.world;
-            if (!Dzwignia.Aktywna || w.komnata.x1 < w.komnata.x0 || Pomnik.pomnikRozbity(sim)) return null;
+            if (w.komnata.x1 < w.komnata.x0 || Pomnik.pomnikRozbity(sim)) return null;
             var juz = Dzwignia.doDzwigni(sim);
             var reszta = zaznaczeni.Where(c => c.polecenie?.dzwignia != true && SLud.rolaPostaci(c) != null).ToList();
             if (reszta.Count == 0) return null;
@@ -181,7 +177,7 @@ namespace Trzewia.Rysunek
             var @out = new List<Mozliwosc>();
             var w = sim.world;
             // (etap 8: przy zmianach kręgu kotła nie ma — jest dźwignia, którą może ciągnąć każdy: mozliwoscDzwigni)
-            if (w.komnata.x1 >= w.komnata.x0 && !Pomnik.pomnikRozbity(sim) && !Dzwignia.Aktywna)
+            if (w.komnata.x1 >= w.komnata.x0 && !Pomnik.pomnikRozbity(sim) && false)
             {
                 // komnata z kotłem dostępna, gdy pierwszy odcinek drogi wiernych jest wykuty do jej sklepienia
                 var wykuty = komnataDostepna(sim);
@@ -204,7 +200,7 @@ namespace Trzewia.Rysunek
             if (nieModla.Count > 0) @out.Add(new Mozliwosc
             {
                 akcja = "zaInnych", nazwa = "Módl się za innych",
-                opis = $"zostaje, gdzie stoi, i modli się za tych wokół ({Js.Js.S(BLOGOSLAWIENSTWO.promien)} kafli): rany się goją, rycerz bije mocniej i szybciej chodzi, {Krag.T("robotnik szybciej kopie, pobożny mocniej się modli", "grabarz szybciej kopie, mnich mocniej się modli")}",
+                opis = $"zostaje, gdzie stoi, i modli się za tych wokół ({Js.Js.S(BLOGOSLAWIENSTWO.promien)} kafli): rany się goją, rycerz bije mocniej i szybciej chodzi, {"grabarz szybciej kopie, mnich mocniej się modli"}",
                 ids = nieModla.Select(c => c.id).ToList(), ok = true,
             });
             return @out;
@@ -336,7 +332,7 @@ namespace Trzewia.Rysunek
                 var rolaNapis = string.Join(" ", SLud.NAZWA_ROLI[m].ToUpperInvariant().ToCharArray());
                 ctx.fillStyle = barwaRoli(m, 0.95); ctx.fillText(rolaNapis, K + Y, S + Y + i * 2.55);
                 // etap 8 (Krąg ze zmianami): poziom siły i ile już do następnego
-                if (Sila.Aktywna) napisSily(ctx, $"siła {Js.Js.S(Sila.Poziom(E))}  ({Js.Js.S(Math.Floor(Sila.Postep(E) * 100))}% do {Js.Js.S(Sila.Poziom(E) + 1)})", K + Y + ctx.measureText(rolaNapis).width, S + Y + i * 2.55);
+                napisSily(ctx, $"siła {Js.Js.S(Sila.Poziom(E))}  ({Js.Js.S(Math.Floor(Sila.Postep(E) * 100))}% do {Js.Js.S(Sila.Poziom(E) + 1)})", K + Y + ctx.measureText(rolaNapis).width, S + Y + i * 2.55);
             }
             else
             {
@@ -348,7 +344,7 @@ namespace Trzewia.Rysunek
                     ctx.fillStyle = barwaRoli(d.r, 0.95); ctx.fillText(t, z, S + Y + i * 2.55); z += ctx.measureText(t).width;
                     if (di != N.Count - 1) { ctx.fillStyle = "rgba(204,160,92,0.7)"; ctx.fillText("  ·  ", z, S + Y + i * 2.55); z += ctx.measureText("  ·  ").width; }
                 }
-                if (Sila.Aktywna) napisSily(ctx, $"najsilniejszy: {Js.Js.S(B.Max(Sila.Poziom))}", z, S + Y + i * 2.55);
+                napisSily(ctx, $"najsilniejszy: {Js.Js.S(B.Max(Sila.Poziom))}", z, S + Y + i * 2.55);
             }
             double q = K + I - Y - 12, F = S + Y + 4; var yy = Math.Sqrt(Math.Pow(kursor.x - q, 2) + Math.Pow(kursor.y - F, 2)) < 12;
             ctx.strokeStyle = yy ? "rgba(255,220,160,1)" : "rgba(204,170,120,0.7)"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(q - 5, F - 5); ctx.lineTo(q + 5, F + 5); ctx.moveTo(q + 5, F - 5); ctx.lineTo(q - 5, F + 5); ctx.stroke();

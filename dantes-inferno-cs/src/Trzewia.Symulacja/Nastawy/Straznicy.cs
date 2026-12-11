@@ -118,22 +118,4 @@ namespace Trzewia.Nastawy
         public bool? boss;
     }
 
-    /// <summary>
-    /// STRAŻNICY SNU (Remake v1, etap 3) — fale przeciwników spod skorupy rdzenia.
-    ///
-    /// Fala wychodzi ze skały, gdy skorupa jest skruszona w `prog` procentach. Dopóki trwa,
-    /// skorupa nie pęka (modlitwa nie kruszy kamienia). Fala kończy się, gdy padnie ostatni
-    /// Strażnik — wtedy pękanie rusza dalej, a góra płaci wiarą. Ostatnia fala przychodzi z bossem
-    /// (jego nastawy i zachowanie: src/nastawy/boss.ts i src/sim/boss.ts).
-    /// Tiki: 120 = sekunda, 7200 = minuta gry.
-    /// </summary>
-    public sealed partial class Fala
-    {
-        /// <summary>przy tylu procentach skorupy wychodzi</summary>
-        public double prog;
-        /// <summary>ilu zwykłych Strażników</summary>
-        public double straznikow;
-        /// <summary>czy z bossem</summary>
-        public bool? boss;
-    }
 }

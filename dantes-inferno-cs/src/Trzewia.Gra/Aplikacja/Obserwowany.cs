@@ -12,8 +12,7 @@ namespace Trzewia.Aplikacja
     {
         public bool wlaczony;
         public double partia;
-        /// <summary>Numer okna (1–4) — wraca w każdej wiadomości.</summary>
-        public double okno = 1;
+
         public string styl = "rozsadny";
         /// <summary>Mnożnik czasu (1 = zwykły).</summary>
         public double tempo = 1;
@@ -22,7 +21,7 @@ namespace Trzewia.Aplikacja
         public double? ziarno;
         /// <summary>Po końcu partii od razu następna.</summary>
         public bool autoRestart = true;
-        public bool dzwiek;
+
     }
 
     public static class Obserwowany
