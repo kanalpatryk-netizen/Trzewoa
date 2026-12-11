@@ -140,7 +140,7 @@ namespace Trzewia.Aplikacja
                     rodzaj = $"fala-{Js.Js.S(f)}", kryzys = true,
                     tytul = boss ? $"Ostatnia fala — {Boss.aktywnyBoss().nazwa}" : $"Cienie Żarłoków — fala {Js.Js.S(f)} z {STRAZNICY.fale.Length}",
                     tekst = boss ? $"Z gruzów pieczęci zejścia wstał Cerber. {Boss.aktywnyBoss().opis}"
-                        : $"Ze skały wokół krypty wychodzą Strażnicy ({(def != null ? Js.Js.S(def.straznikow) : "?")}). Dopóki żyją, pomnik nie pęka. Pobożni i {"grabarze"} odchodzą z krypty — walczy rycerz.",
+                        : $"Ze skały wokół krypty wychodzą Strażnicy ({(def != null ? Js.Js.S(def.straznikow) : "?")}). Dopóki żyją, pomnik nie pęka. Mnisi i grabarze odchodzą z krypty — walczy rycerz.",
                     rada = boss ? "Rycerz na Cerbera, obaj mnisi do modlitwy w krypcie — wtedy Cerber słabnie. Grabarze muszą odkopywać zasypaną drogę."
                         : "Rycerz walczy sam; gdy zginie, grabarze założą hełmy. Pilnuj, żeby był najedzony.",
                     cel = (w.coreX + 0.5, w.przedsionekY + 0.5, "przedsionek"),

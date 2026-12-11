@@ -24,11 +24,11 @@ WYSOKOSC_OZDOBNIKA = 300
 ZAPAS = 12          # px (po przeskalowaniu) wokół rysunku
 PAPIER, TUSZ = 245, 40   # jasność: od PAPIER w górę — przezroczyste, do TUSZ — pełny tusz
 
-# id pozycji menu (EkranMenu, nastawy MENU.pozycje) → plik
+# id pozycji menu (EkranMenu, nastawy MENU.pozycje) → plik. (11.12: „Kontynuuj”, „Zapisz” i „Wczytaj zapis” nie mają
+# odręcznego oryginału — robi je przyciski-pismem.py, uruchamiany PO tym skrypcie: dopisuje swoje wpisy do
+# przyciski.json, który ten skrypt pisze od nowa; oryginały „graj dalej” i „Wczytaj grę” zostały w oryginaly/.)
 PRZYCISKI = {
-    'wroc': 'graj-dalej',
     'nowa': 'nowa-gra',
-    'wczytaj': 'wczytaj-gre',
     'samouczek': 'samouczek',
     'bestiariusz': 'atlas',
     'osiagniecia': 'osiagniecia',

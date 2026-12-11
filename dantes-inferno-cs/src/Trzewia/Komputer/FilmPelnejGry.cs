@@ -44,6 +44,8 @@ static class FilmPelnejGry
         public string? Czytaj(string nazwa) => null;
         public bool Zapisz(string nazwa, string tresc) => true;
         public string Folder => "";
+        public IReadOnlyList<string> Lista() => Array.Empty<string>();
+        public bool Usun(string nazwa) => true;
     }
 
     sealed class Kontekst : IKontekst

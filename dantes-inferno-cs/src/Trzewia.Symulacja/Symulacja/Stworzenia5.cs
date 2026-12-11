@@ -299,7 +299,7 @@ namespace Trzewia.Symulacja
             var sila = RACES[c.race].digPower * mnoznik(sim, c, "kopanie") * cechaNacji(sim.clans[c.clan]).kopanie * (1 + c.mad * K.kopanieOdSzalenstwa) * Sila.Mnoznik(c) * KopanieZiemi.mnoznikKucia(c);
             // Alpha, etap 3: postęp zostaje w kaflu (w.kucie), nie w kopaczu
             var wSzybie = w.wSzybie(x, y) && y > w.salaOltarza.y1;
-            var tempo = SWIAT.warstwy.wlaczone && rolaPostaci(c) != null && t != T.CORE
+            var tempo = rolaPostaci(c) != null && t != T.CORE
                 ? SWIAT.warstwy.kucie / (wSzybie ? SWIAT.warstwy.drogaWiernych.kucieSzybciej : 1) : 1;
             var i = w.idx(x, y);
             var postep = (w.kucie.TryGet(i, out var kk) ? kk : 0) + sila / (hard * K.kopanieProg * tempo);

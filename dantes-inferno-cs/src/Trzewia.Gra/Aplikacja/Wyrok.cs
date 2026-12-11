@@ -1,6 +1,4 @@
-// Port: alpha-1/src/app/wyrok.ts (wyrok po partii), core/save.ts (zapis gracza — miejsce na dysku daje gospodarz:
-// w Trzewia.exe Dokumenty\My Games\Trzewia; samo serialize/restore jest w Trzewia.Symulacja/Symulacja/Zapis.cs),
-// core/osiagniecia.ts (osiągnięcia) i app/obszary-hud.ts (prostokąty interfejsu do testu nachodzenia).
+// Wyrok po partii i osiągnięcia. (11.12: zapisy partii — osobno, w Zapisy.cs.)
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,23 +25,18 @@ namespace Trzewia.Aplikacja
 
     public static class Wyrok
     {
-        /// <summary>v4 beta: czas, szczyt ludności, narodziny, zgony, wykopane bloki, karty.</summary>
+        /// <summary>Czas, najwięcej ludu naraz, polegli, wskrzeszeni, wykopane bloki, karty wydarzeń.</summary>
         public static string statystyki(Sim sim)
         {
-            double zgonow = 0;
-            foreach (var kv in sim.deaths) zgonow += kv.Value;
             var sek = Math.Floor(sim.tick / (TIKOW_NA_MINUTE / 60));
-            return $"{Js.Js.S(Math.Floor(sek / 60))}:{Js.Js.S(sek % 60).PadLeft(2, '0')} min · najwięcej dusz {Js.Js.S(sim.stat.szczyt)} · narodzin {Js.Js.S(sim.stat.urodzen)} · zgonów {Js.Js.S(zgonow)}"
+            return $"{Js.Js.S(Math.Floor(sek / 60))}:{Js.Js.S(sek % 60).PadLeft(2, '0')} min · najwięcej ludu {Js.Js.S(sim.stat.ludMax)} · poległych {Js.Js.S(sim.stat.ludZgonow)} · wskrzeszonych {Js.Js.S(sim.stat.wskrzeszen)}"
                 + $" · bloków wykopanych {Js.Js.S(sim.dug)} · kart {Js.Js.S(sim.stat.kart)}";
         }
 
         public static WyrokPartii wyrok(Sim sim)
         {
-            var e = sim.ending ?? "sen";
-            var rodzaj = e.Split(':')[0];
+            var rodzaj = (sim.ending ?? "upadek").Split(':')[0];
             var minut = Math.Max(1, Math.Floor(sim.tick / TIKOW_NA_MINUTE + 0.5));
-            double zywych = 0;
-            for (int r = 0; r < Races.RACE_COUNT; r++) if (r != Race.MYCELIUM && r != Race.HUMAN) zywych += sim.popByRace[r];
             var oddanie = sim.clans.Aggregate(0.0, (m, k) => Math.Max(m, k.devotion));
             var pek = sim.rytual.pekniecia;
 
@@ -56,77 +49,25 @@ namespace Trzewia.Aplikacja
             if (rodzaj == "uwolnienie")
                 return new WyrokPartii
                 {
-                    przyczyna = "Pobożni skruszyli modlitwą pieczęć zejścia, a rycerz pokonał Cerbera, który w niej spał.",
+                    przyczyna = "Mnisi skruszyli modlitwą pieczęć zejścia, a rycerz pokonał Cerbera, który w niej spał.",
                     rada = "Spróbuj szybciej — i tak, żeby jak najmniej ludu zostało na ziemi jako trupy. Osiągnięcia podpowiadają, co jeszcze da się zrobić.",
                     etap = etap, statystyki = statystyki(sim),
                 };
-            if (rodzaj == "upadek")
-                return new WyrokPartii
-                {
-                    przyczyna = "Zabrakło mnichów — nikt już nie skruszy pieczęci zejścia.",
-                    rada = "Drużyna jest stała: pilnuj obu mnichów jak oka w głowie — karm ich, trzymaj z dala od ciemności i nie zostawiaj samych w krypcie w czasie fali.",
-                    etap = etap, statystyki = statystyki(sim),
-                };
-            if (rodzaj == "smierc")
-                return new WyrokPartii
-                {
-                    przyczyna = "Do rdzenia doszli ci, którzy się nie modlili.",
-                    rada = "Pilnuj, kto stoi pod skorupą: posyłaj tam swoich wiernych szeptem „módl się” i rób Cud przy ich gnieździe.",
-                    etap = etap, statystyki = statystyki(sim),
-                };
-            // sen: z pustki albo z monokultury
-            if (zywych < 14 && sim.dominance < 0.8)
-                return new WyrokPartii
-                {
-                    przyczyna = "Góra opustoszała — nie został prawie nikt, kto by o tobie myślał.",
-                    rada = "Karm tych, których jest mało, a na kartach „wymierają” wybieraj ratunek. Pusta góra zasypia w kilka minut.",
-                    etap = etap, statystyki = statystyki(sim),
-                };
-            var nazwa = sim.domRace >= 0 && sim.domRace < Races.RACES.Length ? Races.RACES[(int)sim.domRace].name : "Jedna krew";
+            // upadek: nie żyje żaden mnich
             return new WyrokPartii
             {
-                przyczyna = $"{nazwa} {Races.odmien(sim.domRace, "zjadł", "zjedli")} resztę. Z jedną krwią w trzewiach nie ma komu się bać.",
-                rada = "Gdy wstęga pod płytą robi się jednego koloru, wysłuchaj ich proroka albo skieruj na nich powódź — i dokarmiaj pozostałe rasy, zanim wymrą.",
+                przyczyna = "Zabrakło mnichów — nikt już nie skruszy pieczęci zejścia.",
+                rada = "Drużyna jest stała: pilnuj obu mnichów jak oka w głowie — karm ich, nie posyłaj ostatniego do krypty bez straży i trzymaj z dala od tarasu, po którym chodzi Cerber.",
                 etap = etap, statystyki = statystyki(sim),
             };
-        }
-    }
-
-    /// <summary>
-    /// core/save.ts: zapis partii w plikach gracza (w przeglądarce był localStorage pod „trzewia-alpha-1:zapis”).
-    /// Krąg Trzeci ma własny plik (w TS kręgu: „trzewia-krag-3-beta:zapis”) — tryby nie nadpisują sobie partii.
-    /// </summary>
-    public static class Zapisy
-    {
-        static string PLIK => "zapis-krag.json";
-
-        public static bool saveToStorage(Sim sim)
-        {
-            try { return Gospodarz.Pliki.Zapisz(PLIK, Zapis.serialize(sim)); } catch { return false; }
-        }
-
-        public static Sim? loadFromStorage()
-        {
-            try
-            {
-                var raw = Gospodarz.Pliki.Czytaj(PLIK);
-                return raw != null ? Zapis.restore(raw) : null;
-            }
-            catch { return null; }
-        }
-
-        public static bool hasSave()
-        {
-            try { return !string.IsNullOrEmpty(Gospodarz.Pliki.Czytaj(PLIK)); } catch { return false; }
         }
     }
 
     public sealed class Osiagniecie
     {
         public string id = "", nazwa = "";
-        /// <summary>Co trzeba zrobić — jedno zdanie (Alpha 1 i, gdy inne, Krąg Trzeci); `opis` — bieżącego trybu.</summary>
-        public string opisAlfa = "", opisKregu = "";
-        public string opis { get => opisKregu != "" ? opisKregu : opisAlfa; set => opisAlfa = value; }
+        /// <summary>Co trzeba zrobić — jedno zdanie.</summary>
+        public string opis = "";
         /// <summary>Czy ta partia je zdobywa (wołane raz, na końcu).</summary>
         public Func<Sim, bool, bool> sprawdz = null!;
     }
@@ -135,26 +76,26 @@ namespace Trzewia.Aplikacja
     public sealed class Podsumowanie { public List<Osiagniecie> nowe = new List<Osiagniecie>(); }
 
     /// <summary>
-    /// OSIĄGNIĘCIA (Alpha 0.2) — cele dodatkowe, sprawdzane raz, na końcu partii. Zdobyte zostają w plikach gracza
-    /// (w przeglądarce: localStorage „trzewia-alpha-1:osiagniecia”), między partiami. Progi są w nastawach (CELE).
+    /// Osiągnięcia — cele dodatkowe, sprawdzane raz, na końcu partii. Zdobyte zostają w plikach gracza, między partiami.
+    /// Progi są w nastawach (CELE). (11.12) Bez celów z pierwszych wersji gry (ryt „Nakarm”, wiadro zjeżdżające z góry) —
+    /// zdobyte dawniej nie liczą się, bo zdobyte() bierze tylko te z obecnej listy.
     /// </summary>
     public static class Osiagniecia
     {
-        /// <summary>Krąg Trzeci zdobywa osiągnięcia osobno (w TS kręgu: „trzewia-krag-3-beta:osiagniecia”).</summary>
         static string PLIK => "osiagniecia-krag.json";
 
         public static readonly Osiagniecie[] OSIAGNIECIA =
         {
-            new Osiagniecie { id = "pierwsza", nazwa = "Przebudzenie", opis = "Wygraj pierwszą partię.", sprawdz = (_s, w) => w },
+            new Osiagniecie { id = "pierwsza", nazwa = "Pierwsze zejście", opis = "Wygraj pierwszą partię.", sprawdz = (_s, w) => w },
             new Osiagniecie { id = "szybko", nazwa = "Jak kamień w studnię", opis = $"Wygraj w mniej niż {Js.Js.S(CELE.szybkoMinut)} minut czasu gry.", sprawdz = (s, w) => w && s.tick < CELE.szybkoMinut * TIKOW_NA_MINUTE },
             new Osiagniecie { id = "syci", nazwa = "Pełne wiadra", opis = "Wygraj tak, żeby nikt z ludu nie umarł z głodu.", sprawdz = (s, w) => w && s.stat.zGlodu == 0 },
             new Osiagniecie { id = "ocaleni", nazwa = "Mało grobów", opis = $"Wygraj, tracąc najwyżej {Js.Js.S(CELE.zgonowMaks)} z ludu.", sprawdz = (s, w) => w && s.stat.ludZgonow <= CELE.zgonowMaks },
-            new Osiagniecie { id = "skromny", nazwa = "Bez jałmużny", opis = "Wygraj, ani razu nie spuszczając wiadra rytem Nakarm.", sprawdz = (s, w) => w && s.stat.nakarm == 0 },
-            new Osiagniecie { id = "wspinaczka", nazwa = "Ostatkiem sił", opis = "Niech umierający z głodu wespnie się po linie do zjeżdżającego wiadra.", sprawdz = (s, _w) => s.stat.wspinaczek > 0 },
+            new Osiagniecie { id = "bezWskrzeszen", nazwa = "Bez cudów przy mensie", opis = "Wygraj, ani razu nie wskrzeszając nikogo przy ołtarzu.", sprawdz = (s, w) => w && s.stat.wskrzeszen == 0 },
+            new Osiagniecie { id = "rozum", nazwa = "Trzeźwe głowy", opis = "Wygraj bez ani jednego napadu obłędu.", sprawdz = (s, w) => w && (s.stat.napadowObledu ?? 0) == 0 },
             new Osiagniecie { id = "druzyna", nazwa = "Cała drużyna", opis = "Wygraj, nie tracąc nikogo z ludu.", sprawdz = (s, w) => w && s.stat.ludZgonow == 0 },
-            new Osiagniecie { id = "helmy", nazwa = "Kilofy zamiast mieczy", opis = "Wygraj partię, w której robotnicy musieli założyć hełmy.", opisKregu = "Wygraj partię, w której grabarze musieli założyć hełmy.", sprawdz = (s, w) => w && s.stat.helmy > 0 },
+            new Osiagniecie { id = "helmy", nazwa = "Kilofy zamiast mieczy", opis = "Wygraj partię, w której grabarze musieli założyć hełmy.", sprawdz = (s, w) => w && s.stat.helmy > 0 },
             new Osiagniecie { id = "weterani", nazwa = "Stara gwardia", opis = $"Miej naraz {Js.Js.S(CELE.weteranow)} weteranów.", sprawdz = (s, _w) => s.stat.weteranowMax >= CELE.weteranow },
-            new Osiagniecie { id = "ludna", nazwa = "Ludna góra", opis = $"Miej naraz {Js.Js.S(CELE.lud)} postaci ludu.", sprawdz = (s, _w) => s.stat.ludMax >= CELE.lud },
+            new Osiagniecie { id = "ludna", nazwa = "Więcej rąk", opis = $"Miej naraz {Js.Js.S(CELE.lud)} postaci ludu.", sprawdz = (s, _w) => s.stat.ludMax >= CELE.lud },
             new Osiagniecie { id = "dlon", nazwa = "Wyrwani z dłoni", opis = "Odepchnij Cudem dłoń z otchłani, zanim kogoś chwyci.", sprawdz = (s, _w) => s.stat.odepchnieta > 0 },
             new Osiagniecie { id = "dlug", nazwa = "Dłużnik", opis = "Weź krew od głębi i mimo to wygraj.", sprawdz = (s, w) => w && s.stat.dlug > 0 },
         };

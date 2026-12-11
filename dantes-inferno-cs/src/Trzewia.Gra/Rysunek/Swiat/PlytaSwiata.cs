@@ -43,8 +43,6 @@ namespace Trzewia.Rysunek
         public readonly Urobki urobki = new Urobki();
         /// <summary>Oprawa walki, etap 1: warstwa światła (Visual/SwiatloOprawy.cs) — tylko z włączoną oprawą (F9).</summary>
         readonly Visual.SwiatloOprawy swiatlo = new Visual.SwiatloOprawy();
-        /// <summary>Czy znaki nieznanego były w tej klatce widoczne (game.ts: znakowWidac).</summary>
-        public int znakowWidac;
 
         /// <summary>
         /// Świat na płycie. `pomPod` i `oltarzPod` — co pod kursorem (podpisy); `oddech` — oddech rdzenia (Tajemnica).
@@ -56,43 +54,33 @@ namespace Trzewia.Rysunek
             if (t < 0) t = global::Trzewia.Rdzen.Wydajnosc.Teraz();
             var eng = rycina;
             // oprawa walki (etap 1): źródła światła tej klatki zbierane przed postaciami — ich krawędź łapie ogień i piec
-            var oprawa = true;
-            if (oprawa) swiatlo.Zbierz(sim, cam, teraz); else Visual.SwiatloOprawy.Uniewaznij();
+            swiatlo.Zbierz(sim, cam, teraz);
             // oprawa (etap 2): czytelność — początek klatki (układ płyty, boss z poprzedniej klatki, puste etykiety)
             var czytelnosc = Visual.Czytelnosc.Aktywna;
             if (czytelnosc) Visual.Czytelnosc.PoczatekKlatki(ctx);
             ctx.save();
             // wygładzanie zawsze: płyta bywa większa od bufora (skala ekranu), a najbliższy sąsiad szarpał kreskę
             ctx.imageSmoothingEnabled = true;
-            if (oprawa)
-            {
-                // tło (skała, ściany, korytarze): ciemniej, mniej koloru — plan akcji rozjaśni potem mapa świateł
-                Visual.SwiatloOprawy.start();
-                ctx.save();
-                ctx.filter = Visual.VisualConfig.Swiatla.FiltrTla;
-                eng.rysuj(ctx, cam, ustawienia.jasnosc);
-                ctx.restore();
-                Visual.SwiatloOprawy.znacz(8);
-            }
-            else eng.rysuj(ctx, cam, ustawienia.jasnosc);
+            // tło (skała, ściany, korytarze): ciemniej, mniej koloru — plan akcji rozjaśni potem mapa świateł
+            Visual.SwiatloOprawy.start();
+            ctx.save();
+            ctx.filter = Visual.VisualConfig.Swiatla.FiltrTla;
+            eng.rysuj(ctx, cam, ustawienia.jasnosc);
+            ctx.restore();
+            Visual.SwiatloOprawy.znacz(8);
             // fresk: faktura tynku przyklejona do świata — jedzie razem ze skałą, gdy przesuwasz kamerę
             if (eng.fresk) Fresk.tynkSwiata(ctx, cam);
-            var krag = true;
-            if (krag)
-            {
-                // Krąg Trzeci: rycina przygaszona i podgrzana (zakrzepła krew, zgniła żółć); nad tarasem wnętrze leja piekła,
-                // na skraju przepaść do kręgu czwartego, a na tarasie cuchnące błoto z kośćmi i szczątkami
-                RysKrag.barwaKregu(ctx, 0, 0, cam.vw, cam.vh);
-                KragSwiat.rysujLej(ctx, sim, cam, teraz);
-                KragSwiat.rysujPrzepasc(ctx, sim, cam, teraz);
-                RysKrag.rysujGruntKregu(ctx, sim, cam, teraz);
-                // (6.12) teren tarasu: grzęzawiska, rumowiska, pokoty ciał, kładka przy szybach
-                RysTeren.rysujTeren(ctx, sim, cam, teraz);
-            }
+            // rycina przygaszona i podgrzana (zakrzepła krew, zgniła żółć); nad tarasem wnętrze leja piekła,
+            // na skraju przepaść do kręgu czwartego, a na tarasie cuchnące błoto z kośćmi i szczątkami
+            RysKrag.barwaKregu(ctx, 0, 0, cam.vw, cam.vh);
+            KragSwiat.rysujLej(ctx, sim, cam, teraz);
+            KragSwiat.rysujPrzepasc(ctx, sim, cam, teraz);
+            RysKrag.rysujGruntKregu(ctx, sim, cam, teraz);
+            // (6.12) teren tarasu: grzęzawiska, rumowiska, pokoty ciał, kładka przy szybach
+            RysTeren.rysujTeren(ctx, sim, cam, teraz);
             t = L.znacz(Czesc.rycina, t);
             eng.poswiata(ctx, cam, true);
             t = L.znacz(Czesc.poswiata, t);
-            znakowWidac = tajemnica.znaki(ctx, sim, cam, oddech, pauza);
             RysRdzen.rysujRdzen(ctx, sim, cam, teraz);
             // kruszec w skale: bryłki żelaza i żyłki złota (pod rysami kucia i pod mrokiem)
             Zyly.rysujZyly(ctx, sim, cam, teraz);
@@ -107,22 +95,16 @@ namespace Trzewia.Rysunek
             RysLoch.rysujLoch(ctx, sim, cam, teraz);
             // kopanie ziemi: kupki urobku, dół na urobek, pochodnie na ścianach (płomienie — nad mrokiem)
             RysKopanie.rysujPod(ctx, sim, cam, teraz);
-            // Krąg Trzeci: krew na murach, wisielcy na łańcuchach, kopce czaszek
-            if (krag) PiekloLochu.rysujPiekloLochu(ctx, sim, cam, teraz);
+            // krew na murach, wisielcy na łańcuchach, kopce czaszek
+            PiekloLochu.rysujPiekloLochu(ctx, sim, cam, teraz);
             // droga wiernych: schody kręcone — tylko to, co już zbudowano (po lochu: dół schodów stoi w komnacie z kotłem)
             Schody.rysujSchodyDrogi(ctx, sim, cam, teraz);
             // 6.11: budowa schodów — drabina, rusztowanie, kołowrót z kubłem urobku albo opuszczanym stopniem, hałda
             RysBudowaSchodow.rysujBudoweSchodow(ctx, sim, cam, teraz);
-            // katedra na powierzchni nad szybem ze światłem — kamień (szkło rozety i płomienie świec — nad mrokiem)
-            if (krag)
-            {
-                // Krąg Trzeci: zamiast katedry — żarłocy w błocie i w trzewiach, krople ze stropów, ciała w ścianach
-                // (brzeg kręgu — nad niebem, niżej)
-                Potepieni.rysujPotepionych(ctx, sim, cam, teraz);
-                RysKrag.rysujKrople(ctx, sim, cam, teraz);
-                KragSwiat.rysujCialaWScianach(ctx, sim, cam, teraz);
-            }
-            else Katedra.rysujKatedre(ctx, sim, cam);
+            // żarłocy w błocie i w trzewiach, krople ze stropów, ciała w ścianach (brzeg kręgu — nad niebem, niżej)
+            Potepieni.rysujPotepionych(ctx, sim, cam, teraz);
+            RysKrag.rysujKrople(ctx, sim, cam, teraz);
+            KragSwiat.rysujCialaWScianach(ctx, sim, cam, teraz);
             Shafts.smugiSwiatla(ctx, sim, cam, teraz);
             Overlay.drawParticles(ctx, sim, cam);
             RysTrupy.rysujTrupy(ctx, sim, cam, teraz);
@@ -135,23 +117,19 @@ namespace Trzewia.Rysunek
             t = L.znacz(Czesc.swiat, t);
             RysMrok.rysujMrok(ctx, sim, cam, teraz, pauza);
             t = L.znacz(Czesc.mrok, t);
-            if (Nastawy.NastawyMrok.MROK.wlaczony) eng.poswiata(ctx, cam, false);
+            eng.poswiata(ctx, cam, false);
             t = L.znacz(Czesc.poswiata, t);
-            // katedra: witraże rozety i okien, płomienie świec — świecą przez mrok; z rozety pada promień na ołtarz
-            if (!krag) Katedra.rysujKatedreNad(ctx, sim, cam, teraz);
+            // promień ze szczeliny w brzegu kręgu pada na ołtarz
             Promien.rysujPromien(ctx, sim, cam, teraz);
             Konwoj.rysujKonwojNad(ctx, sim, cam, teraz, grunt);
-            if (krag)
-            {
-                // Krąg Trzeci: wieczny deszcz, w ulewie grad, brudny śnieg i błyskawice; zamiast katedry skalny brzeg kręgu
-                // ze szczeliną światła (po niebie, żeby chmury go nie zakryły); Cerber krąży po tarasie kręgu
-                RysKrag.rysujNieboKregu(ctx, sim, cam, teraz);
-                RysKrag.rysujBrzegKregu(ctx, sim, cam);
-                RysKrag.rysujBrzegKreguNad(ctx, sim, cam, teraz);
-                KragSwiat.rysujCerberaNaKregu(ctx, sim, cam, teraz);
-            }
-            // etap 5: Wielki Pomnik demona — nad mrokiem (żarzy się sam i trzeba go widzieć z krypty)
-            if (Nastawy.NastawyPomnik.POMNIK.wlaczony) RysPomnik.rysujPomnik(ctx, sim, cam, teraz);
+            // wieczny deszcz, w ulewie grad, brudny śnieg i błyskawice; skalny brzeg kręgu ze szczeliną światła (po niebie,
+            // żeby chmury go nie zakryły); Cerber krąży po tarasie kręgu
+            RysKrag.rysujNieboKregu(ctx, sim, cam, teraz);
+            RysKrag.rysujBrzegKregu(ctx, sim, cam);
+            RysKrag.rysujBrzegKreguNad(ctx, sim, cam, teraz);
+            KragSwiat.rysujCerberaNaKregu(ctx, sim, cam, teraz);
+            // pieczęć zejścia w krypcie — nad mrokiem (żarzy się sama i trzeba ją widzieć z krypty)
+            RysPomnik.rysujPomnik(ctx, sim, cam, teraz);
             // etap 3b: rozbity kafel rudy błyska (złoto) albo sypie iskry (żelazo) — to światło, więc nad mrokiem
             urobki.zbierz(sim, teraz);
             urobki.rysujNaMapie(ctx, cam, teraz);
@@ -166,7 +144,7 @@ namespace Trzewia.Rysunek
             // 6.11: wywar w kotle i zaklinanie, płomienie, runy bramy, krąg modlitwy za innych — nad mrokiem
             RysLoch.rysujLochNad(ctx, sim, cam, teraz);
             RysKopanie.rysujNad(ctx, sim, cam, teraz);
-            if (krag) PiekloLochu.rysujPiekloLochuNad(ctx, sim, cam, teraz);
+            PiekloLochu.rysujPiekloLochuNad(ctx, sim, cam, teraz);
             // (4) podgląd planu pod kursorem: pokoje.podglad
             sterowanie?.podglad(ctx, cam, teraz);
             // droga pielgrzymów: którędy wierni zejdą pod rdzeń (25.10: droga wiernych jako szyb — plan widać zawsze)
@@ -179,12 +157,12 @@ namespace Trzewia.Rysunek
             // (4) rysujZaznaczenie
             sterowanie?.zaznaczenie(ctx, cam, teraz);
             Figury.rysujStworzenia(ctx, sim, cam, teraz, sterowanie?.wybrany);
-            // Krąg Trzeci: obżarci (smród nad głową), przejedzeni w błocie, okup lecący do paszczy Cerbera
-            if (krag) RysKrag.rysujZarlokow(ctx, sim, cam, teraz);
+            // obżarci (smród nad głową), przejedzeni w błocie, okup lecący do paszczy Cerbera
+            RysKrag.rysujZarlokow(ctx, sim, cam, teraz);
             // (6.12) trup potępionego przerzucony przez ramiona
             RysZapasy.rysujNiesione(ctx, sim, cam, teraz);
             // (6.12) przód grzęzawisk: błoto zakrywa nogi tych, którzy w nim brną (i Cerbera)
-            if (krag) RysTeren.rysujPrzod(ctx, sim, cam, teraz);
+            RysTeren.rysujPrzod(ctx, sim, cam, teraz);
             // etap 3f: część zbroi w rękach rycerza i błysk, gdy ją założy — przed postaciami
             pokoje.rysujPrzod(ctx, sim, cam, teraz);
             RysWiadra.rysujPrzodWiader(ctx, sim, cam, teraz);
@@ -205,7 +183,7 @@ namespace Trzewia.Rysunek
             RysDlonDemona.rysujDlonDemona(ctx, sim, cam, teraz);
             RysAniol.rysujAniola(ctx, sim, cam, teraz);
             // oprawa walki (etap 1): mapa świateł, poświata, błyski zdarzeń, przygaszenie przy konaniu bossa, winieta
-            if (oprawa) swiatlo.Naloz(ctx, sim, cam, teraz);
+            swiatlo.Naloz(ctx, sim, cam, teraz);
             // oprawa (etap 3): iskry świecą same — po mapie świateł
             if (uderzenie) Visual.Czasteczki.RysujNad(ctx, cam, teraz);
             // oprawa (etap 2): znaki głów bossa i etykiety nad postaciami — po świetle, żeby ich nie gasiło

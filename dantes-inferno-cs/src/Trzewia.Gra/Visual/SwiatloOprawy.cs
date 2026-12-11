@@ -190,7 +190,6 @@ namespace Trzewia.Visual
             }
 
             // piec: komora pomnika (bossa) — żarzy się tym mocniej, im bliżej wyjścia bossa
-            if (POMNIK.wlaczony)
             {
                 var p = sim.lud.pomnik;
                 var faza = p?.faza ?? "stoi";
@@ -229,7 +228,7 @@ namespace Trzewia.Visual
                 if (faza == "kona") konaOd = teraz - C.MsPrzygaszenia;
                 if (faza == "kona" && sim.ending != null) koniecOd = teraz - 10000;
             }
-            else if (POMNIK.wlaczony)
+            else
             {
                 var m = Pomnik.miejscePomnika(sim);
                 if (faza != fazaPop)

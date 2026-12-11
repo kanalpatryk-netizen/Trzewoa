@@ -25,15 +25,19 @@ namespace Trzewia.Nastawy
             {
                 wroc = new Typ_MENU_pozycje_wroc
                 {
-                    etykieta = "Graj dalej",
+                    etykieta = "Kontynuuj",
                 },
                 nowa = new Typ_MENU_pozycje_nowa
                 {
                     etykieta = "Nowa gra",
                 },
+                zapisz = new Typ_MENU_pozycje_zapisz
+                {
+                    etykieta = "Zapisz",
+                },
                 wczytaj = new Typ_MENU_pozycje_wczytaj
                 {
-                    etykieta = "Wczytaj grę",
+                    etykieta = "Wczytaj zapis",
                 },
                 samouczek = new Typ_MENU_pozycje_samouczek
                 {
@@ -200,7 +204,7 @@ namespace Trzewia.Nastawy
         /// <summary>Poświata wybranej pozycji (rgb) i jej rozmycie (× rozmiar liter).</summary>
         public string poswiata;
         public double poswiataRozmycie;
-        /// <summary>Krycie pozycji nieaktywnej (np. „Graj dalej” bez trwającej gry).</summary>
+        /// <summary>Krycie pozycji nieaktywnej (np. „Kontynuuj” bez gry i bez zapisu).</summary>
         public double alfaNieaktywnej;
         /// <summary>
         /// ----------------------------------------------------------------- układ
@@ -269,6 +273,7 @@ namespace Trzewia.Nastawy
     {
         public Typ_MENU_pozycje_wroc wroc;
         public Typ_MENU_pozycje_nowa nowa;
+        public Typ_MENU_pozycje_zapisz zapisz;
         public Typ_MENU_pozycje_wczytaj wczytaj;
         public Typ_MENU_pozycje_samouczek samouczek;
         public Typ_MENU_pozycje_bestiariusz bestiariusz;
@@ -282,6 +287,11 @@ namespace Trzewia.Nastawy
     }
 
     public sealed partial class Typ_MENU_pozycje_nowa
+    {
+        public string etykieta;
+    }
+
+    public sealed partial class Typ_MENU_pozycje_zapisz
     {
         public string etykieta;
     }

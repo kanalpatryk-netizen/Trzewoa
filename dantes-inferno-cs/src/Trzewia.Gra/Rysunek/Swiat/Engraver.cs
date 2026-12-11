@@ -140,7 +140,6 @@ namespace Trzewia.Rysunek
         /// </summary>
         public static GraniceWarstw? graniceWarstw(World w)
         {
-            if (!SWIAT.warstwy.wlaczone) return null;
             if (graniceSwiata.TryGetValue(w, out var jest)) return jest;
             int W = (int)w.w, Hh = (int)w.h;
             var g1 = new float[W]; var g2 = new float[W];

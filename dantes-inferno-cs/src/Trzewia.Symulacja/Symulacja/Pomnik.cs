@@ -55,7 +55,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Pomnik pękł do końca (rytuał już nic nie kruszy).</summary>
-        public static bool pomnikRozbity(Sim sim) => POMNIK.wlaczony && sim.rytual.pekniecia >= POMNIK.pekniec;
+        public static bool pomnikRozbity(Sim sim) => sim.rytual.pekniecia >= POMNIK.pekniec;
 
         /// <summary>Demon kona po ostatnim uderzeniu — nie rusza się i nie bije.</summary>
         public static bool demonKona(Sim sim) => sim.lud.pomnik?.faza == "kona";
@@ -81,7 +81,6 @@ namespace Trzewia.Symulacja
         /// <summary>Co tik symulacji (z tikLudu).</summary>
         public static void tikPomnika(Sim sim)
         {
-            if (!POMNIK.wlaczony) return;
             var s = stanPomnika(sim);
             var w = sim.world;
             if (s.faza == "stoi")
@@ -116,7 +115,7 @@ namespace Trzewia.Symulacja
         /// <summary>Ostatnie uderzenie: demon nie pada od razu — kona. True, gdy to był demon.</summary>
         public static bool ostatnieUderzenie(Sim sim, Creature demon, Creature od)
         {
-            if (!POMNIK.wlaczony || demon.boss == null) return false;
+            if (demon.boss == null) return false;
             var s = stanPomnika(sim);
             if (s.faza == "kona") return true;
             demon.hp = 0;
@@ -147,7 +146,6 @@ namespace Trzewia.Symulacja
         /// <summary>Narzędzie dewelopera: pomnik od razu w gruz.</summary>
         public static string devRozbijPomnik(Sim sim)
         {
-            if (!POMNIK.wlaczony) return "Pomnik wyłączony.";
             var s = stanPomnika(sim);
             if (s.faza != "stoi") return "Pomnik już rozbity.";
             if (sim.lud.straznicy?.trwa == true) return "Trwa fala Strażników — najpierw ją pokonaj.";

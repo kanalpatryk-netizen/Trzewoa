@@ -107,16 +107,15 @@ namespace Trzewia.Rysunek
             var zwykli = 0;
             foreach (var c in zywi) if (c.boss == null) zwykli++;
             var roz = Math.Max(12, Math.Min(16, szer * 0.02));
-            var POM = Nastawy.NastawyPomnik.POMNIK.wlaczony;
             // oprawa (etap 2): Krąg Trzeci — pasek Cerbera: tytuł, trzy paski ze znakami I/II/III, cel przez 5 s, mały
             // wskaźnik fali, pęknięcie paska ściętej głowy, dymek z instrukcją (Visual/PasekBossa.cs)
-            if (Visual.Czytelnosc.Aktywna && POM && (boss?.boss == "demon" || kona)
+            if (Visual.Czytelnosc.Aktywna && (boss?.boss == "demon" || kona)
                 && Visual.PasekBossa.Rysuj(ctx, sim, x, y, szer, st.fala + 1, Nastawy.NastawyStraznicy.STRAZNICY.fale.Length, zwykli, kona)) return;
             // (Alpha, etap 5: pomnik zamiast skorupy; przy demonie — co da wygraną)
             // Krąg Trzeci: fala Cieni Żarłoków, boss to Cerber — trzy paski życia, po jednym na głowę
             var tekst = (kona ? "CERBER KONA — DROGA W DÓŁ STOI OTWOREM"
                     // Krąg bez Cieni Żarłoków (ZmianyKregu): fal nie ma — sam Cerber
-                    : ("CERBER" + (boss != null && POM ? " · zetnij mu trzy głowy — zejdziecie niżej" : "")));
+                    : ("CERBER" + (boss != null ? " · zetnij mu trzy głowy — zejdziecie niżej" : "")));
             ctx.save();
             ctx.font = $"{Js.Js.S(roz)}px {Ink.SERIF}";
             ctx.textAlign = "center";

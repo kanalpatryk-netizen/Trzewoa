@@ -147,17 +147,14 @@ namespace Trzewia.Aplikacja
                 ctx.restore();
             }
 
-            // rycina ma brzeg, nie ekran: rytowana ciemność, patyna odbitki i skala w obcym piśmie
+            // rycina ma brzeg, nie ekran: rytowana ciemność i patyna odbitki
             var pr = new ProstokatPlyty(plate.x, plate.y, plate.w, plate.h);
             tajemnica.brzegi(ctx, pr, oddech);
-            if (ustawienia.skalaGlebokosci) tajemnica.skala(ctx, pr, sim, cam, oddech);
 
             Plyta.drawSmoke(ctx, plate, sim, teraz);
-            Plyta.drawEyelid(ctx, plate, sim, teraz);
             Plyta.drawFrame(ctx, plate, teraz, oddech, ui.pointer);
             // (8.12: minimapa usunięta — „zrobimy ją w przyszłości od nowa”; płyta zajęła jej kolumnę)
-            // Alpha 1 (komputer): pod płytą księga (lud i zasoby), okno postaci w rogu płyty, „Budowa” obok księgi
-            // (telefon: tła HUD, pasek drużyny, dłonie oddania — pominięte)
+            // pod płytą księga (lud i zasoby), okno postaci w rogu płyty, „Budowa” obok księgi
             // oprawa (etap 4): w przerywniku cały HUD pod płytą (i przyciski, i karty) chowa się za pasami kinowymi —
             // klikom i tak odcina drogę Cutscena.Trwa (EkranGry.Wejscie.cs), więc puste listy pól są tylko porządkiem
             polaDruzyny.Clear();

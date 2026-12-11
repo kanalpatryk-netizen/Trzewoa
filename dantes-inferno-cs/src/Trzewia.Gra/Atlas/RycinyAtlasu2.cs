@@ -1,5 +1,5 @@
-// Port: alpha-1/src/atlas/tablice.ts (ryciny, część druga): warstwy góry, sypialnia, ołtarz i rytuały, ruiny, zabytki,
-// lina, dłoń z otchłani, przecięta lina, dłoń anielska, pismo w skale.
+// Ryciny tablic atlasu, część druga: warstwy kręgu, sypialnia, ołtarz i rytuały, ruiny, zabytki, lina, dłoń z otchłani
+// i dłoń anielska.
 using System;
 using System.Collections.Generic;
 using Trzewia.Plotna;
@@ -16,8 +16,8 @@ namespace Trzewia.Atlas
     public static partial class RycinyAtlasu
     {
         /// <summary>
-        /// Warstwy góry — przekrój: z powierzchni szyb ze światłem i węższy szyb wiadra do sali z ołtarzem; czapa skały
-        /// i gruba rama nie do ruszenia; trzy warstwy; na dnie szeroka krypta, a pod nią rdzeń.
+        /// Warstwy kręgu — przekrój: z tarasu szyb ze światłem i węższy szyb z liną do sali z ołtarzem; czapa skały
+        /// i gruba rama nie do ruszenia; trzy warstwy; na dnie krypta, a w niej pieczęć zejścia.
         /// </summary>
         public static void warstwyRycina(PlotnoRyciny P)
         {
@@ -49,7 +49,7 @@ namespace Trzewia.Atlas
             ctx.fillStyle = "rgba(30,26,30,1)"; ctx.fillRect(0, 0, w, gora);
             ctx.strokeStyle = "rgba(232,196,130,0.5)"; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.moveTo(0, gora); ctx.lineTo(w, gora); ctx.stroke();
-            // sala z ołtarzem i dwa szyby: szerszy ze światłem nad środkiem, węższy z wiadrem obok
+            // sala z ołtarzem i dwa szyby: szerszy ze światłem nad środkiem, węższy z liną obok
             double sx = w * 0.5, salaY = h * 0.25;
             const string pustka = "rgba(92,70,50,0.98)";
             ctx.fillStyle = pustka;
@@ -61,9 +61,10 @@ namespace Trzewia.Atlas
             sw.addColorStop(0, "rgba(255,240,200,0.5)"); sw.addColorStop(1, "rgba(255,240,200,0)");
             ctx.fillStyle = sw; ctx.beginPath(); ctx.moveTo(sx - w * 0.012, gora); ctx.lineTo(sx + w * 0.012, gora); ctx.lineTo(sx + w * 0.03, salaY + h * 0.04); ctx.lineTo(sx - w * 0.03, salaY + h * 0.04); ctx.closePath(); ctx.fill();
             ctx.fillStyle = "rgba(232,196,130,0.9)"; ctx.fillRect(sx - 1, salaY - h * 0.03, 2, h * 0.05); ctx.fillRect(sx - 4, salaY - h * 0.018, 8, 2);
-            var wy = lerp(gora + h * 0.01, salaY - h * 0.02, (t * 0.00025) % 1);
-            ctx.fillStyle = "rgba(150,110,60,0.95)"; ctx.fillRect(wx - 3, wy, 6, 5);
-            ctx.strokeStyle = "rgba(200,180,140,0.6)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(wx, gora); ctx.lineTo(wx, wy); ctx.stroke();
+            // lina w węższym szybie, z węzłami
+            ctx.strokeStyle = "rgba(200,180,140,0.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(wx, gora); ctx.lineTo(wx, salaY - h * 0.01); ctx.stroke();
+            ctx.fillStyle = "rgba(200,180,140,0.8)";
+            for (var ky0 = gora + h * 0.03; ky0 < salaY - h * 0.02; ky0 += h * 0.04) { ctx.beginPath(); ctx.arc(wx, ky0, 1.6, 0, PI * 2); ctx.fill(); }
             // płytka: kępy żelaza
             for (int i = 0; i < 7; i++)
             {
@@ -82,20 +83,23 @@ namespace Trzewia.Atlas
             double rux = X(0.62), ruy = lerp(yP, yS, 0.72);
             ctx.strokeStyle = "rgba(190,170,140,0.8)"; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.moveTo(rux - 9, ruy + 6); ctx.lineTo(rux - 9, ruy - 2); ctx.arc(rux, ruy - 2, 9, PI, 0); ctx.lineTo(rux + 9, ruy + 6); ctx.stroke();
-            // krypta i rdzeń
+            // krypta i pieczęć zejścia (pod nią śpi Cerber — przez pęknięcia sączy się łuna)
             var ky = dno - h * 0.07;
             ctx.fillStyle = pustka; ctx.beginPath(); ctx.ellipse(sx, ky, w * 0.3, h * 0.022, 0, 0, PI * 2); ctx.fill();
             var puls = 0.75 + 0.25 * JsM.Sin(t * 0.003);
-            var ry = dno - h * 0.025;
-            var g = ctx.createRadialGradient(sx, ry, 0, sx, ry, h * 0.09 * puls);
-            g.addColorStop(0, "rgba(255,90,60,0.9)"); g.addColorStop(1, "rgba(160,20,20,0)");
-            ctx.fillStyle = g; ctx.fillRect(sx - h * 0.1, ry - h * 0.1, h * 0.2, h * 0.2);
-            ctx.fillStyle = "rgba(200,40,30,0.95)"; ctx.beginPath(); ctx.arc(sx, ry, h * 0.02, 0, PI * 2); ctx.fill();
+            double ry = ky - h * 0.035, rr = h * 0.035;
+            var g = ctx.createRadialGradient(sx, ry, 0, sx, ry, rr * 2.4 * puls);
+            g.addColorStop(0, "rgba(255,120,60,0.45)"); g.addColorStop(1, "rgba(160,30,20,0)");
+            ctx.fillStyle = g; ctx.fillRect(sx - rr * 3, ry - rr * 3, rr * 6, rr * 6);
+            ctx.fillStyle = "rgba(60,54,50,1)"; ctx.beginPath(); ctx.arc(sx, ry, rr, 0, PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(232,196,130,0.85)"; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(sx, ry - rr * 0.7); ctx.lineTo(sx, ry + rr * 0.7); ctx.moveTo(sx - rr * 0.45, ry - rr * 0.2); ctx.lineTo(sx + rr * 0.45, ry - rr * 0.2); ctx.stroke();
             // podpisy
             ctx.font = $"italic {Js.Js.S(Math.Floor(h * 0.045 + 0.5))}px Georgia, serif";
             ctx.textAlign = "left";
             ctx.fillStyle = "rgba(232,214,180,0.9)";
             void napis(string tekst, double x, double y) => ctx.fillText(tekst, x, y);
+            napis("taras", X(0.02), gora - h * 0.018);
             napis("szyb", sx + w * 0.09, gora + h * 0.07);
             napis("sala", sx + w * 0.17, salaY + h * 0.012);
             napis("płytka — żelazo", X(0.02), lerp(h * 0.22, yP, 0.55));
@@ -103,7 +107,7 @@ namespace Trzewia.Atlas
             napis("głęboka", X(0.02), lerp(yS, dno, 0.35));
             napis("krypta", sx + w * 0.31, ky + h * 0.012);
             ctx.textAlign = "center";
-            napis("rdzeń", sx, dno - h * 0.11);
+            napis("pieczęć", sx, ry - rr * 1.5);
             ctx.save(); ctx.translate(ram * 0.62, h * 0.6); ctx.rotate(-PI / 2); napis("rama", 0, 0); ctx.restore();
             ctx.restore();
         }
@@ -287,13 +291,8 @@ namespace Trzewia.Atlas
             ctx.fill();
             ctx.strokeStyle = "rgba(214,170,110,0.35)"; ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(xf - h * 0.42, yf + u * 0.3); ctx.lineTo(xf - h * 0.2, yf - u * 0.2); ctx.lineTo(xf + h * 0.1, yf + u * 0.1); ctx.lineTo(xf + h * 0.36, yf - u * 0.3); ctx.stroke();
-            ctx.fillStyle = "rgba(28,20,16,0.96)";
-            ctx.strokeStyle = "rgba(214,190,150,0.55)";
-            ctx.lineWidth = Math.Max(0.8, u * 0.3);
-            ctx.lineCap = "round";
-            foreach (var s in new double[] { -1, 1 }) { ctx.beginPath(); ctx.moveTo(xf + s * u * 0.5, yf - u * 3); ctx.lineTo(xf + s * u * 0.8, yf); ctx.stroke(); }
-            ctx.beginPath(); ctx.ellipse(xf, yf - u * 4.6, u * 1.2, u * 2.2, 0, 0, PI * 2); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.arc(xf, yf - u * 7.8, u * 1, 0, PI * 2); ctx.fill(); ctx.stroke();
+            // stoi jak wryty nad otchłanią
+            robotnikNaRycinie(ctx, xf, yf + u * 0.4, h * 0.2, t, "stoi", -1, "robotnik");
             // dłoń pnie się z dołu, palce drgają
             var wzn = 0.02 * JsM.Sin(t * 0.0009);
             RysDlon.rysujKlatkeDloni(ctx, xw, h * (1.12 + wzn), -PI / 2 + 0.04 * JsM.Sin(t * 0.0007), (h * 0.84) / 25.5, 0.06 + 0.06 * JsM.Sin(t * 0.0021), 1, 1, 1);
@@ -305,90 +304,6 @@ namespace Trzewia.Atlas
             ctx.fillRect(0, h * 0.6, w, h * 0.4);
             RysDlon.lunaOtchlani(ctx, xw + h * 0.1, h * 1.04, h * 0.6, 0, 0.8, t);
             ctx.restore();
-        }
-
-        /// <summary>
-        /// Przecięta lina (etap 4), w kółko: spod podłogi wznosi się dłoń z otchłani obok liny wiadra, zamach — trzy smugi
-        /// pazurów, wiadro spada i się roztrzaskuje; potem robotnik wspina się po zwisającym końcu i go skleja.
-        /// </summary>
-        public static void przecietaLina(PlotnoRyciny P)
-        {
-            var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
-            sklepienie(ctx, w, h, 11);
-            double y = h * 0.82, lx = w * 0.56;
-            var f = (t % 9000) / 9000;
-            double zlb(double a, double b) => Math.Max(0, Math.Min(1, (f - a) / (b - a)));
-            void lina(double x1, double y1, double x2, double y2)
-            {
-                ctx.strokeStyle = "rgba(20,12,8,0.9)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-                ctx.strokeStyle = "rgba(176,140,92,0.98)"; ctx.lineWidth = 2.4; ctx.stroke();
-            }
-            ctx.save();
-            ctx.lineCap = "round";
-            var ciete = f > 0.38;
-            var koniec = y - h * 0.3;
-            // wiadro: wisi, spada, leży w kawałkach; po sklejeniu — znowu wisi
-            var naprawione = f > 0.92;
-            var wy = !ciete || naprawione ? y - h * 0.16 : y - h * 0.16 + h * 0.16 * Math.Min(1, Math.Pow(zlb(0.38, 0.46), 2));
-            if (!ciete || naprawione) lina(lx, 0, lx, wy);
-            else lina(lx, 0, lx, koniec);
-            if (!ciete || f < 0.46 || naprawione)
-            {
-                ctx.fillStyle = "rgba(120,82,46,1)"; ctx.strokeStyle = "rgba(16,10,6,0.95)"; ctx.lineWidth = 1.5;
-                ctx.save(); ctx.translate(lx, wy); ctx.rotate(ciete && !naprawione ? zlb(0.38, 0.46) * 0.6 : 0);
-                ctx.beginPath(); ctx.moveTo(-h * 0.06, 0); ctx.lineTo(h * 0.06, 0); ctx.lineTo(h * 0.045, h * 0.13); ctx.lineTo(-h * 0.045, h * 0.13); ctx.closePath(); ctx.fill(); ctx.stroke();
-                ctx.restore();
-            }
-            else
-            {
-                for (int i = 0; i < 6; i++)
-                {
-                    ctx.fillStyle = i % 2 != 0 ? "rgba(130,88,48,1)" : "rgba(96,62,34,1)";
-                    ctx.save(); ctx.translate(lx + (i - 2.5) * h * 0.035, y - h * 0.012); ctx.rotate(1.3 + i * 0.2); ctx.fillRect(-h * 0.008, -h * 0.05, h * 0.016, h * 0.05); ctx.restore();
-                }
-                ctx.fillStyle = "rgba(176,118,58,1)";
-                for (int i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(lx + (i - 1) * h * 0.09, y - h * 0.012, h * 0.022, h * 0.014, 0, 0, PI * 2); ctx.fill(); }
-            }
-            // dłoń z otchłani: wznosi się obok liny, zamach w poprzek, cofa się
-            if (f < 0.6)
-            {
-                var wzn = f < 0.3 ? zlb(0, 0.3) : f < 0.38 ? 1 : 1 - zlb(0.42, 0.6);
-                var zamach = zlb(0.3, 0.38);
-                RysDlon.lunaOtchlani(ctx, lx + h * 0.2, h * 1.02, h * 0.7, 0, 1.2 * Math.Min(1, wzn + 0.2), t);
-                ctx.save(); ctx.globalAlpha = Math.Min(1, wzn * 1.5);
-                RysDlon.rysujKlatkeDloni(ctx, lx + h * 0.32 - zamach * h * 0.42, h * (1.25 - 0.55 * wzn), -PI / 2 - 0.25 + zamach * 0.4, (h * 0.5) / 25.5, 0.12 + 0.15 * zamach, 1, 1, 1);
-                ctx.restore();
-            }
-            // trzy smugi pazurów
-            if (f > 0.37 && f < 0.5)
-            {
-                var a = 1 - zlb(0.37, 0.5);
-                ctx.save(); ctx.globalCompositeOperation = "lighter";
-                for (int i = -1; i <= 1; i++)
-                {
-                    foreach (var (kolor, gr) in new[] { (Barwa.Rgba(255, 60, 30, 0.6 * a), 5.0), (Barwa.Rgba(255, 236, 214, a), 1.6) })
-                    {
-                        ctx.strokeStyle = kolor; ctx.lineWidth = gr;
-                        ctx.beginPath(); ctx.moveTo(lx + h * 0.12, koniec + i * 7 - 6); ctx.quadraticCurveTo(lx, koniec + i * 7 + 4, lx - h * 0.12, koniec + i * 7 - 2); ctx.stroke();
-                    }
-                }
-                ctx.restore();
-            }
-            ctx.restore();
-            // robotnik: biegnie pod linę, wspina się po kikucie i skleja (supeł rośnie)
-            if (f > 0.62 && f <= 0.95)
-            {
-                var wsp = zlb(0.66, 0.72);
-                var cz = f < 0.66 ? "idzie" : f < 0.72 ? "wspina" : f < 0.92 ? "skleja" : "wspina";
-                robotnikNaRycinie(ctx, lx, y - wsp * h * 0.1, h * 0.27, t, cz);
-                if (f > 0.72 && f < 0.92)
-                {
-                    var n = Math.Ceiling(zlb(0.72, 0.9) * 4);
-                    ctx.save(); ctx.fillStyle = "rgba(150,114,70,0.98)"; ctx.strokeStyle = "rgba(20,12,8,0.9)"; ctx.lineWidth = 1;
-                    for (int i = 0; i < n; i++) { ctx.beginPath(); ctx.ellipse(lx, koniec + 4 - i * 3, 5, 2.4, 0.15, 0, PI * 2); ctx.fill(); ctx.stroke(); }
-                    ctx.restore();
-                }
-            }
         }
 
         /// <summary>Dłoń anielska: z góry, przez skałę, słup złotego światła; w nim jasna dłoń schodzi palcami w dół nad robotnikiem.</summary>
@@ -418,47 +333,5 @@ namespace Trzewia.Atlas
             robotnikNaRycinie(ctx, x + h * 0.02, y, h * 0.3, t, "stoi");
         }
 
-        /// <summary>Pismo w skale: blok litej skały z żarzącymi się znakami, które gasną w smudze światła.</summary>
-        public static void pismo(PlotnoRyciny P)
-        {
-            var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
-            ctx.save();
-            ctx.fillStyle = "#0d0a09";
-            ctx.fillRect(0, 0, w, h);
-            var blok = new Path2D();
-            blok.rect(0, 0, w, h);
-            kreskuj(ctx, blok, 0.62, 5, rgba(BARWA.atrament, 0.1), 1);
-            // smuga światła z lewej: tam, gdzie pada, znaków już nie ma
-            var g = ctx.createLinearGradient(0, 0, w * 0.45, 0);
-            g.addColorStop(0, "rgba(224,186,120,0.22)");
-            g.addColorStop(1, "rgba(224,186,120,0)");
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, w, h);
-            var oddech = 0.5 + 0.5 * JsM.Sin(t * 0.0012);
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            var znaki = new[] { (0.52, 0.3, 0.07, false), (0.68, 0.62, 0.06, false), (0.86, 0.34, 0.075, true), (0.6, 0.84, 0.05, false), (0.9, 0.78, 0.055, false), (0.36, 0.66, 0.05, false), (0.64, 0.12, 0.045, false) };
-            for (int i = 0; i < znaki.Length; i++)
-            {
-                var (x, y, r, pieczec) = znaki[i];
-                var s = h * r * 1.3;
-                // bliżej światła — bledsze
-                var a = Math.Max(0, Math.Min(1, (x - 0.3) / 0.5)) * (0.45 + 0.35 * JsM.Sin(oddech * 3 + i));
-                ctx.save();
-                ctx.translate(w * x, h * y);
-                ctx.rotate((i % 3 - 1) * 0.15);
-                ctx.strokeStyle = Barwa.Rgba(226, 170, 110, a);
-                if (pieczec)
-                {
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath(); ctx.arc(0, 0, s * 1.6, 0, PI * 2); ctx.stroke();
-                }
-                ctx.scale(s, s);
-                ctx.lineWidth = 1.6 / s;
-                ctx.stroke(Tajemnica.glif(40 + i * 13, i % 3));
-                ctx.restore();
-            }
-            ctx.restore();
-        }
     }
 }

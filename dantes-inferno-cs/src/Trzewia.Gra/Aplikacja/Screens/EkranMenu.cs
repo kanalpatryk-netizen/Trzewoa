@@ -5,6 +5,10 @@
 // kliknięcie nic nie robi; wpisany adres otwiera gospodarz (Gospodarz.OtworzAdres — w Trzewia.exe przeglądarka systemu).
 // Dante's Inferno (30.11, prośba użytkownika: „usuń z gry alphę, zostaw tylko wersję Dante's Inferno”): w spisie nie ma
 // już ostatniej pozycji, która przełączała grę na Alphę 1 — gra jest tylko Dante's Inferno (tryb kręgu włącza Start).
+// Zapisy (11.12, prośba użytkownika): na górze „Kontynuuj” — wraca do przerwanej gry, a bez niej wczytuje ostatni
+// nieskończony zapis; w czasie gry dochodzi „Zapisz” (ekran zapisów: nowy zapis albo nadpisanie); „Wczytaj zapis”
+// otwiera spis zapisów z miniaturami, podpisami i datami (EkranZapisow). Przyciski tych trzech pozycji złożone są
+// z ozdobników rysunku i pisma Almendra (narzedzia/menu/przyciski-pismem.py).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,7 +31,7 @@ namespace Trzewia.Aplikacja
         static Styl rgba(string hex, double a) => Paleta.rgba(hex, a);
 
         /// <summary>Biały obrazek przemalowany na barwę (raz, do płótna poza ekranem).</summary>
-        static IPlotno zabarw(IObraz img, string barwa)
+        internal static IPlotno zabarw(IObraz img, string barwa)
         {
             var c = Plotno.Nowe(img.width, img.height);
             c.drawImage(img, 0, 0);
@@ -90,7 +94,14 @@ namespace Trzewia.Aplikacja
             return s;
         }
 
-        sealed class Pozycja { public string id = "", etykieta = "", plik = ""; public Func<bool> aktywna = () => true; }
+        sealed class Pozycja
+        {
+            public string id = "", etykieta = "", plik = "";
+            public Func<bool> aktywna = () => true;
+            /// <summary>Pozycja schowana (np. „Zapisz” poza grą) nie zajmuje miejsca w spisie.</summary>
+            public Func<bool> widoczna = () => true;
+            public bool dostepna => widoczna() && aktywna();
+        }
 
         /// <summary>
         /// Przycisk z rysunku (decyzja użytkownika 15.11): biała kreska na przezroczystości, zabarwiona raz na barwę napisu
@@ -137,9 +148,10 @@ namespace Trzewia.Aplikacja
             zespol = M.zespol.Select(z => new Znak { z = z, obraz = Plotno.Wczytaj($"grafika/menu/zespol-{z.plik}.png") }).ToList();
             pozycje = new List<Pozycja>
             {
-                new Pozycja { id = "wroc", etykieta = M.pozycje.wroc.etykieta, plik = "graj-dalej", aktywna = () => trwaGra() },
+                new Pozycja { id = "wroc", etykieta = M.pozycje.wroc.etykieta, plik = "kontynuuj", aktywna = () => trwaGra() || Zapisy.ostatniNieskonczony() != null },
                 new Pozycja { id = "nowa", etykieta = M.pozycje.nowa.etykieta, plik = "nowa-gra" },
-                new Pozycja { id = "wczytaj", etykieta = M.pozycje.wczytaj.etykieta, plik = "wczytaj-gre", aktywna = () => Zapisy.hasSave() },
+                new Pozycja { id = "zapisz", etykieta = M.pozycje.zapisz.etykieta, plik = "zapisz", widoczna = () => trwaGra(), aktywna = () => gra?.moznaZapisac == true },
+                new Pozycja { id = "wczytaj", etykieta = M.pozycje.wczytaj.etykieta, plik = "wczytaj-zapis", aktywna = () => Zapisy.hasSave() },
                 new Pozycja { id = "samouczek", etykieta = M.pozycje.samouczek.etykieta, plik = "samouczek" },
                 new Pozycja { id = "bestiariusz", etykieta = M.pozycje.bestiariusz.etykieta, plik = "atlas" },
                 new Pozycja { id = "osiagniecia", etykieta = M.pozycje.osiagniecia.etykieta, plik = "osiagniecia" },
@@ -158,9 +170,11 @@ namespace Trzewia.Aplikacja
             try { warstwyLogo = rozdzielSerce(logoBarwne); } catch { /* bez bicia — całe logo */ }
         }
 
+        EkranGry? gra => app.ekran("gra") as EkranGry;
+
         bool trwaGra()
         {
-            var gra = app.ekran("gra") as EkranGry;
+            var gra = this.gra;
             // wraca tylko partia tego samego trybu (w grze zawsze Dante's Inferno; Alpha 1 bywa już tylko w testach)
             return gra?.sim != null && gra.sim.tick > 0 && gra.sim.ending == null && gra.partiaKregu == true;
         }
@@ -182,10 +196,12 @@ namespace Trzewia.Aplikacja
             app.muzyka.ustawNapiecie(0);
             var k = (dane as Dane)?.komunikat;
             if (!string.IsNullOrEmpty(k)) { komunikat = k; komunikatOd = Wydajnosc.Teraz(); }
+            Zapisy.odswiez();
             // po identyfikatorach, nie po numerach — spis bywa zmieniany
             int ind(string id) => pozycje.FindIndex(p => p.id == id);
-            wybrana = trwaGra() ? ind("wroc") : ind(ustawienia.samouczekZrobiony ? "nowa" : "samouczek");
-            if (!pozycje[wybrana].aktywna()) wybrana = ind("nowa");
+            // „Kontynuuj” wybrane od razu, gdy jest do czego wracać (przerwana gra albo nieskończony zapis)
+            wybrana = pozycje[ind("wroc")].dostepna ? ind("wroc") : ind(ustawienia.samouczekZrobiony ? "nowa" : "samouczek");
+            if (!pozycje[wybrana].dostepna) wybrana = ind("nowa");
         }
 
         public override void krok(double dt, double teraz) { /* menu żyje własnym zegarem */ }
@@ -245,7 +261,9 @@ namespace Trzewia.Aplikacja
             ctx.restore();
 
             // ---- spis: pod logo, pośrodku; na niskim ekranie gęstnieje, potem pismo maleje
-            var n = pozycje.Count;
+            // schowane pozycje nie zajmują miejsca; trafienia pamiętają numer w pełnym spisie
+            var widoczne = Enumerable.Range(0, pozycje.Count).Where(i => pozycje[i].widoczna()).ToList();
+            var n = widoczne.Count;
             var r = Math.Max(M.spisRozmiarMin, Math.Min(M.spisRozmiarMax, h * M.spisRozmiar));
             var odstep = r * M.spisOdstep;
             var podLogo = ly + lh + pt * 1.25;
@@ -260,17 +278,18 @@ namespace Trzewia.Aplikacja
             double oz = r * M.ozdobnikSzer, ozOd = r * M.ozdobnikOdstep;
             // przycisk z rysunku: wysokość tak, żeby ozdobnik miał r × przyciskOzdobnik; szerokość z proporcji pliku
             double wysPrzycisku(Przycisk b) => r * M.przyciskOzdobnik * b.h / OZDOBNIK_PX;
-            var szerWiersza = pozycje.Max(p => przycisk(p) is { } b ? wysPrzycisku(b) * b.w / b.h : ctx.measureText(p.etykieta).width + 2 * (oz + ozOd)) + r;
+            var szerWiersza = widoczne.Select(i => pozycje[i]).Max(p => przycisk(p) is { } b ? wysPrzycisku(b) * b.w / b.h : ctx.measureText(p.etykieta).width + 2 * (oz + ozOd)) + r;
             trafienia = new List<Trafienie>();
             ctx.textAlign = "center";
             ctx.textBaseline = "alphabetic";
-            for (var i = 0; i < n; i++)
+            for (var wi = 0; wi < n; wi++)
             {
+                var i = widoczne[wi];
                 var p = pozycje[i];
                 var dostepna = p.aktywna();
                 var wybrane = i == wybrana && dostepna;
-                var y = y0 + i * odstep;
-                var wejscieP = wygladz((odWejscia - M.spisOd - i * M.pozycjaOpoznienie) / M.pozycjaCzas);
+                var y = y0 + wi * odstep;
+                var wejscieP = wygladz((odWejscia - M.spisOd - wi * M.pozycjaOpoznienie) / M.pozycjaCzas);
                 var alfa = (dostepna ? 1 : M.alfaNieaktywnej) * wejscieP;
                 var b = przycisk(p);
                 if (b != null)
@@ -386,13 +405,15 @@ namespace Trzewia.Aplikacja
         {
             if (i < 0 || i >= pozycje.Count) return;
             var p = pozycje[i];
-            if (!p.aktywna()) return;
+            if (!p.dostepna) return;
             app.gesty.klik();
-            if (p.id == "wroc") app.idz("gra");
+            // bez przerwanej gry „Kontynuuj” wczytuje ostatni nieskończony zapis
+            if (p.id == "wroc") { if (trwaGra()) app.idz("gra"); else app.idz("gra", "wczytaj:" + Zapisy.ostatniNieskonczony()!.id); }
+            else if (p.id == "zapisz") app.idz("zapisy", new EkranZapisow.Dane { tryb = "zapisz" });
             // jedna trudność — Koszmar; nowa gra zaczyna się od razu
             else if (p.id == "nowa") app.idz("gra", "nowa");
             else if (p.id == "osiagniecia") app.idz("osiagniecia");
-            else if (p.id == "wczytaj") app.idz("gra", "wczytaj");
+            else if (p.id == "wczytaj") app.idz("zapisy", new EkranZapisow.Dane { tryb = "wczytaj" });
             else if (p.id == "samouczek") app.idz("samouczek");
             else if (p.id == "bestiariusz") app.idz("bestiariusz");
             else if (p.id == "ustawienia") app.idz("ustawienia");
@@ -410,8 +431,8 @@ namespace Trzewia.Aplikacja
                 return;
             }
             var traf = trafienia.FirstOrDefault(t => e.clientX >= t.x && e.clientX <= t.x + t.w && e.clientY >= t.y && e.clientY <= t.y + t.h);
-            // nieaktywna pozycja (np. „Graj dalej” bez gry) nie zabiera wyróżnienia
-            if (traf == null || !pozycje[traf.i].aktywna()) return;
+            // nieaktywna pozycja (np. „Kontynuuj” bez gry i zapisu) nie zabiera wyróżnienia
+            if (traf == null || !pozycje[traf.i].dostepna) return;
             if (faza == Faza.ruch) { wybrana = traf.i; return; }
             if (faza == Faza.dol) { wybrana = traf.i; uruchom(traf.i); }
         }
@@ -424,14 +445,14 @@ namespace Trzewia.Aplikacja
                 for (var k = 0; k < pozycje.Count; k++)
                 {
                     i = (i + kier + pozycje.Count) % pozycje.Count;
-                    if (pozycje[i].aktywna()) break;
+                    if (pozycje[i].dostepna) break;
                 }
                 wybrana = i;
             }
             if (e.key == "ArrowDown") { dalej(1); return; }
             if (e.key == "ArrowUp") { dalej(-1); return; }
             if (e.key == "Enter" || e.key == " ") { uruchom(wybrana); return; }
-            if (akcja == Akcja.menu && trwaGra()) uruchom(0);
+            if (akcja == Akcja.menu && trwaGra()) uruchom(pozycje.FindIndex(p => p.id == "wroc"));
         }
     }
 }

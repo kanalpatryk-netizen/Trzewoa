@@ -140,6 +140,8 @@ namespace Trzewia.Plotna
         /// <summary>Obrazek z gotowych pikseli RGBA (8 bitów, alfa wymnożona, wierszami od góry) — np. klatka modelu 3D.</summary>
         IObraz ObrazZPikseli(int w, int h, byte[] rgba);
         void RejestrujKroj(string rodzina, int waga, bool kursywa, byte[] dane);
+        /// <summary>Płótno zakodowane jako JPEG (jakość 0–100) — np. miniatura zapisu; null — nie da się.</summary>
+        byte[]? Jpeg(IPlotno plotno, int jakosc);
     }
 
     /// <summary>

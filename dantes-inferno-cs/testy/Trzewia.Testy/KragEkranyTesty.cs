@@ -169,7 +169,7 @@ public class KragEkranyTesty
             id.Add((string)poz!.GetType().GetField("id")!.GetValue(poz)!);
             etykiety.Add((string)poz.GetType().GetField("etykieta")!.GetValue(poz)!);
         }
-        Assert.Equal(new[] { "wroc", "nowa", "wczytaj", "samouczek", "bestiariusz", "osiagniecia", "ustawienia" }, id);
+        Assert.Equal(new[] { "wroc", "nowa", "zapisz", "wczytaj", "samouczek", "bestiariusz", "osiagniecia", "ustawienia" }, id);
         Assert.DoesNotContain(etykiety, e => e.Contains("Alpha"));
         Assert.Null(typeof(Settings).GetField("krag"));
     }

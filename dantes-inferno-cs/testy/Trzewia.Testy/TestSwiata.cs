@@ -17,7 +17,6 @@ public class TestSwiata
     /// <summary>Etap 3d i dalej: czego brakuje ołtarzowi, otworom, ruinom, drodze i lochowi (pusta lista — w porządku).</summary>
     static List<string> bledyOltarza(World w)
     {
-        if (!SWIAT.warstwy.wlaczone) return new List<string>();
         var bledy = new List<string>();
         var o = w.oltarz;
         bool wolny(double x, double y) => PASSABLE[w.tile[w.idx(x, y)]] == 1;

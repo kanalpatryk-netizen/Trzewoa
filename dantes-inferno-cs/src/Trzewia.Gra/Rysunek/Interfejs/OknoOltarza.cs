@@ -83,7 +83,7 @@ namespace Trzewia.Rysunek
             var r = SOltarz.rytualOltarza(sim);
             if (r != null) return $"Trwa rytuał: {SOltarz.nazwaRytualu(r.rodzaj).ToLowerInvariant()} — {R0(Math.Min(1, (sim.tick - r.od) / Math.Max(1, r.@do - r.od)) * 100)}%. {"Mnich"} klęczy przy ołtarzu.";
             var n = SOltarz.pobozniPrzyOltarzu(sim).Count;
-            if (n > 0) return $"Przy ołtarzu stoi {(n > 1 ? $"{n} pobożnych" : "mnich")}. Wybierz rytuał — zapłacisz krwią (masz {Js.Js.S(Math.Floor(sim.krew))}).";
+            if (n > 0) return $"Przy ołtarzu stoi {(n > 1 ? $"{n} mnichów" : "mnich")}. Wybierz rytuał — zapłacisz krwią (masz {Js.Js.S(Math.Floor(sim.krew))}).";
             return "Przy ołtarzu nie stoi żaden mnich. Przywołaj go albo zaznacz mnicha i dotknij ołtarza.";
         }
 

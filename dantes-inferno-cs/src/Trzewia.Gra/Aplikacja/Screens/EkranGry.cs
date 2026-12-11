@@ -70,7 +70,6 @@ namespace Trzewia.Aplikacja
         /// <summary>Korytarz i szyb: kafel, od którego ciągniesz pas.</summary>
         (double x, double y)? ciagniecie;
         /// <summary>Ile znaków pisma w skale było w ostatniej klatce — po nich odkrywa się ich tablica.</summary>
-        int znakowWidac => plyta.znakowWidac;
         double ostatnieOdkrywanie;
         public readonly Ui ui = new Ui();
         public Plate plate = Plyta.computePlate(1366, 820);
@@ -191,8 +190,45 @@ namespace Trzewia.Aplikacja
             nasluch?.Invoke(new ZdarzenieGry { typ = "tempo" });
         }
 
+        /// <summary>
+        /// (11.12) Obraz gry z chwili wyjścia do menu — miniatura zapisu, gdy gracz wybierze w menu „Zapisz” (JPEG base64;
+        /// null — partia skończona albo samouczek).
+        /// </summary>
+        public string? kadrWyjscia;
+
+        /// <summary>Czy tę partię wolno zapisać (nie samouczek, nie gra obserwowana, jeszcze trwa).</summary>
+        public bool moznaZapisac => zapisujAuto && !BOT.wlaczony && sim != null && sim.tick > 0 && sim.ending == null;
+
+        /// <summary>
+        /// (11.12) Miniatura zapisu: ta sama klatka co na ekranie, narysowana jeszcze raz na małym płótnie
+        /// (Zapisy.MINIATURA_W px szerokości) i zakodowana jako JPEG base64; null — nie wyszło.
+        /// </summary>
+        public string? miniatura()
+        {
+            try
+            {
+                double w = app.w, h = app.h;
+                if (w < 2 || h < 2) return null;
+                var k = Zapisy.MINIATURA_W / w;
+                using var c = Plotno.Nowe(Zapisy.MINIATURA_W, (int)Math.Max(1, Math.Round(h * k)));
+                c.save();
+                c.scale(k, k);
+                rysuj(c, w, h, Wydajnosc.Teraz());
+                c.restore();
+                return Zapisy.doMiniatury(c);
+            }
+            catch (Exception e) { Trzewia.Rdzen.Dziennik.Pisz($"miniatura zapisu nieudana: {e.Message}"); return null; }
+        }
+
         public override void wyjdz()
         {
+            // (11.12) wyjście do menu: kadr do zapisu, a przy włączonym autozapisie — od razu autozapis z tym kadrem
+            kadrWyjscia = null;
+            if (moznaZapisac)
+            {
+                kadrWyjscia = miniatura();
+                if (ustawienia.autozapis) { Zapisy.saveToStorage(sim, kadrWyjscia); lastSave = Wydajnosc.Teraz(); }
+            }
             panelDev?.ustaw(false);
             // (1.12: klawisze ruchu puszczone poza ekranem gry nie mogą zostać „wciśnięte” na powrót)
             trzymaneKierunki.Clear();
@@ -218,15 +254,22 @@ namespace Trzewia.Aplikacja
                 Obserwowany.nowaGra = z => nowaGra(z ?? ziarnoPartii());
                 nowaGra(ziarnoPartii());
             }
-            else if (tryb == "wczytaj")
+            else if (tryb != null && tryb.StartsWith("wczytaj", StringComparison.Ordinal))
             {
-                var s = Zapisy.loadFromStorage();
+                // „wczytaj” — najnowszy zapis, „wczytaj:<id>” — ten wybrany na ekranie zapisów (11.12)
+                var id = tryb.Length > 8 ? tryb.Substring(8) : Zapisy.ostatni()?.id;
+                var s = id != null ? Zapisy.wczytaj(id) : null;
                 if (s != null)
                 {
                     sim = s; partiaKregu = true; wstep.przerwij(); wylaczSterowanie(); doSerca(true);
+                    endingObsluzone = false; lastSave = Wydajnosc.Teraz();
+                    ui.selected = null; ui.verb = null; ui.tool = null;
                     // zapis skończonej gry nie może otwierać zamrożonej płyty bez wyjścia
                     if (s.ending != null) { app.idz("kronika", s); return; }
+                    var o = Zapisy.opis(id!);
+                    ui.say(o != null ? $"Wczytano: {o.nazwa}." : "Wczytano zapis.", s.tick);
                 }
+                else { app.idz("menu", new EkranMenu.Dane { komunikat = "Nie udało się wczytać zapisu." }); return; }
             }
             app.muzyka.ustawScene(tryb == "samouczek" ? "samouczek" : "gra");
             rozmiar(app.w, app.h);
@@ -490,7 +533,6 @@ namespace Trzewia.Aplikacja
             if (sim.wiara > 15) cicho("wiara");
             // wiara to serce drogi do wygranej — jej tablica wyskakuje sama przy pierwszej modlitwie
             if (sim.prayers > 0 && sim.tick > 600) odkrycia.odkryj("oddanie");
-            if (sim.tick > 7000) cicho("pamiec");
             // Remake v1: tablice ludu, weteranów, Strażników i bossa
             if (sim.tick > 600) cicho("role");
             // Alpha: tablica rozkazów — przy pierwszym zaznaczeniu (albo po minucie po cichu)
@@ -522,10 +564,8 @@ namespace Trzewia.Aplikacja
             if (w.ruiny.Any(r => w.ever[w.idx(r.zabytek.x, r.zabytek.y)] != 0)) odkrycia.odkryj("ruiny");
             if ((sim.lud.zabytki?.stan?.Count ?? 0) > 0) odkrycia.odkryj("zabytki");
             if (sim.tick > LUD.weteranPo) odkrycia.odkryj("weterani");
-            if (sim.lud.straznicy?.trwa == true) odkrycia.odkryj("straznicy");
             if (sim.lud.dlon?.widziana == true) odkrycia.odkryj("dlon");
-            // etap 4: przecięta lina wiadra i dłoń anielska — przy pierwszym razie
-            if (sim.lud.wiadra?.przecieta != null || (sim.lud.wiadra?.ciec ?? 0) > 0) odkrycia.odkryj("lina-wiadra");
+            // etap 4: dłoń anielska — przy pierwszym razie
             if (sim.lud.aniol?.widziana == true) odkrycia.odkryj("dlon-anielska");
             // etap 5b: dłoń z otchłani pomaga demonowi — tablica każdej akcji, gdy ją pierwszy raz zrobi
             var dd = sim.lud.dlonDemona;
@@ -534,11 +574,18 @@ namespace Trzewia.Aplikacja
             if ((sim.lud.wiadra?.lista ?? new List<WiadroJedzenia>()).Any(wd => wd.faza == "stoi")) cicho("wiadro");
             if (sim.lud.helmy == true) odkrycia.odkryj("helmy");
             if ((sim.lud.trupy?.Count ?? 0) > 0) cicho("trupy");
-            if (sim.creatures.Any(c => !c.dead && c.boss != null)) odkrycia.odkryj("boss");
-            if (ui.verb != null) cicho($"ryt-{ui.verb}");
+            if (sim.creatures.Any(c => !c.dead && c.boss != null)) { odkrycia.odkryj("boss"); cicho("walkaDemona"); cicho("walkaRycerza"); }
             if (pauza) cicho("pauza");
-            // pismo w skale: kiedy czas stoi, a znaki świecą — albo gdy ktoś długo na nie patrzy
-            if (znakowWidac >= 2 && (pauza || sim.tick > 6000)) cicho("pismo");
+            // (11.12) tablice, które dotąd odkrywał tylko panel dewelopera: Cud i „Módl się” — przy pierwszym użyciu, trupy
+            // potępionych — przy pierwszej wyprawie po trupa, urobek — przy pierwszym koszu albo szablonie dołu, siła —
+            // gdy ktoś nabierze siły, obłęd — przy pierwszym niepokoju, racje — po zmianie racji
+            if (sim.efekty.Any(e => e.rodzaj == "objawienie")) odkrycia.odkryj("ryt-znak");
+            if (sim.creatures.Any(c => !c.dead && c.wyprawa == true)) cicho("ryt-szept");
+            if (sim.creatures.Any(c => !c.dead && (c.poTrupaOd != null || c.niesieTrup != null))) odkrycia.odkryj("trupy-potepionych");
+            if (szablon == "dol" || sim.creatures.Any(c => !c.dead && c.kosz != null)) cicho("kopanie");
+            if (sim.creatures.Any(c => !c.dead && !string.IsNullOrEmpty(c.rola) && Sila.Poziom(c) > Sila.NaStart(Lud.rolaPostaci(c)))) odkrycia.odkryj("sila");
+            if (sim.creatures.Any(c => !c.dead && (c.obled ?? 0) >= Obled.NIEPOKOJ)) odkrycia.odkryj("obled");
+            if (sim.lud.racja != null) cicho("racje");
         }
 
         /// <summary>Karta wydarzenia: czas staje, kamera jedzie na miejsce (tylko z ustawieniem albo w samouczku), dzwon. Czeka na wybór.</summary>

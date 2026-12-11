@@ -29,7 +29,6 @@ public sealed class Settings
     // z tym polem wczytują się dalej — pól, których nie ma w tej klasie, Wczytaj nie czyta.
     public bool kronika = true;
     public bool spisRas = true;
-    public bool skalaGlebokosci = true;
     public double wielkoscSylwetek = 1.15; // 0.7..2.2
     public double kontrast = 1;            // 0.75..1.35 — siła kreskowania
     /// <summary>v4.2 beta: jasność ryciny świata (1..1.8) — świat bywał za ciemny, postacie ginęły w skale.</summary>
@@ -99,7 +98,7 @@ public static class SettingsStore
     {
         var d = DOMYSLNE;
         u.jakosc = d.jakosc; u.swiat = d.swiat; u.kontrast = d.kontrast; u.wielkoscSylwetek = d.wielkoscSylwetek;
-        u.oddech = d.oddech; u.nowePostacie = d.nowePostacie; u.spisRas = d.spisRas; u.skalaGlebokosci = d.skalaGlebokosci;
+        u.oddech = d.oddech; u.nowePostacie = d.nowePostacie; u.spisRas = d.spisRas;
         u.autoZoom = d.autoZoom; u.tablice = d.tablice; u.kronika = d.kronika;
     }
 

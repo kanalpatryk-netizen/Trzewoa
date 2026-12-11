@@ -12,6 +12,10 @@ namespace Trzewia.Rdzen
         bool Zapisz(string nazwa, string tresc);
         /// <summary>Folder na dziennik i zrzuty (może być pusty, gdy gospodarz nie ma plików).</summary>
         string Folder { get; }
+        /// <summary>Nazwy wszystkich plików gracza (bez podfolderów) — np. do spisu zapisów.</summary>
+        IReadOnlyList<string> Lista();
+        /// <summary>Usuwa plik gracza; true — pliku już nie ma.</summary>
+        bool Usun(string nazwa);
     }
 
     /// <summary>Dane gry (grafika, dźwięki, filmy, kroje, nastawy): w Trzewia.exe — folder dane/ obok programu.</summary>
@@ -41,6 +45,8 @@ namespace Trzewia.Rdzen
             public string? Czytaj(string nazwa) => pliki.TryGetValue(nazwa, out var t) ? t : null;
             public bool Zapisz(string nazwa, string tresc) { pliki[nazwa] = tresc; return true; }
             public string Folder => "";
+            public IReadOnlyList<string> Lista() => new List<string>(pliki.Keys);
+            public bool Usun(string nazwa) { pliki.Remove(nazwa); return true; }
         }
 
         sealed class BezDanych : IDaneGry

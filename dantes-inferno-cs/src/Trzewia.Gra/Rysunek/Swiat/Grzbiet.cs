@@ -32,7 +32,6 @@ namespace Trzewia.Rysunek
         /// <summary>Wysokość grzbietu (kafle nad powierzchnią) w kolumnie x — przy danych przedziałach równego gruntu.</summary>
         public static double wysokoscGrzbietuZ(RowneGrzbietu r, double x)
         {
-            if (!SWIAT.warstwy.wlaczone) return 0;
             double f3 = x * 0.12, i3 = Math.Floor(f3), t3 = f3 - i3;
             double s5 = GARBY[(int)i3 & 255], s6 = GARBY[((int)i3 + 1) & 255];
             double f1 = x * 1.6, i1 = Math.Floor(f1), t1 = f1 - i1;
@@ -70,7 +69,6 @@ namespace Trzewia.Rysunek
         /// <summary>Wysokość grzbietu (kafle nad powierzchnią) w kolumnie x.</summary>
         public static double wysokoscGrzbietu(World w, double x)
         {
-            if (!SWIAT.warstwy.wlaczone) return 0;
             return wysokoscGrzbietuZ(rowneW(w), x);
         }
     }

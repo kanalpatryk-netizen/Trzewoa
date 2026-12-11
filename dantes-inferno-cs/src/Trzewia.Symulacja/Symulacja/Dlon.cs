@@ -51,8 +51,8 @@ namespace Trzewia.Symulacja
     /// </summary>
     public static class Dlon
     {
-        /// <summary>Biernik (i dopełniacz) roli: „zabrała robotnika”, „pod stopami pobożnego”.</summary>
-        static readonly Dictionary<string, string> KOGO = new Dictionary<string, string> { ["pobozny"] = "pobożnego", ["robotnik"] = "robotnika", ["rycerz"] = "rycerza" };
+        /// <summary>Biernik (i dopełniacz) roli: „zabrała grabarza”, „pod stopami mnicha”.</summary>
+        static readonly Dictionary<string, string> KOGO = new Dictionary<string, string> { ["pobozny"] = "mnicha", ["robotnik"] = "grabarza", ["rycerz"] = "rycerza" };
 
         static double DLUGOSC(string f) => f switch
         {

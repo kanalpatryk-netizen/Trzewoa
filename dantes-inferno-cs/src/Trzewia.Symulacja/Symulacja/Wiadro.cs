@@ -186,7 +186,6 @@ namespace Trzewia.Symulacja
         /// <summary>Alpha: jedyne miejsce, w które zjeżdża wiadro — dno szybu z jedzeniem (null, gdy go zasypano).</summary>
         public static MiejsceWiadra? miejsceWSzybie(Sim sim)
         {
-            if (!SWIAT.warstwy.wlaczone) return null;
             var w = sim.world;
             var x = w.szybWiadraX;
             for (var y = World.SURFACE_Y - 1; y <= w.szybWiadraDol; y++) if (!w.passable(x, y)) return null;

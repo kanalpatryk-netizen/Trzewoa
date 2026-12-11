@@ -1080,7 +1080,7 @@ namespace Trzewia.Aplikacja
         {
             if (wstep.trwa()) return;
             if (panelDev != null && ustawienia.trybDeweloperski && nasluch == null && panelDev.kolko(e)) return;
-            if (atlas.otwarte) { atlas.kolko(e.deltaY > 0 ? 70 : -70); return; }
+            if (atlas.otwarte) { atlas.kolko(e.deltaY); return; }
             if (zapiski)
             {
                 przewinZapiskow = Math.Max(0, Math.Min(maxPrzewin, przewinZapiskow + (e.deltaY > 0 ? 3 : -3)));
@@ -1140,7 +1140,8 @@ namespace Trzewia.Aplikacja
                 // tempo czasu tylko w trybie deweloperskim — w grze czas jest jeden
                 case Akcja.szybciej: if (ustawienia.trybDeweloperski) zmienTempo(1); break;
                 case Akcja.wolniej: if (ustawienia.trybDeweloperski) zmienTempo(-1); break;
-                case Akcja.zapis: ui.say(zapisujAuto && Zapisy.saveToStorage(sim) ? "Zapisane." : "Nie tutaj.", sim.tick); break;
+                // Z — szybki zapis do autozapisu (z miniaturą); zapisy z podpisem — „Zapisz” w menu (Esc)
+                case Akcja.zapis: ui.say(moznaZapisac && Zapisy.saveToStorage(sim, miniatura()) ? "Zapisane (autozapis)." : "Nie tutaj.", sim.tick); break;
                 case Akcja.wczytaj:
                 {
                     // w samouczku zapis gracza nie ma prawa podmienić góry, na której się uczy
@@ -1164,8 +1165,8 @@ namespace Trzewia.Aplikacja
                 case Akcja.przyblizenie: cam.zoom = Math.Min(cam.maxZoom, cam.zoom * KAMERA.krokKlawisza); cam.clamp(sim.world.w, sim.world.h); nasluch?.Invoke(new ZdarzenieGry { typ = "kamera", rodzaj = "zoom" }); dirty = true; break;
                 case Akcja.oddalenie: cam.zoom = Math.Max(cam.minZoom, cam.zoom / KAMERA.krokKlawisza); cam.clamp(sim.world.w, sim.world.h); nasluch?.Invoke(new ZdarzenieGry { typ = "kamera", rodzaj = "zoom" }); dirty = true; break;
                 case Akcja.zasiej: case Akcja.szept: case Akcja.znak:
-                    // Alpha 1 (komputer): bez rytów — Nakarm od razu, Cud i Módl się przez okno pobożnego
-                    if (akcja == Akcja.zasiej) nakarmTeraz();
+                    // 1 — Nakarm (tylko samouczek: w Kręgu z góry nic nie zjeżdża), 2 i 3 — Módl się i Cud zaznaczonego mnicha
+                    if (akcja == Akcja.zasiej) { if (!Zapasy.Aktywne(sim)) nakarmTeraz(); }
                     else if (akcja == Akcja.znak)
                     {
                         if (zaznaczeniZywi().Any(c => SLud.rolaPostaci(c) == "pobozny")) wykonajMozliwosc("cud");

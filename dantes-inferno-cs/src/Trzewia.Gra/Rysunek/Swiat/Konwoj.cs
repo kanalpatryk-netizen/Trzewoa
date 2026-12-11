@@ -39,7 +39,7 @@ namespace Trzewia.Rysunek
         /// <summary>Kolumna liny wiadra (środek szybu) i bloczek na kozle — kafle; null, gdy góra nie ma szybu wiadra.</summary>
         public static (double x, double y)? bloczekWiadra(World w)
         {
-            if (!KW.wlaczony || !SWIAT.warstwy.wlaczone || w.salaOltarza.x1 < 0) return null;
+            if (!KW.wlaczony || w.salaOltarza.x1 < 0) return null;
             return (w.szybWiadraX + SWIAT.warstwy.szybWiadra.szer / 2, World.SURFACE_Y - KW.koziol.wys);
         }
 

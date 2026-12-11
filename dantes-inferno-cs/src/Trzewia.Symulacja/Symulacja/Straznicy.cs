@@ -167,7 +167,7 @@ namespace Trzewia.Symulacja
                     sim.gdzie(w.coreX, w.przedsionekY).log(
                         st.fala >= S.fale.Length ? $"{aktywnyBoss().nazwa} nie żyje. Nikt już nie strzeże zejścia."
                         : st.fala >= S.fale.Length ? "Ostatni Cień Żarłoka rozsypał się w pył. Nikt już nie strzeże twojego snu."
-                            : $"{"Fala Cieni Żarłoków pokonana. "}{(POMNIK.wlaczony ? "Pieczęć" : "Skorupa")} znów pęka pod modlitwą (+{JS.S(S.nagrodaWiary)} wiary).", "wiara", $"fala-koniec-{JS.S(st.fala)}");
+                            : $"{"Fala Cieni Żarłoków pokonana. "}Pieczęć znów pęka pod modlitwą (+{JS.S(S.nagrodaWiary)} wiary).", "wiara", $"fala-koniec-{JS.S(st.fala)}");
                     zapisz(sim, "rytual", $"fala {JS.S(st.fala)} pokonana", w.coreX, w.przedsionekY);
                 }
                 // zwykła fala bez walki zasypia — skorupa się zrasta
@@ -178,7 +178,7 @@ namespace Trzewia.Symulacja
                     st.fala++;
                     foreach (var k in sim.clans) if (!k.dead && k.rytual > 0) k.rytual = 0;
                     var w = sim.world;
-                    sim.gdzie(w.coreX, w.przedsionekY).log($"{"Cienie Żarłoków"} nie mieli z kim walczyć i wrócili do skały. {(POMNIK.wlaczony ? "Pomnik zrósł się" : "Skorupa zrosła się")} tam, gdzie pękał{(POMNIK.wlaczony ? "" : "a")}.", "otchlan", $"fala-sen-{JS.S(st.fala)}");
+                    sim.gdzie(w.coreX, w.przedsionekY).log($"{"Cienie Żarłoków"} nie mieli z kim walczyć i wrócili do skały. Pomnik zrósł się tam, gdzie pękał.", "otchlan", $"fala-sen-{JS.S(st.fala)}");
                 }
                 var def = fala(st.fala);
                 // Krąg bez Cieni Żarłoków (ZmianyKregu): fale bez bossa przepadają — pieczęć pęka bez przerw aż do Cerbera
@@ -188,7 +188,7 @@ namespace Trzewia.Symulacja
                     def = fala(st.fala);
                 }
                 // (Alpha, etap 5: falę z demonem zaczyna pomnik)
-                if (!st.trwa && def != null && !(def.boss == true && POMNIK.wlaczony) && !sim.rytual.otwarta && procentSkorupy(sim) >= def.prog) zacznijFale(sim, st);
+                if (!st.trwa && def != null && def.boss != true && !sim.rytual.otwarta && procentSkorupy(sim) >= def.prog) zacznijFale(sim, st);
             }
             if (st.trwa && sim.tick % 30 == 0) rycerzeDoWalki(sim);
             if (st.trwa && sim.tick % 30 == 15 && trybWiernych(sim)) wierniDoWalki(sim);

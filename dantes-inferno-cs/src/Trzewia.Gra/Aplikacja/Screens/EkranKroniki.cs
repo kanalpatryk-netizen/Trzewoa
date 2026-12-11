@@ -1,5 +1,5 @@
-// Port: alpha-1/src/app/screens/kronika.ts — ekran końcowy: spisana legenda tego, czym byłeś dla tych, co w tobie mieszkali.
-// Dane wejścia: Sim skończonej partii (w TS `{ sim }`).
+// Kronika — ekran końcowy partii: jak się skończyła, wyrok z radą na następny raz, liczby i osiągnięcia.
+// Dane wejścia: Sim skończonej partii.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -46,14 +46,11 @@ namespace Trzewia.Aplikacja
 
         (string tytul, string podtytul) naglowek()
         {
-            var e = sim?.ending ?? "sen";
-            var cz = e.Split(':');
-            var rodzaj = cz[0]; var kto = cz.Length > 1 ? cz[1] : "undefined";
-            if (rodzaj == "sen") return ("Zasnąłeś", "Nikt już o tobie nie myślał.");
-            // Krąg Trzeci: zwycięstwo to zejście do kręgu czwartego, klęska — ostatni potępiony w błocie
-            if (rodzaj == "uwolnienie") return ("Zejście do kręgu czwartego", $"{kto} zbudzili modlitwą pieczęć i powalili go. Droga w dół, jedyna droga z piekła, stoi otworem.");
-            if (rodzaj == "upadek") return ("Błoto", "Ostatni z potępionych legł w błocie trzeciego kręgu. Deszcz pada dalej.");
-            return ("Zabili cię", $"{kto} dokopali się do rdzenia. Nie modlili się.");
+            var cz = (sim?.ending ?? "upadek").Split(':');
+            var kto = cz.Length > 1 ? cz[1] : "Potępieni";
+            // zwycięstwo to zejście do kręgu czwartego, klęska — ostatni potępiony w błocie
+            if (cz[0] == "uwolnienie") return ("Zejście do kręgu czwartego", $"{kto} zbudzili modlitwą pieczęć i powalili go. Droga w dół, jedyna droga z piekła, stoi otworem.");
+            return ("Błoto", "Ostatni z potępionych legł w błocie trzeciego kręgu. Deszcz pada dalej.");
         }
 
         public override void rysuj(IPlotno ctx, double w, double h, double teraz)

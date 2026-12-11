@@ -16,7 +16,6 @@ namespace Trzewia.Nastawy
         /// </summary>
         public static Typ_POMNIK POMNIK = new Typ_POMNIK
         {
-            wlaczony = true,
             pekniec = 5,
             stany = new double[] { 20, 45, 70 },
             rozpad = 300,
@@ -50,8 +49,6 @@ namespace Trzewia.Nastawy
     /// </summary>
     public sealed partial class Typ_POMNIK
     {
-        /// <summary>Wyłącznik (typ boolean — żeby kompilator nie uznał starego kodu skorupy za martwy).</summary>
-        public bool wlaczony;
         /// <summary>Tyle pełnych odmodleń (rytuał — nastawy/rytual.ts) kruszy pomnik do końca; jedno to 20%.</summary>
         public double pekniec;
         /// <summary>Widoczne stany pękania: od tylu procent stan 1 (rysy), 2 (odpadają kawałki) i 3 (światło z wnętrza).</summary>

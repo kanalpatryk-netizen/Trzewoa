@@ -173,28 +173,15 @@ namespace Trzewia.Symulacja
 
         // ------------------------------------------------------------ zasiedlenie
 
-        (double x, double y) spot(double minD, double maxD)
-        {
-            var w = world;
-            for (var tries = 0; tries < 4000; tries++)
-            {
-                var y = Math.Floor(World.SURFACE_Y + (w.h - World.SURFACE_Y) * (minD + rng.next() * (maxD - minD)));
-                double x = 4 + rng.@int(w.w - 8);
-                if (w.passable(x, y) && !w.passable(x, y + 1) && w.water[w.idx(x, y)] < 3 && !przyMagmie(x, y, 3)) return (x, y);
-            }
-            return (JS.ToInt32(w.w / 2), JS.ToInt32(w.h / 3));
-        }
-
         void seedWorld()
         {
             var w = world;
             var Z = ZASIEDLENIE;
             // (hotSpot i found z TS — dawne zasiedlenie wielu ras — nieużywane w Remake; zostają tylko w TS jako punkt odniesienia)
             // Remake v1: jeden lud — pobożni, robotnicy i rycerze przy jednej siedzibie
-            var (sx0, sy0) = SWIAT.warstwy.wlaczone ? (w.szybWiadraX, w.salaStart.y) : spot(Z.slepyLud1.od, Z.slepyLud1.@do);
-            var (hx, hy) = SWIAT.warstwy.wlaczone ? (sx0, sy0) : miejsceNaObozu(this, sx0, sy0, 20, 12) ?? (sx0, sy0);
+            double hx = w.szybWiadraX, hy = w.salaStart.y;
             var lud = newClan(Race.GOBLIN, hx, hy);
-            lud.name = "Pobożni";
+            lud.name = "Potępieni";
             lud.cecha = null;
             lud.stock = 0;     // Remake v2: bez spiżarni — jedzenie zjeżdża w wiadrach
             foreach (var rola in new[] { "pobozny", "robotnik", "rycerz" })

@@ -27,9 +27,8 @@ namespace Trzewia.Symulacja
     {
         public string id = "";
         public string nazwa = "";
-        /// <summary>opis na karcie i w atlasie (Alpha 1) i w trybie kręgu — `opis` daje ten z bieżącego trybu</summary>
-        public string opisAlfa = "", opisKregu = "";
-        public string opis => opisKregu != "" ? opisKregu : opisAlfa;
+        /// <summary>opis na karcie i w atlasie</summary>
+        public string opis = "";
         /// <summary>wielkość rysunku (× zwykła postać)</summary>
         public double rozmiar;
         public Func<Sim, Creature?> pojaw = _ => null;
@@ -60,7 +59,7 @@ namespace Trzewia.Symulacja
                 {
                     id = "sniacyKamien",
                     nazwa = K.nazwa,
-                    opisAlfa = "Rani go tylko rycerz. Zasypuje drogę wiernych. Słabnie, gdy pod rdzeniem modli się trzech pobożnych — bez modlitwy się zrasta.", opisKregu = "Rani go tylko rycerz. Zasypuje drogę wiernych. Słabnie, gdy pod rdzeniem modli się trzech mnichów — bez modlitwy się zrasta.",
+                    opis = "Rani go tylko rycerz. Zasypuje drogę wiernych. Słabnie, gdy pod rdzeniem modli się trzech mnichów — bez modlitwy się zrasta.",
                     rozmiar = K.rozmiar,
                     ksiega = ksiegaK(),
                     przyjmij = przyjmijKamienny,
@@ -92,7 +91,7 @@ namespace Trzewia.Symulacja
                 {
                     id = "demon",
                     nazwa = DEMON.nazwa,
-                    opisAlfa = "Spał w Wielkim Pomniku. Rani go tylko rycerz. Zasypuje drogę wiernych. Słabnie, gdy pobożni się modlą — bez modlitwy się zrasta. Gdy padnie, jesteś wolny.", opisKregu = "Trójgłowy pies, strażnik kręgu żarłoków — spał w kamieniu w lochu. Rani go tylko rycerz; garść jedzenia w paszczę na chwilę go zajmuje. Zasypuje drogę wiernych. Słabnie, gdy mnisi się modlą — bez modlitwy się zrasta. Gdy padnie, droga w dół stoi otworem.",
+                    opis = "Trójgłowy pies, strażnik kręgu żarłoków — spał w kamieniu w lochu. Rani go tylko rycerz; garść jedzenia w paszczę na chwilę go zajmuje. Zasypuje drogę wiernych. Słabnie, gdy mnisi się modlą — bez modlitwy się zrasta. Gdy padnie, droga w dół stoi otworem.",
                     rozmiar = DEMON.rozmiar,
                     ksiega = ksiegaK(),
                     przyjmij = przyjmijKamienny,

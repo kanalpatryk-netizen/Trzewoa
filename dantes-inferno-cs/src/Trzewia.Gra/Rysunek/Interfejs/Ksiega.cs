@@ -82,7 +82,7 @@ namespace Trzewia.Rysunek
         /// Prosty napis krojem `kroj` (`waga` — np. "600"): bez przechyłu i cieni; za szeroki (`maxW`) ściska się
         /// w poziomie. Zwraca szerokość.
         /// </summary>
-        static double napis(IPlotno ctx, string t, double x, double y, double rozmiar, Styl barwa, string kroj, string align = "left", double? maxW = null, string waga = "")
+        internal static double napis(IPlotno ctx, string t, double x, double y, double rozmiar, Styl barwa, string kroj, string align = "left", double? maxW = null, string waga = "")
         {
             ctx.save();
             ctx.font = $"{waga}{(waga != "" ? " " : "")}{S(rozmiar)}px {kroj}";
@@ -347,7 +347,16 @@ namespace Trzewia.Rysunek
         /// (−1 — bez nich: kartka się przewraca). Liczona raz na układ i stronę: leży w pamięci w pikselach ekranu, a klatka
         /// tylko ją kopiuje.
         /// </summary>
-        static void okladkaZCieniem(IPlotno ctx, Obszar k, double oprawa, int strona)
+        static void okladkaZCieniem(IPlotno ctx, Obszar k, double oprawa, int strona) => okladkaZCieniem(ctx, k, oprawa, strona, ref okladkaCien, ziarnaStrony(strona));
+
+        static Odbitka? okladkaAtlasu;
+        /// <summary>
+        /// Otwarta księga atlasu: ta sama oprawa i ten sam pergamin, co księga ludu, ale inne karty (ziarna 53 i 71) i osobna
+        /// pamięć — atlas otwarty nad grą nie przelicza okładki księgi ludu w każdej klatce.
+        /// </summary>
+        public static void ksiegaAtlasu(IPlotno ctx, Obszar k, double oprawa) => okladkaZCieniem(ctx, k, oprawa, 0, ref okladkaAtlasu, (53, 71));
+
+        static void okladkaZCieniem(IPlotno ctx, Obszar k, double oprawa, int strona, ref Odbitka? pamiec, (int l, int p) ziarna)
         {
             double x = k.x - oprawa, y = k.y - oprawa, w = k.w + oprawa * 2, h = k.h + oprawa * 2;
             var t = ctx.getTransform();
@@ -357,14 +366,14 @@ namespace Trzewia.Rysunek
                 ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
                 ctx.drawImage(okladka(k.w, k.h, oprawa), x, y, w, h);
                 ctx.restore();
-                if (strona >= 0) kartyStrony(ctx, k, strona);
+                if (strona >= 0) kartyStrony(ctx, k, ziarna);
                 return;
             }
             var r = wPikselach(t, x, y, w, h, 44);
             var klucz = $"{S(x)},{S(y)},{S(w)},{S(h)},{S(t.a)},{S(t.d)},{S(t.e)},{S(t.f)},{S(strona)}";
-            if (okladkaCien == null || okladkaCien.klucz != klucz)
+            if (pamiec == null || pamiec.klucz != klucz)
             {
-                var c = okladkaCien?.c ?? Plotno.Nowe((int)r.W, (int)r.H);
+                var c = pamiec?.c ?? Plotno.Nowe((int)r.W, (int)r.H);
                 c.width = (int)r.W; c.height = (int)r.H;
                 var g = c.getContext("2d");
                 g.setTransform(t.a, 0, 0, t.d, t.e - r.X, t.f - r.Y);
@@ -372,12 +381,12 @@ namespace Trzewia.Rysunek
                 g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = 16; g.shadowOffsetY = 6;
                 g.drawImage(okladka(k.w, k.h, oprawa), x, y, w, h);
                 g.restore();
-                if (strona >= 0) kartyStrony(g, k, strona);
-                okladkaCien = new Odbitka { c = c, klucz = klucz, X = r.X, Y = r.Y };
+                if (strona >= 0) kartyStrony(g, k, ziarna);
+                pamiec = new Odbitka { c = c, klucz = klucz, X = r.X, Y = r.Y };
             }
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.drawImage(okladkaCien.c, okladkaCien.X, okladkaCien.Y);
+            ctx.drawImage(pamiec.c, pamiec.X, pamiec.Y);
             ctx.restore();
         }
 

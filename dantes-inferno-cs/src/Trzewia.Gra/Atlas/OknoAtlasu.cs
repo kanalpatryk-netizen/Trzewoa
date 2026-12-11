@@ -1,25 +1,30 @@
-// Port: alpha-1/src/atlas/odkrycia.ts (które tablice gracz odkrył — w plikach gracza zamiast localStorage),
-// render/tablica.ts (pełna tablica i siatka miniatur) i atlas/okno.ts (okno atlasu nad płytą albo nad menu).
+// Atlas — tablice o tym, jak działa krąg (treść: Tablice.cs). Odkrywa się je w grze, a atlas pamięta je między partiami.
+//
+// (11.12) Prośba użytkownika: „zajmij się atlasem, zmodernizuj go pod wygląd aktualnego UI”. Atlas wygląda jak reszta gry:
+// - tło jak w menu i w Ustawieniach (czarne; nad grą — przyciemniony świat), u góry tytuł z ozdobnikami, w rogu powrót,
+//   pod tytułem działy atlasu;
+// - pośrodku otwarta księga z nadpalonego pergaminu w skórzanej oprawie — ta sama, co księga ludu (Ksiega.ksiegaAtlasu);
+// - na lewej karcie spis tablic działu (nieodkryte przygaszone), na prawej wybrana tablica: nagłówek czerwienią rubryk,
+//   łaciński podpis, rycina w ciemnym polu ze złotą ramką, opis atramentem i kursywą — kiedy z tego korzystać.
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Trzewia.Plotna;
 using Trzewia.Rdzen;
 using Trzewia.Rysunek;
-using static Trzewia.Nastawy.NastawyBarwy;
 using static Trzewia.Nastawy.NastawyWygladAtlas;
-using static Trzewia.Nastawy.NastawyWygladFreski;
+using static Trzewia.Rysunek.Ksiega;
 using JsM = Trzewia.Js.JsMath;
 
 namespace Trzewia.Atlas
 {
     /// <summary>
-    /// Które tablice gracz już odkrył — pamiętane między partiami, bo atlas to wiedza gracza, nie jednej góry. Nowe
+    /// Które tablice gracz już odkrył — pamiętane między partiami, bo atlas to wiedza gracza, nie jednej partii. Nowe
     /// odkrycia czekają w kolejce na pokazanie.
     /// </summary>
     public sealed class Odkrycia
     {
-        /// <summary>Plik gracza — osobny dla trybu Kręgu Trzeciego (w TS kręgu: localStorage „trzewia-krag-3-beta:atlas”).</summary>
+        /// <summary>Plik gracza (nazwa została po dawnych wersjach — dzięki temu odkrycia graczy przetrwały).</summary>
         readonly string PLIK;
         readonly List<string> znane = new List<string>();
         /// <summary>Odkryte w tej sesji, jeszcze niepokazane.</summary>
@@ -27,7 +32,7 @@ namespace Trzewia.Atlas
         /// <summary>Odkryte po cichu, a gracz jeszcze nie zajrzał do atlasu — przycisk świeci.</summary>
         public int niezobaczone;
 
-        public Odkrycia(string plik = "atlas.json")
+        public Odkrycia(string plik)
         {
             PLIK = plik;
             try
@@ -58,446 +63,356 @@ namespace Trzewia.Atlas
             try { Gospodarz.Pliki.Zapisz(PLIK, Json.Pisz(znane.Cast<object?>().ToList())); } catch { /* bez pamięci */ }
         }
 
-        static Odkrycia? kregu;
-        /// <summary>Odkrycia bieżącego trybu: Alpha 1 i Krąg Trzeci mają osobne atlasy (osobne gry w TS).</summary>
-        public static Odkrycia odkrycia => (kregu ??= new Odkrycia("atlas-krag.json"));
+        static Odkrycia? gracza;
+        /// <summary>Odkrycia gracza.</summary>
+        public static Odkrycia odkrycia => (gracza ??= new Odkrycia("atlas-krag.json"));
     }
 
-    public sealed class PoleTablicy { public string akcja = ""; public double x, y, w, h; }
-
-    public static class RysTablica
+    /// <summary>Pole okna atlasu do kliknięcia.</summary>
+    public sealed class PoleTablicy
     {
-        public static bool wPolu(PoleTablicy p, double x, double y) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
-        static Styl rgba(string hex, double a) => Paleta.rgba(hex, a);
-        static Odkrycia odkrycia => Odkrycia.odkrycia;
-
-        /// <summary>Rama planszy: podwójna linia i nacięcia w rogach, jak w starym atlasie.</summary>
-        static void rama(IPlotno ctx, double x, double y, double w, double h, double alfa = 1)
-        {
-            ctx.save();
-            ctx.fillStyle = "rgba(14,10,9,0.98)";
-            ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = rgba(BARWA.atrament, 0.55 * alfa);
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x + 5.5, y + 5.5, w - 11, h - 11);
-            ctx.strokeStyle = rgba(BARWA.atrament, 0.22 * alfa);
-            ctx.strokeRect(x + 9.5, y + 9.5, w - 19, h - 19);
-            var n = Math.Min(18, w * 0.06);
-            ctx.strokeStyle = rgba(BARWA.atramentMocny, 0.6 * alfa);
-            ctx.beginPath();
-            foreach (var (cx, cy, sx, sy) in new[] { (x, y, 1.0, 1.0), (x + w, y, -1.0, 1.0), (x, y + h, 1.0, -1.0), (x + w, y + h, -1.0, -1.0) })
-            {
-                ctx.moveTo(cx + sx * 2, cy + sy * (n + 2)); ctx.lineTo(cx + sx * 2, cy + sy * 2); ctx.lineTo(cx + sx * (n + 2), cy + sy * 2);
-            }
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        /// <summary>
-        /// Fresk zamiast ryciny (FRESKI.atlas): wycinek malowidła na jasnym tynku. False, gdy tablica fresku nie ma albo
-        /// obrazek (czy tynk) jeszcze się wczytuje — wtedy rycina.
-        /// </summary>
-        static bool rysujFresk(IPlotno ctx, Tablica t, double w, double h)
-        {
-            if (!FRESKI.atlas.TryGetValue(t.id, out var nazwa) || Freski.obrazFresku(nazwa) == null || Fresk.wzor(ctx) == null) return false;
-            var tlo = new Path2D(); tlo.rect(0, 0, w, h);
-            Fresk.pigment(ctx, tlo, FRESK.tablicaJasna);
-            var m = Math.Min(w, h) * 0.07;
-            Freski.wpiszFresk(ctx, nazwa, m, m, w - m * 2, h - m * 2);
-            return true;
-        }
-
-        static PlotnoRyciny plotno(IPlotno ctx, double w, double h, double t) => new PlotnoRyciny { ctx = ctx, w = w, h = h, t = t, p = 1, takt = 99, taktP = 1 };
-
-        /// <summary>Rycina tablicy w zadanym prostokącie — przycięta, z winietą.</summary>
-        static void rycina(IPlotno ctx, Tablica t, double x, double y, double w, double h, double teraz)
-        {
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(x, y, w, h);
-            ctx.clip();
-            ctx.translate(x, y);
-            var fresk = rysujFresk(ctx, t, w, h);
-            if (!fresk) t.rycina(plotno(ctx, w, h, teraz));
-            var g = ctx.createRadialGradient(w / 2, h / 2, Math.Min(w, h) * 0.3, w / 2, h / 2, Math.Max(w, h) * 0.75);
-            g.addColorStop(0, "rgba(0,0,0,0)");
-            g.addColorStop(1, Barwa.Rgba(8, 5, 4, fresk ? 0.45 : 0.7));
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, w, h);
-            ctx.restore();
-            ctx.strokeStyle = rgba(BARWA.atrament, 0.5);
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-        }
-
-        /// <summary>[...tekst] w JS: znaki po punktach kodowych (para zastępcza to jeden znak).</summary>
-        static List<string> znaki(string s)
-        {
-            var l = new List<string>();
-            for (int i = 0; i < s.Length; i++)
-            {
-                if (char.IsHighSurrogate(s[i]) && i + 1 < s.Length) { l.Add(s.Substring(i, 2)); i++; }
-                else l.Add(s[i].ToString());
-            }
-            return l;
-        }
-
-        /// <summary>Tytuł rozstrzelonymi wersalikami, jak podpis pod planszą.</summary>
-        static void tytul(IPlotno ctx, string tekst, double cx, double y, double rozm)
-        {
-            ctx.font = $"600 {Js.Js.S(rozm)}px {Ink.SERIF_TYTUL}";
-            var litery = znaki(tekst.ToUpperInvariant());
-            var odstep = rozm * TABLICA.rozstrzelenie;
-            var szer = litery.Sum(l => ctx.measureText(l).width) + odstep * (litery.Count - 1);
-            var lx = cx - szer / 2;
-            ctx.textAlign = "center";
-            foreach (var l in litery)
-            {
-                var lw = ctx.measureText(l).width;
-                ctx.fillText(l, lx + lw / 2, y);
-                lx += lw + odstep;
-            }
-        }
-
-        /// <summary>
-        /// Pełna tablica: rycina u góry, pod nią nazwa, łaciński podpis, opis, „kiedy” i koszt. Zwraca wysokość, jakiej
-        /// potrzebowała — okno dopasowuje się do treści.
-        /// </summary>
-        public static double rysujTablice(IPlotno ctx, Tablica t, double x, double y, double w, double maxH, double teraz)
-        {
-            var TB = TABLICA;
-            var rozm = Math.Max(TB.rozmiar.min, Math.Min(TB.rozmiar.max, w / 24));
-            var wew = w - 48;
-            ctx.save();
-            ctx.font = $"{Js.Js.S(rozm)}px {Ink.SERIF}";
-            var lOpis = Ink.linieAkapitu(ctx, t.opis, wew);
-            ctx.font = $"italic {Js.Js.S(rozm * 0.95)}px {Ink.SERIF}";
-            var lKiedy = Ink.linieAkapitu(ctx, t.kiedy, wew - rozm * 1.4);
-            var tekstH = rozm * 4.2 + lOpis * rozm * TB.interlinia + rozm * 0.9 + lKiedy * rozm * TB.interliniaKiedy + (t.koszt != null ? rozm * 1.6 : 0) + rozm * 1.2;
-            var rycH = Math.Max(TB.rycinaMin, Math.Min(w * TB.rycinaMax, maxH - tekstH - 40));
-            var h = rycH + tekstH + 40;
-            rama(ctx, x, y, w, h);
-
-            // numer tablicy w rogu — atlas ma porządek, nawet jeśli gracz odkrywa go na wyrywki
-            var nr = Array.IndexOf(Tablice.TABLICE, t) + 1;
-            ctx.font = $"italic {Js.Js.S(rozm * 0.72)}px {Ink.SERIF}";
-            ctx.fillStyle = rgba(BARWA.atramentCichy, 0.9);
-            ctx.textAlign = "right";
-            ctx.fillText($"Tab. {Ozdoby.rzymska(nr)}", x + w - 18, y + 26);
-            ctx.textAlign = "left";
-            ctx.fillText(Tablice.NAZWY_GRUP[t.grupa], x + 18, y + 26);
-
-            rycina(ctx, t, x + 18, y + 36, w - 36, rycH, teraz);
-            var yy = y + 36 + rycH + rozm * 1.9;
-            ctx.fillStyle = rgba(BARWA.atramentMocny, 0.97);
-            tytul(ctx, t.nazwa, x + w / 2, yy, rozm * TB.tytul);
-            yy += rozm * 1.15;
-            ctx.font = $"italic {Js.Js.S(rozm * 0.85)}px {Ink.SERIF}";
-            ctx.fillStyle = rgba(BARWA.zarBlady, 0.85);
-            ctx.textAlign = "center";
-            ctx.fillText(t.lacina, x + w / 2, yy);
-            Ink.naciecie(ctx, x + w / 2, yy + rozm * 0.55, Math.Min(220, w * 0.5), 0.3);
-            yy += rozm * 1.6;
-            ctx.font = $"{Js.Js.S(rozm)}px {Ink.SERIF}";
-            ctx.fillStyle = rgba(BARWA.atrament, 0.92);
-            Ink.akapit(ctx, t.opis, x + 24, yy, wew, rozm * TB.interlinia);
-            yy += lOpis * rozm * TB.interlinia + rozm * 0.5;
-            // kiedy tego użyć — to jest to zdanie, po które gracz otwiera tablicę
-            ctx.fillStyle = rgba(BARWA.zarBlady, 0.95);
-            ctx.beginPath();
-            ctx.moveTo(x + 26, yy - rozm * 0.62); ctx.lineTo(x + 26 + rozm * 0.6, yy - rozm * 0.34); ctx.lineTo(x + 26, yy - rozm * 0.06);
-            ctx.closePath(); ctx.fill();
-            ctx.font = $"italic {Js.Js.S(rozm * 0.95)}px {Ink.SERIF}";
-            ctx.fillStyle = rgba(BARWA.atramentMocny, 0.95);
-            Ink.akapit(ctx, t.kiedy, x + 24 + rozm * 1.2, yy, wew - rozm * 1.2, rozm * TB.interliniaKiedy);
-            yy += lKiedy * rozm * TB.interliniaKiedy;
-            if (t.koszt != null)
-            {
-                yy += rozm * 0.4;
-                ctx.font = $"{Js.Js.S(rozm * 0.82)}px {Ink.SERIF}";
-                ctx.fillStyle = rgba(BARWA.atramentCichy, 0.95);
-                ctx.textAlign = "left";
-                ctx.fillText($"Koszt: {t.koszt}", x + 24, yy);
-            }
-            ctx.restore();
-            return h;
-        }
-
-        // ---------------------------------------------------------------- miniatury
-
-        static readonly Dictionary<string, IPlotno> pamiecMiniatur = new Dictionary<string, IPlotno>();
-
-        /// <summary>Miniatura z pamięci — dwadzieścia rycin co klatkę to za dużo kreskowania.</summary>
-        static IPlotno miniatura(Tablica t, double w, double h)
-        {
-            var klucz = $"{t.id}:{Js.Js.S(Math.Floor(w + 0.5))}x{Js.Js.S(Math.Floor(h + 0.5))}";
-            if (!pamiecMiniatur.TryGetValue(klucz, out var c))
-            {
-                c = Plotno.Nowe((int)Math.Max(1, Math.Floor(w + 0.5)), (int)Math.Max(1, Math.Floor(h + 0.5)));
-                var fresk = rysujFresk(c, t, c.width, c.height);
-                if (!fresk) t.rycina(plotno(c, c.width, c.height, 4000));
-                // fresk jeszcze się wczytuje: rycina tylko na tę klatkę, za chwilę przyjdzie obrazek
-                if (fresk || !FRESKI.atlas.ContainsKey(t.id)) pamiecMiniatur[klucz] = c;
-            }
-            return c;
-        }
-
-        static void malaTablica(IPlotno ctx, Tablica t, double x, double y, double w, double h, bool zaznaczona, double teraz)
-        {
-            var MN = MINIATURA;
-            var znana = odkrycia.zna(t.id);
-            var rozm = Math.Max(12, Math.Min(16, w / 9));
-            var nr = Array.IndexOf(Tablice.TABLICE, t) + 1;
-            ctx.save();
-            // wskazana plansza unosi się o włos i dostaje cień — jak kartka wyjęta z teczki
-            if (zaznaczona && znana)
-            {
-                ctx.shadowColor = Barwa.Rgba(0, 0, 0, MN.cienAlfa);
-                ctx.shadowBlur = MN.cien;
-                ctx.shadowOffsetY = MN.cienY;
-                y -= MN.uniesienie;
-            }
-            rama(ctx, x, y, w, h, zaznaczona ? MN.ramaWskazana : MN.ramaZwykla);
-            ctx.shadowColor = "transparent";
-            // odcisk płyty: jasna krawędź u góry i z lewej, ciemna u dołu i z prawej
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = "rgba(236,220,190,0.12)";
-            ctx.beginPath(); ctx.moveTo(x + 2.5, y + h - 2.5); ctx.lineTo(x + 2.5, y + 2.5); ctx.lineTo(x + w - 2.5, y + 2.5); ctx.stroke();
-            ctx.strokeStyle = "rgba(0,0,0,0.6)";
-            ctx.beginPath(); ctx.moveTo(x + w - 2.5, y + 2.5); ctx.lineTo(x + w - 2.5, y + h - 2.5); ctx.lineTo(x + 2.5, y + h - 2.5); ctx.stroke();
-            double ax = x + 12, ay = y + 12, aw = w - 24, ah = h - 24 - rozm * 1.8;
-            if (znana)
-            {
-                ctx.drawImage(miniatura(t, aw, ah), ax, ay, aw, ah);
-                ctx.strokeStyle = rgba(BARWA.atrament, 0.45);
-                ctx.strokeRect(ax + 0.5, ay + 0.5, aw - 1, ah - 1);
-                // numer tablicy w małej tabliczce w rogu ryciny
-                var num = Ozdoby.rzymska(nr);
-                ctx.font = $"{Js.Js.S(Math.Max(9, rozm * 0.62))}px {Ink.SERIF}";
-                var nw = ctx.measureText(num).width + 8;
-                ctx.fillStyle = "rgba(14,10,9,0.9)";
-                ctx.fillRect(ax + 3, ay + 3, nw, rozm * 0.9);
-                ctx.strokeStyle = rgba(BARWA.atrament, 0.4);
-                ctx.strokeRect(ax + 3.5, ay + 3.5, nw - 1, rozm * 0.9 - 1);
-                ctx.fillStyle = rgba(BARWA.atrament, 0.85);
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText(num, ax + 3 + nw / 2, ay + 3 + rozm * 0.46);
-                ctx.textBaseline = "alphabetic";
-            }
-            else
-            {
-                // zapieczętowana: zatarta plansza z woskową pieczęcią, na której jest cudzy znak
-                var p = new Path2D();
-                p.rect(ax, ay, aw, ah);
-                ctx.fillStyle = "rgba(20,15,13,1)";
-                ctx.fill(p);
-                Ryciny.kreskuj(ctx, p, 0.8, 4, rgba(BARWA.atrament, 0.1), 1);
-                Ryciny.kreskuj(ctx, p, -0.8, 7, rgba(BARWA.atrament, 0.05), 1);
-                double px = ax + aw / 2, py = ay + ah / 2, pr = Math.Min(aw, ah) * MN.pieczec;
-                var puls = (1 - MN.puls) + MN.puls * JsM.Sin(teraz * 0.002 + x * 0.01);
-                ctx.beginPath();
-                for (int i = 0; i <= 16; i++)
-                {
-                    var a = (i / 16.0) * Math.PI * 2;
-                    var rr = pr * (1 + 0.08 * JsM.Sin(i * 2.7 + nr));
-                    if (i == 0) ctx.moveTo(px + JsM.Cos(a) * rr, py + JsM.Sin(a) * rr); else ctx.lineTo(px + JsM.Cos(a) * rr, py + JsM.Sin(a) * rr);
-                }
-                ctx.closePath();
-                var wosk = ctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
-                wosk.addColorStop(0, $"rgba({MN.woskJasny},{Js.Js.S(0.9 * puls)})");
-                wosk.addColorStop(1, $"rgba({MN.woskCiemny},{Js.Js.S(0.95 * puls)})");
-                ctx.fillStyle = wosk;
-                ctx.fill();
-                ctx.strokeStyle = "rgba(40,6,6,0.8)";
-                ctx.stroke();
-                ctx.save();
-                ctx.translate(px, py);
-                ctx.scale(pr * 0.5, pr * 0.5);
-                ctx.lineWidth = 1.4 / (pr * 0.5);
-                ctx.strokeStyle = "rgba(255,190,160,0.55)";
-                ctx.stroke(Tajemnica.glif(40 + nr * 7, 1));
-                ctx.restore();
-            }
-            ctx.font = $"{Js.Js.S(rozm)}px {Ink.SERIF}";
-            ctx.textAlign = "center";
-            ctx.fillStyle = znana ? rgba(BARWA.atramentMocny, zaznaczona ? 1 : 0.88) : rgba(BARWA.atramentCichy, 0.55);
-            ctx.fillText(znana ? t.nazwa : $"Tab. {Ozdoby.rzymska(nr)}", x + w / 2, y + h - 12 - rozm * 0.25);
-            if (zaznaczona && znana)
-            {
-                ctx.strokeStyle = rgba(BARWA.zarBlady, MN.naroznikAlfa);
-                ctx.lineWidth = MN.naroznikGrubosc;
-                var n = Math.Min(16, w * 0.14);
-                ctx.beginPath();
-                foreach (var (cx, cy, sx, sy) in new[] { (x, y, 1.0, 1.0), (x + w, y, -1.0, 1.0), (x, y + h, 1.0, -1.0), (x + w, y + h, -1.0, -1.0) })
-                {
-                    ctx.moveTo(cx + sx * 1, cy + sy * n); ctx.lineTo(cx + sx * 1, cy + sy * 1); ctx.lineTo(cx + sx * n, cy + sy * 1);
-                }
-                ctx.stroke();
-            }
-            ctx.restore();
-        }
-
-        /// <summary>Siatka atlasu: grupy tablic jedna pod drugą, miniatury w rzędach. Zwraca pola trafień (id tablicy) i największe możliwe przewinięcie.</summary>
-        public static (List<PoleTablicy> pola, double maxPrzewin) rysujAtlas(IPlotno ctx, double x, double y, double w, double h, double przewin, double teraz, (double x, double y) pod)
-        {
-            var pola = new List<PoleTablicy>();
-            var kol = Math.Max(ATLAS.kolumny.min, Math.Min(ATLAS.kolumny.max, Math.Floor(w / ATLAS.kolumny.szerokosc)));
-            var odstep = ATLAS.odstep;
-            double tw = (w - odstep * (kol - 1)) / kol, th = tw * ATLAS.proporcje;
-            var rozm = Math.Max(14, Math.Min(19, w / 40));
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(x - 4, y, w + 8, h);
-            ctx.clip();
-            var yy = y - przewin;
-            var grupy = ATLAS.grupy;
-            foreach (var g in grupy)
-            {
-                var lista = Tablice.TABLICE.Where(t => t.grupa == g).ToList();
-                var znane = lista.Count(t => odkrycia.zna(t.id));
-                yy += rozm * 1.4;
-                Ozdoby.naglowekDzialu(ctx, Tablice.NAZWY_GRUP[g], x, yy - rozm * 0.3, w, rozm * 0.8, 1, 60 + Array.IndexOf(grupy, g) * 11, $"{znane} z {lista.Count}");
-                yy += rozm * 0.9;
-                for (int i = 0; i < lista.Count; i++)
-                {
-                    var tx = x + (i % kol) * (tw + odstep);
-                    var ty = yy + Math.Floor(i / kol) * (th + odstep);
-                    if (ty + th > y - 10 && ty < y + h + 10)
-                    {
-                        var nad = pod.x >= tx && pod.x <= tx + tw && pod.y >= ty && pod.y <= ty + th && pod.y >= y && pod.y <= y + h;
-                        malaTablica(ctx, lista[i], tx, ty, tw, th, nad, teraz);
-                        if (ty + th > y && ty < y + h) pola.Add(new PoleTablicy { akcja = lista[i].id, x = tx, y = Math.Max(y, ty), w = tw, h = Math.Min(ty + th, y + h) - Math.Max(y, ty) });
-                    }
-                }
-                yy += Math.Ceiling(lista.Count / kol) * (th + odstep) + rozm * 0.4;
-            }
-            ctx.restore();
-            var calosc = yy + przewin - y;
-            return (pola, Math.Max(0, calosc - h));
-        }
+        public string akcja = ""; public double x, y, w, h;
+        public bool zawiera(double px, double py) => px >= x && px <= x + w && py >= y && py <= y + h;
     }
 
-    /// <summary>Okno atlasu nad płytą albo nad menu: jedna tablica albo cała siatka. Świat pod spodem stoi, dopóki okno jest otwarte.</summary>
+    /// <summary>Okno atlasu nad grą albo w menu. Świat pod spodem stoi, dopóki okno jest otwarte.</summary>
     public sealed class OknoAtlasu
     {
         /// <summary>Podmienia {ile} i {z} w napisie.</summary>
         public static string zLiczbami(string tekst, double ile, double z) => ZamienPierwsze(ZamienPierwsze(tekst, "{ile}", Js.Js.S(ile)), "{z}", Js.Js.S(z));
         static string ZamienPierwsze(string s, string a, string b) { var i = s.IndexOf(a, StringComparison.Ordinal); return i < 0 ? s : s.Substring(0, i) + b + s.Substring(i + a.Length); }
+        static string S(double v) => Js.Js.S(v);
         static Styl rgba(string hex, double a) => Paleta.rgba(hex, a);
         static Odkrycia odkrycia => Odkrycia.odkrycia;
 
-        /// <summary>'zamkniete' | 'tablica' | 'atlas'</summary>
+        /// <summary>'zamkniete' | 'tablica' (otwarty sam na jednej tablicy, np. świeżo odkrytej) | 'atlas'</summary>
         public string tryb = "zamkniete";
-        string id = "";
+        /// <summary>Napis powrotu w lewym górnym rogu (w menu — „‹ menu”).</summary>
+        public string wstecz = ATLAS.wsteczGra;
+        string grupa = "", id = "";
+        /// <summary>Atlas otworzył się sam na świeżo odkrytej tablicy.</summary>
         bool nowa;
-        double przewin, maxPrzewin;
+        double kolkoSuma;
         List<PoleTablicy> pola = new List<PoleTablicy>();
-        (double x, double y) kursor = (-1, -1);
-        /// <summary>Z atlasu do tablicy i z powrotem — „wstecz” wraca tam, skąd przyszedłeś.</summary>
-        bool zAtlasu;
-        /// <summary>Odstęp od brzegu ekranu — w menu okno stoi w ozdobnej ramie i nie może na nią wchodzić.</summary>
-        public double margines = 16;
+        (double x, double y) kursor = (-1e9, -1e9);
+        /// <summary>Prostokąt księgi (z oprawą) — dotknięcie poza nim i poza polami zamyka okno.</summary>
+        PoleTablicy ksiega = new PoleTablicy();
 
         public bool otwarte => tryb != "zamkniete";
 
         /// <summary>Co teraz leży na stole — zmiana to przewrócona karta, a karta ma swój szelest.</summary>
-        public string strona => tryb == "tablica" ? $"tablica:{id}" : tryb;
+        public string strona => otwarte ? $"tablica:{id}" : tryb;
+
+        static List<Tablica> wGrupie(string g) => Tablice.TABLICE.Where(t => t.grupa == g).ToList();
+        static string[] GRUPY => ATLAS.grupy.Where(g => Tablice.TABLICE.Any(t => t.grupa == g)).ToArray();
+
+        void wybierz(Tablica t) { if (t.id != id) nowa = false; id = t.id; grupa = t.grupa; }
+
+        /// <summary>Dział `g`, w nim pierwsza odkryta tablica (albo pierwsza w ogóle).</summary>
+        void wybierzGrupe(string g)
+        {
+            var lista = wGrupie(g);
+            if (lista.Count == 0) return;
+            wybierz(lista.FirstOrDefault(t => odkrycia.zna(t.id)) ?? lista[0]);
+        }
+
+        static string pierwszaGrupa() => GRUPY.FirstOrDefault(g => wGrupie(g).Any(t => odkrycia.zna(t.id))) ?? GRUPY[0];
 
         public void otworzTablice(string idT, bool nowaT = false)
         {
-            if (Tablice.tablica(idT) == null) return;
-            id = idT; nowa = nowaT; tryb = "tablica"; zAtlasu = false;
+            var t = Tablice.tablica(idT);
+            if (t == null) return;
+            wybierz(t); nowa = nowaT; tryb = "tablica";
         }
 
-        public void otworzAtlas() { tryb = "atlas"; nowa = false; odkrycia.niezobaczone = 0; }
+        public void otworzAtlas()
+        {
+            tryb = "atlas"; nowa = false; odkrycia.niezobaczone = 0;
+            if (Tablice.tablica(id) == null) wybierzGrupe(pierwszaGrupa());
+        }
 
-        public void zamknij() { tryb = "zamkniete"; }
+        public void zamknij() { tryb = "zamkniete"; nowa = false; }
+
+        /// <summary>O `krok` tablic dalej w dziale (bez zawijania).</summary>
+        void przesun(int krok)
+        {
+            var lista = wGrupie(grupa);
+            var i = lista.FindIndex(t => t.id == id);
+            var j = Math.Max(0, Math.Min(lista.Count - 1, i + krok));
+            if (j != i && j >= 0) wybierz(lista[j]);
+        }
+
+        /// <summary>O `krok` działów dalej (z zawijaniem).</summary>
+        void przesunGrupe(int krok)
+        {
+            var g = GRUPY;
+            var i = Array.IndexOf(g, grupa);
+            wybierzGrupe(g[((i + krok) % g.Length + g.Length) % g.Length]);
+        }
+
+        // ------------------------------------------------------------------ rysunek
 
         public void rysuj(IPlotno ctx, double w, double h, double teraz, bool tlo = true)
         {
             var A = ATLAS;
             pola = new List<PoleTablicy>();
             if (!otwarte) return;
+            if (Tablice.tablica(id) == null) wybierzGrupe(pierwszaGrupa());
             ctx.save();
-            if (tlo) { ctx.fillStyle = Barwa.Rgba(6, 4, 3, A.tloAlfa); ctx.fillRect(0, 0, w, h); }
-            var rozm = Math.Max(A.rozmiar.min, Math.Min(A.rozmiar.max, w / 60));
-            if (tryb == "tablica")
+            if (tlo) { ctx.fillStyle = Barwa.Rgba(0, 0, 0, A.tloAlfa); ctx.fillRect(0, 0, w, h); }
+            else { ctx.fillStyle = A.tlo; ctx.fillRect(0, 0, w, h); }
+            ctx.textBaseline = "alphabetic";
+            var r = Math.Max(A.rozmiarMin, Math.Min(A.rozmiarMax, h * A.rozmiar));
+            var m = Math.Max(12, h * 0.035);
+
+            // ---- tytuł z ozdobnikami, jak w Ustawieniach
+            var rt = Math.Max(A.tytulMin, Math.Min(Math.Min(A.tytulMax, h * A.tytulRozmiar), w / 9));
+            var yt = m + rt * 0.85;
+            ctx.font = $"600 {S(rt)}px {Ink.SERIF_TYTUL}";
+            ctx.textAlign = "center";
+            ctx.fillStyle = A.tytulBarwa;
+            ctx.fillText(A.tytul, w / 2, yt);
+            var tw = ctx.measureText(A.tytul).width;
+            Ozdobnik.ozdobnik(ctx, w / 2 - tw / 2 - rt * 0.3, yt - rt * 0.3, rt * 0.95, -1, A.ozdobnik, 1);
+            Ozdobnik.ozdobnik(ctx, w / 2 + tw / 2 + rt * 0.3, yt - rt * 0.3, rt * 0.95, 1, A.ozdobnik, 1);
+
+            // ---- powrót
+            ctx.font = $"italic {S(Math.Max(14, r * 0.75))}px {Ink.SERIF}";
+            ctx.textAlign = "left";
+            var ww = ctx.measureText(wstecz).width;
+            var pw = new PoleTablicy { akcja = "zamknij", x = m - 10, y = m - 8, w = ww + 20, h = r * 1.6 + 8 };
+            ctx.fillStyle = rgba(pw.zawiera(kursor.x, kursor.y) ? A.napisWybrany : A.napis, 0.85);
+            ctx.fillText(wstecz, m, m + r * 0.9);
+            pola.Add(pw);
+
+            // ---- pod tytułem: postęp albo „nowa tablica”
+            var yp = yt + rt * 0.62;
+            var rp = Math.Max(12, r * 0.62);
+            ctx.font = $"italic {S(rp)}px {Ink.SERIF}";
+            ctx.textAlign = "center";
+            if (nowa)
             {
-                var t = Tablice.tablica(id)!;
-                var tw = Math.Min(A.maxTablica, w - Math.Max(24, margines * 2));
-                var gora = (nowa ? rozm * 3.2 : rozm * 2.4) + Math.Max(0, margines - 16);
-                double x = (w - tw) / 2, y = Math.Max(8, gora);
-                RysTablica.rysujTablice(ctx, t, x, y, tw, h - y - Math.Max(12, margines), teraz);
-                if (nowa)
-                {
-                    ctx.font = $"{Js.Js.S(rozm * 0.85)}px {Ink.SERIF}";
-                    ctx.textAlign = "center";
-                    ctx.fillStyle = rgba(BARWA.zarBlady, 0.75 + 0.25 * JsM.Sin(teraz * 0.004));
-                    ctx.fillText(A.nowaTablica, w / 2, y - rozm * 0.9);
-                }
-                // nad tablicą: do atlasu i zamknij
-                ctx.font = $"italic {Js.Js.S(rozm)}px {Ink.SERIF}";
-                var lewy = zAtlasu ? A.wstecz : A.doAtlasu;
-                ctx.textAlign = "left";
-                ctx.fillStyle = rgba(BARWA.atrament, 0.9);
-                var ly = y - rozm * (nowa ? 2.1 : 0.7);
-                ctx.fillText(lewy, x, ly);
-                pola.Add(new PoleTablicy { akcja = "atlas", x = x - 6, y = ly - rozm, w = ctx.measureText(lewy).width + 12, h = rozm * 1.5 });
-                ctx.textAlign = "right";
-                var zam = A.zamknij;
-                ctx.fillText(zam, x + tw, ly);
-                var zw = ctx.measureText(zam).width;
-                pola.Add(new PoleTablicy { akcja = "zamknij", x = x + tw - zw - 6, y = ly - rozm, w = zw + 12, h = rozm * 1.5 });
-                pola.Add(new PoleTablicy { akcja = "tlo-tablicy", x = x, y = y, w = tw, h = h - y });
+                ctx.fillStyle = Barwa.Rgba(255, 236, 210, 0.7 + 0.3 * JsM.Sin(teraz * 0.004));
+                ctx.fillText(A.nowaTablica, w / 2, yp);
             }
             else
             {
-                var aw = Math.Min(A.maxSiatka, w - margines * 2);
-                var x = (w - aw) / 2;
-                var gora = margines + rozm * 0.6;
-                // tytuł nie może wejść na „zamknij ×” po prawej — na wąskim ekranie maleje
-                ctx.font = $"italic {Js.Js.S(rozm * 0.85)}px {Ink.SERIF}";
-                var zwMiejsce = ctx.measureText(A.zamknij).width + 16;
-                var rt = Ozdoby.dopasujKartusz(ctx, A.tytul, Math.Max(A.tytulRozmiar.min, Math.Min(A.tytulRozmiar.max, w / 24)), (aw / 2 - zwMiejsce) * 2);
-                Ozdoby.kartusz(ctx, w / 2, gora + rt * 1.05, A.tytul, rt, 1);
-                // postęp: kreska z kropką na każdą tablicę, zapełnione — odkryte
-                var py = gora + rt * 1.7;
-                var n = Tablice.TABLICE.Length; var pw = Math.Min(aw * 0.6, n * A.kropkaOdstep);
-                for (int i = 0; i < n; i++)
+                ctx.fillStyle = rgba(A.napis, 0.8);
+                ctx.fillText(zLiczbami(A.postep, odkrycia.ile, Tablice.TABLICE.Length), w / 2, yp);
+            }
+
+            // ---- działy
+            var yd = yp + r * 1.75;
+            rysujDzialy(ctx, w, yd, r, m);
+
+            // ---- księga
+            var waski = w < 760;
+            var yh = h - m * 0.7;
+            double gora = yd + r * 0.95 + A.oprawa, dol = yh - r * 1.2 - A.oprawa;
+            var kh = Math.Max(120, dol - gora);
+            var kw = Math.Min(Math.Min(A.ksiegaMax, w - m * 2 - A.oprawa * 2), kh * A.stronaProporcje * 2);
+            // na wąskim, wysokim ekranie księga nie rośnie w słup: najwyżej trochę wyższa niż jej proporcje
+            var khMax = kw / 2 / A.stronaProporcje * 1.2;
+            if (kh > khMax) { gora += (kh - khMax) * 0.4; kh = khMax; }
+            var k = new Obszar(Math.Round((w - kw) / 2), Math.Round(gora), Math.Round(kw), Math.Round(kh));
+            ksiega = new PoleTablicy { akcja = "ksiega", x = k.x - A.oprawa, y = k.y - A.oprawa, w = k.w + A.oprawa * 2, h = k.h + A.oprawa * 2 };
+            ksiegaAtlasu(ctx, k, A.oprawa);
+            // wnętrze kart: z dala od nadpalonych brzegów i od grzbietu
+            double pol = k.w / 2, grzbiet = Math.Max(14, k.w * 0.03), brzeg = Math.Max(16, k.w * 0.045), gk = Math.Max(12, k.h * 0.06), dk = Math.Max(12, k.h * 0.065);
+            var L = new Obszar(k.x + brzeg, k.y + gk, pol - brzeg - grzbiet, k.h - gk - dk);
+            var P = new Obszar(k.x + pol + grzbiet, k.y + gk, pol - brzeg - grzbiet, k.h - gk - dk);
+            var nag = Math.Max(15, Math.Min(30, k.h * 0.048));
+            stronaSpisu(ctx, L, nag);
+            stronaTablicy(ctx, P, nag, teraz);
+
+            // ---- podpowiedź pod księgą
+            ctx.font = $"italic {S(Math.Max(12, r * 0.55))}px {Ink.SERIF}";
+            ctx.textAlign = "center";
+            ctx.fillStyle = rgba(A.napisCichy, 1);
+            ctx.fillText(waski ? A.podpowiedzWaska : A.podpowiedz, w / 2, yh);
+            ctx.restore();
+        }
+
+        /// <summary>Działy w rzędzie pod tytułem: wybrany jasny i podkreślony, pod wskaźnikiem jaśnieje.</summary>
+        void rysujDzialy(IPlotno ctx, double w, double y, double r, double m)
+        {
+            var A = ATLAS;
+            var g = GRUPY;
+            var rd = r * 0.8;
+            ctx.font = $"{S(rd)}px {Ink.SERIF_TYTUL}";
+            var odstep = rd * 1.9;
+            var szer = g.Select(x => ctx.measureText(Tablice.NAZWY_GRUP[x]).width).ToArray();
+            var cala = szer.Sum() + odstep * (g.Length - 1);
+            var maxW = w - m * 2;
+            if (cala > maxW)
+            {
+                var s = maxW / cala; rd *= s; odstep *= s; cala = maxW;
+                ctx.font = $"{S(rd)}px {Ink.SERIF_TYTUL}";
+                szer = g.Select(x => ctx.measureText(Tablice.NAZWY_GRUP[x]).width).ToArray();
+            }
+            ctx.textAlign = "left";
+            var x0 = w / 2 - cala / 2;
+            for (int i = 0; i < g.Length; i++)
+            {
+                var pole = new PoleTablicy { akcja = "grupa:" + g[i], x = x0 - odstep * 0.4, y = y - rd * 1.1, w = szer[i] + odstep * 0.8, h = rd * 1.7 };
+                var wyb = g[i] == grupa; var pod = pole.zawiera(kursor.x, kursor.y);
+                ctx.fillStyle = wyb ? rgba(A.napisWybrany, 1) : rgba(pod ? A.napisWybrany : A.napis, pod ? 0.9 : 0.75);
+                ctx.fillText(Tablice.NAZWY_GRUP[g[i]], x0, y);
+                if (wyb)
                 {
-                    var px = w / 2 - pw / 2 + (i + 0.5) * (pw / n);
-                    var zna = odkrycia.zna(Tablice.TABLICE[i].id);
-                    ctx.fillStyle = zna ? rgba(BARWA.zarBlady, A.kropkaAlfa) : rgba(BARWA.atramentCichy, A.kropkaNieznanaAlfa);
-                    ctx.beginPath(); ctx.arc(px, py, zna ? 2.4 : 1.6, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = rgba(A.napisWybrany, 0.7); ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(x0, y + rd * 0.38); ctx.lineTo(x0 + szer[i], y + rd * 0.38); ctx.stroke();
                 }
-                ctx.textAlign = "center";
-                var postep = zLiczbami(A.postep, odkrycia.ile, Tablice.TABLICE.Length);
-                var rp = rozm * 0.85;
-                ctx.font = $"italic {Js.Js.S(rp)}px {Ink.SERIF}";
-                var pw0 = ctx.measureText(postep).width;
-                if (pw0 > aw - 8) { rp *= (aw - 8) / pw0; ctx.font = $"italic {Js.Js.S(rp)}px {Ink.SERIF}"; }
-                ctx.fillStyle = rgba(BARWA.atramentCichy, 0.9);
-                ctx.fillText(postep, w / 2, py + rozm * 1.3);
-                var y = py + rozm * 2;
-                var r = RysTablica.rysujAtlas(ctx, x, y, aw, h - y - (margines > 16 ? margines : rozm * 2), przewin, teraz, kursor);
-                maxPrzewin = r.maxPrzewin;
-                przewin = Math.Min(przewin, maxPrzewin);
-                pola.AddRange(r.pola.Select(p => new PoleTablicy { akcja = "tab:" + p.akcja, x = p.x, y = p.y, w = p.w, h = p.h }));
-                ctx.font = $"italic {Js.Js.S(rozm * 0.85)}px {Ink.SERIF}";
-                ctx.fillStyle = rgba(BARWA.atrament, 0.9);
-                ctx.textAlign = "right";
-                var zam = A.zamknij;
-                ctx.fillText(zam, x + aw, gora + rozm * 1.2);
-                var zw = ctx.measureText(zam).width;
-                pola.Add(new PoleTablicy { akcja = "zamknij", x = x + aw - zw - 6, y = gora + rozm * 0.2, w = zw + 12, h = rozm * 1.5 });
-                ctx.textAlign = "center";
-                ctx.fillStyle = rgba(BARWA.atramentCichy, 0.6);
-                // w ramie menu ta sama podpowiedź stoi na dolnym marginesie ramy
-                if (margines <= 16) ctx.fillText(A.podpowiedz, w / 2, h - rozm * 0.7);
+                pola.Add(pole);
+                x0 += szer[i] + odstep;
+            }
+        }
+
+        /// <summary>Lewa karta: nagłówek działu, ile odkryto, i spis jego tablic.</summary>
+        void stronaSpisu(IPlotno ctx, Obszar L, double nag)
+        {
+            var A = ATLAS;
+            var lista = wGrupie(grupa);
+            var cx = L.x + L.w / 2;
+            naglowekKarty(ctx, Tablice.NAZWY_GRUP[grupa], cx, L.y + nag * 0.95, nag, L.w);
+            napis(ctx, zLiczbami(A.wDziale, lista.Count(t => odkrycia.zna(t.id)), lista.Count), cx, L.y + nag * 2.15, Math.Max(11, nag * 0.58), rgbA(INK_SLABY, 0.95), Ink.SERIF, "center", L.w, "italic");
+            var y0 = L.y + nag * 2.9;
+            var wiersz = Math.Max(nag * 0.95, Math.Min(nag * 1.55, (L.y + L.h - y0) / Math.Max(1, lista.Count)));
+            var f = Math.Min(nag * 0.74, wiersz * 0.62);
+            var numer = f * 2.3;
+            for (int i = 0; i < lista.Count; i++)
+            {
+                var t = lista[i];
+                var y = y0 + i * wiersz;
+                var zna = odkrycia.zna(t.id); var wyb = t.id == id;
+                var pole = new PoleTablicy { akcja = "tab:" + t.id, x = L.x, y = y, w = L.w, h = wiersz };
+                var pod = pole.zawiera(kursor.x, kursor.y);
+                if (wyb || pod)
+                {
+                    ctx.fillStyle = Barwa.Rgba(110, 64, 26, wyb ? 0.16 : 0.08);
+                    ctx.fillRect(L.x, y + 1, L.w, wiersz - 2);
+                }
+                var yb = y + wiersz / 2 + f * 0.34;
+                if (wyb)
+                {
+                    // znacznik wybranej: trójkąt czerwienią rubryk
+                    ctx.fillStyle = rgbA(RUBRYKA, 0.9);
+                    ctx.beginPath(); ctx.moveTo(L.x + f * 0.15, yb - f * 0.62); ctx.lineTo(L.x + f * 0.65, yb - f * 0.34); ctx.lineTo(L.x + f * 0.15, yb - f * 0.06); ctx.closePath(); ctx.fill();
+                }
+                napis(ctx, Ozdoby.rzymska(i + 1) + ".", L.x + numer, yb, f * 0.78, rgbA(RUBRYKA, zna ? 0.8 : 0.35), Ink.SERIF, "right");
+                if (zna) napis(ctx, t.nazwa, L.x + numer + f * 0.5, yb, f, rgbA(wyb ? RUBRYKA : INK, wyb ? 1 : 0.92), Ink.SERIF, maxW: L.w - numer - f * 0.7, waga: wyb ? "600" : "");
+                else napis(ctx, A.nieodkryta, L.x + numer + f * 0.5, yb, f * 0.9, rgbA(INK_SLABY, 0.5), Ink.SERIF, maxW: L.w - numer - f * 0.7, waga: "italic");
+                if (i < lista.Count - 1)
+                {
+                    ctx.strokeStyle = rgbA(LINIA_K, 0.18); ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(L.x + numer + f * 0.5, y + wiersz); ctx.lineTo(L.x + L.w, y + wiersz); ctx.stroke();
+                }
+                pola.Add(pole);
+            }
+        }
+
+        static PlotnoRyciny plotno(IPlotno ctx, double w, double h, double t) => new PlotnoRyciny { ctx = ctx, w = w, h = h, t = t, p = 1, takt = 99, taktP = 1 };
+
+        /// <summary>Rycina w ciemnym polu ze złotą ramką (jak medaliony w grze), z winietą; nieodkryta — puste pole.</summary>
+        static void rycina(IPlotno ctx, Tablica? t, Obszar o, double teraz)
+        {
+            ctx.save();
+            ctx.fillStyle = "rgb(16,11,9)";
+            ctx.fillRect(o.x, o.y, o.w, o.h);
+            ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
+            ctx.translate(o.x, o.y);
+            if (t != null) t.rycina(plotno(ctx, o.w, o.h, teraz));
+            else
+            {
+                // nieodkryta: w ciemności tylko ozdobnik — jak zamknięta karta
+                Ozdobnik.ozdobnik(ctx, o.w / 2 - 4, o.h / 2, Math.Min(o.w, o.h) * 0.16, -1, "#5a4a2c", 0.8);
+                Ozdobnik.ozdobnik(ctx, o.w / 2 + 4, o.h / 2, Math.Min(o.w, o.h) * 0.16, 1, "#5a4a2c", 0.8);
+            }
+            var g = ctx.createRadialGradient(o.w / 2, o.h / 2, Math.Min(o.w, o.h) * 0.3, o.w / 2, o.h / 2, Math.Max(o.w, o.h) * 0.75);
+            g.addColorStop(0, "rgba(0,0,0,0)");
+            g.addColorStop(1, "rgba(8,5,4,0.7)");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, o.w, o.h);
+            ctx.restore();
+            // złota ramka: cienka zewnętrzna i jeszcze cieńsza wewnętrzna
+            ctx.save();
+            ctx.strokeStyle = Barwa.Rgba(150, 110, 40, 0.95); ctx.lineWidth = 1.4;
+            ctx.strokeRect(o.x - 0.5, o.y - 0.5, o.w + 1, o.h + 1);
+            ctx.strokeStyle = Barwa.Rgba(196, 152, 70, 0.55); ctx.lineWidth = 0.8;
+            ctx.strokeRect(o.x + 3.5, o.y + 3.5, o.w - 7, o.h - 7);
+            ctx.restore();
+        }
+
+        /// <summary>Prawa karta: wybrana tablica (albo nieodkryta).</summary>
+        void stronaTablicy(IPlotno ctx, Obszar P, double nag, double teraz)
+        {
+            var A = ATLAS;
+            var t = Tablice.tablica(id);
+            if (t == null) return;
+            var zna = odkrycia.zna(t.id);
+            var cx = P.x + P.w / 2;
+            naglowekKarty(ctx, zna ? t.nazwa : A.nieodkrytaTytul, cx, P.y + nag * 0.95, nag, P.w);
+            var y = P.y + nag * 1.65;
+            if (zna && t.lacina != "")
+            {
+                napis(ctx, t.lacina, cx, y + nag * 0.55, Math.Max(11, nag * 0.58), rgbA(INK_SLABY, 0.95), Ink.SERIF, "center", P.w, "italic");
+                y += nag * 0.85;
+            }
+            y += nag * 0.35;
+            var opis = zna ? t.opis : A.nieodkrytaOpis;
+            var kiedy = zna ? t.kiedy : "";
+            var koszt = zna ? t.koszt : null;
+            // pismo i rycina: rycina maleje do rycinaMinCzesc, potem maleje pismo
+            // pismo w skali karty (jak spis po lewej), w granicach nastaw. Gdy tekst się nie mieści, ustępuje po kolei:
+            // rycina do rycinaMinCzesc, pismo do ~4/5, rycina do zera (sam tekst), a na końcu pismo do pismoMin.
+            double fMax = Math.Max(A.pismoMin, Math.Min(A.pismoMax, nag * 0.8)), fMin = Math.Min(A.pismoMin, fMax), fSrodek = Math.Max(fMin, fMax * 0.8);
+            double dostepne = P.y + P.h - y, f = fMax, rycH;
+            double rycMax = Math.Min(P.w * 0.62, P.h * A.rycinaCzesc), rycMin = Math.Min(rycMax, P.h * A.rycinaMinCzesc);
+            int lOpis = 0, lKiedy = 0;
+            double tekstH(double ff)
+            {
+                ctx.font = $"{S(ff)}px {Ink.SERIF}";
+                lOpis = Ink.linieAkapitu(ctx, opis, P.w);
+                ctx.font = $"italic {S(ff * 0.95)}px {Ink.SERIF}";
+                lKiedy = kiedy != "" ? Ink.linieAkapitu(ctx, kiedy, P.w - ff * 1.2) : 0;
+                return lOpis * ff * 1.32 + (lKiedy > 0 ? ff * 0.55 + lKiedy * ff * 1.28 : 0) + (koszt != null ? ff * 1.5 : 0);
+            }
+            while ((rycH = Math.Min(rycMax, dostepne - f * 1.6 - tekstH(f))) < rycMin && f > fSrodek) f = Math.Max(fSrodek, f - 0.5);
+            var zRycina = rycH >= P.h * 0.1;
+            if (!zRycina) while (tekstH(f) + f * 1.1 > dostepne && f > fMin) f = Math.Max(fMin, f - 0.5);
+            tekstH(f);
+            if (zRycina)
+            {
+                var rw = Math.Min(P.w, rycH * 1.9);
+                rycina(ctx, zna ? t : null, new Obszar(Math.Round(cx - rw / 2), Math.Round(y), Math.Round(rw), Math.Round(rycH)), teraz);
+                y += rycH + f * 1.55;
+            }
+            else y += f * 1.1;
+            ctx.save();
+            ctx.font = $"{S(f)}px {Ink.SERIF}";
+            ctx.fillStyle = rgbA(zna ? INK : INK_SLABY, 0.95);
+            Ink.akapit(ctx, opis, P.x, y, P.w, f * 1.32);
+            y += lOpis * f * 1.32;
+            if (lKiedy > 0)
+            {
+                y += f * 0.55;
+                // kiedy tego użyć — zdanie, po które gracz otwiera tablicę
+                ctx.fillStyle = rgbA(RUBRYKA, 0.9);
+                ctx.beginPath(); ctx.moveTo(P.x + 1, y - f * 0.62); ctx.lineTo(P.x + 1 + f * 0.55, y - f * 0.34); ctx.lineTo(P.x + 1, y - f * 0.06); ctx.closePath(); ctx.fill();
+                ctx.font = $"italic {S(f * 0.95)}px {Ink.SERIF}";
+                ctx.fillStyle = rgbA(INK, 0.95);
+                Ink.akapit(ctx, kiedy, P.x + f * 1.2, y, P.w - f * 1.2, f * 1.28);
+                y += lKiedy * f * 1.28;
+            }
+            if (koszt != null)
+            {
+                y += f * 0.5;
+                napis(ctx, A.koszt + koszt, P.x, y + f * 0.6, f * 0.88, rgbA(RUBRYKA, 0.95), Ink.SERIF, maxW: P.w);
             }
             ctx.restore();
         }
+
+        // ------------------------------------------------------------------ wejście
 
         public void ruch(double x, double y) { kursor = (x, y); }
 
@@ -505,45 +420,44 @@ namespace Trzewia.Atlas
         public bool dotyk(double x, double y)
         {
             if (!otwarte) return false;
+            kursor = (x, y);
             foreach (var p in pola)
             {
-                if (!RysTablica.wPolu(p, x, y)) continue;
+                if (!p.zawiera(x, y)) continue;
                 if (p.akcja == "zamknij") { zamknij(); return true; }
-                if (p.akcja == "atlas")
-                {
-                    if (tryb == "tablica") { tryb = "atlas"; nowa = false; }
-                    return true;
-                }
-                if (p.akcja == "tlo-tablicy") return true;
-                if (p.akcja.StartsWith("tab:"))
-                {
-                    var idT = p.akcja.Substring(4);
-                    if (odkrycia.zna(idT)) { otworzTablice(idT); zAtlasu = true; }
-                    return true;
-                }
+                if (p.akcja.StartsWith("grupa:")) { var g = p.akcja.Substring(6); if (g != grupa) wybierzGrupe(g); return true; }
+                if (p.akcja.StartsWith("tab:")) { var t = Tablice.tablica(p.akcja.Substring(4)); if (t != null) wybierz(t); return true; }
             }
-            // poza tablicą: z tablicy otwartej z atlasu wraca do atlasu, inaczej zamyka
-            if (tryb == "tablica" && zAtlasu) tryb = "atlas";
-            else zamknij();
+            // poza księgą — zamyka
+            if (!ksiega.zawiera(x, y)) zamknij();
             return true;
         }
 
+        /// <summary>Kółko: tablica dalej albo wcześniej (co ATLAS.kolkoKrok przewinięcia).</summary>
         public void kolko(double dy)
         {
-            if (tryb != "atlas") return;
-            przewin = Math.Max(0, Math.Min(maxPrzewin, przewin + dy));
+            if (!otwarte) return;
+            if (Math.Sign(dy) != Math.Sign(kolkoSuma)) kolkoSuma = 0;
+            kolkoSuma += dy;
+            while (Math.Abs(kolkoSuma) >= ATLAS.kolkoKrok)
+            {
+                var krok = Math.Sign(kolkoSuma);
+                przesun(krok);
+                kolkoSuma -= krok * ATLAS.kolkoKrok;
+            }
         }
 
         public bool klawisz(string k)
         {
             if (!otwarte) return false;
-            if (k == "Escape" || k == "Enter" || k == " ")
+            switch (k)
             {
-                if (tryb == "tablica" && zAtlasu) tryb = "atlas";
-                else zamknij();
-                return true;
+                case "Escape": case "Enter": case " ": zamknij(); break;
+                case "ArrowDown": przesun(1); break;
+                case "ArrowUp": przesun(-1); break;
+                case "ArrowRight": case "Tab": case "PageDown": przesunGrupe(1); break;
+                case "ArrowLeft": case "PageUp": przesunGrupe(-1); break;
             }
-            if (tryb == "atlas" && (k == "ArrowDown" || k == "ArrowUp")) { kolko(k == "ArrowDown" ? ATLAS.przewinStrzalka : -ATLAS.przewinStrzalka); return true; }
             return true;
         }
     }

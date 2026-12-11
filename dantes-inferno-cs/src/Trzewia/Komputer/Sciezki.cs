@@ -76,6 +76,18 @@ public sealed class Sciezki : IPlikiGracza, IDaneGry
         catch (Exception e) { Dziennik.Pisz($"nie zapisuję {nazwa}: {e.Message}"); return false; }
     }
 
+    public IReadOnlyList<string> Lista()
+    {
+        try { return Directory.Exists(Gracz) ? Directory.GetFiles(Gracz).Select(Path.GetFileName).OfType<string>().ToList() : new List<string>(); }
+        catch (Exception e) { Dziennik.Pisz($"nie widzę plików gracza: {e.Message}"); return new List<string>(); }
+    }
+
+    public bool Usun(string nazwa)
+    {
+        try { var p = Path.Combine(Gracz, nazwa); if (File.Exists(p)) File.Delete(p); return true; }
+        catch (Exception e) { Dziennik.Pisz($"nie usuwam {nazwa}: {e.Message}"); return false; }
+    }
+
     static readonly Assembly Program = typeof(Sciezki).Assembly;
 
     /// <summary>Plik z dane/, a gdy go nie ma (wersja jednoplikowa) — zasób wbudowany w program.</summary>

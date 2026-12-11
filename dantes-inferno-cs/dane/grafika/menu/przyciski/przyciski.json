@@ -2,10 +2,11 @@
  "opis": "Przyciski menu: biała kreska na przezroczystości (zabarwić na barwę napisu). Ozdobniki mają 300 px wysokości we wszystkich plikach, środek ozdobników = środek wysokości obrazka.",
  "przyciski": {
   "wroc": {
-   "plik": "graj-dalej.png",
-   "szerokosc": 1642,
+   "plik": "kontynuuj.png",
+   "szerokosc": 1752,
    "wysokosc": 329,
-   "ozdobnik": 300
+   "ozdobnik": 300,
+   "pismem": true
   },
   "nowa": {
    "plik": "nowa-gra.png",
@@ -14,10 +15,11 @@
    "ozdobnik": 300
   },
   "wczytaj": {
-   "plik": "wczytaj-gre.png",
-   "szerokosc": 1828,
+   "plik": "wczytaj-zapis.png",
+   "szerokosc": 2089,
    "wysokosc": 329,
-   "ozdobnik": 300
+   "ozdobnik": 300,
+   "pismem": true
   },
   "samouczek": {
    "plik": "samouczek.png",
@@ -42,6 +44,13 @@
    "szerokosc": 1831,
    "wysokosc": 328,
    "ozdobnik": 300
+  },
+  "zapisz": {
+   "plik": "zapisz.png",
+   "szerokosc": 1283,
+   "wysokosc": 329,
+   "ozdobnik": 300,
+   "pismem": true
   }
  }
 }

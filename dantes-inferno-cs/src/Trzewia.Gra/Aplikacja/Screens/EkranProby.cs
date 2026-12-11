@@ -268,7 +268,6 @@ public sealed class EkranProby : Ekran
             // rycina ma brzeg, nie ekran: rytowana ciemność, patyna odbitki i skala w obcym piśmie
             var pr = new ProstokatPlyty(plX, plY, plW, plH);
             plyta.tajemnica.brzegi(ctx, pr, oddech);
-            if (ustawienia.skalaGlebokosci) plyta.tajemnica.skala(ctx, pr, sim, cam, oddech);
         }
         // (rama płyty, ryty i przyciski — ekran gry, etap 4; tu cienka rama zastępcza)
         ctx.strokeStyle = "rgba(224,176,104,0.5)";

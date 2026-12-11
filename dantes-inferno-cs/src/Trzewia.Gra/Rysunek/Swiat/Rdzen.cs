@@ -94,72 +94,7 @@ namespace Trzewia.Rysunek
                 wylom(ctx, sim, cam, petle.Aggregate((a, b) => b.Count > a.Count ? b : a));
             }
 
-            // Alpha, etap 5: zamiast serca rdzenia — Wielki Pomnik demona (Pomnik.cs; rysuje się nad mrokiem)
-            if (POMNIK.wlaczony) { ctx.restore(); return; }
-
-            // --- latarnia: szeroka poświata, widoczna z daleka i przy małym przybliżeniu
-            var Rh = Math.Max(RW.latarnia.min, z * RW.latarnia.naZoom);
-            var halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, Rh);
-            var moc = otwarta ? RW.mocOtwarty : RW.mocZamkniety;
-            halo.addColorStop(0, Barwa.Rgba(255, 120, 80, moc + 0.12 * uderz));
-            halo.addColorStop(0.35, Barwa.Rgba(200, 50, 40, (moc * 0.5) + 0.06 * uderz));
-            halo.addColorStop(1, "rgba(120,20,20,0)");
-            ctx.globalCompositeOperation = "lighter";
-            ctx.fillStyle = halo;
-            ctx.fillRect(sx - Rh, sy - Rh, Rh * 2, Rh * 2);
-            ctx.globalCompositeOperation = "source-over";
-
-            // --- promienie: cienkie smugi od serca ku wieńcowi, pulsujące z tętnem
-            ctx.globalCompositeOperation = "lighter";
-            ctx.strokeStyle = Barwa.Rgba(255, 150, 100, RW.promienAlfa + RW.promienTetno * uderz);
-            ctx.lineWidth = Math.Max(1, z * 0.18);
-            ctx.beginPath();
-            var Rs = Math.Max(RW.serce.min, z * RW.serce.naZoom);
-            for (int i = 0; i < RW.promieni; i++)
-            {
-                var a = (i / RW.promieni) * Math.PI * 2 + teraz * 0.00004;
-                double d0 = Rs * 1.1, d1 = Rs * (1.7 + 0.25 * (i % 3));
-                ctx.moveTo(sx + JsM.Cos(a) * d0, sy + JsM.Sin(a) * d0);
-                ctx.lineTo(sx + JsM.Cos(a) * d1, sy + JsM.Sin(a) * d1);
-            }
-            ctx.stroke();
-            ctx.globalCompositeOperation = "source-over";
-
-            // --- serce z kamienia: ośmiokąt ciosany, żyły i jasny środek
-            var R = Rs * (1 + RW.puchniecie * uderz);
-            rysujSerce(ctx, sx, sy, R, uderz, otwarta);
-
-            // --- wieniec: zapala się płynnie, w procentach skruszonej skorupy
-            var proc = Rytual.procentSkorupy(sim);
-            var Rw = Math.Max(R * RW.wieniec, z * RW.wieniecNaZoom);
-            var obrot = teraz * 0.00008;
-            ctx.strokeStyle = RW.ogniwoZgaszone;
-            ctx.lineWidth = Math.Max(1, z * 0.14);
-            ctx.beginPath(); ctx.arc(sx, sy, Rw, 0, Math.PI * 2); ctx.stroke();
-            if (proc > 0)
-            {
-                ctx.strokeStyle = $"rgba({RW.ogniwoZapalone},{Js.Js.S(0.75 + 0.25 * uderz)})";
-                ctx.lineWidth = Math.Max(2, z * 0.3);
-                ctx.beginPath(); ctx.arc(sx, sy, Rw, -Math.PI / 2, -Math.PI / 2 + (proc / 100) * Math.PI * 2); ctx.stroke();
-            }
-            // znaki na wieńcu, obracające się powoli w przeciwną stronę
-            if (Rw > RW.znakiWiencaOd)
-            {
-                var n = RW.znakowWienca;
-                for (int i = 0; i < n; i++)
-                {
-                    var a = -obrot * 1.6 + (i / n) * Math.PI * 2;
-                    var gr = Math.Max(3, z * 0.55);
-                    ctx.save();
-                    ctx.translate(sx + JsM.Cos(a) * (Rw + gr * 2.2), sy + JsM.Sin(a) * (Rw + gr * 2.2));
-                    ctx.rotate(a + Math.PI / 2);
-                    ctx.scale(gr, gr);
-                    ctx.lineWidth = 1.2 / gr;
-                    ctx.strokeStyle = "rgba(230,180,120,0.5)";
-                    ctx.stroke(Tajemnica.glif(700 + i, 1));
-                    ctx.restore();
-                }
-            }
+            // (w komorze stoi pieczęć zejścia — Pomnik.cs, rysuje się nad mrokiem)
             ctx.restore();
         }
 
@@ -168,56 +103,6 @@ namespace Trzewia.Rysunek
         {
             var f = (teraz % RW.tetnoMs) / RW.tetnoMs;
             return Math.Max(0, 1 - Math.Abs(f - RW.uderzenie1) * 14) + RW.sila2 * Math.Max(0, 1 - Math.Abs(f - RW.uderzenie2) * 14);
-        }
-
-        /// <summary>Serce z kamienia: ciosany ośmiokąt, żyły, kreska cienia i jasne obrzeże.</summary>
-        public static void rysujSerce(IPlotno ctx, double sx, double sy, double R, double uderz, bool otwarta)
-        {
-            var kanty = new Path2D();
-            for (int i = 0; i < 8; i++)
-            {
-                var a = (i / 8.0) * Math.PI * 2 + Math.PI / 8;
-                var rr = R * (i % 2 != 0 ? 0.92 : 1);
-                if (i == 0) kanty.moveTo(sx + JsM.Cos(a) * rr, sy + JsM.Sin(a) * rr);
-                else kanty.lineTo(sx + JsM.Cos(a) * rr, sy + JsM.Sin(a) * rr);
-            }
-            kanty.closePath();
-            var wn = ctx.createRadialGradient(sx - R * 0.25, sy - R * 0.3, R * 0.05, sx, sy, R);
-            wn.addColorStop(0, otwarta ? RW.serceJasneOtwarte : RW.serceJasne);
-            wn.addColorStop(0.3, otwarta ? RW.serceZarOtwarte : RW.serceZar);
-            wn.addColorStop(0.75, RW.serceCiemne);
-            wn.addColorStop(1, RW.serceBrzeg);
-            ctx.fillStyle = wn;
-            ctx.fill(kanty);
-            // żyły: kilka pękniętych linii od środka, jaśniejące z uderzeniem
-            ctx.save();
-            ctx.clip(kanty);
-            ctx.strokeStyle = Barwa.Rgba(255, 214, 160, 0.35 + 0.45 * uderz);
-            ctx.lineWidth = Math.Max(1, R * 0.06);
-            ctx.beginPath();
-            for (int i = 0; i < 7; i++)
-            {
-                var a = i * 0.9 + 0.4;
-                double x = sx, y = sy;
-                ctx.moveTo(x, y);
-                for (int k = 1; k <= 3; k++)
-                {
-                    x = sx + JsM.Cos(a + JsM.Sin(i * 3 + k) * 0.35) * R * k / 3;
-                    y = sy + JsM.Sin(a + JsM.Sin(i * 3 + k) * 0.35) * R * k / 3;
-                    ctx.lineTo(x, y);
-                }
-            }
-            ctx.stroke();
-            // kreska ryciny na kuli — cień po prawej stronie
-            ctx.strokeStyle = "rgba(20,4,4,0.35)";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            for (var d = -R; d < R; d += Math.Max(2.2, R * 0.12)) { ctx.moveTo(sx + d, sy + R); ctx.lineTo(sx + d + R, sy); }
-            ctx.stroke();
-            ctx.restore();
-            ctx.strokeStyle = "rgba(255,220,180,0.85)";
-            ctx.lineWidth = Math.Max(1.2, R * 0.07);
-            ctx.stroke(kanty);
         }
 
         /// <summary>
@@ -433,7 +318,6 @@ namespace Trzewia.Rysunek
         /// </summary>
         static void wylom(IPlotno ctx, Sim sim, Camera cam, List<Pkt> p)
         {
-            if (!POMNIK.wlaczony) return;
             var s = sim.lud.pomnik;
             if (s == null) return;
             var k = s.faza == "wychodzi" ? Math.Min(1, ((sim.tick - s.od) / POMNIK.wyjscie) * 1.6) : s.faza == "walka" || s.faza == "kona" ? 1 : 0;

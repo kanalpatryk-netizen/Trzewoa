@@ -736,6 +736,16 @@ namespace Trzewia.Skia
             return new ObrazSkia(SKImage.FromPixelCopy(info, rgba, w * 4));
         }
 
+        public byte[]? Jpeg(IPlotno plotno, int jakosc)
+        {
+            if (plotno is not PlotnoSkia p) return null;
+            var img = p.Migawka();
+            if (img == null) return null;
+            using var raster = img.ToRasterImage(true);
+            using var d = raster.Encode(SKEncodedImageFormat.Jpeg, jakosc);
+            return d?.ToArray();
+        }
+
         public void RejestrujKroj(string rodzina, int waga, bool kursywa, byte[] dane)
         {
             using var d = SKData.CreateCopy(dane);

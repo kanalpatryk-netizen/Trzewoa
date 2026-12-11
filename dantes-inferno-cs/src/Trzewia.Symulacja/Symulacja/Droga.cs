@@ -374,7 +374,7 @@ namespace Trzewia.Symulacja
         /// <summary>Blok, na którym stoi wiadro z jedzeniem — indeks kafla albo -1, gdy już wolno go kuć (decyzja użytkownika, 25.10).</summary>
         public static double blokWiadra(Sim sim)
         {
-            if (sim.wiadroOdblokowane || !SWIAT.warstwy.wlaczone) return -1;
+            if (sim.wiadroOdblokowane) return -1;
             var w = sim.world;
             var x = w.szybWiadraX;
             var y = w.szybWiadraDol;

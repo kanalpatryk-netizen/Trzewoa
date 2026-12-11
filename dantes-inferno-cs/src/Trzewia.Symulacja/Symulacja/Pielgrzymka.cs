@@ -134,7 +134,7 @@ namespace Trzewia.Symulacja
             var w = sim.world; var W = (int)w.w;
             var klan = sim.klan(klanId);
             if (klan == null) return null;
-            if (SWIAT.warstwy.wlaczone && w.odcinkiDrogi.Count > 0) return planSzybu(sim, klanId);
+            if (w.odcinkiDrogi.Count > 0) return planSzybu(sim, klanId);
             if (proba == 0) osiagalneZBazy(sim, klan.hx, klan.hy);
             var plywa = RACES[klan.race].swims;
             var plyny = maCos(w.magma) || maCos(w.water);

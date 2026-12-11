@@ -184,55 +184,5 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        /// <summary>Sen: powieka schodząca z góry i z dołu płyty. Przegraną widać, zanim nadejdzie.</summary>
-        public static void drawEyelid(IPlotno ctx, Plate p, Sim sim, double teraz = 0)
-        {
-            if (sim.sen < 0.02) return;
-            var d = p.h * 0.42 * sim.sen;
-            // powieka jest sina, nie czarna — czarne pasy nie różniły się od zwykłego mroku
-            Styl barwa(double a) => Barwa.Rgba(26, 22, 44, a);
-            var g1 = ctx.createLinearGradient(0, p.y, 0, p.y + d);
-            g1.addColorStop(0, barwa(0.97)); g1.addColorStop(0.7, barwa(0.5)); g1.addColorStop(1, barwa(0));
-            ctx.fillStyle = g1;
-            ctx.fillRect(p.x, p.y, p.w, d);
-            var g2 = ctx.createLinearGradient(0, p.y + p.h, 0, p.y + p.h - d);
-            g2.addColorStop(0, barwa(0.97)); g2.addColorStop(0.7, barwa(0.5)); g2.addColorStop(1, barwa(0));
-            ctx.fillStyle = g2;
-            ctx.fillRect(p.x, p.y + p.h - d, p.w, d);
-            // rzęsy: kreski wzdłuż krawędzi powieki, żeby to był kształt oka, a nie winieta
-            ctx.save();
-            ctx.strokeStyle = Barwa.Rgba(150, 146, 180, 0.25 + sim.sen * 0.4);
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            for (var x = p.x; x < p.x + p.w; x += 9)
-            {
-                var f = JsM.Sin(x * 0.07) * 2;
-                ctx.moveTo(x, p.y + d + f); ctx.lineTo(x + 3, p.y + d - 5 + f);
-                ctx.moveTo(x, p.y + p.h - d - f); ctx.lineTo(x + 3, p.y + p.h - d + 5 - f);
-            }
-            ctx.stroke();
-            if (sim.sen > 0.25)
-            {
-                var puls = 0.55 + 0.45 * JsM.Sin(teraz * 0.0018);
-                // dwa różne powody snu mają dwa różne zdania
-                int zywych = 0;
-                foreach (var c in sim.creatures) if (!(c.dead || c.race == Race.HUMAN)) zywych++;
-                var zPustki = zywych < 14 && sim.dominance < 0.8;
-                var podpis = sim.sen <= 0.7 ? "powieka opada" : zPustki ? "zasypiasz — nie ma już komu o tobie pamiętać" : "zasypiasz — jedna krew zjada resztę";
-                var rozmiar = Math.Max(15, Math.Min(22, p.w * 0.022));
-                ctx.textAlign = "center";
-                ctx.font = $"italic {Js.Js.S(rozmiar)}px {Ink.SERIF}";
-                var szer = ctx.measureText(podpis).width;
-                double cx = p.x + p.w / 2, cy = p.y + d + Math.Max(22, p.h * 0.04);
-                ctx.fillStyle = "rgba(14,12,26,0.86)";
-                ctx.fillRect(cx - szer / 2 - 12, cy - rozmiar, szer + 24, rozmiar * 1.7);
-                ctx.strokeStyle = Barwa.Rgba(150, 146, 190, 0.35 + puls * 0.3);
-                ctx.lineWidth = 1;
-                ctx.strokeRect(cx - szer / 2 - 12, cy - rozmiar, szer + 24, rozmiar * 1.7);
-                ctx.fillStyle = Barwa.Rgba(214, 210, 240, 0.75 + puls * 0.25);
-                ctx.fillText(podpis, cx, cy + rozmiar * 0.2);
-            }
-            ctx.restore();
-        }
     }
 }

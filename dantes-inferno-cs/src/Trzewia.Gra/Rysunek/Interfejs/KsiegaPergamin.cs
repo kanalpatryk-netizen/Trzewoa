@@ -26,15 +26,15 @@ namespace Trzewia.Rysunek
         // ------------------------------------------------------------------ paleta na pergaminie
 
         /// <summary>Atrament — pismo na kartach.</summary>
-        static readonly (double r, double g, double b) INK = (40, 22, 10);
+        internal static readonly (double r, double g, double b) INK = (40, 22, 10);
         /// <summary>Wyblakły atrament — podpisy, pusta rola.</summary>
-        static readonly (double r, double g, double b) INK_SLABY = (88, 58, 34);
+        internal static readonly (double r, double g, double b) INK_SLABY = (88, 58, 34);
         /// <summary>Czerwień rubryk — nagłówki kart.</summary>
-        static readonly (double r, double g, double b) RUBRYKA = (118, 20, 10);
+        internal static readonly (double r, double g, double b) RUBRYKA = (118, 20, 10);
         /// <summary>Kreski na karcie.</summary>
-        static readonly (double r, double g, double b) LINIA_K = (86, 54, 28);
+        internal static readonly (double r, double g, double b) LINIA_K = (86, 54, 28);
         /// <summary>Złoto na pergaminie (zaznaczenie, „dosyć”) — ciemne, żeby było czytelne.</summary>
-        static readonly (double r, double g, double b) ZLOTO_K = (122, 80, 4);
+        internal static readonly (double r, double g, double b) ZLOTO_K = (122, 80, 4);
         /// <summary>Krew na pergaminie — ostrzeżenia.</summary>
         static readonly (double r, double g, double b) CZERWIEN_K = (150, 20, 12);
         /// <summary>Barwy liczb zasobów na pergaminie.</summary>
@@ -383,7 +383,7 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Wierzchnia karta `ziarno` na obszarze `r` (lewa — odbita, grzbiet z prawej).</summary>
-        static void kartaNaKsiedze(IPlotno ctx, Obszar r, int ziarno, bool lewa)
+        internal static void kartaNaKsiedze(IPlotno ctx, Obszar r, int ziarno, bool lewa)
         {
             var obraz = kartaObraz(r.w, r.h, ziarno);
             ctx.save();
@@ -393,9 +393,9 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Wierzchnie karty rozkładówki `strona` (bez treści).</summary>
-        static void kartyStrony(IPlotno ctx, Obszar k, int strona)
+        static void kartyStrony(IPlotno ctx, Obszar k, (int l, int p) ziarna)
         {
-            var (l, p) = ziarnaStrony(strona);
+            var (l, p) = ziarna;
             kartaNaKsiedze(ctx, kartaL(k), l, true);
             kartaNaKsiedze(ctx, kartaP(k), p, false);
         }

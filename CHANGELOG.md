@@ -1,5 +1,47 @@
 # Zmiany
 
+## Dante's Inferno w C#: zapisy gry, atlas w wyglądzie gry, bez pozostałości po pierwszych wersjach — 11.12
+Gałąź `claude/busy-davinci-fe4ngs`. Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Zapis”.
+- **Zapisy gry** — prośba użytkownika: „Dodaj system zapisu gry, wczytaj grę włącza zapisy gdzie można wybrać
+  konkretny, a po spauzowaniu gry na górze ma być kontynuuj […] zamiast wczytaj grę ma być napis wczytaj zapis. Każdy
+  zapis […] ma być podpisany i ma być jego data i ma być okienko z […] zrzutem […] W menu podczas gry ma być możliwość
+  zapisu (opcja zapisz)”.
+  - Zapisów może być wiele (`Aplikacja/Zapisy.cs`). Każdy to partia `zapis-N.json` i opis `zapis-N.opis.json` z podpisem,
+    datą, liczbami partii i miniaturą (JPEG 384 px). Autozapis zostaje w `zapis-krag.json`; stary zapis bez opisu
+    widać jako „Autozapis”.
+  - Menu: na górze **Kontynuuj** (wraca do przerwanej gry; bez niej wczytuje ostatni nieskończony zapis), w czasie gry
+    **Zapisz**, a zamiast „Wczytaj grę” — **Wczytaj zapis**. Nowe przyciski są złożone z ozdobników rysunku i pisma
+    Almendra (`narzedzia/menu/przyciski-pismem.py`), dawne „Graj dalej” i „Wczytaj grę” leżą w `oryginaly/`.
+  - Ekran zapisów (`Aplikacja/Screens/EkranZapisow.cs`) w stylu ustawień: karty z miniaturą, podpisem, datą („dziś,
+    17:28”), czasem partii, ludem, poległymi i pieczęcią. Zapis: „Nowy zapis” albo nadpisanie starego, podpis
+    z klawiatury. Usuwanie z potwierdzeniem (domyślnie „zostaw”). Obsługa klawiaturą, myszą i kółkiem.
+  - Miniatura to obraz gry z chwili zapisu, a przy zapisie z menu — klatka z chwili wyjścia z gry. Klawisz Z zapisuje
+    do autozapisu, też z miniaturą. Zapis, którego nie da się wczytać, wraca do menu z komunikatem.
+  - Gospodarz: pliki gracza umieją podać spis plików i usunąć plik (`IPlikiGracza.Lista`, `Usun`), a płótno — zapisać
+    się jako JPEG (`IFabrykaPlocien.Jpeg`).
+  - Testy `ZapisyTesty`: podpis, data, miniatura, wczytanie wybranego zapisu, usuwanie; menu w czasie gry
+    i bez gry, zapis z ekranu zapisów z wpisanym podpisem, „Kontynuuj” po uruchomieniu.
+- **Atlas w wyglądzie gry** — prośba użytkownika: „zajmij się atlasem, zmodernizuj go pod wygląd aktualnego UI”. Ma
+  czarne tło jak menu i ustawienia, tytuł z ozdobnikami, działy i otwartą księgę z pergaminu, tę samą co księga ludu.
+  Po lewej jest spis tablic, po prawej tablica z ryciną w złotej ramce. Treść opisuje tylko obecną grę. Nowe ryciny
+  (`Atlas/RycinyAtlasu3.cs`, `Rysunek/AtrapyRycin.cs`) pokazują lud z arkuszy duszków, pieczęć, ołtarz i Cerbera.
+  Identyfikatory tablic się nie zmieniły, więc odkrycia graczy zostają.
+- **Bez Alphy 1 i pozostałości po pierwszych wersjach** — prośba użytkownika: „usuń KAZDA pozostałość i relikwie po
+  pierwszych wersjach gry (przed dantes inferno rycerzami mnichami itp) zostaw narazie samouczek”, i dalej: „Też ukryty
+  kod Alphy 1”.
+  - Commit `9d5d310`: z kodu zniknął tryb Alphy 1, „Krąg jak w TS”, wyłączniki mechanik i oprawy, testy porównujące
+    z grą TS i ich wzorce.
+  - Teraz: runy skali głębokości i znaki na ramie, powieka płyty, relikwiarz, rysunek katedry, kartusze, zwoje i rama
+    ryciny, stary generator góry, skorupa nad rdzeniem i serce rdzenia. Wyłączniki świata warstwami, pomnika i mroku
+    są wpisane na stałe.
+  - Ekran ładowania wygląda jak menu (logo, cienka kreska postępu, nazwa etapu) zamiast przekroju góry z rdzeniem.
+    Wyrok po partii, osiągnięcia i kronika mówią o mnichach, grabarzach, pieczęci i Cerberze.
+  - Nazwy ról w oknach i alarmach to mnisi i grabarze, a lud to „Potępieni”.
+  - Klawisz 1 („nakarm”) działa tylko w samouczku. Klawisze 2 i 3 (modlitwa i cud mnicha) zostały.
+  - Samouczek i szkic konwoju zostały bez zmian.
+  - Symulacja liczy bit w bit to samo: odcisk pięciu pełnych partii bota jest identyczny. Zmieniła się tylko nazwa ludu
+    w zapisie końca partii („uwolnienie:Potępieni”).
+
 ## Dante's Inferno beta 2.0 z kopaniem ziemi — na `main` — 10.12
 Prośba użytkownika: „Dodaj ten system kopania do main do najnowszej wersji beta 2”. Gałąź kopania
 (`claude/busy-davinci-fe4ngs`) scalona z beta 2.0; opis: `dantes-inferno-cs/README.md`, „Kopanie ziemi”.

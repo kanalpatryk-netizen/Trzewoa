@@ -27,6 +27,19 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Zapisy gry** (od 11.12): zapisów może być wiele. Każdy ma podpis, datę i miniaturę — obraz gry z chwili zapisu albo
+  wyjścia z gry do menu. Menu w czasie gry (Esc) ma na górze **Kontynuuj**, a pod nim **Zapisz**: otwiera się spis
+  zapisów, gdzie można dodać nowy zapis (podpis wpisuje się z klawiatury, domyślnie „Zapis N”) albo nadpisać stary.
+  **Wczytaj zapis** otwiera ten sam spis z kartami zapisów (miniatura, podpis, data, czas partii, lud, polegli,
+  pieczęć). Można tam też usunąć zapis, z potwierdzeniem. Bez trwającej gry „Kontynuuj” wczytuje ostatni
+  nieskończony zapis. Szczegóły niżej, w „Zapis”.
+- **Atlas w wyglądzie gry** (od 11.12): czarne tło jak w menu, tytuł z ozdobnikami i działy pod nim. Pośrodku jest
+  otwarta księga z pergaminu (ta sama co księga ludu): po lewej spis tablic działu, po prawej tablica z ryciną w złotej
+  ramce. Treść opisuje tylko obecną grę, a ryciny pokazują lud z arkuszy duszków, pieczęć, ołtarz i Cerbera.
+- **Bez pozostałości po pierwszych wersjach** (od 11.12): z kodu i z gry zniknęły Alpha 1, „Krąg jak w TS” i
+  wyłączniki mechanik. Zniknęła też oprawa i treść sprzed Dante's Inferno: runy skali głębokości i ramy, znaki w skale,
+  relikwiarz, katedra, kartusze, stary generator góry, skorupa nad rdzeniem i dawne nazwy ról (pobożni → mnisi,
+  robotnicy → grabarze). Samouczek i szkic konwoju zostały bez zmian. Symulacja liczy bit w bit to samo co przedtem.
 - **Kopanie ziemi** (od 10.12): skała i ziemia nie znikają już kostkami — grabarz odłupuje je kawałek po kawałku,
   a urobek sypie mu się pod nogi. Przed kuciem przygotowuje kilof, łopatę i kosz, pochodnię osadza w żelaznym uchwycie
   na ścianie (nie świeci już z jego ręki) i przenosi ją dopiero, gdy jej światło do niego nie sięga; urobek ładuje łopatą do kosza
@@ -326,7 +339,7 @@ Jak jest teraz:
   ekran) — stoją nad pasem z księgą.
 - **Bez przycisków pod płytą:** okrągły przycisk atlasu, rząd przycisków (wróć do swoich, zapiski, zapis) i płyty
   „Budowa” i „odwołaj rozkaz” zniknęły. Atlas i reszta są pod klawiszami: **C** — wróć do swoich, **K** — zapiski,
-  **Z** — zapisz, **L** — klucz do ryciny i nowy **T** — atlas; budowa i odwołanie rozkazu — w medalionach (niżej)
+  **Z** — zapisz (od 11.12: szybki zapis do autozapisu; zapisy z podpisem — „Zapisz” w menu), **L** — klucz do ryciny i nowy **T** — atlas; budowa i odwołanie rozkazu — w medalionach (niżej)
   i jak dawniej pod **B** i **V**.
 - **Medalion z księgą** na górnej krawędzi księgi, nad jej środkiem: płaskie ciemne kółko z cienką ramką, a w nim
   płaska otwarta księga — jasne karty z wierszami pisma na czerwonej okładce. Najechany jaśnieje (bez podpisu).
@@ -377,8 +390,29 @@ Prośba użytkownika: „usuń z gry alphę, zostaw tylko wersję Dante's Infern
 ## Zapis
 
 Rzeczy gracza trafiają do `Dokumenty\My Games\Trzewia\` (Windows) albo `~/.local/share/Trzewia/` (Linux) — to ten sam
-folder co w Alphie 1 w C#. Ustawienia i klawisze są wspólne, a partia, osiągnięcia i atlas Dante's Inferno mają własne
-pliki (`zapis-krag.json`, `osiagniecia-krag.json`, `atlas-krag.json`).
+folder co w Alphie 1 w C#. Ustawienia i klawisze są wspólne, a partie, osiągnięcia i atlas Dante's Inferno mają własne
+pliki (`zapis-*.json`, `osiagniecia-krag.json`, `atlas-krag.json`).
+
+**Zapisy gry** (od 11.12, `Aplikacja/Zapisy.cs`, ekran `Aplikacja/Screens/EkranZapisow.cs`):
+
+- Każdy zapis to dwa pliki: partia (`zapis-N.json`) i opis (`zapis-N.opis.json`). Opis zawiera podpis, datę, tik
+  partii, lud, poległych, procent pieczęci, informację, czy partia się skończyła, i miniaturę (JPEG 384 px w base64).
+  Spis zapisów czyta tylko opisy, więc nie wczytuje partii.
+- **Autozapis** to dalej `zapis-krag.json` (opis w `zapis-auto.opis.json`). Gra zapisuje go co minutę, przy wyjściu
+  z gry do menu (gdy autozapis jest włączony w ustawieniach) i pod klawiszem **Z**. Ręcznie się go nie nadpisuje.
+  Stary `zapis-krag.json` bez opisu widać w spisie jako „Autozapis” z „datą nieznaną”.
+- **Miniatura** to obraz gry przerysowany do małego płótna w chwili zapisu. Przy zapisie z menu jest to klatka
+  z chwili wyjścia z gry, czyli to, co gracz widział, wciskając Esc.
+- Menu: **Kontynuuj** (przerwana gra albo ostatni nieskończony zapis; wybrane od razu, gdy jest do czego wracać),
+  **Nowa gra**, **Zapisz** (tylko w czasie gry), **Wczytaj zapis**, Samouczek, Atlas, Osiągnięcia, Ustawienia.
+  Przyciski „Kontynuuj”, „Zapisz” i „Wczytaj zapis” są złożone z ozdobników rysunku i pisma Almendra, tego samego co
+  w rysunku (`narzedzia/menu/przyciski-pismem.py`). Dawne „Graj dalej” i „Wczytaj grę” leżą w `oryginaly/`.
+- Ekran zapisów: strzałki, kółko i mysz wybierają. Enter wczytuje albo zapisuje, Delete albo „usuń” na karcie usuwa
+  (w oknie potwierdzenia domyślnie wybrane jest „zostaw”). Esc albo „‹ menu” wraca. Przy zapisie Enter otwiera pole
+  podpisu: pierwszy znak zastępuje podpis domyślny, Backspace kasuje, Enter zapisuje, Esc anuluje.
+- Treść zapisu partii się nie zmieniła (`Symulacja/Zapis.cs`). Tak jak przed 11.12 nie ma w niej stanu losowania:
+  po wczytaniu losowanie zaczyna od ziarna partii, więc przypadki mogą się potoczyć inaczej niż w partii, z której
+  zapisano.
 
 ## Budowa (dla twórców)
 

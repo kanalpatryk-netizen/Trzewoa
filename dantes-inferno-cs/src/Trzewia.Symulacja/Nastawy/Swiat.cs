@@ -96,7 +96,6 @@ namespace Trzewia.Nastawy
             },
             warstwy = new Typ_SWIAT_warstwy
             {
-                wlaczone = true,
                 rama = 4,
                 plytkaDo = 0.34,
                 srodkowaDo = 0.68,
@@ -222,7 +221,7 @@ namespace Trzewia.Nastawy
         /// z siedzibą na środku u góry; dookoła gruba skała nie do ruszenia; niżej trzy warstwy — płytka (miękka
         /// skała, żyły żelaza), środkowa (zwykła skała, małe jaskinie ze złotem pod dnem), głęboka (twarda skała,
         /// mrok); rdzeń zawsze w tym samym miejscu: na środku u dołu, pod szeroką kryptą. Zamiast wielkich sal
-        /// i galerii — małe kieszenie: drogę w dół trzeba wykuć. `wlaczone: false` przywraca dawną górę z Remake v2.
+        /// i galerii — małe kieszenie: drogę w dół trzeba wykuć.
         /// </summary>
         public Typ_SWIAT_warstwy warstwy;
         /// <summary>Ile tików osypywania ziemi przed pierwszą klatką.</summary>
@@ -339,7 +338,6 @@ namespace Trzewia.Nastawy
 
     public sealed partial class Typ_SWIAT_warstwy
     {
-        public bool wlaczone;
         /// <summary>Gruba rama nie do ruszenia po bokach i na dnie (kafle).</summary>
         public double rama;
         /// <summary>Granice warstw (głębokość 0..1) i jak bardzo falują (kafle).</summary>

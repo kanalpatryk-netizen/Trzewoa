@@ -1,16 +1,16 @@
-// Port: alpha-1/src/core/keybinds.ts
-// Klawisze nazywają się jak KeyboardEvent.key w przeglądarce (' ', 'Escape', 'ArrowUp', '+', 'q'…) — tłumaczy je
-// Okno/Klawisze.cs — więc plik klawiszy (Dokumenty\My Games\Trzewia\klawisze.json) ma ten sam format co w TS.
+// Klawisze gry. Nazywają się jak KeyboardEvent.key (' ', 'Escape', 'ArrowUp', '+', 'q'…) — tłumaczy je Okno/Klawisze.cs;
+// przypisania gracza leżą w klawisze.json (Dokumenty\My Games\Trzewia).
 using System;
 using System.Collections.Generic;
 
 namespace Trzewia.Rdzen
 {
 
-/// <summary>Wszystkie akcje gry z przypisanymi klawiszami. Alpha 0.2: bez zmiany klawiszy w ustawieniach (zostało „Przywróć domyślne”).</summary>
+/// <summary>Wszystkie akcje gry z przypisanymi klawiszami (w ustawieniach jest tylko „Przywróć domyślne”).</summary>
 public enum Akcja
 {
     pauza, szybciej, wolniej, zapis, wczytaj, menu,
+    /// <summary>Cyfry 1–3: Nakarm (tylko w samouczku — w Kręgu z góry nic nie zjeżdża), Módl się i Cud zaznaczonego mnicha.</summary>
     zasiej, szept, znak,
     narzedzie1, narzedzie2, narzedzie3, narzedzie4,
     kamera, przyblizenie, oddalenie, odNowa, legenda, zapiski,
@@ -21,22 +21,10 @@ public enum Akcja
     atlas,
 }
 
-public sealed class OpisAkcji
-{
-    public readonly Akcja akcja; public readonly string nazwa;
-    /// <summary>Opis w Alphie 1 i — gdy inny — w trybie Kręgu Trzeciego (grabarze, mnisi); `opis` — bieżącego trybu.</summary>
-    readonly string opisAlfa, opisKregu;
-
-    public OpisAkcji(Akcja akcja, string nazwa, string opis, string? opisKregu = null) { this.akcja = akcja; this.nazwa = nazwa; opisAlfa = opis; this.opisKregu = opisKregu ?? opis; }
-}
-
 public static class Keybinds
 {
 
-    /// <summary>
-    /// Domyślne klawisze w kolejności z TS (obiekt DOMYSLNE) — w tej kolejności akcjaDlaKlawisza szuka przypisania,
-    /// jak Object.keys(klawisze) w przeglądarce.
-    /// </summary>
+    /// <summary>Domyślne klawisze — w tej kolejności akcjaDlaKlawisza szuka przypisania.</summary>
     static readonly (Akcja akcja, string klawisz)[] DOMYSLNE =
     {
         (Akcja.menu, "Escape"), (Akcja.pauza, " "), (Akcja.szybciej, "+"), (Akcja.wolniej, "-"),

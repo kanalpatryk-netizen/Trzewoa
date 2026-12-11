@@ -50,9 +50,9 @@ namespace Trzewia.Aplikacja
             {
                 new Etap { nazwa = "Mierzę ekran i dopasowuję skalę", zrob = () => app.przelicz() },
                 new Etap { nazwa = "Wczytuję kroje pisma", zrob = () => Fonts.zaladujKroje() },
-                new Etap { nazwa = "Kształtuję górę", zrob = () => { gra = new EkranGry(app); app.zarejestruj(gra); } },
-                new Etap { nazwa = "Przygotowuję nową górę na przebudzenie", zrob = () => gra.przygotuj() },
-                new Etap { nazwa = "Układam górę samouczka", zrob = () => { samouczek = new EkranSamouczka(app); app.zarejestruj(samouczek); samouczek.przygotuj(); } },
+                new Etap { nazwa = "Kształtuję trzeci krąg", zrob = () => { gra = new EkranGry(app); app.zarejestruj(gra); } },
+                new Etap { nazwa = "Przygotowuję nową partię", zrob = () => gra.przygotuj() },
+                new Etap { nazwa = "Przygotowuję samouczek", zrob = () => { samouczek = new EkranSamouczka(app); app.zarejestruj(samouczek); samouczek.przygotuj(); } },
                 new Etap
                 {
                     nazwa = "Składam menu, atlas i ustawienia",
@@ -64,14 +64,15 @@ namespace Trzewia.Aplikacja
                         app.zarejestruj(new EkranKroniki(app));
                         app.zarejestruj(new EkranNapisow(app));
                         app.zarejestruj(new EkranOsiagniec(app));
+                        app.zarejestruj(new EkranZapisow(app));
                     },
                 },
-                new Etap { nazwa = "Ryję płytę", zrob = () => { gra.rozmiar(app.w, app.h); rysujRaz(c => gra.rysuj(c, app.w, app.h, Wydajnosc.Teraz())); } },
-                new Etap { nazwa = "Rysuję przekrój góry", zrob = () => rysujRaz(c => menu.rysuj(c, app.w, app.h, Wydajnosc.Teraz())) },
+                new Etap { nazwa = "Rysuję krąg", zrob = () => { gra.rozmiar(app.w, app.h); rysujRaz(c => gra.rysuj(c, app.w, app.h, Wydajnosc.Teraz())); } },
+                new Etap { nazwa = "Rysuję menu", zrob = () => rysujRaz(c => menu.rysuj(c, app.w, app.h, Wydajnosc.Teraz())) },
                 new Etap { nazwa = "Kreślę tablice atlasu", zrob = () => { bestiariusz.wejdz(null); rysujRaz(c => bestiariusz.rysuj(c, app.w, app.h, Wydajnosc.Teraz())); } },
                 new Etap
                 {
-                    nazwa = "Przygotowuję plansze wstępu",
+                    nazwa = "Przygotowuję plansze samouczka",
                     zrob = () => rysujRaz(c =>
                     {
                         foreach (var s in Sceny.SCENY.Values)

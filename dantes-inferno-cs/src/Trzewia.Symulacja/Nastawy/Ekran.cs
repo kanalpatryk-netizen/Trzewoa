@@ -52,7 +52,7 @@ namespace Trzewia.Nastawy
         public static Typ_LADOWANIE LADOWANIE = new Typ_LADOWANIE
         {
             tytul = "TRZEWIA",
-            gotowe = "góra się budzi",
+            gotowe = "trzeci krąg czeka",
             minCzasMs = 1100,
             wygaszenieMs = 450,
         };

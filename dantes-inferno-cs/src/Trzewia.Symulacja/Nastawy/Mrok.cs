@@ -15,7 +15,6 @@ namespace Trzewia.Nastawy
         /// </summary>
         public static Typ_MROK MROK = new Typ_MROK
         {
-            wlaczony = true,
             ciemnosc = 0.58,
             ciemnoscPauza = 0.38,
             gesty = 0.62,
@@ -60,8 +59,6 @@ namespace Trzewia.Nastawy
     /// </summary>
     public sealed partial class Typ_MROK
     {
-        /// <summary>Wyłącznik ciemności na rysunku. Typ boolean — żeby kompilator nie uznał kodu za martwy.</summary>
-        public bool wlaczony;
         /// <summary>
         /// ---------------------------------------------------------------- ciemność na rysunku
         ///

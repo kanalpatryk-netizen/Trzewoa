@@ -623,19 +623,21 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        /// <summary>Prosta sylwetka rycerza na rycinie atlasu (stopy w 0, 0; `obrot` — koziołkowanie).</summary>
-        static void rycerzNaRycinie(IPlotno ctx, double x, double y, double h, double obrot = 0, bool lezy = false)
+        /// <summary>Rycerz na rycinie — ten sam duszek co w grze: stoi (h — wysokość), obraca się w locie albo leży.</summary>
+        static void rycerzNaRycinie(IPlotno ctx, double x, double y, double h, double obrot = 0, bool lezy = false, double kier = -1)
         {
             ctx.save();
             ctx.translate(x, y);
-            if (lezy) { ctx.rotate(-Math.PI / 2); ctx.translate(-h * 0.1, 0); }
-            ctx.translate(0, -h * 0.5); ctx.rotate(obrot); ctx.translate(0, h * 0.5);
-            ctx.fillStyle = "rgba(30,26,30,0.96)";
-            ctx.strokeStyle = "rgba(220,210,190,0.7)"; ctx.lineWidth = Math.Max(1, h * 0.04);
-            ctx.beginPath(); ctx.ellipse(0, -h * 0.42, h * 0.16, h * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, -h * 0.84, h * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = "rgba(210,214,224,0.9)"; ctx.lineWidth = Math.Max(1, h * 0.05);
-            ctx.beginPath(); ctx.moveTo(h * 0.12, -h * 0.45); ctx.lineTo(h * 0.42, -h * 0.85); ctx.stroke();
+            if (!lezy && obrot != 0) { ctx.translate(0, -h * 0.5); ctx.rotate(obrot); ctx.translate(0, h * 0.5); }
+            AtrapyRycin.postac(ctx, 0, 0, h, 0, lezy ? "spi" : obrot != 0 ? "spada" : "stoi", kier, "rycerz");
+            ctx.restore();
+        }
+
+        /// <summary>Cerber za dłonią — ten sam co w walce, w spoczynku, pyskami w prawo; stopy w (x, y).</summary>
+        static void cerberNaRycinie(IPlotno ctx, double x, double y, double h, double t)
+        {
+            ctx.save(); ctx.translate(x, y);
+            RysCerber.podgladWalki(ctx, h, "zamach", 0, 100, t);
             ctx.restore();
         }
 
@@ -706,10 +708,8 @@ namespace Trzewia.Rysunek
                 var k = (t % 4400) / 4400;
                 var skala = z * KJ("tarcza");
                 var x = w * 0.5;
-                // demon za dłonią (cień z rogami), rycerz przed nią
-                ctx.fillStyle = "rgba(70,14,10,0.9)";
-                ctx.beginPath(); ctx.ellipse(x - z * 2.6, fy - z * 2.6, z * 1.1, z * 2.6, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(x - z * 3, fy - z * 4.8); ctx.quadraticCurveTo(x - z * 3.8, fy - z * 6, x - z * 3.2, fy - z * 6.4); ctx.lineTo(x - z * 2.8, fy - z * 4.9); ctx.fill();
+                // Cerber za dłonią, rycerz przed nią
+                cerberNaRycinie(ctx, x - z * 2.6, fy, z * 4.2, t);
                 rycerzNaRycinie(ctx, x + z * 2.4, fy, z * 3);
                 double klatka = 5.0 / 9, glebiej = 0, alfa = 1;
                 if (k < 0.2) { var u = k / 0.2; glebiej = (1 - gladko(u / 0.8)) * z * 6.5; klatka = gladko(u) * 5 / 9; }
@@ -733,8 +733,7 @@ namespace Trzewia.Rysunek
                 var skala = z * KJ("zawal");
                 var x = w * 0.5;
                 rycerzNaRycinie(ctx, x + z * 3.5, fy, z * 3);
-                ctx.fillStyle = "rgba(70,14,10,0.9)";
-                ctx.beginPath(); ctx.ellipse(x - z * 3.5, fy - z * 2.4, z * 1, z * 2.4, 0, 0, Math.PI * 2); ctx.fill();
+                cerberNaRycinie(ctx, x - z * 3.6, fy, z * 4, t);
                 double klatka = 0, wyzej = 0, alfa = 1, szarp = 0;
                 if (k < 0.18) { var u = k / 0.18; wyzej = (1 - gladko(u)) * z * 6; klatka = gladko(u) * 3 / 9; }
                 else if (k < 0.38) { var u = (k - 0.18) / 0.2; klatka = (3 + 2 * gladko(u)) / 9; szarp = Math.Max(0, Math.Sin(u * 20)) * z * 0.35; wyzej = -z * 0.6 * u; }

@@ -56,7 +56,6 @@ namespace Trzewia.Rysunek
 
         public static void rysujMrok(IPlotno ctx, Sim sim, Camera cam, double teraz, bool pauza)
         {
-            if (!MROK.wlaczony) return;
             // tryb deweloperski: „bez ciemności” — mrok działa, tylko go nie widać
             if (Symulacja.Dziennik.DEV.bezMroku && ustawienia.trybDeweloperski) return;
             var k = MROK.skala;

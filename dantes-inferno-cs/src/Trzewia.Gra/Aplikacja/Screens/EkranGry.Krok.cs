@@ -418,7 +418,7 @@ namespace Trzewia.Aplikacja
             if (zapisujAuto && ustawienia.autozapis && sim.ending == null && !zamrozone() && teraz - lastSave > 60000)
             {
                 lastSave = teraz;
-                Zapisy.saveToStorage(sim);
+                Zapisy.saveToStorage(sim, miniatura());
             }
 
             // podpowiedź trzyma się co najmniej 25 sekund; zmienia się wcześniej tylko przy wyraźnie pilniejszej sprawie

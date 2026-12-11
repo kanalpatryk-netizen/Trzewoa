@@ -1,6 +1,6 @@
-// Port: alpha-1/src/render/tajemnica.ts — warstwa, która robi z płyty starą, zakazaną rycinę: rytowana ciemność na
-// brzegach oddychająca razem z rdzeniem, patyna odbitki, skala głębokości w piśmie, którego nikt nie zna, i znaki wyryte
-// w skale, zanim ktokolwiek tam dotarł — widać je tylko tam, gdzie jeszcze nikt nie patrzył.
+// Warstwa, która robi z płyty starą rycinę: rytowana ciemność na brzegach, oddychająca razem z kryptą, i patyna
+// odbitki. Do tego glif — wspólny znak ołtarza, pieczęci i efektów — i losy (xorshift dla rysunków).
+// (11.12: skala głębokości w nieznanym piśmie i znaki w nieodkrytej skale usunięte — relikty pierwszych wersji.)
 using System;
 using System.Collections.Generic;
 using Trzewia.Plotna;
@@ -232,113 +232,5 @@ namespace Trzewia.Rysunek
             ctx.drawImage(patyna.c, p.x, p.y, p.w, p.h);
             ctx.restore();
         }
-
-        /// <summary>Skala głębokości przy lewym brzegu: kreski co pięć kafli, co dwadzieścia — cyfra nieznanego pisma.</summary>
-        public void skala(IPlotno ctx, ProstokatPlyty p, Sim sim, Camera cam, double oddech)
-        {
-            var z = cam.zoom;
-            double gora = cam.toWorldY(0), dol = cam.toWorldY(p.h);
-            var x = p.x + 5;
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(p.x, p.y, p.w, p.h);
-            ctx.clip();
-            ctx.lineWidth = 1;
-            ctx.lineCap = "round";
-            double co = z >= 6 ? 5 : 10;
-            var start = Math.Max(0, Math.Ceiling(gora / co) * co);
-            ctx.strokeStyle = "rgba(214,196,160,0.3)";
-            ctx.beginPath();
-            for (var wy = start; wy <= Math.Min(sim.world.h, dol); wy += co)
-            {
-                var y = p.y + cam.toScreenY(wy);
-                var dlugi = wy % 20 == 0;
-                ctx.moveTo(x, y + 0.5); ctx.lineTo(x + (dlugi ? 9 : 4), y + 0.5);
-            }
-            ctx.stroke();
-            const double rozm = 4.2;
-            ctx.lineWidth = 1.5 / rozm;
-            for (var wy = Math.Ceiling(gora / 20) * 20; wy <= Math.Min(sim.world.h, dol); wy += 20)
-            {
-                if (wy < 0) continue;
-                var y = p.y + cam.toScreenY(wy);
-                var n = wy / 20;
-                var d = sim.world.depth(wy);
-                ctx.save();
-                ctx.translate(x + 16, y);
-                ctx.scale(rozm, rozm);
-                // głębia czerwienieje, a każda cyfra lekko oddycha
-                var a = 0.32 + 0.12 * oddech * d;
-                ctx.strokeStyle = Barwa.Rgba(Js.Js.ToInt32(214 - d * 60), Js.Js.ToInt32(196 - d * 120), Js.Js.ToInt32(160 - d * 110), a);
-                ctx.stroke(glif(300 + n, Math.Floor(d * 4)));
-                ctx.restore();
-            }
-            ctx.restore();
-        }
-
-        /// <summary>
-        /// Znaki w nieznanej skale: stałe miejsca na mapie, widoczne tylko tam, gdzie nikt jeszcze nie patrzył albo pamięć
-        /// zgasła. Świecą ledwo, w rytmie rdzenia — a kiedy czas stoi, pismo w skale wychodzi wyraźniej. Zwraca ile ich widać.
-        /// </summary>
-        public int znaki(IPlotno ctx, Sim sim, Camera cam, double oddech, bool stoi = false)
-        {
-            var w = sim.world;
-            var z = cam.zoom;
-            double x0 = cam.toWorldX(0), y0 = cam.toWorldY(0);
-            double x1 = cam.toWorldX(cam.vw), y1 = cam.toWorldY(cam.vh);
-            const int KX = 17, KY = 15;
-            var ever = w.ever.d; var lastSeen = w.lastSeen.d; int W = (int)w.w;
-            bool nieznane(double x, double y)
-            {
-                if (!w.inb(x, y)) return true;
-                // sala i szyby nad nią są zawsze na widoku
-                if (Shafts.odWidoku(w, x, y) == 0) return false;
-                var i = (int)(y * W + x);
-                return ever[i] == 0 || sim.tick - lastSeen[i] > World.MEM_SPAN;
-            }
-            var rozm = Math.Max(7, Math.Min(30, z * 2.1));
-            var moc = stoi ? 1.9 : 1;
-            int ile = 0;
-            ctx.save();
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            for (var cy = Math.Floor(y0 / KY); cy <= Math.Floor(y1 / KY); cy++)
-            {
-                for (var cx = Math.Floor(x0 / KX); cx <= Math.Floor(x1 / KX); cx++)
-                {
-                    var r = losy(cx * 7919 + cy * 104729 + 3);
-                    if (r() > 0.34) continue;
-                    var tx = cx * KX + 3 + Math.Floor(r() * (KX - 6));
-                    var ty = cy * KY + 3 + Math.Floor(r() * (KY - 6));
-                    if (!w.inb(tx, ty) || ty < w.surface.d[(int)Math.Max(0, Math.Min(w.w - 1, tx))] + 8) continue;
-                    var ukryty = true;
-                    for (int dy = -2; dy <= 2 && ukryty; dy++) for (int dx = -2; dx <= 2; dx++) if (!nieznane(tx + dx, ty + dy)) { ukryty = false; break; }
-                    if (!ukryty) continue;
-                    var d = w.depth(ty);
-                    double sx = cam.toScreenX(tx + 0.5), sy = cam.toScreenY(ty + 0.5);
-                    ile++;
-                    var faza = r() * Math.PI * 2;
-                    var a = Math.Min(0.5, (0.09 + 0.09 * oddech) * (0.6 + 0.4 * JsM.Sin(faza + oddech * 2)) * moc);
-                    ctx.save();
-                    ctx.translate(sx, sy);
-                    ctx.rotate((r() - 0.5) * 0.5);
-                    ctx.scale(rozm, rozm);
-                    ctx.lineWidth = 1.3 / rozm;
-                    ctx.strokeStyle = Barwa.Rgba(Js.Js.ToInt32(200 + d * 30), Js.Js.ToInt32(170 - d * 90), Js.Js.ToInt32(120 - d * 80), a);
-                    // co trzeci znak to pieczęć: glif w okręgu
-                    if (r() < 0.33)
-                    {
-                        ctx.beginPath(); ctx.arc(0, 0, 1.55, 0, Math.PI * 2); ctx.stroke();
-                        ctx.scale(0.8, 0.8);
-                        ctx.lineWidth = 1.3 / (rozm * 0.8);
-                    }
-                    ctx.stroke(glif(cx * 131 + cy * 977, Math.Floor(d * 5)));
-                    ctx.restore();
-                }
-            }
-            ctx.restore();
-            return ile;
-        }
-
     }
 }

@@ -62,7 +62,7 @@ namespace Trzewia.Rysunek
             if (C.Count > 0)
             {
                 var Y = Moce.cost("znak", "objawienie");
-                Q.Add(new Mozliwosc { akcja = "cud", nazwa = "Cud", opis = "światło z góry wokół pobożnego — wszyscy dookoła widzą cud, oddanie rośnie, a dłoń z otchłani ucieka", ids = E(C.Take(1)), ok = Moce.affordable(A, "znak", "objawienie"), powod = $"trzeba {Js.Js.S(Y.wiara)} wiary", koszt = $"{Js.Js.S(Y.wiara)} wiary" });
+                Q.Add(new Mozliwosc { akcja = "cud", nazwa = "Cud", opis = "światło z góry wokół mnicha — wszyscy dookoła widzą cud, oddanie rośnie, a dłoń z otchłani ucieka", ids = E(C.Take(1)), ok = Moce.affordable(A, "znak", "objawienie"), powod = $"trzeba {Js.Js.S(Y.wiara)} wiary", koszt = $"{Js.Js.S(Y.wiara)} wiary" });
                 var i = C.Where(h => !Moce.modliSie(h)).ToList(); var w = Moce.cost("szept", "modl");
                 if (i.Count > 0) Q.Add(new Mozliwosc { akcja = "modl", nazwa = "Módl się", opis = "szept: idzie do krypty i modli się pod pomnikiem — kruszy go", ids = E(i), ok = Moce.affordable(A, "szept", "modl"), powod = $"trzeba {Js.Js.S(w.wiara)} wiary", koszt = $"{Js.Js.S(w.wiara)} wiary" });
                 var G = C.Where(h => Moce.modliSie(h)).ToList();
@@ -418,7 +418,7 @@ namespace Trzewia.Rysunek
                 if (E == null)
                 {
                     var A4 = SLud.rolaPostaci(M.creatureById(N.ids[0])!); var gM = N.ids.Count == B.Count;
-                    kto = N.akcja == "cud" ? "przy pierwszym pobożnym" : gM ? "wszyscy" : A4 != null ? liczebnik(N.ids.Count, A4) : "";
+                    kto = N.akcja == "cud" ? "przy pierwszym mnichu" : gM ? "wszyscy" : A4 != null ? liczebnik(N.ids.Count, A4) : "";
                 }
                 var vA = string.Join(" · ", new[] { kto, N.koszt }.Where(x => !string.IsNullOrEmpty(x)));
                 if (vA != "")

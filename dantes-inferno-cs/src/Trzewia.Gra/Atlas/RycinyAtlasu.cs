@@ -1,6 +1,5 @@
-// Port: alpha-1/src/atlas/tablice.ts (część z rycinami) — ryciny tablic atlasu. Postacie ludu z tych samych arkuszy
-// klatek co w grze (atrapa świata: jedna góra z ziarnem 1 zamiast obiektu { clans } z TS — rysunek z arkuszy pyta świat
-// o kafle i tik), demon z arkusza „demon” (w TS kukła z demon-boss.ts).
+// Ryciny tablic atlasu, część pierwsza: tło jaskini, postacie ludu z tych samych arkuszy duszków co w grze (atrapy —
+// Rysunek/AtrapyRycin.cs), pieczęć zejścia, Cerber, kruszce, budowa, warsztat, kuźnia, walka rycerza, dźwignia i zbroja.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,9 +24,6 @@ namespace Trzewia.Atlas
         static Styl rgba(string hex, double a) => Paleta.rgba(hex, a);
         const double PI = Math.PI;
         static double lerp(double a, double b, double t) => a + (b - a) * t;
-
-        /// <summary>Rysunek w pełni wykonany — przerywniki rysują się w takt narracji, tablica od razu cała.</summary>
-        public static Action<PlotnoRyciny> cala(Action<PlotnoRyciny> f) => p => { var q = p.Kopia(); q.p = 1; q.takt = 99; q.taktP = 1; f(q); };
 
         /// <summary>Tło rycin postaci: sklepienie jaskini kreskowane jak w atlasie.</summary>
         static void sklepienie(IPlotno ctx, double w, double h, double ziarno)
@@ -69,24 +65,8 @@ namespace Trzewia.Atlas
             ctx.restore();
         }
 
-        static Sim? swiatAtrap;
-        /// <summary>Świat dla atrap — jedna góra na wszystkie ryciny (rysunek z arkuszy pyta o kafle i tik).</summary>
-        static Sim SwiatAtrap => swiatAtrap ??= new Sim(1);
-
-        /// <summary>Atrapa postaci dla figur — rysunek potrzebuje rasy, roli i hełmu.</summary>
-        static readonly Dictionary<string, Creature> atrapy = new Dictionary<string, Creature>();
-        static (Sim sim, Creature c) atrapa(int rasa, string? rola = null, bool helm = false)
-        {
-            var klucz = $"{rasa}|{rola ?? ""}|{(helm ? 1 : 0)}";
-            if (!atrapy.TryGetValue(klucz, out var c))
-            {
-                c = Stworzenia.makeCreature(rasa, 0, 0, 0, 900 + rasa);
-                if (rola != null) c.rola = rola;
-                if (helm) c.helm = true;
-                atrapy[klucz] = c;
-            }
-            return (SwiatAtrap, c);
-        }
+        static Sim SwiatAtrap => AtrapyRycin.Swiat;
+        static (Sim sim, Creature c) atrapa(int rasa, string? rola = null, bool helm = false) => AtrapyRycin.atrapa(rasa, rola, helm);
 
         public static Action<PlotnoRyciny> postac(int rasa, string czyn, double skala = 1, string? rola = null, bool helm = false) => P =>
         {
@@ -99,47 +79,6 @@ namespace Trzewia.Atlas
             Figury.rysujPostac(ctx, sim, c, wys, t, czyn);
             ctx.restore();
         };
-
-        public static void pielgrzymka(PlotnoRyciny P)
-        {
-            var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
-            ctx.save();
-            ctx.fillStyle = "#0d0a09";
-            ctx.fillRect(0, 0, w, h);
-            // skała z wąskim szybem w dół i rdzeniem na dnie
-            var skala = new Path2D();
-            skala.rect(0, 0, w, h);
-            var szyb = new Path2D();
-            double sx = w * 0.5, sz = w * 0.05;
-            szyb.rect(sx - sz, 0, sz * 2, h * 0.72);
-            szyb.moveTo(sx + w * 0.2, h * 0.8);
-            szyb.ellipse(sx, h * 0.8, w * 0.2, h * 0.14, 0, 0, PI * 2);
-            ctx.fillStyle = "rgba(36,27,22,0.95)";
-            ctx.fill(skala);
-            kreskuj(ctx, skala, 0.62, 5, rgba(BARWA.atrament, 0.22), 1);
-            ctx.fillStyle = "rgba(20,14,12,1)";
-            ctx.fill(szyb);
-            ctx.strokeStyle = rgba(BARWA.atramentMocny, 0.55);
-            ctx.lineWidth = 1.3;
-            ctx.stroke(szyb);
-            var puls = 0.5 + 0.5 * JsM.Sin(t * 0.003);
-            var g = ctx.createRadialGradient(sx, h * 0.84, 2, sx, h * 0.84, h * 0.12);
-            g.addColorStop(0, Barwa.Rgba(255, 120 + 60 * puls, 100, 1));
-            g.addColorStop(1, "rgba(120,20,26,0)");
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(sx, h * 0.84, h * 0.12, 0, PI * 2); ctx.fill();
-            // pielgrzymi schodzący po ścianach szybu
-            var (sim, c) = atrapa(Race.GOBLIN);
-            for (int i = 0; i < 3; i++)
-            {
-                var y = h * (0.18 + i * 0.2 + 0.03 * JsM.Sin(t * 0.001 + i));
-                ctx.save();
-                ctx.translate(sx + (i % 2 != 0 ? sz * 0.5 : -sz * 0.5), y);
-                Figury.rysujPostac(ctx, sim, c, h * 0.13, t + i * 400, "wspina");
-                ctx.restore();
-            }
-            ctx.restore();
-        }
 
         public static void pauza(PlotnoRyciny P)
         {
@@ -181,59 +120,8 @@ namespace Trzewia.Atlas
             ctx.restore();
         }
 
-        /// <summary>Droga do wolności: gniazdo u góry, złota kreska w dół, cztery stacje i rdzeń w skorupie.</summary>
-        public static void drogaWolnosci(PlotnoRyciny P)
-        {
-            var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
-            ctx.save();
-            ctx.fillStyle = "#0d0a09";
-            ctx.fillRect(0, 0, w, h);
-            var skala = new Path2D();
-            skala.rect(0, 0, w, h);
-            kreskuj(ctx, skala, 0.7, 5, rgba(BARWA.atrament, 0.1), 1);
-            // gniazdo: jaskinia u góry z lewej
-            ctx.fillStyle = "#0d0a09";
-            ctx.beginPath(); ctx.ellipse(w * 0.2, h * 0.2, w * 0.13, h * 0.09, 0, 0, PI * 2); ctx.fill();
-            ctx.strokeStyle = rgba(BARWA.atrament, 0.5);
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-            ctx.fillStyle = rgba(BARWA.atramentMocny, 0.8);
-            for (int i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(w * (0.13 + i * 0.035), h * 0.24, 1.8, 0, PI * 2); ctx.fill(); }
-            // rdzeń w skorupie na dole
-            double rx = w * 0.72, ry = h * 0.8;
-            var g = ctx.createRadialGradient(rx, ry, 1, rx, ry, h * 0.14);
-            g.addColorStop(0, "rgba(230,90,60,0.9)");
-            g.addColorStop(1, "rgba(230,90,60,0)");
-            ctx.fillStyle = g;
-            ctx.fillRect(rx - h * 0.14, ry - h * 0.14, h * 0.28, h * 0.28);
-            ctx.strokeStyle = rgba(BARWA.atrament, 0.7);
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(rx, ry, h * 0.08, PI * 1.1, PI * 1.9); ctx.stroke();
-            // droga: złota, przerywana, płynąca w dół
-            var punkty = new[] { (0.24, 0.27), (0.36, 0.34), (0.33, 0.47), (0.5, 0.52), (0.56, 0.62), (0.7, 0.63), (0.72, 0.72) };
-            ctx.setLineDash(6, 5);
-            ctx.lineDashOffset = -t * 0.02;
-            ctx.strokeStyle = "rgba(250,196,110,0.9)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            for (int i = 0; i < punkty.Length; i++) { if (i > 0) ctx.lineTo(w * punkty[i].Item1, h * punkty[i].Item2); else ctx.moveTo(w * punkty[i].Item1, h * punkty[i].Item2); }
-            ctx.stroke();
-            ctx.setLineDash();
-            // cztery stacje: wiara, oddanie, droga, skorupa
-            foreach (var k in new[] { 1, 2, 4, 6 })
-            {
-                var (x, y) = punkty[k];
-                ctx.fillStyle = "#0d0a09";
-                ctx.beginPath(); ctx.arc(w * x, h * y, 5, 0, PI * 2); ctx.fill();
-                ctx.strokeStyle = "rgba(250,206,130,0.95)";
-                ctx.lineWidth = 1.4;
-                ctx.stroke();
-            }
-            ctx.restore();
-        }
-
-        /// <summary>Wielki Pomnik: kamienny demon na cokole, zakuty w łańcuchy, przechodzi kolejne stany pękania.</summary>
-        public static void pomnikRycina(PlotnoRyciny P)
+        /// <summary>Pieczęć zejścia w krypcie: modlitwa kruszy ją stan po stanie.</summary>
+        public static void pieczecRycina(PlotnoRyciny P)
         {
             var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
             sklepienie(ctx, w, h, 21);
@@ -243,8 +131,8 @@ namespace Trzewia.Atlas
             RysPomnik.rysujPosag(ctx, w / 2, h * 0.86, H, H / POMNIK.wysokosc, stan, t, stan != 0 ? swieze : 0);
         }
 
-        /// <summary>Demon z pomnika: przebija się z gruzu, kamień ożywa i ryk (w kółko). Duszki jak w grze.</summary>
-        public static void demonRycina(PlotnoRyciny P)
+        /// <summary>Cerber: pieczęć pękła — z góry zeskakuje, ląduje w pyle na gruzie i wyje (w kółko).</summary>
+        public static void cerberRycina(PlotnoRyciny P)
         {
             var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
             sklepienie(ctx, w, h, 22);
@@ -252,12 +140,11 @@ namespace Trzewia.Atlas
             RysPomnik.cokol(ctx, w / 2, y, H, true, H / POMNIK.wysokosc);
             RysPomnik.gruz(ctx, w / 2, y, H, 1, t, H / POMNIK.wysokosc);
             var k = Math.Min(1, (t % 5200) / 4200);
-            // Krąg Trzeci: pieczęć pękła — z góry zeskakuje Cerber, ląduje w pyle i wyje (render/pomnik.ts kręgu)
             RysPomnik.rysujWstajacegoCerbera(ctx, w / 2, y, h * 0.62, k, t);
             return;
         }
 
-        /// <summary>Ostatnie uderzenie: złote światło rozsadza demona od środka, pada na kolana i rozsypuje się w popiół.</summary>
+        /// <summary>Ostatnie uderzenie: złote światło rozsadza Cerbera od środka, pada na kolana i rozsypuje się w popiół.</summary>
         public static void uderzenieRycina(PlotnoRyciny P)
         {
             var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
@@ -286,46 +173,6 @@ namespace Trzewia.Atlas
                 ctx.beginPath(); ctx.arc(x - hh * 0.35, y - hh * 0.5, hh * 0.35, -1.2, 0.6); ctx.stroke();
                 ctx.restore();
             }
-        }
-
-        /// <summary>Skorupa: rdzeń w komorze, kamienny pierścień, rysa w stronę trzech klęczących.</summary>
-        public static void skorupa(PlotnoRyciny P)
-        {
-            var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
-            ctx.save();
-            ctx.fillStyle = "#0d0a09";
-            ctx.fillRect(0, 0, w, h);
-            double cx = w / 2, cy = h * 0.55, R = h * 0.36;
-            // kamień skorupy: gruby pierścień kreskowany
-            var pier = new Path2D();
-            pier.arc(cx, cy, R, 0, PI * 2);
-            pier.arc(cx, cy, R * 0.55, 0, PI * 2, true);
-            ctx.fillStyle = "rgba(58,48,40,0.95)";
-            ctx.fill(pier, "evenodd");
-            kreskuj(ctx, pier, 0.8, 4, rgba(BARWA.atrament, 0.28), 1);
-            // rdzeń w komorze
-            var g = ctx.createRadialGradient(cx, cy, 1, cx, cy, R * 0.45);
-            g.addColorStop(0, "rgba(236,96,64,0.95)");
-            g.addColorStop(1, "rgba(236,96,64,0)");
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(cx, cy, R * 0.45, 0, PI * 2); ctx.fill();
-            // rysa: pęknięcia od góry w stronę rdzenia, kolejne kafle wypadają
-            var post = 0.5 + 0.5 * JsM.Sin(t * 0.0008);
-            ctx.strokeStyle = "rgba(250,206,130,0.9)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            var dl = R * 0.45 * post;
-            ctx.moveTo(cx, cy - R); ctx.lineTo(cx - 3, cy - R + dl * 0.4); ctx.lineTo(cx + 2, cy - R + dl * 0.75); ctx.lineTo(cx, cy - R + dl);
-            ctx.stroke();
-            // trzej wierni nad skorupą
-            ctx.fillStyle = rgba(BARWA.atramentMocny, 0.9);
-            foreach (var dx in new[] { -0.13, 0, 0.13 })
-            {
-                double x = cx + w * dx, y = cy - R - h * 0.06;
-                ctx.beginPath(); ctx.arc(x, y - 5, 3, 0, PI * 2); ctx.fill();
-                ctx.fillRect(x - 2.5, y - 2, 5, 7);
-            }
-            ctx.restore();
         }
 
         /// <summary>Kruszce: robotnik kuje ścianę z żyłą — okruch leci łukiem do sztabki i samorodka nad nią.</summary>
@@ -381,14 +228,9 @@ namespace Trzewia.Atlas
             Urobki.znaczekKruszcu(ctx, "zloto", x1 + h * 0.15, y1, h * 0.12, 0.3 + 0.3 * JsM.Sin(t * 0.004 + 2), 11);
         }
 
-        /// <summary>Robotnik z ludu na rycinie: stopy w (x, y), wysokość hh, czynność, zwrócony w prawo albo w lewo.</summary>
+        /// <summary>Postać z ludu na rycinie: stopy w (x, y), wysokość hh, czynność, zwrócona w prawo albo w lewo.</summary>
         static void robotnikNaRycinie(IPlotno ctx, double x, double y, double hh, double t, string cz, double kier = 1, string rola = "robotnik")
-        {
-            var (sim, c) = atrapa(Race.GOBLIN, rola);
-            ctx.save(); ctx.translate(x, y); ctx.scale(kier, 1);
-            Figury.rysujPostac(ctx, sim, c, hh, t, cz);
-            ctx.restore();
-        }
+            => AtrapyRycin.postac(ctx, x, y, hh, t, cz, kier, rola);
 
         /// <summary>Pomieszczenia: plan na skale — przekreślone kafle w przerywanym konturze — i robotnik, który go kuje.</summary>
         public static void pomieszczeniaRycina(PlotnoRyciny P)
@@ -577,13 +419,9 @@ namespace Trzewia.Atlas
             var szarp = ciagna ? 0.5 + 0.5 * JsM.Sin(t * 0.012) : 0;
             foreach (var (px, sila) in new[] { (w * 0.23, 4.0), (w * 0.35, 4.0) })
             {
-                double ph = h * 0.3, odch = ciagna ? 0.22 + 0.08 * szarp : 0.04;
-                double kx = px + Math.Sin(odch) * ph * 0.7, ky = y - Math.Cos(odch) * ph * 0.7;
-                ctx.fillStyle = "rgb(208,198,176)";
-                ctx.beginPath(); ctx.moveTo(px - ph * 0.15, y); ctx.lineTo(kx - ph * 0.1, ky); ctx.quadraticCurveTo(kx, ky - ph * 0.3, kx + ph * 0.1, ky); ctx.lineTo(px + ph * 0.15, y); ctx.closePath(); ctx.fill();
-                ctx.strokeStyle = "rgba(20,12,8,0.9)"; ctx.lineWidth = 1.4; ctx.stroke();
-                double hx = kx - ph * 0.22, hy = ky + ph * 0.12;
-                ctx.strokeStyle = "rgb(208,198,176)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(kx - ph * 0.02, ky + ph * 0.08); ctx.lineTo(hx, hy); ctx.stroke();
+                double ph = h * 0.34;
+                robotnikNaRycinie(ctx, px, y, ph, t + px, ciagna ? "ciagnie" : "stoi", -1, "robotnik");
+                double hx = px - ph * 0.2 - (ciagna ? szarp * ph * 0.03 : 0), hy = y - ph * 0.55;
                 ctx.strokeStyle = "rgba(150,120,80,0.95)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
                 ctx.fillStyle = "rgba(244,214,150,0.95)"; ctx.font = $"{Js.Js.S(Math.Floor(h * 0.045 + 0.5))}px Georgia, serif"; ctx.textAlign = "center";
                 ctx.fillText($"siła {Js.Js.S(sila)}", px, y + h * 0.07);
@@ -596,44 +434,8 @@ namespace Trzewia.Atlas
             ctx.restore();
         }
 
-        /// <summary>6.11 — Modlitwa za innych: modlący się w środku kręgu, wokół trzej z ludu, nici światła i złote drobiny.</summary>
-        public static void modlitwaZaInnychRycina(PlotnoRyciny P)
-        {
-            var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
-            sklepienie(ctx, w, h, 37);
-            double y = h * 0.84, cx = w / 2, R = w * 0.4;
-            var puls = 0.5 + 0.5 * JsM.Sin(t * 0.002);
-            ctx.save(); ctx.translate(cx, y); ctx.scale(1, 0.2);
-            var g = ctx.createRadialGradient(0, 0, R * 0.2, 0, 0, R);
-            g.addColorStop(0, Barwa.Rgba(255, 226, 150, 0.25 + 0.08 * puls)); g.addColorStop(1, "rgba(255,214,130,0)");
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, PI * 2); ctx.fill();
-            ctx.restore();
-            void postacK(double x, double ph, string kolor)
-            {
-                ctx.fillStyle = kolor; ctx.beginPath(); ctx.moveTo(x - ph * 0.15, y); ctx.lineTo(x - ph * 0.1, y - ph * 0.72); ctx.quadraticCurveTo(x, y - ph * 1.02, x + ph * 0.1, y - ph * 0.72); ctx.lineTo(x + ph * 0.15, y); ctx.closePath(); ctx.fill();
-                ctx.strokeStyle = "rgba(20,12,8,0.9)"; ctx.lineWidth = 1.4; ctx.stroke();
-            }
-            var sg = ctx.createLinearGradient(0, y - h * 0.6, 0, y);
-            sg.addColorStop(0, "rgba(255,230,170,0)"); sg.addColorStop(0.5, Barwa.Rgba(255, 230, 170, 0.2 + 0.08 * puls)); sg.addColorStop(1, "rgba(255,230,170,0.04)");
-            ctx.fillStyle = sg; ctx.fillRect(cx - w * 0.05, y - h * 0.6, w * 0.1, h * 0.6);
-            postacK(cx, h * 0.34, "rgb(214,204,182)");
-            foreach (var (dx, kolor) in new[] { (-0.3, "rgb(70,74,84)"), (0.22, "rgb(150,110,70)"), (0.34, "rgb(120,96,70)") })
-            {
-                var x = cx + w * dx;
-                ctx.strokeStyle = "rgba(255,236,180,0.5)"; ctx.lineWidth = 1.3;
-                ctx.beginPath(); ctx.moveTo(cx, y - h * 0.3); ctx.quadraticCurveTo((cx + x) / 2, y - h * 0.5, x, y - h * 0.24); ctx.stroke();
-                postacK(x, h * 0.28, kolor);
-                for (int n = 0; n < 3; n++)
-                {
-                    var f = (t * 0.0007 + n / 3.0 + dx) % 1;
-                    ctx.fillStyle = Barwa.Rgba(255, 230, 160, 0.7 * (1 - f));
-                    ctx.beginPath(); ctx.arc(x + JsM.Sin(f * 9 + n) * 6, y - h * 0.1 - f * h * 0.25, 1.8, 0, PI * 2); ctx.fill();
-                }
-            }
-        }
-
-        /// <summary>Walka demona: ruch za ruchem (klatki z arkusza „demon”).</summary>
-        public static void walkaDemonaRycina(PlotnoRyciny P)
+        /// <summary>Walka Cerbera: ruch za ruchem, z nazwą ruchu u góry.</summary>
+        public static void walkaCerberaRycina(PlotnoRyciny P)
         {
             var ctx = P.ctx; double w = P.w, h = P.h, t = P.t;
             sklepienie(ctx, w, h, 24);
@@ -645,7 +447,7 @@ namespace Trzewia.Atlas
             var id0 = POKAZ_DEMONA[i]; var def = RUCHY_BOSSA[id0];
             var dlR = def.dl != 0 ? def.dl : 120;
             ctx.save(); ctx.translate(w * 0.5, h * 0.9);
-            // Krąg Trzeci: ruchy odgrywa Cerber (szkielet z Rysunek/Krag/Cerber.cs), pyskami w prawo jak demon
+            // ruchy odgrywa Cerber (szkielet z Rysunek/Krag/Cerber.cs), pyskami w prawo
             ctx.translate(-h * 0.1, 0);
             RysCerber.podgladWalki(ctx, h * 0.55, id0, Math.Min(k, dlR - 1), dlR, t);
             ctx.restore();
