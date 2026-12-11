@@ -96,7 +96,10 @@ public class EkranyDym
         for (int i = 0; i < 40; i++) klatka(i % 10 == 9);
         zrzut("menu");
         var wybrana = typeof(EkranMenu).GetField("wybrana", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        for (int i = 0; i < 10 && (int)wybrana.GetValue(app.aktywny)! != 6; i++) { klawisz("ArrowDown"); klatka(false); }
+        // numer „Ustawień” w pełnym spisie (po identyfikatorze — spis bywa zmieniany, np. „Zapisz” od 11.12)
+        var pozycje = (System.Collections.IList)typeof(EkranMenu).GetField("pozycje", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(app.aktywny)!;
+        var ustawieniaNr = Enumerable.Range(0, pozycje.Count).First(i => (string)pozycje[i]!.GetType().GetField("id")!.GetValue(pozycje[i])! == "ustawienia");
+        for (int i = 0; i < 12 && (int)wybrana.GetValue(app.aktywny)! != ustawieniaNr; i++) { klawisz("ArrowDown"); klatka(false); }
         klawisz("Enter");
         Assert.Equal("ustawienia", app.aktywny!.nazwa);
         // ustawienia: każda zakładka (Tab), strzałki w dół; suwak głośności tam i z powrotem
