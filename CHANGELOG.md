@@ -1,7 +1,7 @@
 # Zmiany
 
-## Dante's Inferno w C#: zapisy gry, atlas w wyglądzie gry, bez pozostałości po pierwszych wersjach — 11.12
-Gałąź `claude/busy-davinci-fe4ngs`. Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Zapis”.
+## Dante's Inferno w C#: zapisy gry, atlas w wyglądzie gry, bez pozostałości po pierwszych wersjach — na `main` — 11.12
+Gałąź `claude/busy-davinci-fe4ngs`, scalona z `main` 11.12 (prośba użytkownika: „Scal do main”). Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Zapis”.
 - **Zapisy gry** — prośba użytkownika: „Dodaj system zapisu gry, wczytaj grę włącza zapisy gdzie można wybrać
   konkretny, a po spauzowaniu gry na górze ma być kontynuuj […] zamiast wczytaj grę ma być napis wczytaj zapis. Każdy
   zapis […] ma być podpisany i ma być jego data i ma być okienko z […] zrzutem […] W menu podczas gry ma być możliwość
