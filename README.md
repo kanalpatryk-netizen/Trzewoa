@@ -1,7 +1,7 @@
 # Trzewia
 
-Jesteś górą. Karmisz ludy w swoich korytarzach, szepczesz im i decydujesz, co ich spotka.
-Wygrywasz, gdy wierni dokopią się do twojego rdzenia.
+Sześciu żarłoków z trzeciego kręgu piekła kopie się w ciemności do zapieczętowanego zejścia do kręgu czwartego,
+a jedzenie się kończy i nad głowami chodzi Cerber. Czym gra jest i czym nie jest: [**wizja gry**](WIZJA.md).
 
 | | |
 |---|---|

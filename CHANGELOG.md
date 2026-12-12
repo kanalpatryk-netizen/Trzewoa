@@ -1,5 +1,18 @@
 # Zmiany
 
+## TRZEWIA: wizja gry na jednej stronie (`WIZJA.md`) — 12.12
+Gałąź `claude/relaxed-gauss-vmmiyy`. Prośba użytkownika: „Zostajemy w kierunku tym co jest teraz, nazwa będzie trzewia.
+Czy 2 punkt możesz wykonać za mnie? […] Porzucam projekt z unity” (punkt 2: jedna strona o grze — co gracz robi przez
+80% czasu, jak wygrywa, jak przegrywa, trzy filary).
+- **`WIZJA.md`** — decyzje (nazwa TRZEWIA, tylko Krąg Trzeci w C#, bez telefonu, bez Unity), gra w jednym zdaniu, kogo
+  prowadzi gracz, co robi przez 80% czasu, przebieg partii, wygrana i przegrana, trzy filary (głód, kopanie
+  w ciemności, szóstka, która się rozpada), sito na nowe pomysły, czym gra nie jest, rzeczy do sprawdzenia, kiedy
+  Krąg Trzeci jest skończony, pomysły na po Kręgu Trzecim.
+- **`CLAUDE.md`** — Claude czyta `WIZJA.md` przed zmianą w grze i mówi, gdy prośba wykracza poza Krąg Trzeci albo nie
+  wzmacnia żadnego filaru; decyzja zostaje u użytkownika.
+- **`README.md`** — nowy opis gry w pierwszym akapicie i odnośnik do `WIZJA.md`.
+- Gra bez zmian: nazwa „Dante's Inferno” w grze i folder `trzewia-unity/` czekają na osobną decyzję.
+
 ## Dante's Inferno w C#: ekwipunek postaci — rzeczy, waga, ulepszenia w kuźni, statystyki — na `main` — 12.12
 Gałąź `claude/busy-davinci-fe4ngs`, scalona z `main` 12.12 (prośba użytkownika: „Scal do main”). Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Ekwipunek postaci”.
 - **Ekwipunek** — prośba użytkownika: „Dodaj p prawej stronie mały kwadracik z możliwością otwarcia ekwipunku
