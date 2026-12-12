@@ -25,7 +25,7 @@ namespace Trzewia.Symulacja
 
     public static class TerenTarasu
     {
-        public static bool Aktywny(Sim sim) => Zapasy.Aktywne(sim);
+        public static bool Aktywny(Sim sim) => Zapasy.Taras(sim);
 
         /// <summary>Ile razy wolniej idzie lud: w grzęzawisku, po głazach, po ciałach.</summary>
         public const double BAGNO_LUD = 0.38, GLAZY_LUD = 0.5, CIALA_LUD = 0.7;

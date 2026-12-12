@@ -251,6 +251,19 @@ namespace Trzewia.Symulacja
         /// </summary>
         public double? tobolek, tobolekMieso, tobolekIle, tobolekZa, tobolekCel, tobolekOd;
         public string? tobolekStan;
+        /// <summary>
+        /// (11.12, łąka — Symulacja/Owce.cs) wyprawa po owcę: po którą idzie (Owca.id), co z nią robi („lapie” — chwyta ją,
+        /// „zarzyna”, „podnosi” — zarzuca zabitą na plecy) i od kiedy. Mięso niesie potem jak trupa (niesieTrup).
+        /// </summary>
+        public double? owcaCel, owcaFazaOd;
+        public string? owcaFaza;
+        /// <summary>
+        /// (11.12, łąka — Symulacja/Wilk.cs) wilk z lasu (Strażnik w ciele zwierzęcia — rycerze biją go jak Strażnika): co robi
+        /// („idzie”, „skrada”, „goni”, „je”, „walczy”, „ucieka”, „wyje”), od kiedy i na którą owcę poluje.
+        /// </summary>
+        public bool? wilk;
+        public string? wilkStan;
+        public double? wilkOd, wilkOwca;
 
         /// <summary>{ ...c } z JS — płytka kopia (np. pozorny wędrowiec z przedsionka w powrotSpodRdzenia).</summary>
         public Creature Kopia() => (Creature)MemberwiseClone();

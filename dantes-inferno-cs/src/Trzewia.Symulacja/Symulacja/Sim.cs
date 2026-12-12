@@ -155,11 +155,18 @@ namespace Trzewia.Symulacja
 
         public readonly double seed;
 
-        public Sim(double seed)
+        public Sim(double seed) : this(seed, false) { }
+
+        /// <summary>
+        /// `laka` — nowy samouczek (11.12): świat to łąka z obozem ludu, owcami i wilkiem zamiast kręgu (World.generujLake,
+        /// Symulacja/Laka.cs). Świat stoi spokojnie (bez zaraz, przypływów i kart z losu), kolumnę pod obozem wolno kuć od razu.
+        /// </summary>
+        public Sim(double seed, bool laka)
         {
             this.seed = seed;
             resetRaces();
-            world = new World(seed);
+            world = new World(seed, laka);
+            if (laka) { spokojnySwiat = true; wiadroOdblokowane = true; }
             rng = new Rng(JS.ToInt32(seed) ^ unchecked((int)0x9e3779b9));
             hashW = (int)Math.Ceiling(world.w / CELL);
             hashH = (int)Math.Ceiling(world.h / CELL);
@@ -168,8 +175,11 @@ namespace Trzewia.Symulacja
             // Płyny z generatora najpierw spływają tam, gdzie mają leżeć.
             for (double t = 1; t <= SWIAT.splywaniePrzedZasiedleniem; t++) world.tickFluids(t);
             seedWorld();
-            log("Budzisz się. Coś w tobie drąży.", "swiat");
+            log(laka ? "Świta nad łąką. Pielgrzymi rozbili obóz i czekają na twój znak." : "Budzisz się. Coś w tobie drąży.", "swiat");
         }
+
+        /// <summary>Samouczek na łące zamiast kręgu (patrz konstruktor).</summary>
+        public bool laka => world.laka;
 
         // ------------------------------------------------------------ zasiedlenie
 
@@ -181,7 +191,7 @@ namespace Trzewia.Symulacja
             // Remake v1: jeden lud — pobożni, robotnicy i rycerze przy jednej siedzibie
             double hx = w.szybWiadraX, hy = w.salaStart.y;
             var lud = newClan(Race.GOBLIN, hx, hy);
-            lud.name = "Potępieni";
+            lud.name = laka ? "Pielgrzymi" : "Potępieni";
             lud.cecha = null;
             lud.stock = 0;     // Remake v2: bez spiżarni — jedzenie zjeżdża w wiadrach
             foreach (var rola in new[] { "pobozny", "robotnik", "rycerz" })
@@ -522,9 +532,11 @@ namespace Trzewia.Symulacja
             double x = Math.Floor(c.x), y = Math.Floor(c.y);
             // Remake v2: ciało ludu zostaje na ziemi (sim/trupy.ts) — bez kości w kaflach
             zostawTrupa(this, c, tag);
-            // Strażnik Snu jest z kamienia: rozsypuje się w pył, nie krwawi
-            spark(c.x, c.y, c.straznik == true ? "dust" : "hit");
-            efekt(c.x, c.y, c.straznik == true ? "zawal" : "smierc");
+            // Strażnik Snu jest z kamienia: rozsypuje się w pył, nie krwawi (wilk z łąki — krwawi jak każdy zwierz)
+            var zKamienia = c.straznik == true && c.wilk != true;
+            spark(c.x, c.y, zKamienia ? "dust" : "hit");
+            efekt(c.x, c.y, zKamienia ? "zawal" : "smierc");
+            if (c.wilk == true) Wilk.padl(this, c);
             if (c.prophet) gdzie(c.x, c.y).log($"Prorok {clans[c.clan].name} zginął {why}.", "krew");
             if (clans[c.clan].pop <= 0 && !clans[c.clan].dead && c.straznik != true)
             {
@@ -1152,8 +1164,8 @@ namespace Trzewia.Symulacja
             tikPomieszczen(this);
             tikZbroi(this);
             tikOltarza(this);
-            // Krąg Trzeci (tryb): ulewa, obżarstwo, okup dla Cerbera
-            Krag.tikKregu(this);
+            // Krąg Trzeci (tryb): ulewa, obżarstwo, okup dla Cerbera; na łące (samouczek) — owce, wilk, budowy na ziemi
+            if (laka) Laka.tik(this); else Krag.tikKregu(this);
             if (wiara > GORA.wiaraMax) wiara = GORA.wiaraMax;
             if (krew > GORA.krewMax) krew = GORA.krewMax;
         }

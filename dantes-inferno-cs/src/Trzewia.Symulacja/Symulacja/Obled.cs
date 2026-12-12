@@ -32,7 +32,11 @@ namespace Trzewia.Symulacja
 {
     public static class Obled
     {
-        public static bool Aktywny(Sim sim) => !sim.spokojnySwiat;
+        /// <summary>
+        /// Obłęd działa przy zmianach kręgu i (11.12) na łące samouczka — tam rośnie tylko pod ziemią (czas w trzewiach),
+        /// a baranina głowie nie szkodzi.
+        /// </summary>
+        public static bool Aktywny(Sim sim) => !sim.spokojnySwiat || sim.laka;
 
         // ───────────────────────────── narastanie
         /// <summary>(7.12) Obrażenia psychiczne o 65% mniejsze niż w 6.12 — każdy przyrost niżej jest ×0,35.</summary>
@@ -154,7 +158,7 @@ namespace Trzewia.Symulacja
         /// <summary>Zjadł porcje trupa — mięso (w krypcie — `surowo` false; gryziony w błocie, z pleców, przy ćwiartowaniu — true).</summary>
         public static void ZjadlTrupa(Sim sim, Creature c, double porcji, bool surowo = false)
         {
-            if (!Aktywny(sim) || porcji <= 0) return;
+            if (!Aktywny(sim) || porcji <= 0 || sim.laka) return;
             Dodaj(sim, c, porcji * (surowo ? ZA_KES_NA_SUROWO : ZA_PORCJE_TRUPA));
         }
 
@@ -175,7 +179,7 @@ namespace Trzewia.Symulacja
             {
                 var c = sim.creatures[i];
                 if (c.dead || c.straznik == true || Lud.rolaPostaci(c) == null) continue;
-                Dodaj(sim, c, naTik);
+                if (!sim.laka || PodZiemia(sim, c)) Dodaj(sim, c, naTik);
                 var st = Stopien(c);
                 if (st < 2) { c.obledNapadDo = null; continue; }
                 if (c.obledNastepny == null) c.obledNastepny = sim.tick + Odstep(c, sim.tick, st);
@@ -188,6 +192,14 @@ namespace Trzewia.Symulacja
                 if (sim.tick < c.obledNastepny || !MozeMiecNapad(sim, c)) continue;
                 Napad(sim, c, st);
             }
+        }
+
+        /// <summary>(11.12, łąka) Czy postać jest pod ziemią — dalej niż rząd pod dawną linią trawy.</summary>
+        static bool PodZiemia(Sim sim, Creature c)
+        {
+            var w = sim.world;
+            var x = (int)Math.Max(0, Math.Min(w.w - 1, Math.Floor(c.x)));
+            return Math.Floor(c.y) > w.surface[x] + 1;
         }
 
         /// <summary>

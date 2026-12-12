@@ -474,6 +474,8 @@ namespace Trzewia.Symulacja
         /// <summary>Krok Strażnika (zamiast zwykłego życia stworzenia).</summary>
         public static void krokStraznika(Sim sim, Creature c)
         {
+            // (11.12) łąka samouczka: wilk żyje po swojemu (Wilk.cs)
+            if (c.wilk == true) { Wilk.krok(sim, c); return; }
             if (c.boss != null) { aktywnyBoss().tik(sim, c); return; }
             if (demonKona(sim)) return;
             var w = sim.world;

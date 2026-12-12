@@ -220,12 +220,14 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Rycina na płycie (układ płyty): obraz pod bieżącą kamerą; jasność > 1 — drugi raz w trybie „lighter”.</summary>
-        public void rysuj(IPlotno ctx, Camera cam, double jasnosc)
+        public void rysuj(IPlotno ctx, Camera cam, double jasnosc, double tloOdY = 0)
         {
+            // tło tam, gdzie obrazu jeszcze nie ma (łąka: tylko pod linią trawy — nad nią jest już niebo dnia)
+            tloOdY = Math.Max(0, Math.Min(cam.vh, tloOdY));
             var c = KameraRyciny.Z(cam);
-            if (!jest || obraz == null) { ctx.fillStyle = TLO; ctx.fillRect(0, 0, cam.vw, cam.vh); return; }
+            if (!jest || obraz == null) { ctx.fillStyle = TLO; ctx.fillRect(0, tloOdY, cam.vw, cam.vh - tloOdY); return; }
             var r = naPlycie(c);
-            if (r.x > 0 || r.y > 0 || r.x + r.w < cam.vw || r.y + r.h < cam.vh) { ctx.fillStyle = TLO; ctx.fillRect(0, 0, cam.vw, cam.vh); }
+            if (r.x > 0 || r.y > 0 || r.x + r.w < cam.vw || r.y + r.h < cam.vh) { ctx.fillStyle = TLO; ctx.fillRect(0, tloOdY, cam.vw, cam.vh - tloOdY); }
             ctx.drawImage(obraz, r.x, r.y, r.w, r.h);
             // jasność ryciny: ta sama rycina jeszcze raz w trybie „lighter” mnoży kolory o (1 + nadwyżka)
             if (jasnosc > 1)

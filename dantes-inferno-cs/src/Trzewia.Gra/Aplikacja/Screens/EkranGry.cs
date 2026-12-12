@@ -298,7 +298,8 @@ namespace Trzewia.Aplikacja
         }
 
         /// <param name="zWstepem">Krąg Trzeci: film i scena wejścia (nie w samouczku i nie w grze obserwowanej).</param>
-        public void nowaGra(double? ziarno = null, bool zWstepem = true)
+        /// <param name="laka">Świat samouczka: łąka z owcami zamiast kręgu (bez wstępu i bez gór z zapasu).</param>
+        public void nowaGra(double? ziarno = null, bool zWstepem = true, bool laka = false)
         {
             // (oprawa, etap 3: bez zaległych zatrzymań, wstrząsu i cząsteczek z poprzedniej partii)
             Visual.Uderzenie.Wyczysc();
@@ -314,11 +315,12 @@ namespace Trzewia.Aplikacja
             zapasTrybu();
             partiaKregu = true;
             var klucz = ziarno ?? -1;
-            zapas.TryGetValue(klucz, out var gotowa);
-            zapas.Remove(klucz);
+            Sim? gotowa = null;
+            if (!laka) { zapas.TryGetValue(klucz, out gotowa); zapas.Remove(klucz); }
             // przygotowana góra powstała wcześniej — rasy wracają do stanu sprzed skaz z poprzedniej partii
             if (gotowa != null && gotowa.tick == 0) Races.resetRaces();
-            sim = gotowa != null && gotowa.tick == 0 ? gotowa : new Sim(ziarno ?? Math.Floor(los.NextDouble() * 1e9));
+            sim = laka ? new Sim(ziarno ?? Math.Floor(los.NextDouble() * 1e9), true)
+                : gotowa != null && gotowa.tick == 0 ? gotowa : new Sim(ziarno ?? Math.Floor(los.NextDouble() * 1e9));
             botKoniecOd = 0;
             if (BOT.wlaczony)
             {
@@ -331,7 +333,7 @@ namespace Trzewia.Aplikacja
             doSerca(true);
             dirty = true;
             wstep.przerwij();
-            if (zWstepem && !BOT.wlaczony) wstep.zacznij();
+            if (zWstepem && !BOT.wlaczony && !laka) wstep.zacznij();
         }
 
         // ------------------------------------------------------------------ kamera

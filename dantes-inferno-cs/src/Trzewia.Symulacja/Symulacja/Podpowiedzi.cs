@@ -88,7 +88,9 @@ namespace Trzewia.Symulacja
                 kandydaci.Add(new Podpowiedz
                 {
                     // (Krąg ze zmianami, 6.12) z góry nic nie zjedzie — jest tylko to, co w krypcie, i trupy na tarasie
-                    tekst = Zapasy.Aktywne(sim)
+                    tekst = sim.laka
+                        ? "Większość twoich ludzi głoduje. Zapasy w obozie się kończą — kliknij kółko z mięsem, a grabarz przyniesie owcę z zagrody (brama musi być otwarta)."
+                        : Zapasy.Aktywne(sim)
                         ? "Większość twoich mieszkańców głoduje. Zapasy w krypcie się kończą — grabarze muszą znosić z tarasu trupy potępionych. Trzymaj ich z dala od Cerbera."
                         : "Większość twoich mieszkańców głoduje. Nakarm ich — dotknij miejsca, gdzie stoją, a zjedzie tam wiadro.",
                     waga = 70,

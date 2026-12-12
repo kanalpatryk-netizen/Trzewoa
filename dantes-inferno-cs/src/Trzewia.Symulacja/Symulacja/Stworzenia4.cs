@@ -232,11 +232,11 @@ namespace Trzewia.Symulacja
                     var silny = Dzwignia.dosycSilny(c);
                     c.czynnosc = silny ? "ciagnie" : null;
                     c.face = c.x < k.x + 0.5 ? 1 : -1;
-                    zamiar(silny ? "ciągnie dźwignię — w dole podnosi się stalowa brama lochu"
+                    zamiar(silny ? (sim.laka ? "ciągnie dźwignię — podnosi się brama zagrody" : "ciągnie dźwignię — w dole podnosi się stalowa brama lochu")
                         : $"za słaby, żeby ruszyć dźwignię — siła {JS.S(Sila.Poziom(c))}, trzeba {JS.S(Dzwignia.POTRZEBA)}", Job.STOI, Z);
                     return true;
                 }
-                var opis = p.dzwignia == true ? "idzie do dźwigni w starej komnacie"
+                var opis = p.dzwignia == true ? (sim.laka ? "idzie do dźwigni przy zagrodzie" : "idzie do dźwigni w starej komnacie")
                     : p.zaklinaj == true && rola == "pobozny" ? (przyKotle(sim, c) ? "rzuca zaklęcia nad kotłem — w dole podnosi się stalowa brama lochu" : "idzie do kotła w starej komnacie")
                     : p.zaInnych == true && rola == "pobozny" ? "modli się za tych, którzy stoją wokół — leczy ich i błogosławi"
                     : rola == "pobozny" ? "modli się tam, gdzie kazałeś" : rola == "rycerz" ? "pilnuje miejsca, które wskazałeś" : "czeka tam, gdzie kazałeś";

@@ -30,7 +30,7 @@ namespace Trzewia.Rysunek
             if (!zapasy && !Tobolki.Aktywne(sim)) return;
             ctx.save();
             ctx.lineCap = "round"; ctx.lineJoin = "round";
-            if (zapasy) rysujLine(ctx, sim, cam, teraz);
+            if (zapasy && !sim.laka) rysujLine(ctx, sim, cam, teraz);
             // w jednej kolumnie może leżeć kilka trupów — każdy następny trochę obok i wyżej (na stosie)
             var wKolumnie = new System.Collections.Generic.Dictionary<double, int>();
             foreach (var wd in Wiadro.wiadra(sim))
@@ -74,6 +74,13 @@ namespace Trzewia.Rysunek
             double sx = cam.toScreenX(t.x + 0.5), dno = cam.toScreenY(t.y + 1);
             if (sx < -100 || sx > cam.vw + 100 || dno < -60 || dno > cam.vh + 100) return;
             var k = Math.Max(0, Math.Min(1, t.postep));
+            // (11.12) łąka: w rzeźni leży owca (wariant od Owce.WARIANT)
+            if (t.wariant >= Owce.WARIANT)
+            {
+                var drgaO = t.kto != null && sim.creatureById(t.kto.Value) is { } ko && !ko.dead && ko.rzeznia == "cwiartuje" ? Math.Max(0, JsM.Sin(teraz * 0.03 + t.id)) * z * 0.03 : 0;
+                RysZwierzeta.owcaWRzezni(ctx, sx, dno, z, t.wariant, k, t.zwrot, t.id, drgaO);
+                return;
+            }
             var hV = wysokoscPotepionego(z) * TRUP_W_KRYPCIE;
             ctx.save();
             ctx.translate(sx, dno);
@@ -315,6 +322,20 @@ namespace Trzewia.Rysunek
                 p.udoP = -0.1 + krok * 0.7; p.kolanoP = 0.7;
                 p.usta = 0.7; p.bloto = 1; p.krew = 0.8;
                 var wariant = c.trupWariant ?? 0;
+                // (11.12) łąka: owca przerzucona przez kark (w rzeźni — zsuwa ją na ziemię przed siebie)
+                if (wariant >= Owce.WARIANT)
+                {
+                    if (c.rzeznia == "kladzie")
+                    {
+                        var tF = ZegarGry.tikZUlamkiem(sim, teraz);
+                        var k = Math.Max(0, Math.Min(1, (tF - (c.rzezniaOd ?? tF)) / Mieso.T_KLADZIE));
+                        var p0 = new RysZwierzeta.PozaOwcy { kier = kier, skala = wariant - Owce.WARIANT >= 4 ? 0.6 : 0.9, wariant = (wariant - Owce.WARIANT) % 4, stan = "martwa" };
+                        RysZwierzeta.owca(ctx, sx + kier * h * (0.1 + 0.45 * k), sy - h * 0.75 * (1 - k), z, p0);
+                        continue;
+                    }
+                    RysZwierzeta.owcaNaPlecach(ctx, sx - kier * h * 0.04, sy - h * (naLinie ? 0.74 : 0.82), z, wariant, kier, krok);
+                    continue;
+                }
                 if (wariant == 1) p.polowa = "gora";
                 if (wariant == 4) p.bezGlowy = true;
                 // (6.12) w rzeźni zdejmuje trupa z pleców i kładzie go przed sobą na ziemi

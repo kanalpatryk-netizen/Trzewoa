@@ -146,7 +146,101 @@ namespace Trzewia.Rysunek
             var u = uklad(sim, cam);
             var z = u.z;
             if (u.cx < -z * 6 || u.cx > cam.vw + z * 6 || u.yp < -z * 2 || u.krzyz.gora > cam.vh + z * 2) return;
-            rysujKamien(ctx, u);
+            // (11.12) łąka samouczka: przydrożna kapliczka zamiast kamiennego ołtarza krypty (ten sam układ — rytuały i dotyk)
+            if (sim.laka) rysujKapliczke(ctx, u);
+            else rysujKamien(ctx, u);
+        }
+
+        /// <summary>
+        /// Kapliczka na łące: drewniany słup wkopany w trawę, półka z misą i dwiema świecami (tam, gdzie mensa ołtarza),
+        /// nad nią skrzynka z wnęką i figurką pod dwuspadowym daszkiem z gontu, na kalenicy krzyżyk; u stóp polne kwiaty.
+        /// </summary>
+        static void rysujKapliczke(IPlotno ctx, Uklad u)
+        {
+            var z = u.z;
+            double cx = u.cx, yp = u.yp, pl = u.plyta.y;
+            ctx.save();
+            ctx.lineJoin = "round"; ctx.lineCap = "round";
+            ctx.lineWidth = Math.Max(1, z * 0.05);
+            ctx.strokeStyle = TUSZ;
+            // kopczyk ziemi pod słupem, porośnięty
+            ctx.fillStyle = "rgba(88,70,48,0.99)";
+            ctx.beginPath(); ctx.ellipse(cx, yp, z * 0.62, z * 0.2, 0, Math.PI, Math.PI * 2); ctx.fill();
+            // słup: ciemne drewno, jaśniejsza krawędź od słońca
+            double sw = z * 0.15;
+            ctx.fillStyle = "rgba(96,68,44,0.99)";
+            ctx.beginPath(); ctx.rect(cx - sw, pl, sw * 2, yp - pl); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(150,112,72,0.9)";
+            ctx.fillRect(cx + sw * 0.35, pl + 1, sw * 0.5, yp - pl - 2);
+            // zastrzały pod półką
+            ctx.strokeStyle = "rgba(78,54,34,0.99)"; ctx.lineWidth = Math.Max(1, z * 0.09);
+            ctx.beginPath();
+            ctx.moveTo(cx - sw, pl + z * 0.62); ctx.lineTo(cx - z * 0.78, pl + z * 0.1);
+            ctx.moveTo(cx + sw, pl + z * 0.62); ctx.lineTo(cx + z * 0.78, pl + z * 0.1);
+            ctx.stroke();
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(1, z * 0.05);
+            // półka (tam, gdzie płyta ołtarza)
+            ctx.fillStyle = "rgba(128,92,58,0.99)";
+            ctx.beginPath(); ctx.rect(u.plyta.x1, pl, u.plyta.x2 - u.plyta.x1, u.plyta.h); ctx.fill(); ctx.stroke();
+            // skrzynka z wnęką
+            double sx0 = cx - z * 0.66, sx1 = cx + z * 0.66, sy1 = pl, sy0 = pl - z * 1.45;
+            ctx.fillStyle = "rgba(112,80,50,0.99)";
+            ctx.beginPath(); ctx.rect(sx0, sy0, sx1 - sx0, sy1 - sy0); ctx.fill(); ctx.stroke();
+            double nx0 = cx - z * 0.42, nx1 = cx + z * 0.42, ny1 = sy1 - z * 0.14, ny0 = sy0 + z * 0.36;
+            ctx.fillStyle = "rgba(40,28,22,0.99)";
+            ctx.beginPath();
+            ctx.moveTo(nx0, ny1); ctx.lineTo(nx0, ny0); ctx.quadraticCurveTo(cx, ny0 - z * 0.34, nx1, ny0); ctx.lineTo(nx1, ny1); ctx.closePath();
+            ctx.fill();
+            // figurka: biała suknia, niebieski płaszcz, złota aureola
+            double fy = ny1, fh = (ny1 - ny0) * 0.92;
+            ctx.fillStyle = "rgba(226,200,110,0.95)";
+            ctx.beginPath(); ctx.arc(cx, fy - fh * 0.86, z * 0.15, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(70,96,170,0.99)";
+            ctx.beginPath(); ctx.moveTo(cx - z * 0.2, fy); ctx.quadraticCurveTo(cx - z * 0.16, fy - fh * 0.55, cx, fy - fh * 0.78); ctx.quadraticCurveTo(cx + z * 0.16, fy - fh * 0.55, cx + z * 0.2, fy); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "rgba(236,228,210,0.99)";
+            ctx.beginPath(); ctx.moveTo(cx - z * 0.08, fy); ctx.lineTo(cx, fy - fh * 0.6); ctx.lineTo(cx + z * 0.08, fy); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "rgba(232,210,180,0.99)";
+            ctx.beginPath(); ctx.arc(cx, fy - fh * 0.84, z * 0.085, 0, Math.PI * 2); ctx.fill();
+            // daszek z gontu: dwie połacie z okapem, linie gontów
+            double dy0 = sy0 + z * 0.02, szczyt = sy0 - z * 0.62, ok = z * 0.98;
+            ctx.fillStyle = "rgba(70,50,36,0.99)";
+            ctx.beginPath(); ctx.moveTo(cx - ok, dy0 + z * 0.08); ctx.lineTo(cx, szczyt); ctx.lineTo(cx + ok, dy0 + z * 0.08); ctx.lineTo(cx + ok * 0.9, dy0 + z * 0.2); ctx.lineTo(cx, szczyt + z * 0.16); ctx.lineTo(cx - ok * 0.9, dy0 + z * 0.2); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "rgba(120,92,64,0.8)"; ctx.lineWidth = Math.Max(1, z * 0.035);
+            ctx.beginPath();
+            for (int i = 1; i < 4; i++)
+            {
+                double f = i / 4.0;
+                ctx.moveTo(cx - ok * f, szczyt + (dy0 + z * 0.08 - szczyt) * f); ctx.lineTo(cx - ok * f + z * 0.06, szczyt + (dy0 + z * 0.08 - szczyt) * f + z * 0.12);
+                ctx.moveTo(cx + ok * f, szczyt + (dy0 + z * 0.08 - szczyt) * f); ctx.lineTo(cx + ok * f - z * 0.06, szczyt + (dy0 + z * 0.08 - szczyt) * f + z * 0.12);
+            }
+            ctx.stroke();
+            // krzyżyk na kalenicy
+            ctx.strokeStyle = "rgba(60,42,28,0.99)"; ctx.lineWidth = Math.Max(1.2, z * 0.1);
+            ctx.beginPath();
+            ctx.moveTo(cx, szczyt); ctx.lineTo(cx, szczyt - z * 0.72);
+            ctx.moveTo(cx - z * 0.22, szczyt - z * 0.5); ctx.lineTo(cx + z * 0.22, szczyt - z * 0.5);
+            ctx.stroke();
+            // misa i świece na półce (płomienie — nad mrokiem, jak przy ołtarzu)
+            var m = u.misa;
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(1, z * 0.05);
+            ctx.fillStyle = "rgba(150,110,70,0.99)";
+            ctx.beginPath(); ctx.moveTo(m.x - m.rx, m.y - m.h); ctx.quadraticCurveTo(m.x, m.y + m.h * 0.6, m.x + m.rx, m.y - m.h); ctx.closePath(); ctx.fill(); ctx.stroke();
+            foreach (var sx in u.swiece)
+            {
+                ctx.fillStyle = "rgba(240,232,206,0.99)";
+                ctx.beginPath(); ctx.rect(sx - z * 0.06, pl - u.swiecaH, z * 0.12, u.swiecaH); ctx.fill(); ctx.stroke();
+            }
+            // polne kwiaty u stóp
+            for (int i = 0; i < 7; i++)
+            {
+                double kx = cx + (i - 3) * z * 0.18 + (los(i * 7 + 3) - 0.5) * z * 0.1, ky = yp - z * (0.12 + 0.2 * los(i * 5 + 1));
+                ctx.strokeStyle = "rgba(70,108,48,0.99)"; ctx.lineWidth = Math.Max(0.8, z * 0.035);
+                ctx.beginPath(); ctx.moveTo(kx, yp); ctx.lineTo(kx, ky); ctx.stroke();
+                ctx.fillStyle = i % 3 == 0 ? "rgba(246,240,226,0.99)" : i % 3 == 1 ? "rgba(214,60,48,0.99)" : "rgba(238,206,70,0.99)";
+                ctx.beginPath(); ctx.arc(kx, ky, Math.Max(1, z * 0.07), 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
         }
 
         /// <summary>
@@ -165,7 +259,7 @@ namespace Trzewia.Rysunek
             // światło na ołtarz pada z rozety katedry (Promien.cs); bez katedry — smuga dnia z wylotu szybu
             var w = sim.world;
             double gx = cam.toScreenX(w.szybX + 0.5), gora = cam.toScreenY(World.SURFACE_Y);
-            if (Katedra.ukladKatedry(w) == null && Math.Max(gx, u.cx) + z * 3 > 0 && Math.Min(gx, u.cx) - z * 3 < cam.vw && u.yp > 0 && gora < cam.vh)
+            if (!sim.laka && Katedra.ukladKatedry(w) == null && Math.Max(gx, u.cx) + z * 3 > 0 && Math.Min(gx, u.cx) - z * 3 < cam.vw && u.yp > 0 && gora < cam.vh)
                 smugaDnia(ctx, gx, gora, cam.toScreenY(w.szybDol), u, teraz, ruch);
             if (widac)
             {

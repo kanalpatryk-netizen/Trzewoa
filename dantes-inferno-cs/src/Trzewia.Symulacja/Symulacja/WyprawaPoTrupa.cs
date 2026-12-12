@@ -22,7 +22,7 @@ namespace Trzewia.Symulacja
             if (c.rzeznia == "kladzie")
             {
                 c.droga = null;
-                zamiar("zdejmuje z pleców trupa potępionego i kładzie go na ziemi", Job.TRUP, Mieso.T_KLADZIE + 120);
+                zamiar(Mieso.kladzie(sim), Job.TRUP, Mieso.T_KLADZIE + 120);
                 return true;
             }
             c.rzeznia = null;
@@ -37,7 +37,7 @@ namespace Trzewia.Symulacja
                 return true;
             }
             naDroge(d, mx, my);
-            zamiar("znosi trupa potępionego do rzeźni w krypcie", Job.TRUP, podroz(d) + 600);
+            zamiar(sim.laka ? "niesie owcę do rzeźni w obozie" : "znosi trupa potępionego do rzeźni w krypcie", Job.TRUP, podroz(d) + 600);
             return true;
         }
 
@@ -47,7 +47,9 @@ namespace Trzewia.Symulacja
         /// </summary>
         static bool planujWyprawePoTrupa(Sim sim, Creature c, string rola, NaDrogeF naDroge, ZamiarF zamiar, DrogaF droga)
         {
-            if (!Zapasy.Aktywne(sim) || c.carry > 0 || c.poTrupa != null || c.niesieTrup != null) return false;
+            // (11.12) na łące zamiast tarasu — stado owiec (WyprawaPoOwce.cs)
+            if (sim.laka) return planujWyprawePoOwce(sim, c, rola, naDroge, zamiar, droga);
+            if (!Zapasy.Taras(sim) || c.carry > 0 || c.poTrupa != null || c.niesieTrup != null) return false;
             // (6.12) z worem małego zapasu albo przy rzeźni — nie
             if (c.tobolekStan != null || (c.tobolek ?? 0) > 0 || c.rzeznia != null || c.niesieMieso != null) return false;
             if (c.polecenie?.dokladnie == true || c.wyprawa == true || c.job == Job.PIELGRZYM) return false;
@@ -81,6 +83,8 @@ namespace Trzewia.Symulacja
                 if (idz(sim, c, c.jx, c.jy, false) && Math.Abs(c.x - (c.jx + 0.5)) < 1.2) Mieso.zacznijKlasc(sim, c);
                 return;
             }
+            // (11.12) łąka: po owcę (WyprawaPoOwce.cs)
+            if (sim.laka) { doOwcy(sim, c); return; }
             var t = Zapasy.trup(sim, c.trupCel);
             if (t == null || t.porcje <= 0) { c.trupCel = null; c.jt = 0; return; }
             var (lx, ly) = Zapasy.stopaLiny(sim);

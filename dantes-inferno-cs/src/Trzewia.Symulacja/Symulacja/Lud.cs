@@ -78,6 +78,8 @@ namespace Trzewia.Symulacja
         /// o cud. Gracz go nie widzi — nie pokazuje go ani księga, ani okno ołtarza, ani panel dewelopera.
         /// </summary>
         public double? szczescie;
+        /// <summary>(11.12, Laka.cs) samouczek na łące: owce, wilk, budowy na ziemi (null — krąg, nie łąka).</summary>
+        public StanLaki? laka;
     }
 
     /// <summary>Jedna spiżarnia ludu — siedziby albo obozu — z tym, co się z nią robi.</summary>
@@ -475,6 +477,19 @@ namespace Trzewia.Symulacja
             return best;
         }
 
+        /// <summary>
+        /// (11.12) Samouczek na łące: lud żyje jak w kręgu — jedzenie w zapasach obozu, trupy na ziemi, hełmy, gdy rycerzy
+        /// braknie — ale bez Strażników, pomnika, dłoni, anioła i przegranej. Owce i wilk — Laka.tik.
+        /// </summary>
+        static void tikLuduNaLace(Sim sim)
+        {
+            if (sim.ending != null) return;
+            if (sim.lud.spizarnie == null) sim.lud.spizarnie = new List<Spizarnia>();
+            if (sim.tick % 60 == 0) { pilnujHelmow(sim); liczLud(sim); }
+            tikWiader(sim);
+            tikTrupow(sim);
+        }
+
         /// <summary>Siedziba idzie za ludem (Alpha: siedziba stoi w sali i się nie przenosi; liczy się tylko obozy).</summary>
         static void pilnujSiedziby(Sim sim)
         {
@@ -608,6 +623,7 @@ namespace Trzewia.Symulacja
         /// <summary>Wołane z sim.step() co tik.</summary>
         public static void tikLudu(Sim sim)
         {
+            if (sim.laka) { tikLuduNaLace(sim); return; }
             if (sim.spokojnySwiat || sim.ending != null) return;
             // stary zapis: „stara spiżarnia” przepada (jedzenie jest już tylko w wiadrach)
             if (sim.lud.sklad != null) sim.lud.sklad = null;

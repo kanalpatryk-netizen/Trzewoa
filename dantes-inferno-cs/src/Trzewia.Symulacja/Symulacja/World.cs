@@ -34,7 +34,7 @@ namespace Trzewia.Symulacja
     }
 
     /// <summary>Góra: kafle, woda, magma i pamięć o tym, gdzie ktokolwiek dotarł.</summary>
-    public sealed class World
+    public sealed partial class World
     {
         public static readonly double WORLD_W = SWIAT.szerokosc;
         public static readonly double WORLD_H = SWIAT.wysokosc;
@@ -124,9 +124,13 @@ namespace Trzewia.Symulacja
 
         static Int32Array Wypelnione(int n, double v) { var a = new Int32Array(n); a.fill(v); return a; }
 
-        public World(double seed)
+        public World(double seed) : this(seed, false) { }
+
+        /// <summary>`laka` — świat samouczka: łąka zamiast kręgu (WorldLaka.cs).</summary>
+        public World(double seed, bool laka)
         {
             ziarno = seed;
+            this.laka = laka;
             rng = new Rng(seed);
             noise = new Noise(rng);
             generate();
@@ -177,7 +181,7 @@ namespace Trzewia.Symulacja
 
         // ---------------------------------------------------------------- generacja
 
-        void generate() => generujWarstwy();
+        void generate() { if (laka) generujLake(); else generujWarstwy(); }
 
         /// <summary>Alpha, etap 3d: czy kafel leży w sali startowej (tam stoi ołtarz — droga do niego ma zostać wolna).</summary>
         public bool wSali(double x, double y)

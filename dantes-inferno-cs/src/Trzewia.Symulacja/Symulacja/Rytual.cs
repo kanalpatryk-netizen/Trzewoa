@@ -89,12 +89,13 @@ namespace Trzewia.Symulacja
                 if (przed < R.kronikaStart && klan.rytual >= R.kronikaStart)
                 {
                     sim.gdzie(w.coreX, w.przedsionekY)
-                        .log($"{klan.name} zeszli do krypty nad pieczęcią zejścia i nie chcą odejść. Modlą się, a pieczęć zejścia drży.", "wiara", $"rytual-start{JS.S(id)}");
+                        .log(sim.laka ? $"{klan.name} zeszli do starej groty i modlą się przy kamieniu. Kamień drży."
+                            : $"{klan.name} zeszli do krypty nad pieczęcią zejścia i nie chcą odejść. Modlą się, a pieczęć zejścia drży.", "wiara", $"rytual-start{JS.S(id)}");
                 }
                 else if (przed < R.kronikaPolowa && klan.rytual >= R.kronikaPolowa)
                 {
                     sim.gdzie(w.coreX, w.przedsionekY)
-                        .log("Modlitwa w krypcie nie cichnie. Kamień pomnika zaczyna się rysować.", "otchlan", $"rytual-pol{JS.S(id)}");
+                        .log(sim.laka ? "Modlitwa w grocie nie cichnie. Stary kamień zaczyna się rysować." : "Modlitwa w krypcie nie cichnie. Kamień pomnika zaczyna się rysować.", "otchlan", $"rytual-pol{JS.S(id)}");
                 }
 
                 if (klan.rytual >= 1) peknij(sim, stan, klan, id);
@@ -174,6 +175,8 @@ namespace Trzewia.Symulacja
             zapisz(sim, "rytual", $"pomnik pęka ({JS.S(procentSkorupy(sim))}%) — kują {klan.name}", w.coreX, w.coreY);
             sim.wiara += R.nagrodaWiary;
             stan.klan = id;
+            // (11.12) łąka: pęknięcie starego kamienia widać w kronice (w kręgu mówi o nim pieczęć — Pomnik.cs)
+            if (sim.laka) sim.gdzie(w.coreX, w.przedsionekY).log($"Stary kamień w grocie pękł od modlitwy (+{JS.S(R.nagrodaWiary)} wiary).", "wiara", "kamien-peka");
             // pęka pieczęć zejścia (stany i rozpad — Pomnik.cs), skorupa zostaje cała
         }
 

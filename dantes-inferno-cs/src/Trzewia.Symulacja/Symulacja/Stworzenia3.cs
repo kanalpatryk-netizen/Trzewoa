@@ -113,13 +113,13 @@ namespace Trzewia.Symulacja
                     if (stanPrzyObozie(sim, c, naDroge, droga))
                     {
                         c.modliPrzyObozie = true;
-                        zamiar("czeka przy obozie, aż grabarze dokopią drogę do krypty", Job.STOI, Z);
+                        zamiar(sim.laka ? "czeka przy obozie, aż grabarze dokopią drogę do groty" : "czeka przy obozie, aż grabarze dokopią drogę do krypty", Job.STOI, Z);
                         return;
                     }
                 }
                 if (c.job != Job.PIELGRZYM) { c.jx = miejsceWSzeregu(sim, c); c.jy = w.przedsionekY; c.dig = 0; }
                 c.wyprawa = true;
-                zamiar("schodzi do krypty i modli się przy pomniku", Job.PIELGRZYM, P.wyprawaTikow);
+                zamiar(Pielgrzymka.schodziSieModlic(sim), Job.PIELGRZYM, P.wyprawaTikow);
                 return;
             }
 
@@ -226,11 +226,11 @@ namespace Trzewia.Symulacja
                     if (drogaNiegotowa(sim, c) && stanPrzyObozie(sim, c, naDroge, droga))
                     {
                         c.modliPrzyObozie = true;
-                        zamiar("czeka przy obozie, aż grabarze dokopią drogę do krypty", Job.STOI, Z);
+                        zamiar(sim.laka ? "czeka przy obozie, aż grabarze dokopią drogę do groty" : "czeka przy obozie, aż grabarze dokopią drogę do krypty", Job.STOI, Z);
                         return;
                     }
                     c.jx = miejsceWSzeregu(sim, c); c.jy = w.przedsionekY; c.dig = 0;
-                    zamiar("schodzi do krypty i modli się przy pomniku", Job.PIELGRZYM, P.wyprawaTikow);
+                    zamiar(Pielgrzymka.schodziSieModlic(sim), Job.PIELGRZYM, P.wyprawaTikow);
                     return;
                 }
                 if (sim.tick >= (c.bezModlitwyDo ?? 0))

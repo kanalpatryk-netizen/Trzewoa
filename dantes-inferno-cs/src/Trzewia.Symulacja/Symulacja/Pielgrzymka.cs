@@ -37,6 +37,9 @@ namespace Trzewia.Symulacja
     /// </summary>
     public static class Pielgrzymka
     {
+        /// <summary>(11.12) Zamiar pielgrzyma: w kręgu schodzi do krypty, na łące — do starej groty z kamieniem.</summary>
+        public static string schodziSieModlic(Sim sim) => sim.laka ? "schodzi do groty i modli się przy starym kamieniu" : "schodzi do krypty i modli się przy pomniku";
+
         static double KOSZT_SKALY => PLAN_DROGI.kosztSkaly;
         static readonly int N = (int)(World.WORLD_W * World.WORLD_H);
 

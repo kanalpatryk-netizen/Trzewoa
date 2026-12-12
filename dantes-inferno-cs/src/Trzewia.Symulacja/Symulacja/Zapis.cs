@@ -82,6 +82,8 @@ namespace Trzewia.Symulacja
                 ["fungusBudget"] = sim.fungusBudget, ["nextTide"] = sim.nextTide, ["ending"] = sim.ending, ["przybyszow"] = sim.przybyszow,
                 ["taints"] = DoJson(sim.taints), ["nextId"] = sim.nextId, ["allForges"] = DoJson(sim.allForges),
             };
+            // (11.12) łąka samouczka — inny świat z tego samego ziarna
+            if (sim.laka) o["laka"] = true;
             // chronicle.slice(-120)
             var kronika = sim.chronicle;
             o["chronicle"] = DoJson(kronika.GetRange(Math.Max(0, kronika.Count - 120), Math.Min(120, kronika.Count)));
@@ -122,7 +124,7 @@ namespace Trzewia.Symulacja
             try { dane = Json.Czytaj(json); } catch (Exception) { return null; }
             if (!(dane is Dictionary<string, object?> data) || !(Pole(data, "v") is double v) || v != VERSION) return null;
 
-            var sim = new Sim(Liczba(data, "seed"));          // ta sama góra, potem nadpisana stanem
+            var sim = new Sim(Liczba(data, "seed"), Pole(data, "laka") is true);          // ta sama góra (albo łąka), potem nadpisana stanem
             var w = sim.world;
             fromB64(Pole(data, "tile"), w.tile.d); fromB64(Pole(data, "water"), w.water.d); fromB64(Pole(data, "magma"), w.magma.d);
             // Remake v1: w górze nie ma już wody ani lawy — stary zapis wraca suchy i zimny

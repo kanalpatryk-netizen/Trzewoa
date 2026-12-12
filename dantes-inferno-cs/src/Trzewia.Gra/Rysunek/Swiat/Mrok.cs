@@ -105,7 +105,7 @@ namespace Trzewia.Rysunek
             if (tylko)
             {
                 // taras: pełny dzień nad powierzchnią, pod nią gaśnie przez kilka kafli
-                double syP = cam.toScreenY(World.SURFACE_Y + 0.6) * k, pp = Ciemnosc.PrzejscieTarasu * z;
+                double syP = cam.toScreenY(World.SURFACE_Y + 0.6) * k, pp = (sim.laka ? Ciemnosc.PrzejscieLaki : Ciemnosc.PrzejscieTarasu) * z;
                 if (syP + pp > 0)
                 {
                     g.globalAlpha = 1;

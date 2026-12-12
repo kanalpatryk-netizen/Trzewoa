@@ -79,7 +79,7 @@ namespace Trzewia.Rysunek
             var w = sim.world;
             foreach (var c in sim.creatures)
             {
-                if (c.dead || c.straznik != true || !w.solid(Math.Floor(c.x), Math.Floor(c.y))) continue;
+                if (c.dead || c.straznik != true || c.wilk == true || !w.solid(Math.Floor(c.x), Math.Floor(c.y))) continue;
                 double sx = (c.x - left) * z, sy = (c.y + 1 - top) * z;
                 if (sx < -60 || sy < -60 || sx > cam.vw + 60 || sy > cam.vh + 60) continue;
                 var h = Math.Max(16, Races.RACES[c.race].size * z * 1.9 * ustawienia.wielkoscSylwetek);

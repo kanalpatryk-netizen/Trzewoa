@@ -89,6 +89,12 @@ namespace Trzewia.Symulacja
         /// <summary>Jabłek już nie ma, a jedzenie jest (albo było) — księga pokazuje mięso zamiast jabłka.</summary>
         public static bool tylkoMieso(Sim sim) => Zapasy.Aktywne(sim) && jablek(sim) <= 0;
 
+        /// <summary>(11.12) Co leży w rzeźni i co się niesie na plecach (biernik): w kręgu trup potępionego, na łące — owca.</summary>
+        public static string trupa(Sim sim) => sim.laka ? "owcę" : "trupa potępionego";
+
+        /// <summary>(11.12) Zdejmuje to z pleców i kładzie na ziemi — w kręgu trupa, na łące owcę.</summary>
+        public static string kladzie(Sim sim) => sim.laka ? "zdejmuje owcę z pleców i kładzie ją na ziemi" : "zdejmuje z pleców trupa potępionego i kładzie go na ziemi";
+
         /// <summary>O ile porcja zmniejsza głód.</summary>
         public static double posilek(bool mieso) => LUD.posilek * (mieso ? SYCI : 1);
 
@@ -127,7 +133,7 @@ namespace Trzewia.Symulacja
             c.rzeznia = "kladzie"; c.rzezniaOd = sim.tick;
             c.droga = null;
             c.job = Job.TRUP; c.jt = T_KLADZIE + 600; c.zamiarDo = sim.tick + c.jt;
-            c.zamiar = "zdejmuje z pleców trupa potępionego i kładzie go na ziemi";
+            c.zamiar = kladzie(sim);
         }
 
         /// <summary>Trup na ziemi przed tym, kto go niósł — od teraz go ćwiartuje.</summary>
@@ -151,8 +157,12 @@ namespace Trzewia.Symulacja
             c.niesieTrup = null; c.trupWariant = null;
             c.rzeznia = "cwiartuje"; c.rzezniaOd = sim.tick; c.rzezniaTrup = t.id;
             sim.spark(x + 0.5, y + 0.8, "dust");
-            sim.gdzie(x, y).log($"Zniesiono do krypty trupa potępionego — położony w rzeźni, będzie z niego {Tobolki.porcjiSlowo(n)} mięsa.", "swiat", "trup-zniesiony",
-                k => $"Zniesiono do krypty już {JS.S(k)} trupów potępionych.");
+            if (sim.laka)
+                sim.gdzie(x, y).log($"Owca leży w rzeźni obozu — będzie z niej {Tobolki.porcjiSlowo(n)} baraniny.", "swiat", "trup-zniesiony",
+                    k => $"Do rzeźni trafiło już {JS.S(k)} owiec.");
+            else
+                sim.gdzie(x, y).log($"Zniesiono do krypty trupa potępionego — położony w rzeźni, będzie z niego {Tobolki.porcjiSlowo(n)} mięsa.", "swiat", "trup-zniesiony",
+                    k => $"Zniesiono do krypty już {JS.S(k)} trupów potępionych.");
             return t;
         }
 
@@ -191,8 +201,12 @@ namespace Trzewia.Symulacja
                 c.rzezniaWorek = workNaMieso(sim, c)?.id;
                 return;
             }
-            sim.gdzie(wd.x, wd.cel).log($"W worku w krypcie przybyło mięsa ({Tobolki.porcjiSlowo(n)}). Żarłocy jedzą żarłoków.", "swiat", "mieso-w-worku",
-                k2 => $"Do worków trafiło już mięso z {JS.S(k2)} potępionych.");
+            if (sim.laka)
+                sim.gdzie(wd.x, wd.cel).log($"W worku w obozie przybyło baraniny ({Tobolki.porcjiSlowo(n)}).", "swiat", "mieso-w-worku",
+                    k2 => $"Do worków trafiła już baranina z {JS.S(k2)} owiec.");
+            else
+                sim.gdzie(wd.x, wd.cel).log($"W worku w krypcie przybyło mięsa ({Tobolki.porcjiSlowo(n)}). Żarłocy jedzą żarłoków.", "swiat", "mieso-w-worku",
+                    k2 => $"Do worków trafiło już mięso z {JS.S(k2)} potępionych.");
             koniec(c);
         }
 
@@ -277,6 +291,15 @@ namespace Trzewia.Symulacja
             if (!Zapasy.Aktywne(sim)) return "Tu nie ma po co wychodzić na taras.";
             var p = Zapasy.powierzchnia(sim);
             var n = p.zlecenia ?? 0;
+            if (sim.laka)
+            {
+                // (11.12) łąka: po owcę z zagrody
+                if (n >= ZLECEN_NAJWIECEJ) return $"Już zlecone: {JS.S(n)} owce — więcej naraz nie pójdą.";
+                p.zlecenia = n + 1;
+                sim.log(n == 0 ? "Rozkaz: zdobyć mięso — grabarz przyniesie owcę." : $"Rozkaz: zdobyć mięso — zleconych owiec: {JS.S(n + 1)}.", "swiat");
+                return n == 0 ? (Owce.zywych(sim) == 0 ? "Grabarz pójdzie po owcę — ale na łące nie ma już owiec." : "Grabarz pójdzie po owcę — do zagrody wejdzie tylko przez otwartą bramę.")
+                    : $"Zleconych owiec: {JS.S(n + 1)}.";
+            }
             if (n >= ZLECEN_NAJWIECEJ) return $"Już zlecone: {JS.S(n)} trupy — więcej naraz nie pójdą.";
             p.zlecenia = n + 1;
             sim.log(n == 0 ? "Rozkaz: zdobyć mięso — grabarz wyjdzie na taras po trupa potępionego." : $"Rozkaz: zdobyć mięso — zleconych trupów: {JS.S(n + 1)}.", "swiat");
@@ -307,7 +330,7 @@ namespace Trzewia.Symulacja
                 {
                     c.droga = null;
                     trzymajSieNaMiejscu(sim, c);
-                    c.zamiar = "zdejmuje z pleców trupa potępionego i kładzie go na ziemi";
+                    c.zamiar = Mieso.kladzie(sim);
                     if (od >= Mieso.T_KLADZIE) Mieso.polozTrupa(sim, c);
                     return;
                 }
@@ -317,7 +340,7 @@ namespace Trzewia.Symulacja
                     if (t == null) { c.rzeznia = null; c.rzezniaTrup = null; c.jt = 0; return; }
                     if (Math.Abs(c.x - (t.x + 0.5)) > 1.7 || Math.Abs(Math.Floor(c.y) - t.y) > 1)
                     {
-                        c.zamiar = "idzie poćwiartować trupa potępionego";
+                        c.zamiar = $"idzie poćwiartować {Mieso.trupa(sim)}";
                         idz(sim, c, t.x, t.y, false);
                         return;
                     }
@@ -327,7 +350,7 @@ namespace Trzewia.Symulacja
                     c.czynnosc = "buduje";
                     var tempo = mnoznik(sim, c, "kopanie");
                     t.postep = Math.Min(1, t.postep + tempo / Mieso.T_CWIARTUJE);
-                    c.zamiar = $"ćwiartuje trupa potępionego ({JS.S(Math.Floor(t.postep * 100))}%)";
+                    c.zamiar = $"ćwiartuje {Mieso.trupa(sim)} ({JS.S(Math.Floor(t.postep * 100))}%)";
                     c.zamiarDo = sim.tick + 120;
                     if ((sim.tick + c.id) % Mieso.KREW_CO == 0) sim.spark(t.x + 0.5, t.y + 0.7, "hit");
                     // głodny odgryza na surowo z tego, co ćwiartuje (raz na chwilę)
@@ -417,7 +440,7 @@ namespace Trzewia.Symulacja
                 else { tx = Math.Floor(c.x); ty = Math.Floor(c.y); }
                 var d = Math.Abs(tx - Math.Floor(c.x)) > 1 || Math.Abs(ty - Math.Floor(c.y)) > 1 ? droga((x, y) => Math.Abs(x - tx) <= 1 && Math.Abs(y - ty) <= 1, LUD.dostawaLimit) : null;
                 if (d != null) naDroge(d, tx, ty); else { c.jx = tx; c.jy = ty; c.droga = null; }
-                zamiar(c.rzeznia == "cwiartuje" ? "ćwiartuje trupa potępionego" : c.rzeznia == "kladzie" ? "kładzie trupa potępionego na ziemi" : "niesie mięso do worka", Job.TRUP, (d != null ? podroz(d) : 0) + Mieso.T_CWIARTUJE + 600);
+                zamiar(c.rzeznia == "cwiartuje" ? $"ćwiartuje {Mieso.trupa(sim)}" : c.rzeznia == "kladzie" ? (sim.laka ? "kładzie owcę na ziemi" : "kładzie trupa potępionego na ziemi") : "niesie mięso do worka", Job.TRUP, (d != null ? podroz(d) : 0) + Mieso.T_CWIARTUJE + 600);
                 return true;
             }
             if (!Zapasy.Aktywne(sim) || glodny || c.rzeznia != null || c.carry > 0 || c.tobolekStan != null || c.niesieTrup != null || c.poTrupa != null) return false;
@@ -432,7 +455,7 @@ namespace Trzewia.Symulacja
             naDroge(dd, tr.x, tr.y);
             tr.kto = c.id;
             c.rzeznia = "cwiartuje"; c.rzezniaOd = sim.tick; c.rzezniaTrup = tr.id;
-            zamiar("idzie poćwiartować trupa potępionego", Job.TRUP, podroz(dd) + Mieso.T_CWIARTUJE + 600);
+            zamiar($"idzie poćwiartować {Mieso.trupa(sim)}", Job.TRUP, podroz(dd) + Mieso.T_CWIARTUJE + 600);
             return true;
         }
     }

@@ -509,6 +509,8 @@ namespace Trzewia.Rysunek
                     bool kamienny = gr != null && (wy >= czapaOdW && wy < czapaDoW || wx < ramaW || wx >= W - ramaW || wy >= Hh - ramaW);
                     int t = F[k] > 0.82 ? tileA[i] : everA[i] != 0 ? memA[i]
                         : kamienny ? T.STONE : gr != null ? (wy < gr.g1[wx] ? T.MIEKKA : wy < gr.g2[wx] ? T.ROCK : T.TWARDA) : T.ROCK;
+                    // łąka: płot i brama zagrody rysują się osobno (drewno) — w rycinie to niebo
+                    if (w.laka && w.wPlocie(wx, wy)) t = T.SKY;
                     // wyloty szybów nad powierzchnią to niebo
                     if (wy < World.SURFACE_Y && PASS[t] == 1) t = T.SKY;
                     else if (t == T.STONE && skorupaJakSkala(w, wx, wy)) t = T.TWARDA;
@@ -991,6 +993,7 @@ namespace Trzewia.Rysunek
             var OA = otwarcie; var ST = strop; var MP = magmaP; var WP = wodaP; var MI = miek; var RK = rogK; var KU = kuc;
             var KO = RS.kontur; var SW = RS.swietlik; double swBaza = RS.swietlikBaza;
             var SP = RS.swiatloPustki; var SS = RS.swiatloSkaly;
+            bool laka = w.laka; double SY = World.SURFACE_Y;
             var GC = RS.granicaCiemna; var GJ = RS.granicaJasna; double gSila = RS.granicaSila;
             var GM = RS.nieznaneMasa; var SZ = RS.szkic;
             double SZR = SZ[0], SZG = SZ[1], SZB = SZ[2];
@@ -1086,6 +1089,13 @@ namespace Trzewia.Rysunek
                 int k = ky * lw + kx;
                 bool wOknie = kx >= 1 && ky >= 1 && kx < lw - 2 && ky < lh - 2;
                 if (!pelna) for (int py = py0; py < py1; py++) Array.Clear(edata, (py * aw + px0) * 4, (px1 - px0) * 4);
+                // łąka: kafel nieba z dala od gruntu (także nad światem) — cały przezroczysty, niebo dnia leży pod ryciną
+                if (laka && wOknie && R[k] == T.SKY && S[k - 1] == 0 && S[k + 1] == 0 && S[k - lw] == 0 && S[k + lw] == 0
+                    && S[k - lw - 1] == 0 && S[k - lw + 1] == 0 && S[k + lw - 1] == 0 && S[k + lw + 1] == 0)
+                {
+                    for (int py = py0; py < py1; py++) Array.Clear(data, (py * aw + px0) * 4, (px1 - px0) * 4);
+                    continue;
+                }
                 double f00 = wOknie ? F[k] : 0, f10 = wOknie ? F[k + 1] : 0;
                 double f01 = wOknie ? F[k + lw] : 0, f11 = wOknie ? F[k + lw + 1] : 0;
                 double known = f00 + f10 + f01 + f11;
@@ -1328,6 +1338,13 @@ namespace Trzewia.Rysunek
                             double brzeg = (smooth[(ny << 8) | ((gx * 2) & 255)] - 0.5) * 0.12;
                             if (mP + brzeg > 0.3) rodzaj = 3;
                             else if (wP + brzeg > 0.28 && magma == 0) rodzaj = 2;
+                        }
+                        if (laka && !skala && rodzaj == 0 && wyP < SY)
+                        {
+                            // łąka: niebo dnia leży pod ryciną — tu przezroczysto, zostaje tylko kontur rylca (alfa wymnożona)
+                            double ka = linia > 0 ? linia : 0;
+                            data[o] = C8(KO[0] * ka); data[o + 1] = C8(KO[1] * ka); data[o + 2] = C8(KO[2] * ka); data[o + 3] = C8(255 * ka);
+                            continue;
                         }
                         double r, g, b;
                         // granice warstw: ciemna linia rylca i jasna tuż pod nią (w pustce słabiej — to tylna ściana)
@@ -1956,6 +1973,13 @@ namespace Trzewia.Rysunek
                             double brzeg = (smooth[(ny << 8) | ((gx * 2) & 255)] - 0.5) * 0.12;
                             if (mP + brzeg > 0.3) rodzaj = 3;
                             else if (wP + brzeg > 0.28 && magma == 0) rodzaj = 2;
+                        }
+                        if (w.laka && !skala && rodzaj == 0 && ty + fy < World.SURFACE_Y)
+                        {
+                            // łąka: niebo dnia leży pod freskiem — tu przezroczysto, zostaje kontur (alfa wymnożona)
+                            double ka = linia > 0 ? linia * 0.9 : 0;
+                            data[o] = C8(FS.kontur[0] * ka); data[o + 1] = C8(FS.kontur[1] * ka); data[o + 2] = C8(FS.kontur[2] * ka); data[o + 3] = C8(255 * ka);
+                            continue;
                         }
                         double r, g, b;
                         if (rodzaj == 3)

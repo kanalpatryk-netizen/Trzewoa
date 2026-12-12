@@ -117,16 +117,21 @@ namespace Trzewia.Symulacja
                 if (b.otwarcie < 1) sim.gdzie(x, y).log("Pieczęć pęka, Cerber zeskakuje w trzewia — wstrząs wyrywa kratę lochu z muru. Do końca walki brama stoi otworem.", "otchlan", "brama-wyrwana");
                 b.otwarcie = 1;
             }
-            else if (tempo > 0) b.otwarcie = Math.Min(1, b.otwarcie + tempo / BRAMA.otwieranie);
-            else b.otwarcie = Math.Max(0, b.otwarcie - 1 / BRAMA.opadanie);
+            // (11.12) łąka: brama zagrody jest lżejsza od kraty lochu — idzie w górę trzy razy szybciej, opada dwa razy szybciej
+            else if (tempo > 0) b.otwarcie = Math.Min(1, b.otwarcie + tempo * (sim.laka ? 3 : 1) / BRAMA.otwieranie);
+            else b.otwarcie = Math.Max(0, b.otwarcie - (sim.laka ? 2 : 1) / BRAMA.opadanie);
             if (b.otwarcie > przed)
             {
-                if (przed == 0)
+                if (przed == 0 && sim.laka)
+                    sim.gdzie(w.kociol.x, w.kociol.y).log("Dźwignia poszła w dół, łańcuch zgrzytnął. Ciężka brama zagrody drgnęła i idzie w górę.", "wiara", "brama-drgnela");
+                else if (przed == 0)
                     sim.gdzie(w.kociol.x, w.kociol.y).log(dzwignia ? "W starej komnacie dźwignia poszła w dół, łańcuch zgrzytnął w posadzce. W dole, w murze lochu, drgnęła stalowa brama."
                         : "Nad kotłem w starej komnacie mnisi rzucają zaklęcia. W dole, w murze lochu, drgnęła stalowa brama.", "wiara", "brama-drgnela");
                 b.szczyt = Math.Max(b.szczyt ?? 0, b.otwarcie);
-                if (przed < BRAMA.idzieOd && b.otwarcie >= BRAMA.idzieOd) sim.gdzie(x, y).log("Brama lochu podniesiona — można przejść wyprostowanym.", "wiara", "brama-idzie");
-                if (przed < 1 && b.otwarcie >= 1)
+                if (przed < BRAMA.idzieOd && b.otwarcie >= BRAMA.idzieOd) sim.gdzie(x, y).log(sim.laka ? "Brama zagrody podniesiona — przejdzie i człowiek, i owca." : "Brama lochu podniesiona — można przejść wyprostowanym.", "wiara", "brama-idzie");
+                if (przed < 1 && b.otwarcie >= 1 && sim.laka)
+                    sim.gdzie(x, y).log("Brama zagrody podniesiona do końca. Gdy puszczą dźwignię, zacznie powoli opadać.", "wiara", "brama-pelna");
+                else if (przed < 1 && b.otwarcie >= 1)
                     sim.gdzie(x, y).log(dzwignia ? "Brama lochu podniesiona do końca. Gdy puszczą dźwignię, zacznie powoli opadać."
                         : "Brama lochu podniesiona do końca. Gdy zaklęcia ucichną, zacznie powoli opadać.", "wiara", "brama-pelna");
             }
@@ -135,8 +140,8 @@ namespace Trzewia.Symulacja
             {
                 ustawPrzejscie(sim, wolne);
                 b.wolne = wolne;
-                if (wolne) sim.gdzie(x, y).log("Krata bramy uniosła się nad posadzkę — pod nią da się przeczołgać.", "wiara", "brama-czolga");
-                else { sim.gdzie(x, y).log("Stalowa brama opadła. Loch znów jest zamknięty.", "otchlan", "brama-zamknieta"); b.szczyt = 0; }
+                if (wolne) sim.gdzie(x, y).log(sim.laka ? "Brama zagrody uniosła się nad trawę — owce już się pod nią przeciskają." : "Krata bramy uniosła się nad posadzkę — pod nią da się przeczołgać.", "wiara", "brama-czolga");
+                else { sim.gdzie(x, y).log(sim.laka ? "Brama zagrody opadła — zagroda znów zamknięta." : "Stalowa brama opadła. Loch znów jest zamknięty.", "otchlan", "brama-zamknieta"); b.szczyt = 0; }
             }
         }
 

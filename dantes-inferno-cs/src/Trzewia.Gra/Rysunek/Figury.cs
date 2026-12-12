@@ -314,6 +314,8 @@ namespace Trzewia.Rysunek
             foreach (var c in sim.creatures)
             {
                 if (c.dead) continue;
+                // (11.12) wilk z łąki rysuje się osobno (RysZwierzeta)
+                if (c.wilk == true) continue;
                 if (c.x < left - 3 || c.x > right + 3 || c.y < top - 3 || c.y > bottom + 3) { pamiec.Remove(c); continue; }
                 if (!grupowanie) { doRysowania.Add(new DoRysowania { c = c, n = 1 }); continue; }
                 var klucz = JS.S(JS.Round(c.x / 2.2)) + "," + JS.S(JS.Round(c.y / 2.2)) + "," + c.race + (c.boss != null ? "B" : "");

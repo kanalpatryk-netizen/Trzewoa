@@ -99,9 +99,13 @@ namespace Trzewia.Visual
 
         // ───────────────────────────────────── źródła ─────────────────────────────────────
 
+        /// <summary>(11.12) Łąka samouczka: nad ziemią jest dzień — światła (pochodnie, obóz) liczą się tylko pod nią.</summary>
+        static bool tylkoPodZiemia;
+
         static void dodaj(double x, double y, double r, double sila, RodzajSwiatla rodzaj)
         {
             if (r <= 0 || sila <= 0) return;
+            if (tylkoPodZiemia && y < World.SURFACE_Y + 0.3) return;
             if (ile == zrodla.Length) Array.Resize(ref zrodla, zrodla.Length * 2);
             ref var z = ref zrodla[ile++];
             z.x = x; z.y = y; z.r = r; z.sila = sila; z.rodzaj = rodzaj;
@@ -131,6 +135,7 @@ namespace Trzewia.Visual
             start();
             ile = 0; Zebrane = true;
             var w = sim.world; var S = MROK.swiatlo;
+            tylkoPodZiemia = w.laka;
             // 8.12 (Ciemnosc.TylkoPochodnie): bez siedziby, obozów, rdzenia, pomieszczeń i ognia lochu — krypta startowa,
             // pochodnie ludu, Cud, boss i piec
             var tylko = true;
@@ -365,7 +370,19 @@ namespace Trzewia.Visual
             g.fillStyle = stylOtoczenia;
             g.fillRect(0, 0, W, H);
             var syP = cam.toScreenY(World.SURFACE_Y) * k;
-            if (syP > 0)
+            if (sim.laka)
+            {
+                // łąka: dzień leży na trawie, obozie i owcach; gaśnie dopiero w ziemi, jak mrok (Ciemnosc.PrzejscieLaki)
+                var y0 = cam.toScreenY(World.SURFACE_Y + 0.6) * k;
+                var pp = Rysunek.Ciemnosc.PrzejscieLaki * z;
+                if (y0 + pp > 0)
+                {
+                    g.fillStyle = "rgb(255,255,255)";
+                    if (y0 > 0) g.fillRect(0, 0, W, Math.Min(H, y0));
+                    g.drawImage(dajPasNieba(), 0, y0, W, pp);
+                }
+            }
+            else if (syP > 0)
             {
                 var pp = C.PrzejsciePowierzchni * z;
                 g.fillStyle = "rgb(255,255,255)";

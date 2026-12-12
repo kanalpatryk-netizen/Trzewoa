@@ -61,55 +61,68 @@ namespace Trzewia.Rysunek
             ctx.save();
             // wygładzanie zawsze: płyta bywa większa od bufora (skala ekranu), a najbliższy sąsiad szarpał kreskę
             ctx.imageSmoothingEnabled = true;
+            // (11.12) łąka samouczka: niebo dnia leży pod ryciną (jej kafle nieba są przezroczyste)
+            var laka = sim.laka;
+            if (laka) RysLaka.niebo(ctx, sim, cam, teraz);
             // tło (skała, ściany, korytarze): ciemniej, mniej koloru — plan akcji rozjaśni potem mapa świateł
             Visual.SwiatloOprawy.start();
             ctx.save();
             ctx.filter = Visual.VisualConfig.Swiatla.FiltrTla;
-            eng.rysuj(ctx, cam, ustawienia.jasnosc);
+            eng.rysuj(ctx, cam, ustawienia.jasnosc, laka ? cam.toScreenY(World.SURFACE_Y) : 0);
             ctx.restore();
             Visual.SwiatloOprawy.znacz(8);
             // fresk: faktura tynku przyklejona do świata — jedzie razem ze skałą, gdy przesuwasz kamerę
             if (eng.fresk) Fresk.tynkSwiata(ctx, cam);
             // rycina przygaszona i podgrzana (zakrzepła krew, zgniła żółć); nad tarasem wnętrze leja piekła,
             // na skraju przepaść do kręgu czwartego, a na tarasie cuchnące błoto z kośćmi i szczątkami
-            RysKrag.barwaKregu(ctx, 0, 0, cam.vw, cam.vh);
-            KragSwiat.rysujLej(ctx, sim, cam, teraz);
-            KragSwiat.rysujPrzepasc(ctx, sim, cam, teraz);
-            RysKrag.rysujGruntKregu(ctx, sim, cam, teraz);
-            // (6.12) teren tarasu: grzęzawiska, rumowiska, pokoty ciał, kładka przy szybach
-            RysTeren.rysujTeren(ctx, sim, cam, teraz);
+            if (!laka)
+            {
+                RysKrag.barwaKregu(ctx, 0, 0, cam.vw, cam.vh);
+                KragSwiat.rysujLej(ctx, sim, cam, teraz);
+                KragSwiat.rysujPrzepasc(ctx, sim, cam, teraz);
+                RysKrag.rysujGruntKregu(ctx, sim, cam, teraz);
+                // (6.12) teren tarasu: grzęzawiska, rumowiska, pokoty ciał, kładka przy szybach
+                RysTeren.rysujTeren(ctx, sim, cam, teraz);
+            }
+            // łąka: las, drzewa i trawa z kwiatami na linii gruntu
+            else RysLaka.grunt(ctx, sim, cam, teraz);
             t = L.znacz(Czesc.rycina, t);
             eng.poswiata(ctx, cam, true);
             t = L.znacz(Czesc.poswiata, t);
-            RysRdzen.rysujRdzen(ctx, sim, cam, teraz);
+            if (!laka) RysRdzen.rysujRdzen(ctx, sim, cam, teraz);
             // kruszec w skale: bryłki żelaza i żyłki złota (pod rysami kucia i pod mrokiem)
             Zyly.rysujZyly(ctx, sim, cam, teraz);
             // skała napoczęta kilofem pęka coraz mocniej
             Kucie.rysujKucie(ctx, sim, cam, teraz);
             // etap 3c: wyposażenie gotowych pomieszczeń — w mroku ginie jak skała
             pokoje.rysujWnetrza(ctx, sim, cam, teraz);
-            // etap 3d: ołtarz na środku sali — kamień i drewno (świece i smuga dnia — nad mrokiem)
+            // etap 3d: ołtarz na środku sali — kamień i drewno (świece i smuga dnia — nad mrokiem); na łące kapliczka
             oltarz.rysuj(ctx, sim, cam);
+            // łąka: obozowisko (namioty, ognisko), rzeźnia, dźwignia i zagroda z bramą na łańcuchu
+            if (laka) RysLaka.oboz(ctx, sim, cam, teraz);
             // etap 3e: ruiny — mury, łuki, belki, zabytek na posadzce (światło zabytku — nad mrokiem)
             ruiny.rysuj(ctx, sim, cam);
             RysLoch.rysujLoch(ctx, sim, cam, teraz);
             // kopanie ziemi: kupki urobku, dół na urobek, pochodnie na ścianach (płomienie — nad mrokiem)
             RysKopanie.rysujPod(ctx, sim, cam, teraz);
             // krew na murach, wisielcy na łańcuchach, kopce czaszek
-            PiekloLochu.rysujPiekloLochu(ctx, sim, cam, teraz);
+            if (!laka) PiekloLochu.rysujPiekloLochu(ctx, sim, cam, teraz);
             // droga wiernych: schody kręcone — tylko to, co już zbudowano (po lochu: dół schodów stoi w komnacie z kotłem)
             Schody.rysujSchodyDrogi(ctx, sim, cam, teraz);
             // 6.11: budowa schodów — drabina, rusztowanie, kołowrót z kubłem urobku albo opuszczanym stopniem, hałda
             RysBudowaSchodow.rysujBudoweSchodow(ctx, sim, cam, teraz);
             // żarłocy w błocie i w trzewiach, krople ze stropów, ciała w ścianach (brzeg kręgu — nad niebem, niżej)
-            Potepieni.rysujPotepionych(ctx, sim, cam, teraz);
-            RysKrag.rysujKrople(ctx, sim, cam, teraz);
-            KragSwiat.rysujCialaWScianach(ctx, sim, cam, teraz);
-            Shafts.smugiSwiatla(ctx, sim, cam, teraz);
+            if (!laka)
+            {
+                Potepieni.rysujPotepionych(ctx, sim, cam, teraz);
+                RysKrag.rysujKrople(ctx, sim, cam, teraz);
+                KragSwiat.rysujCialaWScianach(ctx, sim, cam, teraz);
+                Shafts.smugiSwiatla(ctx, sim, cam, teraz);
+            }
             Overlay.drawParticles(ctx, sim, cam);
             RysTrupy.rysujTrupy(ctx, sim, cam, teraz);
             double grunt(double x) => World.SURFACE_Y - Grzbiet.wysokoscGrzbietu(sim.world, x);
-            Konwoj.rysujKonwoj(ctx, sim, cam, teraz, grunt);
+            if (!laka) Konwoj.rysujKonwoj(ctx, sim, cam, teraz, grunt);
             RysWiadra.rysujWiadra(ctx, sim, cam, teraz);
             // (6.12) zapasy w krypcie, zniesione trupy i lina w szybie kosza
             RysZapasy.rysujZapasy(ctx, sim, cam, teraz);
@@ -119,17 +132,20 @@ namespace Trzewia.Rysunek
             t = L.znacz(Czesc.mrok, t);
             eng.poswiata(ctx, cam, false);
             t = L.znacz(Czesc.poswiata, t);
-            // promień ze szczeliny w brzegu kręgu pada na ołtarz
-            Promien.rysujPromien(ctx, sim, cam, teraz);
-            Konwoj.rysujKonwojNad(ctx, sim, cam, teraz, grunt);
-            // wieczny deszcz, w ulewie grad, brudny śnieg i błyskawice; skalny brzeg kręgu ze szczeliną światła (po niebie,
-            // żeby chmury go nie zakryły); Cerber krąży po tarasie kręgu
-            RysKrag.rysujNieboKregu(ctx, sim, cam, teraz);
-            RysKrag.rysujBrzegKregu(ctx, sim, cam);
-            RysKrag.rysujBrzegKreguNad(ctx, sim, cam, teraz);
-            KragSwiat.rysujCerberaNaKregu(ctx, sim, cam, teraz);
-            // pieczęć zejścia w krypcie — nad mrokiem (żarzy się sama i trzeba ją widzieć z krypty)
-            RysPomnik.rysujPomnik(ctx, sim, cam, teraz);
+            if (!laka)
+            {
+                // promień ze szczeliny w brzegu kręgu pada na ołtarz
+                Promien.rysujPromien(ctx, sim, cam, teraz);
+                Konwoj.rysujKonwojNad(ctx, sim, cam, teraz, grunt);
+                // wieczny deszcz, w ulewie grad, brudny śnieg i błyskawice; skalny brzeg kręgu ze szczeliną światła (po niebie,
+                // żeby chmury go nie zakryły); Cerber krąży po tarasie kręgu
+                RysKrag.rysujNieboKregu(ctx, sim, cam, teraz);
+                RysKrag.rysujBrzegKregu(ctx, sim, cam);
+                RysKrag.rysujBrzegKreguNad(ctx, sim, cam, teraz);
+                KragSwiat.rysujCerberaNaKregu(ctx, sim, cam, teraz);
+                // pieczęć zejścia w krypcie — nad mrokiem (żarzy się sama i trzeba ją widzieć z krypty)
+                RysPomnik.rysujPomnik(ctx, sim, cam, teraz);
+            }
             // etap 3b: rozbity kafel rudy błyska (złoto) albo sypie iskry (żelazo) — to światło, więc nad mrokiem
             urobki.zbierz(sim, teraz);
             urobki.rysujNaMapie(ctx, cam, teraz);
@@ -144,7 +160,7 @@ namespace Trzewia.Rysunek
             // 6.11: wywar w kotle i zaklinanie, płomienie, runy bramy, krąg modlitwy za innych — nad mrokiem
             RysLoch.rysujLochNad(ctx, sim, cam, teraz);
             RysKopanie.rysujNad(ctx, sim, cam, teraz);
-            PiekloLochu.rysujPiekloLochuNad(ctx, sim, cam, teraz);
+            if (!laka) PiekloLochu.rysujPiekloLochuNad(ctx, sim, cam, teraz);
             // (4) podgląd planu pod kursorem: pokoje.podglad
             sterowanie?.podglad(ctx, cam, teraz);
             // droga pielgrzymów: którędy wierni zejdą pod rdzeń (25.10: droga wiernych jako szyb — plan widać zawsze)
@@ -156,7 +172,10 @@ namespace Trzewia.Rysunek
             Zarys.rysujZarys(ctx, sim, cam, teraz);
             // (4) rysujZaznaczenie
             sterowanie?.zaznaczenie(ctx, cam, teraz);
+            // łąka: owce za ludem, wilk przed nim
+            if (laka) RysZwierzeta.rysujOwce(ctx, sim, cam, teraz);
             Figury.rysujStworzenia(ctx, sim, cam, teraz, sterowanie?.wybrany);
+            if (laka) RysZwierzeta.rysujWilka(ctx, sim, cam, teraz);
             // obżarci (smród nad głową), przejedzeni w błocie, okup lecący do paszczy Cerbera
             RysKrag.rysujZarlokow(ctx, sim, cam, teraz);
             // (6.12) trup potępionego przerzucony przez ramiona

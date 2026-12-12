@@ -74,7 +74,17 @@ namespace Trzewia.Symulacja
     public static class Zapasy
     {
 
-        public static bool Aktywne(Sim sim) => !sim.spokojnySwiat;
+        /// <summary>
+        /// Jedzenie jest tylko w zapasach — w krypcie albo (11.12, łąka samouczka) w obozie: z góry nic nie zjeżdża, je się
+        /// z wiader i worków, mięso idzie przez rzeźnię do worków.
+        /// </summary>
+        public static bool Aktywne(Sim sim) => !sim.spokojnySwiat || sim.laka;
+
+        /// <summary>
+        /// Taras kręgu nad kryptą: Cerber, trupy potępionych, wyprawy po linie w szybie kosza. Na łące go nie ma — mięso
+        /// daje stado owiec (Owce.cs, WyprawaPoOwce.cs).
+        /// </summary>
+        public static bool Taras(Sim sim) => !sim.spokojnySwiat && !sim.laka;
 
         public const string ODMOWA_NAKARM = "Z góry nic już nie zjedzie — jest tylko to, co stoi w krypcie, i trupy potępionych na tarasie.";
 
@@ -519,6 +529,8 @@ namespace Trzewia.Symulacja
                 if (c.dead) continue;
                 if (c.niesieTrup is double nt) n += nt * S;
                 else if (idziePoTrupa(c) && trup(sim, c.trupCel) is { } t) n += t.porcje * S;
+                // (11.12, łąka) idzie po owcę
+                else if (c.owcaCel != null && c.job == Job.TRUP && Owce.owca(sim, c.owcaCel) is { } ow) n += Owce.miesa(ow) * S;
                 if (c.niesieMieso is double nm) n += nm * S;
                 if (c.tobolek is double tb) n += tb + (c.tobolekMieso ?? 0) * (S - 1);
             }
@@ -534,7 +546,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Idzie do liny po wybranego trupa albo już jest na wyprawie.</summary>
-        static bool idziePoTrupa(Creature c) => c.trupCel != null && (c.job == Job.TRUP || c.poTrupa != null);
+        static bool idziePoTrupa(Creature c) => (c.trupCel != null || c.owcaCel != null) && (c.job == Job.TRUP || c.poTrupa != null);
 
         /// <summary>
         /// Najwyżej tylu naraz: jedna wyprawa, gdy w krypcie jeszcze coś jest; dwie, gdy brakuje ponad 40%; trzy, gdy

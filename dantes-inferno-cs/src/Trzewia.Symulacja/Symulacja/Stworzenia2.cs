@@ -90,7 +90,7 @@ namespace Trzewia.Symulacja
                         // Alpha: droga wiernych jeszcze niewykopana — czeka przy obozie (planer)
                         if (drogaNiegotowa(sim, c)) { c.jt = 0; c.zamiarDo = sim.tick; break; }
                         c.job = Job.PIELGRZYM;
-                        { c.zamiar = "schodzi do krypty i modli się przy pomniku"; c.zamiarDo = sim.tick + P.wyprawaTikow; }
+                        { c.zamiar = Pielgrzymka.schodziSieModlic(sim); c.zamiarDo = sim.tick + P.wyprawaTikow; }
                         c.jx = miejsceWSzeregu(sim, c);
                         c.jy = w.przedsionekY;
                         c.jt = P.wyprawaTikow; c.dig = 0; return;

@@ -38,5 +38,8 @@ namespace Trzewia.Rysunek
 
         /// <summary>Ile kafli pod powierzchnią dzień z tarasu gaśnie w mrok.</summary>
         public static double PrzejscieTarasu = 2.5;
+
+        /// <summary>Na łące (samouczek) dzień sięga głębiej w ziemię: tyle kafli od darni do pełnego mroku.</summary>
+        public static double PrzejscieLaki = 4.5;
     }
 }
