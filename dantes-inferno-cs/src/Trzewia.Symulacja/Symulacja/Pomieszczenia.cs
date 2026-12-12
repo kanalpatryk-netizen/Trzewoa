@@ -38,6 +38,12 @@ namespace Trzewia.Symulacja
         /// leży na wale przy krawędzi i ile rzędów (od dna) już zasypano.
         /// </summary>
         public double? urobek, kamienie, pojemnosc, wal, zasypane;
+        /// <summary>
+        /// (11.12, łąka) Dom na ziemi: pokój nad trawą nie kuje się, tylko stawia z drewna (BudowaNaZiemi) — ile kafli już
+        /// stoi (do doKucia). Pod ziemią — null.
+        /// </summary>
+        public bool? naZiemi;
+        public double? budowa;
     }
 
     /// <summary>Zdarzenie dla rysunku (nie idzie do zapisu): 'gotowe' | 'krzyz' | 'czesc' | 'wypoczety' | 'zbroja' | 'lina'.</summary>
@@ -60,6 +66,8 @@ namespace Trzewia.Symulacja
         public double x, y, w, h;
         public List<double> kafle = new List<double>();
         public double? kier;
+        /// <summary>(11.12, łąka) Pokój nad trawą — dom stawiany z drewna (BudowaNaZiemi).</summary>
+        public bool? naZiemi;
         public ProbaPlanu Kopia() => (ProbaPlanu)MemberwiseClone();
     }
 
@@ -110,12 +118,20 @@ namespace Trzewia.Symulacja
             ProbaPlanu p;
             if (czyPokoj(rodzaj))
             {
+                // łąka: kursor na trawie — dom staje na niej (rząd wyżej), nie w gruncie
+                if (sim.laka) y = BudowaNaZiemi.naTrawie(sim, x, y);
                 var s = szablon(rodzaj);
                 double x0 = x - Math.Floor((s.w - 1) / 2), y0 = y - s.h + 1;
                 var kafle = new List<double>();
                 for (var yy = y0; yy < y0 + s.h; yy++) for (var xx = x0; xx < x0 + s.w; xx++) if (w.inb(xx, yy)) kafle.Add(w.idx(xx, yy));
                 p = new ProbaPlanu { ok = true, rodzaj = rodzaj, x = x0, y = y0, w = s.w, h = s.h, kafle = kafle };
                 if (kafle.Count < s.w * s.h) return zle(p, "za blisko brzegu góry");
+                if (sim.laka && BudowaNaZiemi.nadTrawa(w, kafle))
+                {
+                    p.naZiemi = true;
+                    var powod = BudowaNaZiemi.czemuNie(w, p);
+                    if (powod != null) return zle(p, powod);
+                }
             }
             else if (rodzaj == "lina")
             {
@@ -242,11 +258,14 @@ namespace Trzewia.Symulacja
         public static Pomieszczenie polozPlan(Sim sim, ProbaPlanu p)
         {
             var pom = new Pomieszczenie { id = sim.nrPomieszczenia++, rodzaj = p.rodzaj, x = p.x, y = p.y, w = p.w, h = p.h, kafle = new List<double>(p.kafle), kier = p.kier, od = sim.tick, gotowe = false };
-            pom.doKucia = zostaloKafli(sim, pom);
+            // łąka: dom na ziemi — tyle kafli do postawienia, ile ma wnętrze
+            if (p.naZiemi == true) { pom.naZiemi = true; pom.budowa = 0; pom.doKucia = pom.kafle.Count; }
+            else pom.doKucia = zostaloKafli(sim, pom);
             sim.pomieszczenia.Add(pom);
             // dół na urobek: liny przy krawędziach (tam, gdzie już jest pusto — resztę dowiesza się przy kuciu)
             if (pom.rodzaj == "dol") KopanieZiemi.linyDolu(sim, pom);
-            if (JS.Tak(pom.doKucia)) sim.gdzie(p.x + p.w / 2, p.y + p.h / 2).log($"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]}{" — zaznacz grabarzy i wskaż im plan."}", "swiat");
+            if (pom.naZiemi == true) sim.gdzie(p.x + p.w / 2, p.y + p.h / 2).log($"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]} na łące — zaznacz grabarzy i wskaż im plan: postawią ją z drewna.", "swiat");
+            else if (JS.Tak(pom.doKucia)) sim.gdzie(p.x + p.w / 2, p.y + p.h / 2).log($"Wyznaczyłeś {BIERNIK_POMIESZCZENIA[p.rodzaj]}{" — zaznacz grabarzy i wskaż im plan."}", "swiat");
             pom.postep = 0;
             return pom;
         }
@@ -262,6 +281,7 @@ namespace Trzewia.Symulacja
         /// <summary>Ile kafli planu jeszcze stoi.</summary>
         public static double zostaloKafli(Sim sim, Pomieszczenie pom)
         {
+            if (pom.naZiemi == true) return BudowaNaZiemi.zostalo(pom);
             double n = 0;
             foreach (var i in pom.kafle) if (sim.world.solid(i % sim.world.w, JS.ToInt32(i / sim.world.w))) n++;
             return n;
@@ -336,6 +356,7 @@ namespace Trzewia.Symulacja
         public static void tikPomieszczen(Sim sim)
         {
             if (sim.pomieszczenia.Count == 0) return;
+            if (sim.laka) BudowaNaZiemi.tik(sim);
             if (sim.tick % 30 == 0)
             {
                 foreach (var pom in sim.pomieszczenia.ToList())
@@ -356,12 +377,14 @@ namespace Trzewia.Symulacja
                     }
                     if (pom.rodzaj == "dol") KopanieZiemi.dolGotowy(sim, pom);
                     zdarzenie(sim, new ZdarzeniePom { rodzaj = "gotowe", pom = pom.id, tik = sim.tick });
-                    sim.gdzie(pom.x + pom.w / 2, pom.y + pom.h / 2).log(pom.doKucia == 0 ? $"Urządziłeś {BIERNIK_POMIESZCZENIA[pom.rodzaj]}." : $"{"Grabarze wykuli "}{BIERNIK_POMIESZCZENIA[pom.rodzaj]}.", "swiat");
+                    sim.gdzie(pom.x + pom.w / 2, pom.y + pom.h / 2).log(pom.naZiemi == true ? $"Grabarze postawili {BIERNIK_POMIESZCZENIA[pom.rodzaj]} z drewna."
+                        : pom.doKucia == 0 ? $"Urządziłeś {BIERNIK_POMIESZCZENIA[pom.rodzaj]}." : $"{"Grabarze wykuli "}{BIERNIK_POMIESZCZENIA[pom.rodzaj]}.", "swiat");
                     foreach (var c in sim.creatures)
                     {
-                        if (c.polecenie?.pom != pom.id || c.polecenie.typ != "kop") continue;
+                        if (c.polecenie?.pom != pom.id || (c.polecenie.typ != "kop" && c.polecenie.typ != "buduj")) continue;
+                        var stawial = c.polecenie.typ == "buduj";
                         c.polecenie = null; c.czynnosc = null; c.jt = 0;
-                        sim.efekt(c.x, c.y, "mysl", "wykute");
+                        sim.efekt(c.x, c.y, "mysl", stawial ? "postawione" : "wykute");
                     }
                     // (dół na urobek zostaje na liście — do niego wysypuje się urobek, aż się zapełni)
                     if (!czyPokoj(pom.rodzaj) && pom.rodzaj != "dol") sim.pomieszczenia = sim.pomieszczenia.Where(p => p != pom).ToList();

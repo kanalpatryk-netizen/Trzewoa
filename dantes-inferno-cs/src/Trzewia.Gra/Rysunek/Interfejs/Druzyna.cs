@@ -278,6 +278,7 @@ namespace Trzewia.Rysunek
                 }
                 if (p.typ == "idz") proporczyk(ctx, tx, cam.toScreenY(p.y + 1), z, barwa, a, czas, p.na == true);
                 else if (p.typ == "kop") { if (w.solid(p.x, p.y)) kilof(ctx, tx, cam.toScreenY(p.y + 0.5), z, a, czas); }
+                else if (p.typ == "buduj") { if (p.na != true) proporczyk(ctx, tx, cam.toScreenY(p.y + 1), z, barwa, a, czas, false); }
                 else czolo = true;
             }
             // czoło drogi wiernych, gdy ktoś kopie ją na rozkaz

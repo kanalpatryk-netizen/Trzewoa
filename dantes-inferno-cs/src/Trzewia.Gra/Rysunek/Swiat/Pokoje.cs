@@ -271,7 +271,9 @@ namespace Trzewia.Rysunek
                 if (k <= 0) continue;
                 var u = uklad(cam, pom);
                 ctx.globalAlpha = k;
-                scianaPokoju(ctx, cam, pom);
+                // (11.12, łąka) dom na ziemi — drewniany, z dachem (RysDomy); pod ziemią wykuta komora
+                if (pom.naZiemi == true) RysDomy.dom(ctx, cam, pom, teraz, ktosPracuje(sim, pom));
+                else scianaPokoju(ctx, cam, pom);
                 ctx.save();
                 ctx.translate(0, -(1 - k) * (1 - k) * z * 1.2);            // wyposażenie opada na miejsce
                 ctx.lineWidth = Math.Max(1, z * 0.06);
@@ -377,9 +379,11 @@ namespace Trzewia.Rysunek
                     double hx = u.palenisko.x, hy = u.yp - z * 0.35;
                     var migot = ruch ? 0.75 + 0.25 * JsM.Sin(teraz * 0.013) * JsM.Sin(teraz * 0.0071 + 1) : 0.85;
                     var moc = (przy.Count > 0 ? 1 : 0) * migot;
-                    var R = z * (2 + moc);
+                    // (łąka: w domu na ziemi jest dzień — poświata ognia słabsza i nie wychodzi za ściany)
+                    var dzien = pom.naZiemi == true;
+                    var R = z * (2 + moc) * (dzien ? 0.6 : 1);
                     var g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R);
-                    g.addColorStop(0, Barwa.Rgba(255, 170, 70, 0.55 * moc)); g.addColorStop(1, "rgba(255,120,40,0)");
+                    g.addColorStop(0, Barwa.Rgba(255, 170, 70, (dzien ? 0.3 : 0.55) * moc)); g.addColorStop(1, "rgba(255,120,40,0)");
                     if (moc > 0) { ctx.fillStyle = g; ctx.fillRect(hx - R, hy - R, R * 2, R * 2); }
                     if (moc > 0) for (int i = 0; i < 5; i++)
                     {
@@ -615,6 +619,8 @@ namespace Trzewia.Rysunek
                     ctx.beginPath(); ctx.moveTo(ax + kier * z * 0.35, ay); ctx.lineTo(ax - kier * z * 0.1, ay - z * 0.28); ctx.lineTo(ax - kier * z * 0.1, ay + z * 0.28); ctx.closePath(); ctx.fill();
                 }
             }
+            // łąka: dom na ziemi — zarys dachu nad obrysem
+            if (p.naZiemi == true) RysDomy.zarysDachu(ctx, cam, p, barwa(0.8));
             // podłoga pod planem
             if (Pomieszczenia.czyPokoj(p.rodzaj))
             {
@@ -623,7 +629,7 @@ namespace Trzewia.Rysunek
             }
             var tekst = p.ok ? (podpowiedz ?? $"{NAZWA_POMIESZCZENIA[p.rodzaj]} — dotknij, by wyznaczyć") : (p.powod ?? "tu nie wolno");
             // korytarz i szyb zaczynają się tam, gdzie stoi lud — podpis pod planem
-            var yPodpisu = Pomieszczenia.czyPokoj(p.rodzaj) ? cam.toScreenY(p.y) - z * 0.35 : cam.toScreenY(p.y + p.h) + z * 1.1;
+            var yPodpisu = p.naZiemi == true ? cam.toScreenY(p.y) - z * 2.9 : Pomieszczenia.czyPokoj(p.rodzaj) ? cam.toScreenY(p.y) - z * 0.35 : cam.toScreenY(p.y + p.h) + z * 1.1;
             podpis(ctx, tekst, cam.toScreenX(p.x) + (p.w * z) / 2, yPodpisu, z, p.ok ? ZLOTO_PLANU(0.98) : CZERWIEN(0.98));
             ctx.restore();
         }
@@ -898,6 +904,8 @@ namespace Trzewia.Rysunek
             var z = cam.zoom;
             var w = sim.world;
             ctx.save();
+            // (11.12, łąka) dom na ziemi w budowie: tyle, ile już stoi, rusztowanie, stos bali (RysDomy)
+            if (pom.naZiemi == true) RysDomy.budowa(ctx, sim, cam, pom, teraz);
             // kafle do wykucia — przekreślone ukośnie, jak na planie budowniczego
             ctx.strokeStyle = ZLOTO_PLANU(podKursorem ? 0.75 : 0.45); ctx.lineWidth = Math.Max(1, z * 0.05);
             ctx.beginPath();
@@ -922,8 +930,8 @@ namespace Trzewia.Rysunek
             if (z >= 5)
             {
                 var zostalo = Pomieszczenia.zostaloKafli(sim, pom);
-                podpis(ctx, $"plan: {NAZWA_POMIESZCZENIA[pom.rodzaj]} · {Js.Js.S(pom.kafle.Count - zostalo)}/{pom.kafle.Count}",
-                    cam.toScreenX(pom.x) + (pom.w * z) / 2, cam.toScreenY(pom.y) - z * 0.35, z, ZLOTO_PLANU(0.92));
+                podpis(ctx, $"{(pom.naZiemi == true ? "budowa" : "plan")}: {NAZWA_POMIESZCZENIA[pom.rodzaj]} · {Js.Js.S(pom.kafle.Count - zostalo)}/{pom.kafle.Count}",
+                    cam.toScreenX(pom.x) + (pom.w * z) / 2, pom.naZiemi == true ? cam.toScreenY(pom.y) - z * 2.9 : cam.toScreenY(pom.y) - z * 0.35, z, ZLOTO_PLANU(0.92));
             }
             // pod kursorem: co zrobią zaznaczeni — pod podłogą
             if (pod != null) podpis(ctx, pod.akcja, cam.toScreenX(pom.x) + (pom.w * z) / 2, cam.toScreenY(pom.y + pom.h) + z * 0.95, z, pod.ok ? ZLOTO_PLANU(0.98) : CZERWIEN(0.98));
@@ -984,6 +992,7 @@ namespace Trzewia.Rysunek
         /// <summary>Co zrobią zaznaczeni po dotknięciu tego pomieszczenia (podpis nad nim).</summary>
         public static (string akcja, bool ok) akcjaNaPomieszczeniu(Pomieszczenie pom, double robotnikow, double innych, double rycerzy = 0, double naWieszaku = 0)
         {
+            if (!pom.gotowe && pom.naZiemi == true) return robotnikow != 0 ? ("stawiajcie ten dom z drewna", true) : ("domy stawiają tylko grabarze", false);
             if (!pom.gotowe) return robotnikow != 0 ? ("kujcie ten plan", true) : ("kują tylko grabarze", false);
             var r = pom.rodzaj;
             if (r == "sypialnia") return ("idźcie spać — sen zdejmie osłabienia", true);

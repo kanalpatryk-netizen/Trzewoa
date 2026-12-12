@@ -399,6 +399,23 @@ namespace Trzewia.Symulacja
             return null;
         }
 
+        /// <summary>
+        /// (11.12, łąka) Grabarz idzie stawiać dom na ziemi (BudowaNaZiemi): staje w jego obrysie przy podłodze — każdy
+        /// następny w innym miejscu wzdłuż niej.
+        /// </summary>
+        static string? budujDom(Sim sim, Creature c, Pomieszczenie pom)
+        {
+            double n = sim.creatures.Count(o => o != c && !o.dead && o.polecenie?.typ == "buduj" && o.polecenie.pom == pom.id);
+            var (mx, my) = BudowaNaZiemi.stanowisko(pom, n);
+            bool tam(double x, double y) => Math.Abs(x - mx) <= 1 && y == my && stoi(sim, x, y);
+            if (!tam(Math.Floor(c.x), Math.Floor(c.y)) && drogaTeraz(sim, c, tam, P.szukanieDrogi) == null) return odmow(sim, c, "nie dojdę do budowy — nie ma drogi");
+            przerwij(sim, c);
+            c.polecenie = new Polecenie { typ = "buduj", x = mx, y = my, od = sim.tick, pom = pom.id };
+            c.odmowa = null;
+            zapisz(sim, "praca", $"{kto(sim, c)}: rozkaz — stawiaj z drewna ({NAZWA_POMIESZCZENIA[pom.rodzaj]})", mx, my);
+            return null;
+        }
+
         /// <summary>Do gotowego pomieszczenia: pracować („praca”) albo spać na posłaniu („sen”).</summary>
         static string? doPomieszczenia(Sim sim, Creature c, Pomieszczenie pom, string typ, double n)
         {
@@ -437,7 +454,8 @@ namespace Trzewia.Symulacja
             {
                 var rola = rolaPostaci(c);
                 string? powod;
-                if (!pom.gotowe) powod = rola == "robotnik" ? kujPlan(sim, c, pom) : odmow(sim, c, "kują tylko grabarze");
+                if (!pom.gotowe && pom.naZiemi == true) powod = rola == "robotnik" ? budujDom(sim, c, pom) : odmow(sim, c, "domy stawiają tylko grabarze");
+                else if (!pom.gotowe) powod = rola == "robotnik" ? kujPlan(sim, c, pom) : odmow(sim, c, "kują tylko grabarze");
                 else if (pom.rodzaj == "sypialnia") powod = doPomieszczenia(sim, c, pom, "sen", zajete);
                 else if (pom.rodzaj == "dol") powod = odmow(sim, c, "do gotowego dołu grabarze sami wynoszą urobek");
                 else if (rola == "robotnik") powod = doPomieszczenia(sim, c, pom, "praca", zajete);

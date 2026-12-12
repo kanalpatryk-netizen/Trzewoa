@@ -137,6 +137,28 @@ namespace Trzewia.Symulacja
                 return poddajSie("nie dojdę tam — nie ma drogi");
             }
 
+            // (11.12, łąka) dom na ziemi: stawia go z drewna, stojąc w obrysie przy podłodze (BudowaNaZiemi)
+            if (p.typ == "buduj")
+            {
+                var pom = pomieszczenieId(sim, p.pom);
+                if (pom == null || pom.gotowe) { c.polecenie = null; return false; }
+                var nazwa = NAZWA_POMIESZCZENIA[pom.rodzaj];
+                if (Math.Abs(cx - p.x) <= 1 && cy == p.y && stoi(sim, cx, cy))
+                {
+                    p.na = true; p.prob = 0;
+                    c.jx = cx; c.jy = cy; c.droga = null;
+                    c.czynnosc = "buduje";
+                    c.face = cx + 0.5 < pom.x + pom.w / 2 ? 1 : -1;
+                    zamiar($"stawia z drewna: {nazwa} — tak kazałeś", Job.STOI, Z);
+                    return true;
+                }
+                bool tamBud(double x, double y) => Math.Abs(x - p.x) <= 1 && y == p.y && stoi(sim, x, y);
+                if (budzetDrog() <= 0) return brakCzasu();
+                var dBud = droga(tamBud, POLECENIA.szukanieDrogi);
+                if (dBud != null) { naDroge(dBud, p.x, p.y); zamiar($"idzie stawiać: {nazwa}", Job.WANDER, podroz(dBud) + 60); p.prob = 0; return true; }
+                return poddajSie("nie dojdę do budowy — nie ma drogi");
+            }
+
             // etap 3c: plan pomieszczenia — wskazany kafel już wykuty: następny kafel planu
             if (p.typ == "kop" && p.pom != null)
             {

@@ -23,7 +23,7 @@ namespace Trzewia.Symulacja
     public static class UkladLaki
     {
         /// <summary>Równo od tylu kafli na lewo do tylu na prawo od środka obozu (obóz, zagroda, pastwisko).</summary>
-        public const double ROWNO_OD = -38, ROWNO_DO = 50;
+        public const double ROWNO_OD = -52, ROWNO_DO = 50;
         /// <summary>Pagórki z lasem: tyle kolumn od brzegu świata, tyle kafli najwyżej nad łąką.</summary>
         public const double PAGORKI = 26, PAGORKI_WYS = 8;
         /// <summary>Kapliczka (ołtarz) — tyle kolumn od środka obozu.</summary>
