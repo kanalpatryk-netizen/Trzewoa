@@ -30,6 +30,8 @@ namespace Trzewia.Rysunek
         {
             var z = cam.zoom;
             double left = cam.x - cam.vw / 2 / z, top = cam.y - cam.vh / 2 / z;
+            // (12.12) ta sama myśl kilku postaci tuż obok siebie („postawione”, „wykute”) — jeden napis zamiast stosu
+            System.Collections.Generic.List<(string t, double x, double y)>? mysli = null;
             ctx.save();
             foreach (var e in efekty)
             {
@@ -103,15 +105,24 @@ namespace Trzewia.Rysunek
                                 if (a == 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
                             }
                             ctx.stroke();
+                            var napis = string.IsNullOrEmpty(e.tekst) ? null : e.tekst;
+                            if (napis != null)
+                            {
+                                mysli ??= new System.Collections.Generic.List<(string t, double x, double y)>();
+                                foreach (var m in mysli)
+                                    if (m.t == napis && Math.Abs(m.x - sx) < z * 3 && Math.Abs(m.y - sy) < z * 2) { napis = null; break; }
+                                if (napis != null) mysli.Add((napis, sx, sy));
+                            }
                             // oprawa (etap 2): etykieta w kroju księgi, układana po świetle bez nachodzenia (Visual.Czytelnosc)
-                            if (!string.IsNullOrEmpty(e.tekst) && Visual.Czytelnosc.WKlatce)
-                                Visual.Czytelnosc.DodajEtykiete(e.tekst!, sx, sy - z * 1.9, 1, e.t, Visual.Czytelnosc.AlfaEtykiety(e.t, e.max));
-                            else if (!string.IsNullOrEmpty(e.tekst))
+                            if (napis == null) { /* bez napisu albo ten sam napis stoi już obok */ }
+                            else if (Visual.Czytelnosc.WKlatce)
+                                Visual.Czytelnosc.DodajEtykiete(napis, sx, sy - z * 1.9, 1, e.t, Visual.Czytelnosc.AlfaEtykiety(e.t, e.max));
+                            else
                             {
                                 ctx.font = $"italic {Js.Js.S(Math.Max(14, z * 0.75))}px \"Trzewia Tekst\", Georgia, serif";
                                 ctx.textAlign = "center";
                                 ctx.fillStyle = Barwa.Rgba(244, 228, 190, 0.9 * gasnie);
-                                ctx.fillText(e.tekst!, sx, sy - z * 1.9 - uniesienie);
+                                ctx.fillText(napis, sx, sy - z * 1.9 - uniesienie);
                             }
                             break;
                         }

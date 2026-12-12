@@ -27,6 +27,10 @@ namespace Trzewia.Symulacja
         /// <summary>Ile razy przyszedł wilk, ile owiec zagryzł, czy uciekł albo padł (ostatni).</summary>
         public double wilkow, zagryzl;
         public string? wilkKoniec;
+        /// <summary>Kolumna liny przy wejściu na drogę wiernych (Laka.linaWejscia) — gdy lejek się poszerzy, lina przechodzi dalej.</summary>
+        public double? linaWejscia;
+        /// <summary>Samouczek: do lekcji liny lejek przy schodach zostaje bez liny — w tej lekcji gracz wiesza ją sam.</summary>
+        public bool? bezLinyWejscia;
     }
 
     public static class Laka
@@ -43,6 +47,46 @@ namespace Trzewia.Symulacja
             Owce.tik(sim);
             Wilk.tik(sim);
             if (sim.tick % 30 == 7) rycerzeNaWilka(sim);
+            if (sim.tick % 60 == 23) linaWejscia(sim);
+        }
+
+        /// <summary>
+        /// (12.12) Lina przy wejściu na drogę wiernych (Pielgrzymka.planLaki): schody schodzą pod trawę, a sypka darń nad
+        /// nimi się osypuje — w trawie zostaje lejek. Od strony szczytu schodów wchodzi się do niego i wychodzi stopniami,
+        /// ale z drugiej strony ściana lejka jest za wysoka: przy niej sama spada lina, jak przy dole na urobek
+        /// (KopanieZiemi.linyDolu). Inaczej kto zszedł na łąkę za schodami, nie wróciłby już do obozu. W samouczku tę linę
+        /// wiesza gracz (lekcja „Lina”) — do niej lina sama nie spada (StanLaki.bezLinyWejscia).
+        /// </summary>
+        static void linaWejscia(Sim sim)
+        {
+            var st = Owce.stan(sim);
+            if (st.bezLinyWejscia == true || miejsceLinyWejscia(sim) is not { } m) return;
+            var w = sim.world;
+            if (st.linaWejscia is double stara && stara != m.x)
+                for (var y = m.y; y < m.y + 12 && w.inb(stara, y); y++) w.lina[w.idx(stara, y)] = 0;
+            st.linaWejscia = m.x;
+            var dno = m.y;
+            while (w.inb(m.x, dno + 1) && w.passable(m.x, dno + 1)) dno++;
+            for (var y = m.y; y < dno; y++) w.lina[w.idx(m.x, y)] = 1;
+        }
+
+        /// <summary>
+        /// Gdzie przy wejściu na drogę wiernych powinna wisieć lina: kafel trawy nad lejkiem, tuż przy jego ścianie od
+        /// strony obozu (hak wbija się w jej krawędź) — null, póki lejka nie ma.
+        /// </summary>
+        public static (double x, double y)? miejsceLinyWejscia(Sim sim)
+        {
+            var p = sim.planDrogi;
+            if (!sim.laka || p == null || p.sciezka.Count == 0) return null;
+            var w = sim.world;
+            var gora = w.salaStart.y;
+            var szczyt = p.sciezka[p.sciezka.Count - 1];
+            double x0 = szczyt % w.w;
+            if (JS.ToInt32(szczyt / w.w) != gora) return null;
+            // pierwsza kolumna za lejkiem, w której trawa znów ma pod sobą grunt — lina wisi tuż przed nią
+            for (var x = x0 + 1; x < x0 + 12 && w.inb(x, gora + 1); x++)
+                if (w.solid(x, gora + 1)) return x - 1 > x0 ? (x - 1, gora) : null;
+            return null;
         }
 
         /// <summary>

@@ -98,6 +98,11 @@ namespace Trzewia.Symulacja
         public const double PELNO = 48;
         /// <summary>„Przy przodku”: kupki najwyżej tyle kafli od miejsca, gdzie stoi kopiący.</summary>
         public const double PRZY_PRZODKU = 3;
+        /// <summary>
+        /// (12.12, łąka) Sprzątanie po robocie: po skończonym rozkazie grabarz wynosi urobek, który został przy przodku —
+        /// po kupki najwyżej tyle kafli dalej i najwyżej tyle razy (wyjść po urobek i kursów do dołu) na jeden rozkaz.
+        /// </summary>
+        public const double SPRZATANIE_ZASIEG = 24, SPRZATANIE_RAZY = 12;
         /// <summary>Jak daleko (kafle) sięga światło pochodni na ścianie — dalej grabarz ją przenosi.</summary>
         public const double ZASIEG_POCHODNI = 10;
         /// <summary>Po pochodnię wraca najwyżej z tak daleka (kafle w linii prostej); dalej — zapala nową.</summary>
@@ -546,6 +551,49 @@ namespace Trzewia.Symulacja
                 if (Math.Abs(o.kopX.Value - x) <= KopanieZiemi.PRZY_PRZODKU + 1 && Math.Abs(o.kopY.Value - y) <= KopanieZiemi.PRZY_PRZODKU + 1) return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// (12.12, łąka — samouczek) Rozkaz kopania się skończył, a przy przodku został urobek: grabarz nie zostawia go
+        /// na ziemi — ładuje do kosza i niesie do dołu, a potem wraca po resztę (rozkaz trwa, póki jest co nosić, najwyżej
+        /// SPRZATANIE_RAZY razy). True — zaczął to (rozkaz trwa). W kręgach bez zmian: tam urobek wynosi się tylko przy
+        /// pełnym przodku (PELNO), a resztka zostaje do następnej roboty w pobliżu.
+        /// </summary>
+        internal static bool sprzatajPoRobocie(Sim sim, Creature c, Polecenie p)
+        {
+            if (!sim.laka || rolaPostaci(c) != "robotnik" || (p.prob ?? 0) >= KopanieZiemi.SPRZATANIE_RAZY) return false;
+            var st = sim.lud.kopanie;
+            var wKoszu = (c.kosz ?? 0) > 1e-6;
+            if ((st == null || st.kupki.Count == 0) && !wKoszu) return false;
+            if (KopanieZiemi.dolyZMiejscem(sim).Count == 0) return false;
+            double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
+            Kupka? cel = null;
+            var przyNim = KopanieZiemi.urobekPrzy(sim, cx, cy, KopanieZiemi.PRZY_PRZODKU) > 1e-6 && KopanieZiemi.stanowisko(sim, cx, cy);
+            if (!przyNim && !wKoszu)
+            {
+                // najbliższa kupka w zasięgu (dalsze to już nie resztki tej roboty)
+                var best = double.MaxValue;
+                foreach (var k in st!.kupki)
+                {
+                    var d = Math.Abs(k.x - cx) + Math.Abs(k.y - cy);
+                    if (d <= KopanieZiemi.SPRZATANIE_ZASIEG && d < best) { best = d; cel = k; }
+                }
+                if (cel == null) return false;
+            }
+            p.prob = (p.prob ?? 0) + 1;
+            c.job = Job.DIG; c.jt = 0; c.droga = null;
+            if (cel != null)
+            {
+                // "wraca" do kupki: dojdzie — rozkaz znów sprawdzi, co leży przy nim, i zacznie ładować
+                c.kopX = cel.x; c.kopY = cel.y;
+                fazaKopacza(sim, c, "wraca", "idzie po urobek, który został przy przodku");
+                return true;
+            }
+            // po wysypaniu nie wraca do przodka (kopX pusty): rozkaz sprawdzi, czy coś jeszcze zostało
+            c.kopX = null; c.kopY = null;
+            if (przyNim && (c.kosz ?? 0) < KopanieZiemi.KOSZ - 1e-6) fazaKopacza(sim, c, "laduje", "sprząta po robocie — ładuje urobek do kosza");
+            else fazaKopacza(sim, c, "niesie", "sprząta po robocie — niesie urobek do dołu");
+            return true;
         }
 
         /// <summary>Urobek przy przodku: ładuje do kosza (jeśli jest dół) albo czeka na dół.</summary>

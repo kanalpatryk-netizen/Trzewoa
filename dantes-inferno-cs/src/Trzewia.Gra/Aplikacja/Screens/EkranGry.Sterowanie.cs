@@ -47,6 +47,12 @@ namespace Trzewia.Aplikacja
         /// <summary>Czy gracz steruje teraz postacią (dla samouczka i testów).</summary>
         public bool sterujesz => sterowanaPostac() != null;
 
+        /// <summary>(12.12) Postać pod sterowaniem (samouczek śledzi, czy ruszyła) — null, gdy nikim nie sterujesz.</summary>
+        public Creature? postacSterowana => sterowanaPostac();
+
+        /// <summary>(12.12) Odznacza wszystkich i gasi sterowanie (samouczek na początku rozdziału).</summary>
+        public void odznaczWszystkich() => odznacz();
+
         /// <summary>Postać pod sterowaniem — żywa, z ludu i wciąż zaznaczona (inaczej sterowanie gaśnie).</summary>
         Creature? sterowanaPostac()
         {
@@ -127,7 +133,7 @@ namespace Trzewia.Aplikacja
 
         /// <summary>
         /// Klawisze sterowania — przed przypisaniami (WASD to tu ruch, nie medaliony ról; cyfry — możliwości postaci, nie
-        /// „Nakarm” i ryty). Zwraca true, gdy klawisz poszedł do sterowania.
+        /// ryty). Zwraca true, gdy klawisz poszedł do sterowania.
         /// </summary>
         bool klawiszSterowania(Klawisz e)
         {

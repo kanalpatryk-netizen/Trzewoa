@@ -276,7 +276,7 @@ namespace Trzewia.Aplikacja
             return null;
         }
 
-        /// <summary>Alpha 1: pole księgi (np. pieczęć „nakarm”) — samouczek je wskazuje.</summary>
+        /// <summary>Pole księgi (np. plakietka „racje”, róg kartki) — samouczek je wskazuje.</summary>
         public PoleKsiegi? miejscePolaKsiegi(string akcja) => polaKsiegi.FirstOrDefault(p => p.akcja == akcja);
 
         /// <summary>Alpha 1: pole w oknie postaci (np. „modl”, „cud”) — samouczek je wskazuje.</summary>
@@ -287,6 +287,17 @@ namespace Trzewia.Aplikacja
 
         /// <summary>Etap 3d: gdzie w otwartym oknie ołtarza leży pole rytuału — samouczek je wskazuje (albo null, gdy okno zamknięte).</summary>
         public PoleOltarza? poleOltarza(string rodzaj) => polaOltarza.FirstOrDefault(p => p.akcja == "rytual" && p.rodzaj == rodzaj);
+
+        /// <summary>(12.12) Samouczek: obrys przycisków w otwartym oknie racji ('racje') albo małego zapasu ('zapas') — albo null.</summary>
+        public Obszar? obszarWyborow(string okno)
+        {
+            var pola = okno == "racje" ? polaRacji.Where(p => p.akcja == "racja").Select(p => (p.x, p.y, p.w, p.h))
+                : polaZapasu.Where(p => p.akcja == "procent").Select(p => (p.x, p.y, p.w, p.h));
+            var l = pola.ToList();
+            if (l.Count == 0) return null;
+            double x0 = l.Min(q => q.x), y0 = l.Min(q => q.y), x1 = l.Max(q => q.x + q.w), y1 = l.Max(q => q.y + q.h);
+            return new Obszar(x0, y0, x1 - x0, y1 - y0);
+        }
 
         /// <summary>Gdzie leży przycisk pod płytą — samouczek go wskazuje.</summary>
         public Przycisk? miejscePrzycisku(string akcja) => przyciski.FirstOrDefault(b => b.akcja == akcja);

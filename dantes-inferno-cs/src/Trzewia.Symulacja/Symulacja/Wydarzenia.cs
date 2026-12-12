@@ -491,6 +491,9 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Wykonuje wybór. Zwraca powód odmowy (np. „Brakuje krwi.”) albo null, gdy się udało.</summary>
+        /// <summary>(12.12) Karta samouczka na łące („Pielgrzymi proszą o znak”): tyle wiary kosztuje znak.</summary>
+        public const double ZNAK_LAKI_WIARA = 10;
+
         public static string? rozstrzygnij(Sim sim, double i)
         {
             var st = sim.wydarzenia;
@@ -645,6 +648,12 @@ namespace Trzewia.Symulacja
                     }
                     break;
                 case "znak:milcz": if (klan != null) klan.devotion = Math.Max(0, klan.devotion - W.znakMilczenie); break;
+                // (12.12) karta samouczka na łące: pielgrzymi proszą o znak — światło nad ogniskiem albo milczenie
+                case "laka:objaw":
+                    if (klan != null) klan.devotion = Math.Min(1, klan.devotion + W.znakOddanie);
+                    if (e.cel != null) sim.efekt(e.cel.x, e.cel.y - 1, "cud");
+                    break;
+                case "laka:milcz": if (klan != null) klan.devotion = Math.Max(0, klan.devotion - W.znakMilczenie); break;
                 case "warta:poslJedz":
                     jedzeniePrzyPrzedsionku(sim);
                     poslijWarte(sim, klan);

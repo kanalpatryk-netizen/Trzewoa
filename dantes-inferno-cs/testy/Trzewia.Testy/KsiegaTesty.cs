@@ -105,7 +105,6 @@ public class KsiegaTesty
                     foreach (var c in gra.sim.creatures.Where(c => Lud.rolaPostaci(c) == "rycerz")) c.dead = true;
                     gra.klawisz(Akcja.menu, new Klawisz { key = "Escape" });
                 }),
-                ("dymek nad „Nakarm”", () => { var n = Przyciski.ukladKsiegi(Przyciski.ukladDolu(gra.plate, H)).nakarm; mysz(n.x, n.y); }),
                 ("dymek nad krwią", () => { var z = Przyciski.ukladKsiegi(Przyciski.ukladDolu(gra.plate, H)).zasoby["krew"]; mysz(z.x, z.y); }),
                 ("dymek nad oddaniem", () => { var z = Przyciski.ukladKsiegi(Przyciski.ukladDolu(gra.plate, H)).zasoby["oddanie"]; mysz(z.x, z.y); }),
                 ("(7.12) obłęd, głodowa racja — dymek nad racją", () =>

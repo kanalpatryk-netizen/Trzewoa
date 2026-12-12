@@ -350,7 +350,7 @@ namespace Trzewia.Symulacja
             }
             if (c.szalDo != null && sim.tick < c.szalDo)
             {
-                @out.Add(new StanPostaci { nazwa = "szał krwi", skutek = $"siła ×{JS.S(OLTARZ.rytualy.szal.sila)} (rytuał przy ołtarzu)", dobry = true, @do = c.szalDo });
+                @out.Add(new StanPostaci { nazwa = "szał krwi", skutek = $"siła ×{JS.S(OLTARZ.rytualy.szal.sila)} (rytuał {Oltarz.przy(sim)})", dobry = true, @do = c.szalDo });
             }
             // (6.12) obłęd
             if (c.obled != null && Obled.Aktywny(sim) && Obled.Stopien(c) > 0)

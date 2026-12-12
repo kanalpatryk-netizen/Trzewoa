@@ -27,6 +27,11 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Nowy samouczek na łące** (od 12.12): stary samouczek w kręgu Dantego zniknął. Nauka toczy się teraz na łące, z dala
+  od piekła i kopalni: obóz pielgrzymów z kapliczką, zagroda z owcami, las po bokach, a pod trawą ziemia i skała.
+  Zamiast ludu, którym się karmi, są **owce**, zamiast Cerbera — **wilk** z lasu. Kopanie i budowanie działają jak
+  w grze, a izba wyznaczona na trawie staje jako dom z drewna. 22 lekcje uczą wszystkiego, co dziś jest w grze (poza
+  menu, atlasem i ustawieniami). Szczegóły niżej, w „Samouczek na łące”.
 - **Zapisy gry** (od 11.12): zapisów może być wiele. Każdy ma podpis, datę i miniaturę — obraz gry z chwili zapisu albo
   wyjścia z gry do menu. Menu w czasie gry (Esc) ma na górze **Kontynuuj**, a pod nim **Zapisz**: otwiera się spis
   zapisów, gdzie można dodać nowy zapis (podpis wpisuje się z klawiatury, domyślnie „Zapis N”) albo nadpisać stary.
@@ -135,6 +140,78 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, nowi ludzie) włącza i wyłącza naraz klawisz **F9**
 (na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
 przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
+
+### Samouczek na łące (12.12)
+
+Prośba użytkownika: „Usuń teraz samouczek i zrób nowy. Ale będzie on kompletnie inny, nie ma być w dantes inferno.
+Samouczek nawet nie ma być w kopalni tylko na łące, (kręgów będzie dużo więc nie bedzie obejmował części z walka
+z cerberem zamiast tego daj jakieś zwierzę) zamiast ludu który się je mają być owce (DOPRACUJ JE), a kopanie w dół ma
+działać normalnie, tak samo jak budowanie. Ale jeśli budowla jest na ziemii a nie pod powierzchnia to ma mieć inną
+teksturę. Samouczek ma uczyć wszystkiego co jest do tej pory dostępne w grze (wiadomo oprócz menu atlasu i tak dalej)”.
+
+**Świat** (`World.generujLake`, flaga `Sim.laka`, zawsze to samo ziarno): równa łąka, a na niej obóz pielgrzymów —
+namioty, ognisko, worki z jabłkami, kapliczka przydrożna (ołtarz łąki), rzeźnia i zagroda owiec z ciężką bramą na
+łańcuchach, którą podnosi dźwignia. Po bokach pagórki z lasem. Pod trawą darń i ziemia, niżej skała z żyłami żelaza
+i złota, a pod obozem stara grota z kamieniem. Nad ziemią jest dzień (niebo, słońce, chmury, dalekie wzgórza), mrok
+zaczyna się pod darnią. Zmiany kręgu (taras, potępieni, Cerber) na łące nie działają — co tik liczy się `Laka.tik`.
+Krąg Dantego liczy bit w bit to samo co przedtem (odcisk partii botów jest identyczny).
+
+**Co działa inaczej niż w kręgu:**
+- **Owce zamiast ludu, którym się karmi** (`Symulacja/Owce.cs`, `WyprawaPoOwce.cs`): stado pasie się w zagrodzie,
+  chodzi, leży, beczy i ucieka przed wilkiem; jagnięta rosną. Gdy zlecisz mięso (kółko z mięsem obok księgi), grabarz
+  łapie owcę, zarzyna ją, niesie do rzeźni i dzieli na mięso, sytniejsze od jabłek.
+- **Wilk zamiast Cerbera** (`Symulacja/Wilk.cs`): wychodzi z lasu, skrada się do stada, goni i zagryza owce, wyje.
+  Rycerz rusza na niego sam, gdy wilk podejdzie, a ranny wilk ucieka do lasu. Przez płot zagrody nie przejdzie.
+- **Dom na trawie stawia się z drewna** (`Symulacja/BudowaNaZiemi.cs`, `Rysunek/Swiat/RysDomy.cs`): sypialnia,
+  warsztat albo kuźnia wyznaczone na trawie (nie w ziemi) to dom. Grabarze stawiają podwalinę, ściany z rusztowaniem,
+  krokwie i gonty: sypialnię z bali, warsztat z desek, kuźnię na kamiennej podmurówce z kominem. Ten sam plan pod
+  ziemią grabarze wykuwają w skale, jak w kręgu.
+- Kopanie, szyb, korytarz, izby, dół na urobek, liny i pochodnie działają jak w kręgu. Jedna różnica: po skończonej
+  robocie grabarz sprząta przodek — urobek, który został przy nim, ładuje do kosza i zanosi do dołu, a potem wraca po
+  resztę (`Stworzenia.sprzatajPoRobocie`, test `LakaTesty`). W kręgu urobek wynosi się tylko przy pełnym przodku,
+  jak dotąd.
+- **Droga wiernych** schodzi schodami z obozu do groty, gdzie mnisi modlą się przy starym kamieniu, aż pęknie
+  (`Pielgrzymka.planLaki`). Schody podcinają darń przy wejściu i zostaje jama: od obozu zejdzie się do niej łatwo, ale
+  z łąki za schodami nikt nie wróci bez liny. W samouczku linę wiesza tam gracz (lekcja „Lina”); po tej lekcji
+  (także pominiętej) i po wyjściu z nauki lina spada tam sama.
+- Ołtarz to kapliczka w obozie (te same rytuały, napisy mówią o kapliczce), księga ma nagłówek „Twoi pielgrzymi”,
+  a karta losu łąki to prośba pielgrzymów o znak.
+
+**Lekcje** (`Aplikacja/Screens/Samouczek/Lekcje.cs`):
+1. Łąka — kamera, przybliżenie, C (powrót do obozu).
+2. Pielgrzymi — role, zaznaczanie klawiszami A, S, D i ramką.
+3. Prowadź sam — sterowanie postacią (dotknięcie, W A S D, Q — okno postaci).
+4. Rozkazy — „idźcie tam” dla zaznaczonych, odwołanie rozkazu (V).
+5. Wilk — wilk wychodzi z lasu, rycerz z nim walczy.
+6. Dół na urobek — menu budowy (B albo młotek), dół przy miejscu, gdzie się stoi.
+7. Kopanie — ramka do wykopania, cykl grabarza: narzędzia, kucie, łopata, kosz, dół.
+8. Szyb w głąb — schody w ziemię, pochodnia na ścianie.
+9. Korytarz — od dna szybu w bok.
+10. Ciemność — obłęd pod ziemią, druga strona księgi.
+11. Izba w skale — kuźnia wykuta pod ziemią; warsztat, żyły żelaza i złota.
+12. Dom na łące — ta sama sypialnia na trawie, stawiana z drewna.
+13. Księga — wiara, krew, jedzenie, racje, oddanie; chowanie księgi medalionem.
+14. Jedzenie na drogę — mały zapas.
+15. Siła i brama — dźwignia zagrody.
+16. Owce i mięso — owca do rzeźni.
+17. Kapliczka — rytuały za krew.
+18. Cud.
+19. Droga wiernych — wykop do groty i modlitwa przy kamieniu.
+20. Lina — jama przy wejściu na schody.
+21. Karta losu.
+22. Czas i kronika — pauza i zapiski (K).
+
+**Tabliczka nauki** (`EkranSamouczka.cs`, `EkranSamouczka.Rysuj.cs`): drewniana tabliczka pasterza z pergaminem
+w prawym górnym rogu płyty; gdy zasłoniłaby otwarte okno gry, przenosi się w lewy górny róg. Na niej: zielona
+odznaka z numerem, tytuł, płotek postępu z owcą przy bieżącej lekcji, słowo pasterza kursywą i kroki z kratkami do
+odhaczenia. Kroki zaliczają się same, gdy gracz naprawdę zrobi to, o co chodzi. Kto zrobi coś szybciej, niż kazano,
+nie musi tego powtarzać. Kroki stanu (zaznaczenie, wybrany plan) cofają się, gdy gracz je odwoła. Wskazania:
+pole interfejsu pulsuje pod grubą strzałką; miejsce na łące — obracający się pierścień z chorągiewką, a przy
+przeciąganiu palec jedzie od początku do końca. Kamera raz na krok dowozi wskazane miejsce w kadr, z dala od
+tabliczki i okna postaci. W krokach czekania (grabarze kopią, rycerz walczy) czas płynie trzy razy szybciej, a po
+20 s pojawia się „nie czekaj dłużej”. Na tabliczce są też „wstecz”, „pomiń lekcję” i „zwiń”, a Esc kończy naukę. Na początku
+lekcja zamyka okna gry i ustawia księgę wysuniętą, na pierwszej stronie. Na końcu jest karta „Nauka skończona” ze
+spisem lekcji i „Zagraj naprawdę”.
 
 ### Kopanie ziemi (10.12)
 
@@ -354,8 +431,8 @@ Jak jest teraz:
   na środku, tuż nad dolną krawędzią — poza nim na dole nie ma nic. Drugi klik wysuwa je z powrotem; klik w czasie
   jazdy zawraca ją z miejsca, w którym jest. W czasie jazdy i po schowaniu nic z nich się nie klika, klawisze działają
   jak zawsze. Klik w medalion nie jest kliknięciem w mapę — nie odznacza postaci i nie kończy sterowania.
-- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie). Samouczek: krok z „okiem pod płytą”
-  mówi o klawiszu C, krok z „Budową” — o młotku nad księgą.
+- Stan zostaje do końca uruchomienia gry (także po wyjściu do menu i powrocie). Samouczek (od 12.12): chowania księgi
+  medalionem uczy lekcja „Księga”, menu budowy pod młotkiem — lekcja „Dół na urobek”.
 - **Bez napisów pomocniczych sterowania:** klik w postać i Q nie wypisują już „Sterujesz… WASD albo strzałki…”,
   na pasku sterowania nie ma wiersza z klawiszami, w oknie postaci — dopisku „Q — steruj” (przycisk „Q · steruj”
   został). Komunikaty gry (np. czemu postać tam nie przejdzie) zostały.

@@ -76,7 +76,6 @@ namespace Trzewia.Aplikacja
             if (k != null && sim.ending == null)
             {
                 if (k.akcja == "rola" && k.rola != null) zaznaczRole(k.rola, e.shiftKey);
-                else if (k.akcja == "nakarm") nakarmTeraz();
                 else if (k.akcja == "racje") { oknoRacji = !oknoRacji; if (oknoRacji) { oknoZapasu = false; oknoOltarza = false; } app.gesty.klik(); }
                 // (7.12) zagięty róg — przewraca kartkę księgi (nowa strona z mózgiem ludu i z powrotem)
                 else if (k.akcja == "kartka") { Ksiega.przewroc(); app.gesty.kartka(); }
@@ -95,31 +94,6 @@ namespace Trzewia.Aplikacja
             if (sim.ending != null) return;
             var t = Racje.ustaw(sim, r);
             if (t != null) { ui.say(t, sim.tick); app.gesty.klik(); }
-        }
-
-        /// <summary>Nakarm z księgi: wiadro zjeżdża tym samym szybem (w pauzie — szkic, który stanie się po puszczeniu czasu).</summary>
-        public void nakarmTeraz()
-        {
-            if (sim.ending != null) return;
-            if (dozwolone != null && !dozwolone.Contains("zasiej")) { ui.say("Nie teraz.", sim.tick); return; }
-            double x = sim.world.szybWiadraX, y = sim.world.szybWiadraDol;
-            if (pauza)
-            {
-                var blad = rozkazy.zaplanuj(sim, new Rozkaz { czasownik = "zasiej", narzedzie = "grzyb", x = x, y = y });
-                if (blad == null)
-                {
-                    ui.say("Wiadro czeka — zjedzie, gdy puścisz czas.", sim.tick);
-                    nasluch?.Invoke(new ZdarzenieGry { typ = "rozkaz", czasownik = "zasiej", narzedzie = "grzyb" });
-                }
-                else if (blad != "") { ui.say(blad, sim.tick); app.gesty.odmowa(); }
-                return;
-            }
-            var odmowa = Moce.nakarm(sim, x, y);
-            if (odmowa != null) { ui.say(odmowa, sim.tick); app.gesty.odmowa(); return; }
-            ui.say("Z góry zjedzie więcej jedzenia.", sim.tick);
-            app.gesty.klik();
-            nasluch?.Invoke(new ZdarzenieGry { typ = "moc", czasownik = "zasiej", narzedzie = "grzyb" });
-            dirty = true;
         }
 
         /// <summary>Cud przy pobożnym (okno postaci): światło spada z góry tuż przy nim.</summary>
@@ -161,7 +135,8 @@ namespace Trzewia.Aplikacja
             else
             {
                 sim.log(ile == 1 ? $"Szepnąłeś {"mnichowi"}: „{t.label}\". Usłyszał." : $"Szepnąłeś {ile} {"mnichom"}: „{t.label}\". Usłyszeli.", "wiara");
-                ui.say(narzedzie == "modl" ? (ile == 1 ? "Idzie modlić się pod pomnikiem." : $"Idą modlić się pod pomnikiem: {ile}.") : "Wraca do swoich.", sim.tick);
+                var gdzieModli = sim.laka ? "przy kamieniu w grocie" : "pod pomnikiem";
+                ui.say(narzedzie == "modl" ? (ile == 1 ? $"Idzie modlić się {gdzieModli}." : $"Idą modlić się {gdzieModli}: {ile}.") : "Wraca do swoich.", sim.tick);
             }
             app.gesty.klik();
             nasluch?.Invoke(new ZdarzenieGry { typ = "szept", narzedzie = narzedzie });
@@ -207,7 +182,7 @@ namespace Trzewia.Aplikacja
                 {
                     var r = Polecenia.wydajDoOltarza(sim, m.ids); var o = sim.world.oltarz;
                     falaRozkazu = new FalaRozkazu { x = o.x + 0.5, y = o.y, t = Wydajnosc.Teraz(), ok = r.przyjeli > 0 };
-                    if (r.przyjeli > 0) { ui.say(r.przyjeli == 1 ? "Idzie do ołtarza." : $"Idą do ołtarza: {Js.Js.S(r.przyjeli)}.", sim.tick); app.gesty.klik(); }
+                    if (r.przyjeli > 0) { ui.say(r.przyjeli == 1 ? $"Idzie do {doOltarza}." : $"Idą do {doOltarza}: {Js.Js.S(r.przyjeli)}.", sim.tick); app.gesty.klik(); }
                     else app.gesty.odmowa();
                     nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "oltarz", przyjeli = r.przyjeli });
                     oknoOltarza = true; oknoRacji = false;
@@ -292,7 +267,7 @@ namespace Trzewia.Aplikacja
         }
 
         /// <summary>Zaznacza postacie (z Shiftem dokłada albo zdejmuje jedną); ryt w ręku i karta mieszkańca się odkładają.</summary>
-        void zaznacz(IReadOnlyList<double> ids, bool dokladaj = false)
+        void zaznacz(IReadOnlyList<double> ids, bool dokladaj = false, string? zrodlo = null)
         {
             // 1.12: nowe zaznaczenie (ramka, medalion, Shift) to okno postaci — sterowanie włącza dopiero klik w postać
             wylaczSterowanie();
@@ -304,7 +279,8 @@ namespace Trzewia.Aplikacja
             }
             ui.verb = null; ui.tool = null; ui.selected = null;
             app.gesty.klik();
-            nasluch?.Invoke(new ZdarzenieGry { typ = "zaznaczono", ile = zaznaczeni.Count });
+            // (12.12) skąd zaznaczenie — samouczek odróżnia ramkę od medalionu i kliknięcia w postać
+            nasluch?.Invoke(new ZdarzenieGry { typ = "zaznaczono", ile = zaznaczeni.Count, rodzaj = zrodlo });
             dirty = true;
         }
 
@@ -323,7 +299,7 @@ namespace Trzewia.Aplikacja
                 pokazMiejsce(x, y, Math.Max(cam.zoom, KAMERA.pokazZoom));
                 return;
             }
-            zaznacz(lud.Select(c => c.id).ToList(), dokladaj);
+            zaznacz(lud.Select(c => c.id).ToList(), dokladaj, "rola");
             ui.say(lud.Count == 1 ? $"{SLud.NAZWA_ROLI[rola]} — dotknij mapy, dokąd ma iść." : $"{SLud.NAZWA_ROLI_MNOGA[rola]} ({lud.Count}) — dotknij mapy, dokąd mają iść.", sim.tick);
         }
 
@@ -453,12 +429,16 @@ namespace Trzewia.Aplikacja
             return new PodKursorem { pom = pom, akcja = akcja, ok = ok };
         }
 
+        /// <summary>(12.12) „do ołtarza” w kręgu, „do kapliczki” na łące samouczka.</summary>
+        string doOltarza => sim.laka ? "kapliczki" : "ołtarza";
+
         /// <summary>Etap 3d: podpis nad ołtarzem pod kursorem — co się stanie po dotknięciu (albo null).</summary>
         string? oltarzPodKursorem()
         {
             if (szablon != null || ui.verb != null || sim.ending != null || oknoOltarza) return null;
             var p = ui.pointer;
             if (!naPlycie(p.x, p.y) || !RysOltarz.oltarzPod(sim, cam, p.x - plate.x, p.y - plate.y)) return null;
+            if (sim.laka) return zaznaczeniZywi().Count > 0 ? "kapliczka — zaznaczeni pójdą do niej" : "kapliczka — dotknij: rytuały";
             return zaznaczeniZywi().Count > 0 ? "ołtarz — zaznaczeni pójdą do niego" : "ołtarz — dotknij: rytuały";
         }
 
@@ -485,13 +465,13 @@ namespace Trzewia.Aplikacja
             {
                 var pw = Polecenia.przywolajDoOltarza(sim);
                 if (pw != null) { ui.say($"Nikt nie przyjdzie: {pw}.", sim.tick); app.gesty.odmowa(); }
-                else { ui.say("Mnich idzie do ołtarza.", sim.tick); app.gesty.klik(); }
+                else { ui.say($"Mnich idzie do {doOltarza}.", sim.tick); app.gesty.klik(); }
                 return;
             }
             if (b.rodzaj == null) return;
             var powod = Oltarz.odprawRytual(sim, b.rodzaj, b.cel);
             if (powod != null) { ui.say($"{Oltarz.nazwaRytualu(b.rodzaj)} — teraz nie: {powod}.", sim.tick); app.gesty.odmowa(); return; }
-            ui.say($"{Oltarz.nazwaRytualu(b.rodzaj)} — mnich klęka przy ołtarzu.", sim.tick);
+            ui.say($"{Oltarz.nazwaRytualu(b.rodzaj)} — mnich klęka {Oltarz.przy(sim)}.", sim.tick);
             app.gesty.klik();
             oknoOltarza = false;
             nasluch?.Invoke(new ZdarzenieGry { typ = "oltarz", rodzaj = b.rodzaj });
@@ -587,18 +567,20 @@ namespace Trzewia.Aplikacja
             podgladRamkiPamiec = null;
             if (wr.tryb == "lud")
             {
-                zaznacz(wr.lud.Select(c => c.id).ToList(), dokladaj);
+                zaznacz(wr.lud.Select(c => c.id).ToList(), dokladaj, "ramka");
                 ui.say(wr.lud.Count == 1 ? "Zaznaczony. Dotknij mapy, dokąd ma iść." : $"Zaznaczeni: {wr.lud.Count}. Dotknij mapy, dokąd mają iść.", sim.tick);
                 app.gesty.klik();
                 return;
             }
-            if (wr.rob.Count == 0) { ui.say("Zaznacz grabarzy — wtedy ramka oznaczy skałę do wykucia.", sim.tick); return; }
+            if (wr.rob.Count == 0) { ui.say(sim.laka ? "Zaznacz grabarzy — wtedy ramka oznaczy ziemię do wykopania." : "Zaznacz grabarzy — wtedy ramka oznaczy skałę do wykucia.", sim.tick); return; }
             var o = Polecenia.wydajObszar(sim, wr.rob.Select(c => c.id).ToList(), wr.lite);
             falaRozkazu = new FalaRozkazu { x = (wr.k.x0 + wr.k.x1 + 1) / 2, y = (wr.k.y0 + wr.k.y1 + 1) / 2, t = Wydajnosc.Teraz(), ok = o.przyjeli > 0 };
             if (o.przyjeli == 0) { krzyzykPodKursorem(); app.gesty.odmowa(); }
             else
             {
-                ui.say($"Kują oznaczoną skałę ({Js.Js.S(o.kafli)} kafli)" + (o.odmowy.Count > 0 ? $". Odmawia: {o.odmowy.Count}." : "."), sim.tick);
+                double n = o.kafli, j = n % 10, d = n % 100;
+                var kafli = n == 1 ? "kafel" : j >= 2 && j <= 4 && (d < 12 || d > 14) ? "kafle" : "kafli";
+                ui.say((sim.laka ? "Kopią oznaczoną ziemię" : "Kują oznaczoną skałę") + $" ({Js.Js.S(n)} {kafli})" + (o.odmowy.Count > 0 ? $". Odmawia: {o.odmowy.Count}." : "."), sim.tick);
                 app.gesty.klik();
             }
             nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "obszar", przyjeli = o.przyjeli });
@@ -625,7 +607,7 @@ namespace Trzewia.Aplikacja
             }
             if (kto != null)
             {
-                zaznacz(new List<double> { kto.id }, dokladaj);
+                zaznacz(new List<double> { kto.id }, dokladaj, "postac");
                 // 1.12: kliknięta postać jest od razu pod twoim sterowaniem (Q — jej okno); Shift dokłada do grupy jak dawniej
                 // (2.12: bez napisu pomocniczego o klawiszach)
                 if (!dokladaj && zaznaczeni.Count == 1 && zaznaczeni.Contains(kto.id))
@@ -646,7 +628,7 @@ namespace Trzewia.Aplikacja
                     var o = sim.world.oltarz;
                     falaRozkazu = new FalaRozkazu { x = o.x + 0.5, y = o.y, t = Wydajnosc.Teraz(), ok = r.przyjeli > 0 };
                     if (r.przyjeli == 0) { krzyzykPodKursorem(); app.gesty.odmowa(); }
-                    else { ui.say(r.przyjeli == 1 ? "Idzie do ołtarza." : $"Idą do ołtarza: {Js.Js.S(r.przyjeli)}.", sim.tick); app.gesty.klik(); }
+                    else { ui.say(r.przyjeli == 1 ? $"Idzie do {doOltarza}." : $"Idą do {doOltarza}: {Js.Js.S(r.przyjeli)}.", sim.tick); app.gesty.klik(); }
                     nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "oltarz", przyjeli = r.przyjeli });
                 }
                 oknoOltarza = true; oknoRacji = false;
@@ -1109,6 +1091,13 @@ namespace Trzewia.Aplikacja
             if (Visual.PrzerywnikGlowy.Trwa) { if (akcja == Akcja.menu || akcja == Akcja.pauza) Visual.PrzerywnikGlowy.Pomin(); return; }
             if (e?.key == "Tab") { liczby = true; return; }
             if (atlas.otwarte && e != null) { atlas.klawisz(e.key); return; }
+            // (12.12) karta wydarzenia: cyfry wybierają odpowiedź — 1 to pierwszy przycisk na karcie, 2 drugi…
+            if (pokazaneWydarzenie != null && sim.wydarzenia.biezace == pokazaneWydarzenie && e?.key is { Length: 1 } kc && kc[0] >= '1' && kc[0] <= '9')
+            {
+                var nr = kc[0] - '1';
+                if (nr < pokazaneWydarzenie.wybory.Count) wybierzWydarzenie(nr);
+                return;
+            }
             // Enter przy karcie sytuacji: „planuj” — karta znika, czas dalej stoi
             if (alarm != null && e?.key == "Enter") { alarm = null; return; }
             // 1.12: sterujesz postacią — WASD i strzałki to jej ruch, cyfry to jej możliwości (przed przypisaniami)
@@ -1117,16 +1106,7 @@ namespace Trzewia.Aplikacja
             {
                 case Akcja.menu:
                     // Esc: najpierw zamyka to, co otwarte — dopiero potem menu
-                    if (zapiski) { zapiski = false; break; }
-                    if (oknoOltarza) { oknoOltarza = false; break; }
-                    if (oknoZapasu) { oknoZapasu = false; break; }
-                    if (oknoRacji) { oknoRacji = false; break; }
-                    if (ui.selected != null) { ui.selected = null; break; }
-                    if (alarm != null) { alarm = null; break; }
-                    if (ui.verb != null) { ui.verb = null; ui.tool = null; break; }
-                    if (szablon != null || menuBudowy) { ustawSzablon(null); break; }
-                    if (zaznaczeni.Count > 0) { odznacz(); break; }
-                    app.idz("menu");
+                    if (!escZamyka()) app.idz("menu");
                     break;
                 case Akcja.robotnicy: zaznaczRole("robotnik"); break;
                 case Akcja.pobozni: zaznaczRole("pobozny"); break;
@@ -1164,10 +1144,9 @@ namespace Trzewia.Aplikacja
                 case Akcja.kamera: doMieszkancow(); break;
                 case Akcja.przyblizenie: cam.zoom = Math.Min(cam.maxZoom, cam.zoom * KAMERA.krokKlawisza); cam.clamp(sim.world.w, sim.world.h); nasluch?.Invoke(new ZdarzenieGry { typ = "kamera", rodzaj = "zoom" }); dirty = true; break;
                 case Akcja.oddalenie: cam.zoom = Math.Max(cam.minZoom, cam.zoom / KAMERA.krokKlawisza); cam.clamp(sim.world.w, sim.world.h); nasluch?.Invoke(new ZdarzenieGry { typ = "kamera", rodzaj = "zoom" }); dirty = true; break;
-                case Akcja.zasiej: case Akcja.szept: case Akcja.znak:
-                    // 1 — Nakarm (tylko samouczek: w Kręgu z góry nic nie zjeżdża), 2 i 3 — Módl się i Cud zaznaczonego mnicha
-                    if (akcja == Akcja.zasiej) { if (!Zapasy.Aktywne(sim)) nakarmTeraz(); }
-                    else if (akcja == Akcja.znak)
+                case Akcja.szept: case Akcja.znak:
+                    // 2 i 3 — Módl się i Cud zaznaczonego mnicha (12.12: „1” — dawny Nakarm ze starego samouczka — nic nie robi)
+                    if (akcja == Akcja.znak)
                     {
                         if (zaznaczeniZywi().Any(c => SLud.rolaPostaci(c) == "pobozny")) wykonajMozliwosc("cud");
                         else { ui.say("Cud sprowadza mnich — zaznacz mnicha (S) i wybierz „Cud” w jego oknie.", sim.tick); app.gesty.odmowa(); }
@@ -1180,6 +1159,38 @@ namespace Trzewia.Aplikacja
                 case Akcja.narzedzie4: wybierzNarzedzie(3); break;
                 default: break;
             }
+        }
+
+        /// <summary>
+        /// Esc: zamyka jedną otwartą rzecz (zapiski, okna, kartę mieszkańca, alarm, ryt, plan, zaznaczenie). False — nic
+        /// nie było otwarte (gra idzie wtedy do menu, a samouczek pyta o wyjście).
+        /// </summary>
+        /// <summary>
+        /// (12.12) Samouczek, przed nową lekcją: zamknięte zapiski, okna (rytuały, zapas, racje), karta postaci, narzędzie
+        /// i budowa — i bez komunikatu z poprzedniej lekcji. Zaznaczenia nie rusza (to robi sama lekcja).
+        /// </summary>
+        public void zamknijOkna()
+        {
+            zapiski = false; oknoOltarza = false; oknoZapasu = false; oknoRacji = false;
+            ui.selected = null; ui.verb = null; ui.tool = null;
+            if (szablon != null || menuBudowy) ustawSzablon(null);
+            menuBudowy = false;
+            ui.ucisz();
+            dirty = true;
+        }
+
+        public bool escZamyka()
+        {
+            if (zapiski) { zapiski = false; return true; }
+            if (oknoOltarza) { oknoOltarza = false; return true; }
+            if (oknoZapasu) { oknoZapasu = false; return true; }
+            if (oknoRacji) { oknoRacji = false; return true; }
+            if (ui.selected != null) { ui.selected = null; return true; }
+            if (alarm != null) { alarm = null; return true; }
+            if (ui.verb != null) { ui.verb = null; ui.tool = null; return true; }
+            if (szablon != null || menuBudowy) { ustawSzablon(null); return true; }
+            if (zaznaczeni.Count > 0) { odznacz(); return true; }
+            return false;
         }
 
         void wybierzNarzedzie(int i)

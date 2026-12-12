@@ -1,5 +1,42 @@
 # Zmiany
 
+## Dante's Inferno w C#: nowy samouczek na łące — owce, wilk, domy z drewna — 12.12
+Gałąź `claude/busy-davinci-fe4ngs`. Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Samouczek na łące”.
+- **Nowy samouczek** — prośba użytkownika: „Usuń teraz samouczek i zrób nowy. Ale będzie on kompletnie inny, nie ma
+  być w dantes inferno. Samouczek nawet nie ma być w kopalni tylko na łące, (kręgów będzie dużo więc nie bedzie
+  obejmował części z walka z cerberem zamiast tego daj jakieś zwierzę) zamiast ludu który się je mają być owce
+  (DOPRACUJ JE), a kopanie w dół ma działać normalnie, tak samo jak budowanie. Ale jeśli budowla jest na ziemii a nie
+  pod powierzchnia to ma mieć inną teksturę. Samouczek ma uczyć wszystkiego co jest do tej pory dostępne w grze
+  (wiadomo oprócz menu atlasu i tak dalej)”.
+  - Stary samouczek (karty z rycin w kręgu, `Samouczek/Rozdzialy.cs`) i pieczęć „Nakarm” w księdze zniknęły; klawisz
+    1 nic już nie robi.
+  - Łąka (`World.generujLake`, `Sim.laka`): obóz pielgrzymów z kapliczką, workami jabłek, rzeźnią i zagrodą owiec
+    z bramą na dźwignię; las na pagórkach; pod trawą ziemia i skała z żyłami, pod obozem grota ze starym kamieniem.
+    Dzień nad ziemią, mrok pod darnią.
+  - Owce zamiast ludu, którym się karmi (stado, jagnięta, ubój w rzeźni, mięso), wilk z lasu zamiast Cerbera,
+    domy z drewna na trawie (sypialnia z bali, warsztat z desek, kuźnia na podmurówce) zamiast izb w skale.
+  - Kopanie i budowanie jak w grze. Na łące grabarz po skończonej robocie wynosi resztę urobku do dołu
+    (`Stworzenia.sprzatajPoRobocie`, test `LakaTesty`). Droga wiernych schodzi schodami do groty, a jamę przy
+    wejściu przechodzi się po linie.
+  - Ołtarz to na łące kapliczka także w napisach: „Idą do kapliczki”, przycisk „Kapliczka” w pasku mnicha,
+    „Do kapliczki” w oknie postaci, „odprawia rytuał przy kapliczce” i wpisy w kronice.
+  - 22 lekcje (`Aplikacja/Screens/Samouczek/`): kamera, role i zaznaczanie, sterowanie postacią, rozkazy, wilk, dół na
+    urobek, kopanie ramką, szyb, korytarz, ciemność i obłęd, izba w skale, dom na łące, księga (racje, oddanie,
+    chowanie), mały zapas, brama, owce i mięso, kapliczka, cud, droga wiernych, lina, karta losu, pauza i kronika.
+  - Tabliczka pasterza w rogu płyty: płotek postępu z owcą, kroki odhaczane, gdy gracz naprawdę coś zrobi, wskazania
+    na interfejsie i na łące, kamera dowozi wskazane miejsce w kadr. W krokach czekania czas płynie 3 × szybciej.
+  - Przejście wszystkich 22 lekcji sprawdzone od początku do końca (gracz klika tam, gdzie wskazuje tabliczka).
+    Wskazanie kapliczki celuje w skrzynkę z figurką, ponad głowami pielgrzymów — dotknięcie przy słupie trafiało
+    w stojącą tam postać zamiast w kapliczkę.
+- **Poprawki przy okazji:**
+  - Zapiski (K) wywracały się, gdy w kronice był wpis o pracy (zmiana racji, mały zapas) — brakowało mu barwy. Także
+    w kręgu. Test `ZapiskiTesty`.
+  - „Kują oznaczoną skałę (4 kafli)” — liczba kafli odmienia się teraz poprawnie („4 kafle”, „5 kafli”); na łące
+    „Kopią oznaczoną ziemię”.
+  - Rycina łąki: za lewym brzegiem świata, nad trawą, zamiast ciemnego pasa jest niebo.
+  - Ta sama myśl kilku postaci stojących obok siebie („postawione”, „wykute”) to jeden napis zamiast stosu trzech.
+- **Krąg Dantego bez zmian:** odcisk partii botów identyczny jak przed zmianami.
+
 ## Dante's Inferno w C#: zapisy gry, atlas w wyglądzie gry, bez pozostałości po pierwszych wersjach — na `main` — 11.12
 Gałąź `claude/busy-davinci-fe4ngs`, scalona z `main` 11.12 (prośba użytkownika: „Scal do main”). Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Zapis”.
 - **Zapisy gry** — prośba użytkownika: „Dodaj system zapisu gry, wczytaj grę włącza zapisy gdzie można wybrać

@@ -26,6 +26,8 @@ namespace Trzewia.Rysunek
         static readonly Dictionary<string, (double r, double g, double b)> BARWY = new Dictionary<string, (double, double, double)>
         {
             ["krew"] = (222, 120, 100), ["wiara"] = (238, 220, 176), ["otchlan"] = (226, 228, 238), ["koniec"] = (248, 230, 200), ["swiat"] = (214, 202, 180),
+            // (12.12) wpisy o pracy (racje, mały zapas) — wcześniej ich brakowało i zapiski z takim wpisem się wywracały
+            ["praca"] = (196, 208, 168),
         };
 
         /// <summary>
@@ -76,7 +78,7 @@ namespace Trzewia.Rysunek
                 if (od + i >= wpisy.Count) break;
                 var e = wpisy[od + i];
                 var ly = gora + i * lh + rozmiar;
-                var col = BARWY[e.kind];
+                var col = BARWY.TryGetValue(e.kind, out var barwa) ? barwa : BARWY["swiat"];
                 var maMiejsce = e.x != null;
 
                 ctx.textAlign = "left";

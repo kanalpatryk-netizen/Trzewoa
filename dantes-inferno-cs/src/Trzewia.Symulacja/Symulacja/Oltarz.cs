@@ -79,6 +79,11 @@ namespace Trzewia.Symulacja
         public static string nazwaRytualu(string rodzaj) => rodzaj == Obled.RYTUAL ? Obled.NAZWA_RYTUALU : rodzaj == Cuda.RYTUAL ? Cuda.NAZWA : NAZWA_RYTUALU[rodzaj] ?? rodzaj;
 
         /// <summary>Czy postać stoi przy ołtarzu.</summary>
+        /// <summary>(12.12) „przy ołtarzu” w kręgu, „przy kapliczce” na łące samouczka — do kroniki i napisów.</summary>
+        public static string przy(Sim sim) => sim.laka ? "przy kapliczce" : "przy ołtarzu";
+        /// <summary>(12.12) „na ołtarzu” w kręgu, „przy kapliczce” na łące (ofiara życia).</summary>
+        public static string na(Sim sim) => sim.laka ? "przy kapliczce" : "na ołtarzu";
+
         public static bool przyOltarzu(Sim sim, Creature c)
         {
             var o = sim.world.oltarz;
@@ -133,7 +138,7 @@ namespace Trzewia.Symulacja
             if (rodzaj == Obled.RYTUAL) return Obled.BEZ_LECZENIA;
             if (sim.ending != null) return "gra skończona";
             if (rytualOltarza(sim) != null) return "trwa już inny rytuał";
-            if (pobozniPrzyOltarzu(sim).Count == 0) return "przy ołtarzu nie stoi żaden mnich";
+            if (pobozniPrzyOltarzu(sim).Count == 0) return sim.laka ? "przy kapliczce nie stoi żaden mnich" : "przy ołtarzu nie stoi żaden mnich";
             var cena = cenaRytualu(rodzaj);
             if (sim.krew - sim.rezerwa.krew < cena) return $"za mało krwi (trzeba {JS.S(cena)})";
             switch (rodzaj)
@@ -143,7 +148,7 @@ namespace Trzewia.Symulacja
                     if (polegli(sim).Count == 0) return "nikt nie poległ — albo ciała już nie ma";
                     if (cel != null && !polegli(sim).Any(t => t.id == cel)) return "tego ciała już nie ma";
                     break;
-                case "ofiaraKrwi": if (odprawiajacy(sim, rodzaj) == null) return "mnich przy ołtarzu jest już okaleczony"; break;
+                case "ofiaraKrwi": if (odprawiajacy(sim, rodzaj) == null) return sim.laka ? "mnich przy kapliczce jest już okaleczony" : "mnich przy ołtarzu jest już okaleczony"; break;
                 case "ofiaraZycia": if (liczRole(sim).pobozny <= 1) return "to ostatni mnich — bez niego nikt nie odprawi rytuału"; break;
             }
             if ((rodzaj == "ofiaraKrwi" || rodzaj == "ofiaraZycia") && sim.krew >= GORA.krewMax) return "krwi masz pełno";
@@ -180,7 +185,7 @@ namespace Trzewia.Symulacja
             st.rytual = new RytualOltarza { rodzaj = rodzaj, kto = c.id, od = sim.tick, @do = sim.tick + R.tikow, krew = R.krew, cel = celId, wiaraDana = 0 };
             c.droga = null; c.jt = 0; c.zamiarDo = sim.tick;
             zdarzenie(sim, new ZdarzenieOltarza { rodzaj = rodzaj, faza = "start", kto = c.id, cel = celId, cx = cx, cy = cy, tik = sim.tick });
-            zapisz(sim, "rytual", $"{kto(sim, c)}: rytuał przy ołtarzu — {nazwaRytualu(rodzaj)}", c.x, c.y);
+            zapisz(sim, "rytual", $"{kto(sim, c)}: rytuał {przy(sim)} — {nazwaRytualu(rodzaj)}", c.x, c.y);
             return null;
         }
 
@@ -194,7 +199,7 @@ namespace Trzewia.Symulacja
             var o = sim.world.oltarz;
             var przerwana = r.rodzaj == Obled.RYTUAL || r.rodzaj == "modlitwa" || r.rodzaj == Cuda.RYTUAL ? "przerwana" : r.rodzaj == "wskrzeszenie" || r.rodzaj == "ofiaraKrwi" || r.rodzaj == "ofiaraZycia" ? "przerwane" : "przerwany";
             var zwrot = r.wiaraZaplacona != null ? " Krew i wiara wróciły." : r.krew > 0 ? " Krew wróciła." : "";
-            sim.gdzie(o.x + 0.5, o.y).log($"{nazwaRytualu(r.rodzaj)} przy ołtarzu {przerwana} — {czemu}.{zwrot}", "wiara");
+            sim.gdzie(o.x + 0.5, o.y).log($"{nazwaRytualu(r.rodzaj)} {przy(sim)} {przerwana} — {czemu}.{zwrot}", "wiara");
         }
 
         /// <summary>Co tik: trwający rytuał — wiara z modlitwy, a na koniec jego skutek.</summary>
@@ -237,7 +242,7 @@ namespace Trzewia.Symulacja
             switch (r.rodzaj)
             {
                 case "modlitwa":
-                    tu.log($"{"Mnich odmówił modlitwę przy ołtarzu: +"}{JS.S(O.rytualy.modlitwa.wiara)} wiary.", "wiara");
+                    tu.log($"{"Mnich odmówił modlitwę " + przy(sim) + ": +"}{JS.S(O.rytualy.modlitwa.wiara)} wiary.", "wiara");
                     break;
                 case "szal":
                 {
@@ -260,7 +265,7 @@ namespace Trzewia.Symulacja
                 case "wskrzeszenie":
                 {
                     var nowy = wskrzes(sim, r.cel ?? -1);
-                    if (nowy != null) { cx = nowy.x; cy = nowy.y; tu.log($"{NAZWA_ROLI[rolaPostaci(nowy)!]} wstał z martwych przy ołtarzu.", "wiara"); }
+                    if (nowy != null) { cx = nowy.x; cy = nowy.y; tu.log($"{NAZWA_ROLI[rolaPostaci(nowy)!]} wstał z martwych {przy(sim)}.", "wiara"); }
                     else { sim.krew += r.krew; tu.log("Wskrzeszenie się nie udało — krew wróciła.", "wiara"); }
                     break;
                 }
@@ -278,8 +283,8 @@ namespace Trzewia.Symulacja
                 case "ofiaraZycia":
                     sim.krew += LUD.ofiaraKrew;
                     sim.efekt(c.x, c.y, "mysl", $"+{JS.S(LUD.ofiaraKrew)} krwi");
-                    tu.log($"{"Mnich oddał życie na ołtarzu: +"}{JS.S(LUD.ofiaraKrew)} krwi.", "krew");
-                    sim.kill(c, "w ofierze na ołtarzu", "ofiara");
+                    tu.log($"{"Mnich oddał życie " + na(sim) + ": +"}{JS.S(LUD.ofiaraKrew)} krwi.", "krew");
+                    sim.kill(c, "w ofierze " + na(sim), "ofiara");
                     break;
             }
             zdarzenie(sim, new ZdarzenieOltarza { rodzaj = r.rodzaj, faza = "koniec", kto = r.kto, cel = r.cel, cx = cx, cy = cy, tik = sim.tick });
@@ -308,7 +313,7 @@ namespace Trzewia.Symulacja
             c.od = sim.tick;          // staż weterana liczy się od nowa
             sim.lud.trupy = trupy.Where(p => p != t).ToList();
             sim.stat.wskrzeszen++;
-            zapisz(sim, "narodziny", $"{kto(sim, c)} wstaje z martwych przy ołtarzu", c.x, c.y);
+            zapisz(sim, "narodziny", $"{kto(sim, c)} wstaje z martwych {przy(sim)}", c.x, c.y);
             return c;
         }
     }

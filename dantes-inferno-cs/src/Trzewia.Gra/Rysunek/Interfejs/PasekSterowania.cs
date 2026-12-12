@@ -169,7 +169,9 @@ namespace Trzewia.Rysunek
                 // krótka nazwa pod ikoną
                 ctx.font = $"{Js.Js.S(i * 0.7)}px {Ink.SERIF}"; ctx.textBaseline = "alphabetic";
                 ctx.fillStyle = m.ok ? "rgba(240,224,192,0.95)" : "rgba(160,146,124,0.6)";
-                ctx.fillText(KROTKO.TryGetValue(m.akcja, out var kr) ? kr : m.nazwa, d.x + d.w / 2, d.y + d.h - i * 0.35, d.w - 4);
+                // (12.12) na łące samouczka ołtarz to kapliczka w obozie
+                var krotko = m.akcja == "oltarz" && sim.laka ? "Kapliczka" : KROTKO.TryGetValue(m.akcja, out var kr) ? kr : m.nazwa;
+                ctx.fillText(krotko, d.x + d.w / 2, d.y + d.h - i * 0.35, d.w - 4);
                 ctx.restore();
                 pola.Add(new PoleOkna { akcja = m.akcja, x = d.x, y = d.y, w = d.w, h = d.h });
             }

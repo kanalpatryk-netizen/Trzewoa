@@ -10,7 +10,7 @@ namespace Trzewia.Rdzen
 public enum Akcja
 {
     pauza, szybciej, wolniej, zapis, wczytaj, menu,
-    /// <summary>Cyfry 1–3: Nakarm (tylko w samouczku — w Kręgu z góry nic nie zjeżdża), Módl się i Cud zaznaczonego mnicha.</summary>
+    /// <summary>Cyfry 2–3: Módl się i Cud zaznaczonego mnicha („1” — dawny Nakarm, zniknął razem ze starym samouczkiem — nic nie robi).</summary>
     zasiej, szept, znak,
     narzedzie1, narzedzie2, narzedzie3, narzedzie4,
     kamera, przyblizenie, oddalenie, odNowa, legenda, zapiski,

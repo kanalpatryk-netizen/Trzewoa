@@ -45,13 +45,13 @@ namespace Trzewia.Symulacja
             if (wysluchany) st.wysluchanych = (st.wysluchanych ?? 0) + 1;
             if (cud == null)
             {
-                tu.log($"{"Mnich"} modlił się przy ołtarzu o cud. Niebo milczy.", "wiara");
+                tu.log($"{"Mnich"} modlił się {Oltarz.przy(sim)} o cud. Niebo milczy.", "wiara");
                 return;
             }
             st.cudow = (st.cudow ?? 0) + 1;
             cud.skutek?.Invoke(sim, c);
             sim.efekt(c.x, c.y, "cud");
-            tu.log($"Cud przy ołtarzu: {cud.nazwa}.", "wiara");
+            tu.log($"Cud {Oltarz.przy(sim)}: {cud.nazwa}.", "wiara");
         }
 
         /// <summary>Cud z listy według wag (null — lista pusta).</summary>

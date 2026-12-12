@@ -601,7 +601,7 @@ namespace Trzewia.Symulacja
                 if (powod != null || c.polecenie == null) { wynik.odmowy.Add(powod ?? "nie dojdę do dźwigni"); continue; }
                 zajete.Add(dx.Value);
                 c.polecenie.dzwignia = true;
-                zapisz(sim, "praca", $"{kto(sim, c)}: rozkaz — do dźwigni, ciągnąć (brama lochu)", k.x, k.y);
+                zapisz(sim, "praca", $"{kto(sim, c)}: rozkaz — do dźwigni, ciągnąć ({(sim.laka ? "brama zagrody" : "brama lochu")})", k.x, k.y);
                 wynik.przyjeli++;
             }
             return wynik;

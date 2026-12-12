@@ -501,8 +501,8 @@ namespace Trzewia.Rysunek
                 {
                     int k = y * tilesX + x;
                     int wx = x0 + x, wy = y0 + y;
-                    // nad światem niebo ciągnie się dalej
-                    if (wy < 0 && wx >= 0 && wx < W) { R[k] = T.SKY; S[k] = 0; continue; }
+                    // nad światem niebo ciągnie się dalej; (12.12) na łące także za bocznym brzegiem świata, nad powierzchnią
+                    if (wy < 0 && wx >= 0 && wx < W || w.laka && wy < World.SURFACE_Y && (wx < 0 || wx >= W)) { R[k] = T.SKY; S[k] = 0; continue; }
                     if (!inb(wx, wy) || F[k] <= 0.01) { R[k] = T.ROCK; S[k] = 1; continue; }
                     int i = wy * W + wx;
                     // nigdy niewidziane: lita skała swojej warstwy; w czapie i ramie — kamień

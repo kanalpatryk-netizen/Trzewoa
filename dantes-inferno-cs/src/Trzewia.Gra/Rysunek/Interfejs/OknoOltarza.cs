@@ -46,14 +46,14 @@ namespace Trzewia.Rysunek
             var @out = new List<Wiersz>();
             var nikogo = SOltarz.pobozniPrzyOltarzu(sim).Count == 0 && SOltarz.rytualOltarza(sim) == null;
             if (nikogo && SLud.liczRole(sim).pobozny > 0)
-                @out.Add(new Wiersz { akcja = "przywolaj", tekst = "Przywołaj mnicha", cena = "za darmo", daje = false, skutek = "Najbliższy mnich przyjdzie do ołtarza i zostanie przy nim, modląc się.", powod = null });
+                @out.Add(new Wiersz { akcja = "przywolaj", tekst = "Przywołaj mnicha", cena = "za darmo", daje = false, skutek = sim.laka ? "Najbliższy mnich przyjdzie do kapliczki i zostanie przy niej, modląc się." : "Najbliższy mnich przyjdzie do ołtarza i zostanie przy nim, modląc się.", powod = null });
             var skutki = new Dictionary<string, string>
             {
                 ["modlitwa"] = $"{"Mnich"} klęczy, od krzyża biją promienie. +{Js.Js.S(R.modlitwa.wiara)} wiary przez {R0(R.modlitwa.tikow / 120)} s.",
                 ["szal"] = $"Krew spływa do misy, płonie krąg znaków. Rycerz przez {R0(R.szal.trwa / 7200)} min bije {ReplaceFirst(Js.Js.S(R.szal.sila), ".", ",")} raza mocniej.",
-                ["wskrzeszenie"] = "Ciało wstaje przy ołtarzu i wraca do drużyny.",
+                ["wskrzeszenie"] = sim.laka ? "Ciało wstaje przy kapliczce i wraca do drużyny." : "Ciało wstaje przy ołtarzu i wraca do drużyny.",
                 ["ofiaraKrwi"] = $"{"Mnich"} upuszcza krwi do misy (+{Js.Js.S(LUD.okaleczenieKrew)} krwi). Słabnie, póki nie wyśpi się w sypialni.",
-                ["ofiaraZycia"] = $"{"Mnich"} oddaje życie na ołtarzu (+{Js.Js.S(LUD.ofiaraKrew)} krwi). Jego ciało można potem wskrzesić.",
+                ["ofiaraZycia"] = $"Mnich oddaje życie {(sim.laka ? "przy kapliczce" : "na ołtarzu")} (+{Js.Js.S(LUD.ofiaraKrew)} krwi). Jego ciało można potem wskrzesić.",
             };
             foreach (var rodzaj in RYTUALY)
             {
@@ -81,10 +81,12 @@ namespace Trzewia.Rysunek
         static string stanOltarza(Sim sim)
         {
             var r = SOltarz.rytualOltarza(sim);
-            if (r != null) return $"Trwa rytuał: {SOltarz.nazwaRytualu(r.rodzaj).ToLowerInvariant()} — {R0(Math.Min(1, (sim.tick - r.od) / Math.Max(1, r.@do - r.od)) * 100)}%. {"Mnich"} klęczy przy ołtarzu.";
+            // (12.12) na łące samouczka ołtarzem jest kapliczka w obozie
+            string przy = sim.laka ? "przy kapliczce" : "przy ołtarzu", jej = sim.laka ? "kapliczki" : "ołtarza";
+            if (r != null) return $"Trwa rytuał: {SOltarz.nazwaRytualu(r.rodzaj).ToLowerInvariant()} — {R0(Math.Min(1, (sim.tick - r.od) / Math.Max(1, r.@do - r.od)) * 100)}%. Mnich klęczy {przy}.";
             var n = SOltarz.pobozniPrzyOltarzu(sim).Count;
-            if (n > 0) return $"Przy ołtarzu stoi {(n > 1 ? $"{n} mnichów" : "mnich")}. Wybierz rytuał — zapłacisz krwią (masz {Js.Js.S(Math.Floor(sim.krew))}).";
-            return "Przy ołtarzu nie stoi żaden mnich. Przywołaj go albo zaznacz mnicha i dotknij ołtarza.";
+            if (n > 0) return $"P{przy.Substring(1)} stoi {(n > 1 ? $"{n} mnichów" : "mnich")}. Wybierz rytuał — zapłacisz krwią (masz {Js.Js.S(Math.Floor(sim.krew))}).";
+            return $"P{przy.Substring(1)} nie stoi żaden mnich. Przywołaj go albo zaznacz mnicha i dotknij {jej}.";
         }
 
         sealed class Przycisk { public int lEt, lSk; public double h; }
@@ -141,7 +143,7 @@ namespace Trzewia.Rysunek
             ctx.textAlign = "left";
             ctx.font = $"{Js.Js.S(rz * 0.66)}px {Ink.SERIF}";
             ctx.fillStyle = PISMO.naglowek;
-            ctx.fillText("O Ł T A R Z   ·   R Y T U A Ł Y", lx, yy, wew - rz * 3);
+            ctx.fillText(sim.laka ? "K A P L I C Z K A   ·   R Y T U A Ł Y" : "O Ł T A R Z   ·   R Y T U A Ł Y", lx, yy, wew - rz * 3);
             // zamknij ×
             ctx.font = $"{Js.Js.S(rz * 1.1)}px {Ink.SERIF}";
             ctx.textAlign = "right";
@@ -153,7 +155,7 @@ namespace Trzewia.Rysunek
             yy += rz * 1.6;
             ctx.font = $"{Js.Js.S(rz * 1.25)}px {Ink.SERIF}";
             ctx.fillStyle = PISMO.tytul;
-            ctx.fillText("Ołtarz pod światłem", lx, yy, wew);
+            ctx.fillText(sim.laka ? "Kapliczka w obozie" : "Ołtarz pod światłem", lx, yy, wew);
             yy += rz * 1.2;
             ctx.font = $"italic {Js.Js.S(rz * 0.9)}px {Ink.SERIF}";
             ctx.fillStyle = PISMO.tekst;

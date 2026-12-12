@@ -34,7 +34,7 @@ namespace Trzewia.Rysunek
     /// <summary>Miejsce na zasób w księdze: ikona (środek x, linia pisma y), rozmiar ikony, pismo i szerokość wiersza.</summary>
     public struct MiejsceZasobu { public double x, y, s, pismo, szer; }
 
-    /// <summary>Rozkład kart księgi: lewa — „Twój lud” (trzy medaliony), prawa — „Zasoby” i pieczęć „+” przy jedzeniu.</summary>
+    /// <summary>Rozkład kart księgi: lewa — „Twój lud” (trzy medaliony), prawa — „Zasoby”.</summary>
     public sealed class UkladKsiegi
     {
         public Obszar lewa, prawa;
@@ -42,7 +42,6 @@ namespace Trzewia.Rysunek
         public (string rola, double x, double y, double rx, double ry)[] medaliony = null!;
         /// <summary>'wiara' | 'krew' | 'jedzenie' | 'zelazo' | 'zloto' | 'oddanie'</summary>
         public Dictionary<string, MiejsceZasobu> zasoby = null!;
-        public (double x, double y, double r) nakarm;
     }
 
     public static class Przyciski
@@ -105,7 +104,7 @@ namespace Trzewia.Rysunek
         /// <summary>
         /// Rozkład kart księgi. 2.12 (prosty wygląd — Ksiega.cs): lewa karta — trzy ramki ról pod nagłówkiem (pod każdą
         /// nazwa), prawa — zasoby w trzech wierszach i dwóch kolumnach: ikona (x, y — środek, s — rozmiar), obok nazwa
-        /// i liczba (pismo — rozmiar liczby, szer — miejsce na tekst obok ikony); pieczęć „Nakarm” na rogu ikony jedzenia.
+        /// i liczba (pismo — rozmiar liczby, szer — miejsce na tekst obok ikony).
         /// </summary>
         public static UkladKsiegi ukladKsiegi(UkladDolu u)
         {
@@ -134,11 +133,7 @@ namespace Trzewia.Rysunek
                 ["wiara"] = duzy(0), ["krew"] = duzy(1), ["jedzenie"] = duzy(2),
                 ["zelazo"] = maly(0), ["zloto"] = maly(1), ["oddanie"] = maly(2),
             };
-            // „Nakarm”: okrągła pieczęć z plusem na prawym dolnym rogu ikony jedzenia
-            var rPieczeci = Math.Max(7, Math.Min(9.5, sL * 0.27));
-            var jedzenie = zasoby["jedzenie"];
-            var nakarm = (jedzenie.x + sL * 0.4, jedzenie.y + sL * 0.34, rPieczeci);
-            return new UkladKsiegi { lewa = lewa, prawa = prawa, naglowek = naglowek, medaliony = medaliony, zasoby = zasoby, nakarm = nakarm };
+            return new UkladKsiegi { lewa = lewa, prawa = prawa, naglowek = naglowek, medaliony = medaliony, zasoby = zasoby };
         }
 
         public static Przycisk? przyciskPod(List<Przycisk> lista, double x, double y)

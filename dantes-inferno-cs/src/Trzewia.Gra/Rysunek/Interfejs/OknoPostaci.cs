@@ -62,22 +62,22 @@ namespace Trzewia.Rysunek
             if (C.Count > 0)
             {
                 var Y = Moce.cost("znak", "objawienie");
-                Q.Add(new Mozliwosc { akcja = "cud", nazwa = "Cud", opis = "światło z góry wokół mnicha — wszyscy dookoła widzą cud, oddanie rośnie, a dłoń z otchłani ucieka", ids = E(C.Take(1)), ok = Moce.affordable(A, "znak", "objawienie"), powod = $"trzeba {Js.Js.S(Y.wiara)} wiary", koszt = $"{Js.Js.S(Y.wiara)} wiary" });
+                Q.Add(new Mozliwosc { akcja = "cud", nazwa = "Cud", opis = A.laka ? "światło z nieba wokół mnicha — wszyscy dookoła widzą cud, a ich oddanie rośnie" : "światło z góry wokół mnicha — wszyscy dookoła widzą cud, oddanie rośnie, a dłoń z otchłani ucieka", ids = E(C.Take(1)), ok = Moce.affordable(A, "znak", "objawienie"), powod = $"trzeba {Js.Js.S(Y.wiara)} wiary", koszt = $"{Js.Js.S(Y.wiara)} wiary" });
                 var i = C.Where(h => !Moce.modliSie(h)).ToList(); var w = Moce.cost("szept", "modl");
-                if (i.Count > 0) Q.Add(new Mozliwosc { akcja = "modl", nazwa = "Módl się", opis = "szept: idzie do krypty i modli się pod pomnikiem — kruszy go", ids = E(i), ok = Moce.affordable(A, "szept", "modl"), powod = $"trzeba {Js.Js.S(w.wiara)} wiary", koszt = $"{Js.Js.S(w.wiara)} wiary" });
+                if (i.Count > 0) Q.Add(new Mozliwosc { akcja = "modl", nazwa = "Módl się", opis = A.laka ? "szept: idzie drogą wiernych do groty i modli się przy starym kamieniu — kruszy go" : "szept: idzie do krypty i modli się pod pomnikiem — kruszy go", ids = E(i), ok = Moce.affordable(A, "szept", "modl"), powod = $"trzeba {Js.Js.S(w.wiara)} wiary", koszt = $"{Js.Js.S(w.wiara)} wiary" });
                 var G = C.Where(h => Moce.modliSie(h)).ToList();
                 if (G.Count > 0) Q.Add(new Mozliwosc { akcja = "przerwij", nazwa = "Przerwij modlitwę", opis = "wraca do swoich i przez minutę nie idzie się modlić", ids = E(G), ok = true });
-                Q.Add(new Mozliwosc { akcja = "oltarz", nazwa = "Do ołtarza", opis = "idzie do ołtarza w sali i otwiera okno rytuałów (płacisz krwią)", ids = E(C), ok = true });
+                Q.Add(new Mozliwosc { akcja = "oltarz", nazwa = A.laka ? "Do kapliczki" : "Do ołtarza", opis = A.laka ? "idzie do kapliczki w obozie i otwiera okno rytuałów (płacisz krwią)" : "idzie do ołtarza w sali i otwiera okno rytuałów (płacisz krwią)", ids = E(C), ok = true });
                 Q.AddRange(mozliwosciPoboznych6_11(A, C));
             }
             if (B.Count > 0)
             {
                 var Y = Pielgrzymka.czoloDrogi(A);
-                var i = A.rytual.otwarta ? "pomnik już otwarty" : A.planDrogi != null ? "droga wiernych jest już wykopana" : "droga jeszcze się wyznacza — chwila";
+                var i = A.rytual.otwarta ? (A.laka ? "stary kamień już pękł" : "pomnik już otwarty") : A.planDrogi != null ? "droga wiernych jest już wykopana" : "droga jeszcze się wyznacza — chwila";
                 // 6.11: szyb wykopany, schody w budowie (sim/budowa-schodow.ts) — ten sam rozkaz posyła do budowy schodów
                 var bud = Y < 0 && !A.rytual.otwarta && BudowaSchodow.trwaBudowaSchodow(A);
                 Q.Add(bud ? new Mozliwosc { akcja = "droga", nazwa = "Buduj schody drogi wiernych", opis = "szyb jest wykopany — od dołu osadzają w nim kamienne stopnie: dwóch murarzy na rusztowaniu, jeden kręci kołowrotem, który opuszcza im stopnie", ids = E(B), ok = true }
-                    : new Mozliwosc { akcja = "droga", nazwa = "Kop drogę wiernych", opis = $"kopią drogę wiernych: szyb od wnęki przy sali w dół do starej komnaty z {("dźwignią")}, a z niej drugi szyb w dół, na przedproże lochu; schody stawia się w wykopanym szybie, od dołu", ids = E(B), ok = Y >= 0, powod = i });
+                    : new Mozliwosc { akcja = "droga", nazwa = "Kop drogę wiernych", opis = A.laka ? "kopią drogę wiernych: schodami z obozu w dół, do groty ze starym kamieniem — tam modlą się mnisi" : $"kopią drogę wiernych: szyb od wnęki przy sali w dół do starej komnaty z {("dźwignią")}, a z niej drugi szyb w dół, na przedproże lochu; schody stawia się w wykopanym szybie, od dołu", ids = E(B), ok = Y >= 0, powod = i });
                 if (I("warsztat") != null) Q.Add(new Mozliwosc { akcja = "warsztat", nazwa = "Pracuj w warsztacie", opis = "ze złota robią krzyże — każdy staje się wiarą", ids = E(B), ok = A.zloto > 0, powod = "nie ma złota" });
                 if (I("kuznia") != null) Q.Add(new Mozliwosc { akcja = "kuznia", nazwa = "Pracuj w kuźni", opis = "z żelaza wykuwają części zbroi rycerza", ids = E(B), ok = A.zelazo > 0, powod = "nie ma żelaza" });
             }
@@ -115,7 +115,7 @@ namespace Trzewia.Rysunek
                 yield return new Mozliwosc
                 {
                     akcja = "tobolek", nazwa = "Zrób mały zapas", ids = wolni.Select(c => c.id).ToList(), ok = jest > 0, powod = "w worach i wiadrach nie ma jedzenia",
-                    opis = $"bierze wór i pakuje do niego jedzenie z worów i wiader (5–40%); jeden unosi {Js.Js.S(Tobolki.UDZWIG)} porcji — przy większym zapasie biorą do pomocy innych. Kto niesie wór, je z niego i nie wraca do krypty",
+                    opis = $"bierze wór i pakuje do niego jedzenie z worów i wiader (5–40%); jeden unosi {Js.Js.S(Tobolki.UDZWIG)} porcji — przy większym zapasie biorą do pomocy innych. Kto niesie wór, je z niego i nie wraca {(sim.laka ? "do obozu" : "do krypty")}",
                 };
             }
             var lezy = Tobolki.lezace(sim).Any();
@@ -133,6 +133,8 @@ namespace Trzewia.Rysunek
         static bool komnataDostepna(Sim sim)
         {
             var w = sim.world;
+            // łąka: dźwignia stoi na trawie przy zagrodzie — dojdzie do niej każdy
+            if (sim.laka) return true;
             var s1 = w.odcinkiDrogi.Count > 0 ? w.odcinkiDrogi[0] : null;
             if (s1 == null) return false;
             for (var y = w.salaOltarza.y1 + 1; y < w.komnata.y0; y++) if (w.solid((Js.Js.ToInt32(s1.x0) + Js.Js.ToInt32(s1.x1)) >> 1, y)) return false;
@@ -160,7 +162,8 @@ namespace Trzewia.Rysunek
             return new Mozliwosc
             {
                 akcja = "dzwignia", nazwa = "Do dźwigni — podnieś bramę",
-                opis = $"ciągnie tylko ten, kto ma siłę co najmniej {P}: dwaj — brama pełna po 40 s, jeden sam — po 100 s; puszczona opada{(ile != 0 ? $" (teraz {Js.Js.S(ile)}%)" : "")}",
+                // (łąka: brama zagrody lżejsza — podnosi się trzy razy szybciej, Brama.tikBramy)
+                opis = $"ciągnie tylko ten, kto ma siłę co najmniej {P}: dwaj — brama pełna po {(sim.laka ? "13" : "40")} s, jeden sam — po {(sim.laka ? "33" : "100")} s; puszczona opada{(ile != 0 ? $" (teraz {Js.Js.S(ile)}%)" : "")}",
                 ids = (ida.Count > 0 ? ida : reszta.Take(1)).Select(c => c.id).ToList(), ok = dostepna && ida.Count > 0,
                 powod = !dostepna ? "droga wiernych nie sięga jeszcze komnaty z dźwignią" : wolne == 0 ? "przy dźwigni już ciągnie dwóch"
                     : $"nikt z zaznaczonych nie ma siły {P} (najsilniejszy: {Js.Js.S(reszta.Max(Sila.Poziom))})",

@@ -383,6 +383,9 @@ namespace Trzewia.Symulacja
                     {
                         if (c.polecenie?.pom != pom.id || (c.polecenie.typ != "kop" && c.polecenie.typ != "buduj")) continue;
                         var stawial = c.polecenie.typ == "buduj";
+                        // (12.12, łąka) rozkaz kopania trwa jeszcze chwilę: grabarz wynosi urobek, który został przy przodku —
+                        // kończy go sam, gdy nie ma już czego nosić (Stworzenia.sprzatajPoRobocie)
+                        if (sim.laka && !stawial && !c.dead) { if (c.kopFaza == null) c.jt = 0; sim.efekt(c.x, c.y, "mysl", "wykute"); continue; }
                         c.polecenie = null; c.czynnosc = null; c.jt = 0;
                         sim.efekt(c.x, c.y, "mysl", stawial ? "postawione" : "wykute");
                     }

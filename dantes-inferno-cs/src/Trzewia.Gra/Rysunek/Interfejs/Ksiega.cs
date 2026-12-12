@@ -1,5 +1,5 @@
 // Port: alpha-1/src/render/ksiega.ts — księga pod płytą (Alpha 1): lewa karta — lud (trzy role), prawa — zasoby, przy
-// jedzeniu pieczęć „+” (Nakarm). Zwraca pola do kliknięcia.
+// jedzeniu plakietka racji. Zwraca pola do kliknięcia.
 //
 // 2.12 — wygląd księgi. Prośby użytkownika: „zmień i ulepsz dużo bardziej w klimacie gry wygląd tej głównej książki
 // i informacji na niej, wszystko łącznie z ikonkami zmodernizuj”, a potem: „książka ma być łatwa w odczycie, prosta, bez
@@ -15,7 +15,7 @@
 // 7.12 — prośba użytkownika: „ulepsz wygląd książki. Ma wyglądać realistycznie, na poniszczoną, lekko zwęgloną,
 // z pergaminu. Jak najbardziej ma oddawać mroczny kontekst tej gry”. Otwarta księga w skórzanej oprawie, karty
 // z poniszczonego pergaminu z nadpalonymi brzegami i zaschniętą krwią (KsiegaPergamin.cs); pismo na kartach atramentem,
-// nagłówki czerwienią rubryk, postacie ról narysowane wprost na karcie, odznaki i pieczęć Nakarm z wosku. Dymki
+// nagłówki czerwienią rubryk, postacie ról narysowane wprost na karcie, odznaki i plakietka racji. Dymki
 // i zwinięta księga zostały ciemne.
 using System;
 using System.Collections.Generic;
@@ -31,7 +31,7 @@ using SLud = Trzewia.Symulacja.Lud;
 
 namespace Trzewia.Rysunek
 {
-    /// <summary>Pole księgi do kliknięcia: 'rola' (ramka roli), 'nakarm' (pieczęć) albo 'racje' (7.12 — okno racji).</summary>
+    /// <summary>Pole księgi do kliknięcia: 'rola' (ramka roli), 'racje' (7.12 — okno racji) albo 'kartka' (róg strony).</summary>
     public sealed class PoleKsiegi { public string akcja = ""; public string? rola; public double x, y, w, h; }
 
     public static partial class Ksiega
@@ -578,7 +578,7 @@ namespace Trzewia.Rysunek
         /// <summary>
         /// Oprawa (etap 2, za flagą VisualConfig.ZwinietaKsiega, domyślnie wyłączone): księga zwinięta do wąskiego paska —
         /// ilu jest z każdej roli (kliknięcie wybiera rolę) i trzy najważniejsze zasoby: wiara, krew, jedzenie. Żelazo,
-        /// złoto, oddanie i pieczęć „Nakarm” czekają na koniec walki.
+        /// złoto i oddanie czekają na koniec walki.
         /// </summary>
         static List<PoleKsiegi> rysujZwinietaKsiege(IPlotno ctx, Sim sim, Plate p, double vh, IReadOnlyCollection<double> zaznaczeni, (double x, double y) kursor, double czas, Urobki urobki)
         {
@@ -764,7 +764,7 @@ namespace Trzewia.Rysunek
 
         // ------------------------------------------------------------------ księga
 
-        /// <summary>Rysuje księgę i zwraca pola do kliknięcia (ramki ról, pieczęć Nakarm, racje, róg kartki).</summary>
+        /// <summary>Rysuje księgę i zwraca pola do kliknięcia (ramki ról, racje, róg kartki).</summary>
         public static List<PoleKsiegi> rysujKsiege(IPlotno ctx, Sim sim, Plate p, double vh, IReadOnlyCollection<double> zaznaczeni, (double x, double y) kursor, double czas, Urobki urobki)
         {
             // oprawa (etap 2, flaga ZwinietaKsiega): w walce z bossem księga zwinięta do wąskiego paska
@@ -803,7 +803,8 @@ namespace Trzewia.Rysunek
         static void stronaLudu(IPlotno ctx, Karta K)
         {
             var sim = K.sim; var u = K.u; var kursor = K.kursor; var zaznaczeni = K.zaznaczeni; var czas = K.czas; var pola = K.pola;
-            naglowekKarty(ctx, "Twoi potępieni", u.lewa.x + u.lewa.w / 2, u.lewa.y + u.naglowek * 0.95, u.naglowek, u.lewa.w);
+            // (12.12) na łące samouczka to pielgrzymi, nie potępieni
+            naglowekKarty(ctx, sim.laka ? "Twoi pielgrzymi" : "Twoi potępieni", u.lewa.x + u.lewa.w / 2, u.lewa.y + u.naglowek * 0.95, u.naglowek, u.lewa.w);
             foreach (var m in u.medaliony)
             {
                 var lud = Druzyna.ludRoli(sim, m.rola); var zazn = lud.Count(c => zaznaczeni.Contains(c.id));
@@ -813,7 +814,7 @@ namespace Trzewia.Rysunek
             }
         }
 
-        /// <summary>Prawa karta strony 0: „Zasoby” — liczby, pieczęć Nakarm, racje, dymki.</summary>
+        /// <summary>Prawa karta strony 0: „Zasoby” — liczby, racje, dymki.</summary>
         static void stronaZasobow(IPlotno ctx, Karta K)
         {
             var sim = K.sim; var u = K.u; var kursor = K.kursor; var czas = K.czas; var pola = K.pola; var urobki = K.urobki; var k = K.k; var oprawa = K.oprawa;
@@ -888,34 +889,6 @@ namespace Trzewia.Rysunek
                     ctx.fillStyle = rgbA(INK, 0.95); ctx.fillRect(bx + bw * Math.Min(1, naRytual / krewMax) - 0.6, by - 2.5, 1.2, bh + 5);
                     ctx.restore();
                     obszarKrwi = new Obszar(m.x - m.s / 2, m.y - m.s / 2, bx + bw - (m.x - m.s / 2), Math.Max(m.s, by + bh - (m.y - m.s / 2)));
-                }
-            }
-            // (Krąg ze zmianami, 6.12) zapasy w krypcie: z góry nic nie zjedzie — bez pieczęci Nakarm
-            if (!Zapasy.Aktywne(sim))
-            {
-                // pieczęć „+” przy ikonie jedzenia — Nakarm
-                var n = u.nakarm; var stac = Moce.affordable(sim, "zasiej", "grzyb"); var pod = Math.Sqrt(Math.Pow(kursor.x - n.x, 2) + Math.Pow(kursor.y - n.y, 2)) <= n.r + 4;
-                var r = n.r * (pod ? 1.12 : 1);
-                ctx.save();
-                // (7.12) pieczęć z wosku — czerwonego, a gdy nie stać — szarego
-                ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-                var gw = ctx.createRadialGradient(n.x - r * 0.3, n.y - r * 0.35, r * 0.1, n.x, n.y, r);
-                if (stac) { gw.addColorStop(0, pod ? Barwa.Rgba(226, 80, 60) : Barwa.Rgba(200, 56, 40)); gw.addColorStop(1, Barwa.Rgba(118, 16, 10)); }
-                else { gw.addColorStop(0, Barwa.Rgba(130, 118, 106)); gw.addColorStop(1, Barwa.Rgba(72, 64, 58)); }
-                ctx.fillStyle = gw; ctx.fill();
-                ctx.strokeStyle = stac ? "rgba(60,8,4,0.9)" : "rgba(40,34,30,0.9)"; ctx.lineWidth = 1.5; ctx.stroke();
-                ctx.strokeStyle = stac ? "#ffffff" : "rgba(230,222,214,0.8)"; ctx.lineWidth = Math.Max(1.8, r * 0.24); ctx.lineCap = "round";
-                ctx.beginPath(); ctx.moveTo(n.x - r * 0.45, n.y); ctx.lineTo(n.x + r * 0.45, n.y); ctx.moveTo(n.x, n.y - r * 0.45); ctx.lineTo(n.x, n.y + r * 0.45); ctx.stroke();
-                ctx.restore();
-                pola.Add(new PoleKsiegi { akcja = "nakarm", x = n.x - n.r - 5, y = n.y - n.r - 5, w = n.r * 2 + 10, h = n.r * 2 + 10 });
-                if (pod)
-                {
-                    var c = Moce.cost("zasiej", "grzyb");
-                    dymek(ctx, n.x, k.y - oprawa - 40, new List<(string, (double, double, double)?)>
-                    {
-                        ("Nakarm — dosyp jedzenia do wiadra", null),
-                        (stac ? $"kosztuje {S(c.krew)} krwi" : $"nie stać cię — trzeba {S(c.krew)} krwi", stac ? ATRAMENT : CZERWIEN),
-                    }, Math.Max(13, u.naglowek * 0.78));
                 }
             }
             // dymek nad oddaniem: ile wierzy najwierniejsza nacja i od ilu rusza pielgrzymka

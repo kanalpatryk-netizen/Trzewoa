@@ -81,6 +81,38 @@ namespace Trzewia.Symulacja
             }
         }
 
+        /// <summary>Łąka: tyle kafli chodnika na dnie, między schodami a grotą (wejście schodów odsuwa się od namiotów).</summary>
+        public const double LAKA_CHODNIK = 5;
+
+        /// <summary>Łąka: kolumna trawy, z której schodzą schody drogi wiernych (planLaki) — samouczek kopie na lewo od niej.</summary>
+        public static double xWejsciaLaki(World w) => w.grota.x0 - LAKA_CHODNIK - (w.grota.y1 - w.salaStart.y);
+
+        /// <summary>
+        /// (12.12, łąka) Droga wiernych na łące: z trawy na lewo od namiotów schody skosem w dół, na dnie krótki chodnik
+        /// do groty z kamieniem. Ogólny planer prowadził ją trawą aż pod las i z powrotem korytarzem pod darnią, a ziemi
+        /// pod kreską nikt nie kuje (Droga.podDroga, „pod drogą wiernych”) — więc pół łąki nie dało się kopać: ani dołu,
+        /// ani szybu, ani ramki. Każdy stopień to kolumna dwóch kafli (krok w bok, stopień w dół) — w górę wraca się
+        /// stopień po stopniu, bez liny. Kreska od końca: [0] — w grocie, ostatni kafel — na trawie u szczytu schodów.
+        /// </summary>
+        static PlanDrogi planLaki(Sim sim, int klanId)
+        {
+            var w = sim.world;
+            double gora = w.salaStart.y, dno = w.grota.y1;
+            var stopni = dno - gora;
+            var xDna = w.grota.x0 - LAKA_CHODNIK;      // ostatnia kolumna schodów
+            var x0 = xWejsciaLaki(w);                   // tu, na trawie, schody się zaczynają
+            var odGory = new List<double> { w.idx(x0, gora) };
+            for (double k = 1; k <= stopni; k++)
+            {
+                odGory.Add(w.idx(x0 + k, gora + k - 1));
+                odGory.Add(w.idx(x0 + k, gora + k));
+            }
+            // chodnik na dnie i w grocie — aż pod kamień (przedsionek: najwyżej 4 kolumny od niego)
+            for (var x = xDna + 1; x <= w.coreX - 4; x++) odGory.Add(w.idx(x, dno));
+            odGory.Reverse();
+            return new PlanDrogi { klan = klanId, tick = sim.tick, sciezka = odGory, kopac = odGory.Where(i => doKopania(w.tile[i])).ToList(), dwukierunkowa = true, liny = new List<double>() };
+        }
+
         /// <summary>Droga wiernych jako szyb (propozycja Pawła, 25.10; od 6.11 z zakrętem) — patrz TS.</summary>
         static PlanDrogi? planSzybu(Sim sim, int klanId)
         {
@@ -137,6 +169,7 @@ namespace Trzewia.Symulacja
             var w = sim.world; var W = (int)w.w;
             var klan = sim.klan(klanId);
             if (klan == null) return null;
+            if (w.laka) return planLaki(sim, klanId);
             if (w.odcinkiDrogi.Count > 0) return planSzybu(sim, klanId);
             if (proba == 0) osiagalneZBazy(sim, klan.hx, klan.hy);
             var plywa = RACES[klan.race].swims;
@@ -260,7 +293,8 @@ namespace Trzewia.Symulacja
         /// <summary>Remake v1: czoło drogi, które stoi, choć kopacze są do niego wysłani — plan je omija i liczy się od nowa.</summary>
         public static void pilnujCzola(Sim sim)
         {
-            if (sim.lud == null) return;
+            // (łąka: droga ma jeden, stały kształt — planLaki — objazdu nie ma)
+            if (sim.lud == null || sim.world.laka) return;
             var cz = czoloDrogi(sim);
             var st = sim.lud.czolo;
             if (st == null || st.i != cz) { sim.lud.czolo = new CzoloDrogi { i = cz, od = sim.tick, prob = 0, zk = 0 }; return; }

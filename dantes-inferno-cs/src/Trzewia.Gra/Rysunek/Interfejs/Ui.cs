@@ -92,6 +92,8 @@ namespace Trzewia.Rysunek
         /// i komunikat wisiał bez końca.
         /// </summary>
         public void say(string text, double? _tick = null) { flash = text; flashAt = Wydajnosc.Teraz(); }
+        /// <summary>(12.12) Samouczek: komunikat z poprzedniej lekcji gaśnie od razu.</summary>
+        public void ucisz() => flash = "";
 
         public void draw(IPlotno ctx, Sim sim, double time)
         {

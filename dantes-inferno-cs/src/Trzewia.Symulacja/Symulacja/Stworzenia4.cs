@@ -163,11 +163,12 @@ namespace Trzewia.Symulacja
             if (p.typ == "kop" && p.pom != null)
             {
                 var pom = pomieszczenieId(sim, p.pom);
-                if (pom == null || pom.gotowe) { c.polecenie = null; return false; }
+                // (12.12, łąka) po robocie grabarz wynosi urobek, który został przy przodku — rozkaz trwa, póki jest co nosić
+                if (pom == null || pom.gotowe) { if (sprzatajPoRobocie(sim, c, p)) return true; c.polecenie = null; return false; }
                 if (!w.solid(p.x, p.y))
                 {
                     var nastL = kafleDoKucia(sim, c, pom, 1);
-                    if (nastL.Count == 0) { c.polecenie = null; return false; }
+                    if (nastL.Count == 0) { if (sprzatajPoRobocie(sim, c, p)) return true; c.polecenie = null; return false; }
                     p.x = nastL[0].x; p.y = nastL[0].y; p.na = false; p.prob = 0;
                 }
             }
@@ -183,6 +184,7 @@ namespace Trzewia.Symulacja
             {
                 var nast = nastepnyWObszarze(sim, c, p);
                 if (nast != null) { p.x = nast.Value.x; p.y = nast.Value.y; p.na = false; p.prob = 0; p.pomin = 0; }
+                else if (sprzatajPoRobocie(sim, c, p)) return true;
                 else { c.polecenie = null; sim.efekt(c.x, c.y, "mysl", "wykute"); return false; }
             }
             // „kop tam”: lity kafel jeszcze stoi — stojąc obok, kuje go
@@ -288,7 +290,7 @@ namespace Trzewia.Symulacja
             double cx = Math.Floor(c.x), cy = Math.Floor(c.y);
             var strona = c.x < o.x + 0.5 ? -1 : 1;
             var mx = o.x + strona * 2;
-            var opis = $"odprawia rytuał przy ołtarzu: {Oltarz.nazwaRytualu(r.rodzaj).ToLowerInvariant()}";
+            var opis = $"odprawia rytuał {Oltarz.przy(sim)}: {Oltarz.nazwaRytualu(r.rodzaj).ToLowerInvariant()}";
             if (Math.Abs(cx - mx) <= 1 && cy == o.y && stoi(sim, cx, cy))
             {
                 c.jx = cx; c.jy = cy; c.droga = null;

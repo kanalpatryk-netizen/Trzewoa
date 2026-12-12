@@ -93,6 +93,17 @@ namespace Trzewia.Aplikacja
         FalaRozkazu? falaRozkazu;
         /// <summary>Samouczek gra na własnej górze i nie ma prawa nadpisać zapisu gracza.</summary>
         public bool zapisujAuto = true;
+        /// <summary>(12.12) Dla samouczka: które okno jest otwarte (rytuały przy ołtarzu, racje, mały zapas).</summary>
+        public bool otwarteOknoOltarza => oknoOltarza;
+        public bool otwarteOknoRacji => oknoRacji;
+        public bool otwarteOknoZapasu => oknoZapasu;
+        /// <summary>(12.12) Samouczek: prostokąty otwartych okien na płycie (rytuały, racje, zapas) — tabliczka ich unika.</summary>
+        public IEnumerable<Obszar> oknaGry()
+        {
+            foreach (var q in polaOltarza) if (q.akcja == "tlo") yield return new Obszar(q.x, q.y, q.w, q.h);
+            foreach (var q in polaRacji) if (q.akcja == "tlo") yield return new Obszar(q.x, q.y, q.w, q.h);
+            foreach (var q in polaZapasu) if (q.akcja == "tlo") yield return new Obszar(q.x, q.y, q.w, q.h);
+        }
 
         public (double x, double y) camTarget = (0, 0);
         bool dirty = true;
@@ -172,11 +183,16 @@ namespace Trzewia.Aplikacja
             ui.naprawa = id => naprawLine(new List<double> { id });
         }
 
+        /// <summary>
+        /// (12.12) Samouczek: czas płynie szybciej, póki gracz tylko czeka (grabarze kopią, mnisi idą) — 1 poza nauką.
+        /// </summary>
+        public double tempoNauki = 1;
+
         /// <summary>Mnożnik czasu: w grze zawsze 1 (zwykły czas), w trybie deweloperskim z przycisków i okienka.</summary>
         double tempoTeraz()
         {
             if (BOT.wlaczony) return BOT.tempo;
-            return ustawienia.trybDeweloperski ? Trzewia.Symulacja.Dziennik.DEV.mnoznik : 1;
+            return (ustawienia.trybDeweloperski ? Trzewia.Symulacja.Dziennik.DEV.mnoznik : 1) * tempoNauki;
         }
 
         /// <summary>Tryb deweloperski: następny / poprzedni mnożnik czasu z TEMPO.mnozniki.</summary>
@@ -299,7 +315,8 @@ namespace Trzewia.Aplikacja
 
         /// <param name="zWstepem">Krąg Trzeci: film i scena wejścia (nie w samouczku i nie w grze obserwowanej).</param>
         /// <param name="laka">Świat samouczka: łąka z owcami zamiast kręgu (bez wstępu i bez gór z zapasu).</param>
-        public void nowaGra(double? ziarno = null, bool zWstepem = true, bool laka = false)
+        /// <param name="gotowaLaka">Łąka wygenerowana wcześniej (ekran ładowania) — samouczek rusza bez czekania.</param>
+        public void nowaGra(double? ziarno = null, bool zWstepem = true, bool laka = false, Sim? gotowaLaka = null)
         {
             // (oprawa, etap 3: bez zaległych zatrzymań, wstrząsu i cząsteczek z poprzedniej partii)
             Visual.Uderzenie.Wyczysc();
@@ -319,7 +336,8 @@ namespace Trzewia.Aplikacja
             if (!laka) { zapas.TryGetValue(klucz, out gotowa); zapas.Remove(klucz); }
             // przygotowana góra powstała wcześniej — rasy wracają do stanu sprzed skaz z poprzedniej partii
             if (gotowa != null && gotowa.tick == 0) Races.resetRaces();
-            sim = laka ? new Sim(ziarno ?? Math.Floor(los.NextDouble() * 1e9), true)
+            if (laka && gotowaLaka != null && gotowaLaka.tick == 0) Races.resetRaces();
+            sim = laka ? (gotowaLaka != null && gotowaLaka.tick == 0 ? gotowaLaka : new Sim(ziarno ?? Math.Floor(los.NextDouble() * 1e9), true))
                 : gotowa != null && gotowa.tick == 0 ? gotowa : new Sim(ziarno ?? Math.Floor(los.NextDouble() * 1e9));
             botKoniecOd = 0;
             if (BOT.wlaczony)
@@ -364,6 +382,16 @@ namespace Trzewia.Aplikacja
             var telefon = plate.waski || plate.niski;
             cam.y = camTarget.y = y + (telefon ? plate.h * 0.14 / cam.zoom : 0)
                 - (obokKarty && plate.waski ? plate.h * 0.12 / cam.zoom : 0);
+            przejmijKamere();
+            cam.clamp(sim.world.w, sim.world.h);
+            dirty = true;
+        }
+
+        /// <summary>(12.12) Samouczek: kamera tak, by miejsce (x, y) wypadło w punkcie (fx, fy) płyty — ułamki jej szerokości i wysokości.</summary>
+        public void pokazMiejsceW(double x, double y, double fx, double fy)
+        {
+            cam.x = camTarget.x = x - (fx - 0.5) * plate.w / cam.zoom;
+            cam.y = camTarget.y = y - (fy - 0.5) * plate.h / cam.zoom;
             przejmijKamere();
             cam.clamp(sim.world.w, sim.world.h);
             dirty = true;
