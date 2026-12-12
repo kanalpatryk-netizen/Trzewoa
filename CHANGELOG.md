@@ -1,7 +1,7 @@
 # Zmiany
 
-## Dante's Inferno w C#: ekwipunek postaci — rzeczy, waga, ulepszenia w kuźni, statystyki — 12.12
-Gałąź `claude/busy-davinci-fe4ngs`. Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Ekwipunek postaci”.
+## Dante's Inferno w C#: ekwipunek postaci — rzeczy, waga, ulepszenia w kuźni, statystyki — na `main` — 12.12
+Gałąź `claude/busy-davinci-fe4ngs`, scalona z `main` 12.12 (prośba użytkownika: „Scal do main”). Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Ekwipunek postaci”.
 - **Ekwipunek** — prośba użytkownika: „Dodaj p prawej stronie mały kwadracik z możliwością otwarcia ekwipunku
   postaci, każdy domyślnie ma jakieś przedmioty na 1lvl. W kuźni będzie można przedmioty ulepszać, oraz z zabitych
   postaci w przyszłości będzie wypadać loot (nie ludzi). Z bossów będą wypadać lepsze rzeczy, póki co dodaj po parę
@@ -26,8 +26,8 @@ Gałąź `claude/busy-davinci-fe4ngs`. Opis: `dantes-inferno-cs/README.md`, „C
   - Testy `EkwipunekTesty` i `OknoEkwipunkuTesty`.
 - **Krąg Dantego bez zmian:** postać w zestawie startowym liczy dokładnie jak przedtem — odcisk partii botów identyczny.
 
-## Dante's Inferno w C#: nowy samouczek na łące — owce, wilk, domy z drewna — 12.12
-Gałąź `claude/busy-davinci-fe4ngs`. Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Samouczek na łące”.
+## Dante's Inferno w C#: nowy samouczek na łące — owce, wilk, domy z drewna — na `main` — 12.12
+Gałąź `claude/busy-davinci-fe4ngs`, scalona z `main` 12.12 (prośba użytkownika: „Scal do main”). Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Samouczek na łące”.
 - **Nowy samouczek** — prośba użytkownika: „Usuń teraz samouczek i zrób nowy. Ale będzie on kompletnie inny, nie ma
   być w dantes inferno. Samouczek nawet nie ma być w kopalni tylko na łące, (kręgów będzie dużo więc nie bedzie
   obejmował części z walka z cerberem zamiast tego daj jakieś zwierzę) zamiast ludu który się je mają być owce
