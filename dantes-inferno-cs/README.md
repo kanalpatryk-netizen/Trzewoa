@@ -602,6 +602,7 @@ Trzewia-Dantes-Inferno/
   `Sila.cs`, `Dzwignia.cs`; film i wstęp: `src/Trzewia.Gra/Aplikacja/FilmKregu.cs`, `WstepKregu.cs`; oprawa walki:
   `src/Trzewia.Gra/Visual/` (flagi w `VisualConfig.cs`).
 - `testy/` — testy xUnit; wzorce z gry TS w `testy/zlote/` (Dante's Inferno: `testy/zlote/krag/`, `ekrany-krag/`).
-- `docs/` — plan oprawy, zlecenie dla grafika, wzory i warianty walki.
+- `docs/` — plan oprawy, zlecenie dla grafika, wzory i warianty walki, plan kręgów IV–IX
+  ([`docs/plan-kregow-4-9.md`](docs/plan-kregow-4-9.md), do zatwierdzenia).
 - `tools/` — narzędzia oprawy (rycina, balans walki); `narzedzia/` — narzędzia portu (porównania z TS, wypieki, nastawy).
 - `PLAN.md` — plan przeniesienia Alphy 1 na C# (historia portu, zasady warstw).
