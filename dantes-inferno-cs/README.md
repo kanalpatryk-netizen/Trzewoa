@@ -27,10 +27,16 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Ekwipunek postaci** (od 12.12): w oknie postaci i na pasku sterowania, po prawej, jest mały kwadracik ze skrzynią
+  (albo klawisz **I**). Otwiera okno ekwipunku: broń i strój na sobie, skrzynię z resztą rzeczy i statystyki postaci
+  pod spodem. Każdy zaczyna z rzeczami swojej roli na 1. poziomie: rycerz ma trzy miecze i cztery zbroje, grabarz trzy
+  kilofy i cztery stroje, mnich trzy laski i cztery szaty. Każda rzecz ma inne obrażenia albo inną ochronę, ale przede
+  wszystkim inną wagę: im cięższe to, co na sobie, tym wolniej postać chodzi i tym szybciej głodnieje. Kuźnia ulepsza
+  rzeczy za żelazo, do 5. poziomu. Szczegóły niżej, w „Ekwipunek postaci”.
 - **Nowy samouczek na łące** (od 12.12): stary samouczek w kręgu Dantego zniknął. Nauka toczy się teraz na łące, z dala
   od piekła i kopalni: obóz pielgrzymów z kapliczką, zagroda z owcami, las po bokach, a pod trawą ziemia i skała.
   Zamiast ludu, którym się karmi, są **owce**, zamiast Cerbera — **wilk** z lasu. Kopanie i budowanie działają jak
-  w grze, a izba wyznaczona na trawie staje jako dom z drewna. 22 lekcje uczą wszystkiego, co dziś jest w grze (poza
+  w grze, a izba wyznaczona na trawie staje jako dom z drewna. 23 lekcje uczą wszystkiego, co dziś jest w grze (poza
   menu, atlasem i ustawieniami). Szczegóły niżej, w „Samouczek na łące”.
 - **Zapisy gry** (od 11.12): zapisów może być wiele. Każdy ma podpis, datę i miniaturę — obraz gry z chwili zapisu albo
   wyjścia z gry do menu. Menu w czasie gry (Esc) ma na górze **Kontynuuj**, a pod nim **Zapisz**: otwiera się spis
@@ -141,6 +147,69 @@ Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, no
 (na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
 przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
 
+### Ekwipunek postaci (12.12)
+
+Prośba użytkownika: „Dodaj p prawej stronie mały kwadracik z możliwością otwarcia ekwipunku postaci, każdy domyślnie
+ma jakieś przedmioty na 1lvl. W kuźni będzie można przedmioty ulepszać, oraz z zabitych postaci w przyszłości będzie
+wypadać loot (nie ludzi). Z bossów będą wypadać lepsze rzeczy, póki co dodaj po parę dodatkowych zbroi i szat dla
+każdego, kazda zbroja miecz kilof i laska będą zadawały inne obrażenia będą dawały inna ochronę ale głównie im cięższa
+rzecz tym wolniej się poruszamy i szybciej męczymy przez co szybciej jesteśmy głodni. Pod ekwipunkiem mają być
+statystyki postaci”.
+
+**Okno** (`Rysunek/Interfejs/OknoEkwipunku.cs`): w oknie jednej zaznaczonej postaci i na pasku sterowania, po prawej,
+jest mały kwadracik ze skrzynią. Dotknięcie albo klawisz **I** otwiera obok kamienną tablicę:
+- **Na sobie** — broń i strój: ikona, nazwa, poziom (pięć rombów), obrażenia albo ochrona i waga. Obok przycisk
+  **Ulepsz** z ceną w żelazie. Gdy ulepszenie jest zlecone, w tym miejscu jest **Odwołaj**, a pod nazwą stan:
+  „w kuźni: 40%”, „w kolejce (2.)”, „czeka — brak żelaza (4)”, „czeka — nikt nie pracuje w kuźni”,
+  „czeka — nie ma kuźni”.
+- **W skrzyni** — reszta rzeczy postaci. Dotknięcie zakłada rzecz, a to, co postać miała na sobie, wraca do skrzyni.
+  Skrzynia nic nie waży. Gdy wskażesz rzecz, podpowiedź na dole okna mówi, co się zmieni, np. „Po założeniu: ochrona
+  30 zamiast 20, szybkość 103% zamiast 110%, głodnieje 92% zamiast 85%”.
+- **Statystyki** — życie, ciężar, obrażenia, szybkość, ochrona (z tarczą, gdy ją nosi), jak szybko głodnieje, siła
+  ciosu, a do tego kopanie (grabarz), modlitwa (mnich) albo poziom siły (rycerz). Liczby to wszystko naraz: rola, siła,
+  błogosławieństwo i ekwipunek. Barwa mówi, co zmienił ekwipunek: zielona — lepiej niż w zestawie startowym,
+  czerwona — gorzej.
+
+Okno idzie za postacią: gdy zaznaczysz inną, pokaże jej rzeczy. Dotknięcie mapy go nie zamyka; zamyka je ×,
+kwadracik, I albo Esc. Przy zaznaczonej grupie okna nie ma. Odpowiedź na dotknięcie („Kuźnia ulepszy: …”) pojawia się
+w samym oknie, a nie na środku ekranu.
+
+**Rzeczy** (`Symulacja/Ekwipunek.cs`). Każdy zaczyna w zestawie swojej roli (pogrubiony), na 1. poziomie, a reszta
+rzeczy roli leży w jego skrzyni:
+
+| Rola | Broń: obrażenia · waga | Strój: ochrona · waga |
+|---|---|---|
+| Rycerz | **Miecz rycerski** 10 · 1,5 kg; Krótki miecz 7 · 0,9 kg; Miecz półtoraręczny 14 · 3 kg | **Kolczuga** 20 · 12 kg; Przeszywanica 8 · 4 kg; Brygantyna 30 · 16 kg; Zbroja płytowa 45 · 25 kg |
+| Grabarz | **Kilof** 6 · 3 kg, kuje 100%; Lekki kilof 4 · 2 kg, 90%; Kilof górniczy 8 · 4,5 kg, 120% | **Skórzany fartuch** 6 · 3 kg; Wełniany kaftan 2 · 1,5 kg; Kurta nabijana ćwiekami 16 · 7 kg; Kolczy kaftan 24 · 11 kg |
+| Mnich | **Laska** 4 · 1,5 kg; Kij pielgrzymi 3 · 0,8 kg; Laska okuta żelazem 6 · 2,5 kg | **Wełniany habit** 4 · 2,5 kg; Lniana szata 1 · 1 kg; Gruba szata z kapturem 8 · 4 kg; Pikowana szata 14 · 6 kg |
+
+**Jak działają** — wszystko liczy się względem zestawu startowego roli, więc postać w swoim zestawie startowym chodzi,
+bije i głodnieje dokładnie tak jak przedtem:
+- **Ciężar:** każdy kilogram ponad zestaw startowy to 1,5% wolniejszy chód (najwyżej o 40%) i 2% szybszy głód
+  (najwyżej o 60%). Lżejszy zestaw działa odwrotnie: chód szybszy do 25%, głód wolniejszy do 25%.
+- **Broń:** obrażenia mnożą siłę ciosu, u mnicha także cios księgą. Miecz półtoraręczny bije 1,4 raza mocniej niż
+  rycerski.
+- **Strój:** ochrona ponad startową to pancerz (rana × 100 / (100 + pancerz)). Lżejszy strój chroni słabiej niż
+  startowy, więc rany są większe.
+- **Kilof:** tempo kucia grabarza.
+
+**Kuźnia ulepsza** — „Ulepsz” dopisuje rzecz do kolejki kuźni. Grabarz pracujący w gotowej kuźni bierze zlecenia po
+kolei, przed częściami zbroi rycerza. Żelazo bierze się, gdy kowal zaczyna, a odwołanie je oddaje (także gdy właściciel
+zginie). Poziom 2 kosztuje 2 żelaza, 3 — 4, 4 — 6, 5 — 8. Kucie trwa 10 s (poziom 2) do 17,5 s (poziom 5); dwóch
+grabarzy kuje półtora raza szybciej. Każdy poziom to +15% obrażeń, +25% ochrony i +8% tempa kucia kilofa. Najwyższy
+poziom to 5. Gdy grabarz kuje ulepszenie, w jego oknie widać „ulepsza w kuźni: miecz rycerski”.
+
+**Zapis i śmierć:** ekwipunek jest w zapisie gry; postać ze starego zapisu dostaje zestaw startowy. Poległy zostawia
+rzeczy przy ciele, a wskrzeszony przy ołtarzu wstaje w tym, co miał.
+
+**Na przyszłość:** `Ekwipunek.dodaj(postać, wzór, poziom)` dokłada rzecz do skrzyni. Tędy wejdzie łup z zabitych bestii
+(nie z ludzi) i lepsze rzeczy z bossów.
+
+Samouczek uczy tego w lekcji 12 „Ekwipunek”, a atlas — na tablicach „Kuźnia” i „Zbroja rycerza”. Testy:
+`EkwipunekTesty` (zestawy, ciężar, poziomy, kolejka kuźni, kuźnia na łące, zapis i wskrzeszenie) i
+`OknoEkwipunkuTesty` (kwadracik, I, zakładanie, ulepszanie i odwołanie, Esc, pasek sterowania). Krąg Dantego liczy
+bit w bit to samo co przedtem (odcisk partii botów jest identyczny).
+
 ### Samouczek na łące (12.12)
 
 Prośba użytkownika: „Usuń teraz samouczek i zrób nowy. Ale będzie on kompletnie inny, nie ma być w dantes inferno.
@@ -189,17 +258,19 @@ Krąg Dantego liczy bit w bit to samo co przedtem (odcisk partii botów jest ide
 9. Korytarz — od dna szybu w bok.
 10. Ciemność — obłęd pod ziemią, druga strona księgi.
 11. Izba w skale — kuźnia wykuta pod ziemią; warsztat, żyły żelaza i złota.
-12. Dom na łące — ta sama sypialnia na trawie, stawiana z drewna.
-13. Księga — wiara, krew, jedzenie, racje, oddanie; chowanie księgi medalionem.
-14. Jedzenie na drogę — mały zapas.
-15. Siła i brama — dźwignia zagrody.
-16. Owce i mięso — owca do rzeźni.
-17. Kapliczka — rytuały za krew.
-18. Cud.
-19. Droga wiernych — wykop do groty i modlitwa przy kamieniu.
-20. Lina — jama przy wejściu na schody.
-21. Karta losu.
-22. Czas i kronika — pauza i zapiski (K).
+12. Ekwipunek — okno ekwipunku rycerza (kwadracik w jego oknie albo I), przeszywanica ze skrzyni zamiast
+    kolczugi, statystyki, „Ulepsz” przy mieczu (kolejka kuźni).
+13. Dom na łące — ta sama sypialnia na trawie, stawiana z drewna.
+14. Księga — wiara, krew, jedzenie, racje, oddanie; chowanie księgi medalionem.
+15. Jedzenie na drogę — mały zapas.
+16. Siła i brama — dźwignia zagrody.
+17. Owce i mięso — owca do rzeźni.
+18. Kapliczka — rytuały za krew.
+19. Cud.
+20. Droga wiernych — wykop do groty i modlitwa przy kamieniu.
+21. Lina — jama przy wejściu na schody.
+22. Karta losu.
+23. Czas i kronika — pauza i zapiski (K).
 
 **Tabliczka nauki** (`EkranSamouczka.cs`, `EkranSamouczka.Rysuj.cs`): drewniana tabliczka pasterza z pergaminem
 w prawym górnym rogu płyty; gdy zasłoniłaby otwarte okno gry, przenosi się w lewy górny róg. Na niej: zielona

@@ -309,7 +309,7 @@ namespace Trzewia.Rysunek
         /// 2.12: płyta sięga do dołu ekranu, a obok leży księga — okno kończy się przed nią (`prawa`, w razie potrzeby
         /// węższe), a gdy się tam nie zmieści — stoi nad pasem z księgą (`gora`).
         /// </param>
-        public static List<PoleOkna> rysujOknoPostaci(IPlotno ctx, Sim M, Plate g, List<Creature> B, (double x, double y) kursor, double czas, (double prawa, double gora)? miejsce = null)
+        public static List<PoleOkna> rysujOknoPostaci(IPlotno ctx, Sim M, Plate g, List<Creature> B, (double x, double y) kursor, double czas, (double prawa, double gora)? miejsce = null, bool ekwipunekOtwarty = false)
         {
             if (B.Count == 0) return new List<PoleOkna>();
             var o = new List<PoleOkna>(); var E = B.Count == 1 ? B[0] : null; var Q = mozliwosciPostaci(M, B);
@@ -364,8 +364,12 @@ namespace Trzewia.Rysunek
                 ctx.fillStyle = "rgba(30,14,4,0.35)"; ctx.beginPath(); ctx.ellipse(d + N / 2, Z + z - 7, N * 0.3, 4, 0, 0, Math.PI * 2); ctx.fill();
                 ctx.translate(d + N / 2, Z + z - 7); Figury.rysujPostac(ctx, M, kopiaDoOkna(E, 1), z * 0.66, czas); ctx.restore(); Freski.brzegNiszy(ctx, nisza, d, Z, N);
                 double EA = d + N + 14, KA = K + I - Y - EA;
-                pasek(ctx, EA, Z + i * 1, KA, E.hp / SLud.maxHp(M, E), "rgba(196,58,40,0.95)", "życie", i * 0.85);
-                pasek(ctx, EA, Z + i * 3, KA, 1 - E.hunger, "rgba(150,170,80,0.95)", E.hunger > 0.6 ? "sytość — głodny!" : "sytość", i * 0.85);
+                // (12.12) po prawej, przy paskach: mały kwadracik ze skrzynią — ekwipunek postaci (OknoEkwipunku, klawisz I)
+                double kwadrat = Math.Round(i * 2.9);
+                if (SLud.rolaPostaci(E) != null) o.Add(OknoEkwipunku.przycisk(ctx, K + I - Y - kwadrat, Z + i * 0.15, kwadrat, ekwipunekOtwarty, kursor, czas));
+                var KP = SLud.rolaPostaci(E) != null ? KA - kwadrat - 10 : KA;
+                pasek(ctx, EA, Z + i * 1, KP, E.hp / SLud.maxHp(M, E), "rgba(196,58,40,0.95)", "życie", i * 0.85);
+                pasek(ctx, EA, Z + i * 3, KP, 1 - E.hunger, "rgba(150,170,80,0.95)", E.hunger > 0.6 ? "sytość — głodny!" : "sytość", i * 0.85);
                 ctx.save(); ctx.font = $"italic {Js.Js.S(i * 0.92)}px {Ink.SERIF}"; ctx.fillStyle = "rgba(232,214,180,0.95)"; ctx.textAlign = "left";
                 var qA = !string.IsNullOrEmpty(E.zamiar) ? $"Teraz: {E.zamiar}." : "Czeka."; var GA = lamLinie(ctx, qA, KA, 2);
                 for (int vA = 0; vA < GA.Count; vA++) ctx.fillText(GA[vA], EA, Z + i * 5.4 + vA * i * 1.15);
@@ -433,6 +437,9 @@ namespace Trzewia.Rysunek
             var T = j + Math.Max(1, D) * (a + k) + i * 0.4;
             ctx.save(); ctx.textAlign = "left"; ctx.font = $"italic {Js.Js.S(i * 0.82)}px {Ink.SERIF}";
             var x = n; var L = x != null ? x.ok ? x.opis : $"teraz nie: {x.powod ?? ""}" : "dotknij mapy — idą tam (w skałę: kopią) · prawy przycisk — odznacz";
+            // (12.12) kwadracik ze skrzynią pod wskaźnikiem
+            if (x == null && o.FirstOrDefault(pp => pp.akcja == "ekwipunek") is { } pe && kursor.x >= pe.x && kursor.x <= pe.x + pe.w && kursor.y >= pe.y && kursor.y <= pe.y + pe.h)
+                L = $"Ekwipunek ({OknoEkwipunku.klawisz().ToUpperInvariant()}): broń, strój, rzeczy w skrzyni, ulepszenia w kuźni i statystyki postaci.";
             ctx.fillStyle = x != null && !x.ok ? "rgba(236,128,100,0.95)" : x != null ? "rgba(240,222,180,0.95)" : "rgba(190,172,140,0.75)";
             var ll = lamLinie(ctx, L, I - Y * 2, 2);
             for (int z = 0; z < ll.Count; z++) ctx.fillText(ll[z], K + Y, T + i * 0.9 + z * i * 1.1);

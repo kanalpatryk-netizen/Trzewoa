@@ -1,5 +1,31 @@
 # Zmiany
 
+## Dante's Inferno w C#: ekwipunek postaci — rzeczy, waga, ulepszenia w kuźni, statystyki — 12.12
+Gałąź `claude/busy-davinci-fe4ngs`. Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Ekwipunek postaci”.
+- **Ekwipunek** — prośba użytkownika: „Dodaj p prawej stronie mały kwadracik z możliwością otwarcia ekwipunku
+  postaci, każdy domyślnie ma jakieś przedmioty na 1lvl. W kuźni będzie można przedmioty ulepszać, oraz z zabitych
+  postaci w przyszłości będzie wypadać loot (nie ludzi). Z bossów będą wypadać lepsze rzeczy, póki co dodaj po parę
+  dodatkowych zbroi i szat dla każdego, kazda zbroja miecz kilof i laska będą zadawały inne obrażenia będą dawały inna
+  ochronę ale głównie im cięższa rzecz tym wolniej się poruszamy i szybciej męczymy przez co szybciej jesteśmy głodni.
+  Pod ekwipunkiem mają być statystyki postaci”.
+  - Kwadracik ze skrzynią po prawej stronie okna postaci i paska sterowania, albo klawisz I, otwiera okno ekwipunku
+    (`Rysunek/Interfejs/OknoEkwipunku.cs`). W oknie jest broń i strój na sobie z przyciskiem „Ulepsz”, skrzynia
+    (dotknięcie zakłada, podpowiedź mówi, co się zmieni) i statystyki postaci pod spodem. Okno idzie za zaznaczoną
+    postacią; zamyka je ×, kwadracik, I albo Esc.
+  - Rzeczy (`Symulacja/Ekwipunek.cs`): rycerz ma 3 miecze i 4 zbroje (kolczuga, przeszywanica, brygantyna, płyta),
+    grabarz 3 kilofy i 4 stroje, mnich 3 laski i 4 szaty. Każda rzecz ma inne obrażenia albo ochronę i inną wagę.
+    Wszyscy zaczynają w zestawie startowym na 1. poziomie, a reszta rzeczy roli leży w skrzyni.
+  - Waga ponad zestaw startowy: −1,5% szybkości i +2% głodu na kilogram (lżej — odwrotnie). Broń mnoży siłę ciosu
+    (u mnicha także cios księgą), strój daje pancerz, kilof — tempo kucia.
+  - Kuźnia ulepsza rzeczy z kolejki zleceń, przed częściami zbroi: 2, 4, 6 i 8 żelaza na poziomy 2–5, każdy poziom to
+    +15% obrażeń, +25% ochrony albo +8% kucia. Odwołanie oddaje żelazo.
+  - Ekwipunek jest w zapisie gry (stary zapis — zestaw startowy). Wskrzeszony wstaje w swoich rzeczach. Łup z bestii
+    i bossów dojdzie później przez `Ekwipunek.dodaj`.
+  - Samouczek ma lekcję 12 „Ekwipunek” (razem 23 lekcje; przejście wszystkich sprawdzone od początku do końca). Atlas
+    pisze o ulepszeniach na tablicach „Kuźnia” i „Zbroja rycerza”.
+  - Testy `EkwipunekTesty` i `OknoEkwipunkuTesty`.
+- **Krąg Dantego bez zmian:** postać w zestawie startowym liczy dokładnie jak przedtem — odcisk partii botów identyczny.
+
 ## Dante's Inferno w C#: nowy samouczek na łące — owce, wilk, domy z drewna — 12.12
 Gałąź `claude/busy-davinci-fe4ngs`. Opis: `dantes-inferno-cs/README.md`, „Co jest w tej wersji” i „Samouczek na łące”.
 - **Nowy samouczek** — prośba użytkownika: „Usuń teraz samouczek i zrób nowy. Ale będzie on kompletnie inny, nie ma

@@ -434,10 +434,49 @@ namespace Trzewia.Aplikacja
                     },
                     grabarzeNaPlan("kuznia", "Zaznacz grabarzy (A) i dotknij planu — wykują izbę.", p => p.naZiemi != true),
                 },
-                koniec = T("Kuźnia przerabia żelazo na zbroję dla rycerza, warsztat — złoto na wiarę. Żelazo i złoto grabarze wybierają z żył: rdzawej i złotej skały. Gotowa izba pojawi się w oknie grabarza jako „Pracuj w kuźni”."),
+                koniec = T("Kuźnia przerabia żelazo na zbroję dla rycerza i ulepsza rzeczy z ekwipunku, warsztat — złoto na wiarę. Żelazo i złoto grabarze wybierają z żył: rdzawej i złotej skały. Gotowa izba pojawi się w oknie grabarza jako „Pracuj w kuźni”."),
             },
 
-            // 12 ---------------------------------------------------------------------------------------------- dom na łące
+            // 12 ----------------------------------------------------------------------------------------------- ekwipunek
+            new Lekcja
+            {
+                tytul = "Ekwipunek",
+                slowo = "Każdy pielgrzym niesie swoje rzeczy: broń, strój i skrzynię z zapasem. Co cięższe, mocniej bije albo lepiej chroni — ale ciąży w marszu.",
+                przygotuj = s => { s.gra.odznaczWszystkich(); s.pokazObozu(13); },
+                kroki = new List<Krok>
+                {
+                    zaznaczRole("rycerz", "Zaznacz rycerza: jego ramka w księdze albo D."),
+                    new Krok
+                    {
+                        tekst = T("W oknie rycerza, po prawej, jest mały kwadracik ze skrzynią. Dotknij go albo naciśnij I."),
+                        klawisze = new[] { Akcja.ekwipunek },
+                        wskaz = s => Wskazanie.Pole(s.gra.poleOkna("ekwipunek"), "ekwipunek"),
+                        gotowe = (s, _) => s.gra.otwarteOknoEkwipunku,
+                        cofa = true,
+                    },
+                    new Krok
+                    {
+                        tekst = T("U góry to, co rycerz ma na sobie, niżej jego skrzynia. Dotknij „Przeszywanicy” — jest dużo lżejsza od kolczugi."),
+                        wskaz = s => s.poleRzeczy("zaloz", "przeszywanica", "załóż"),
+                        // stan, nie zdarzenie: kto wrócił do lekcji w przeszywanicy, nie musi jej zdejmować i zakładać
+                        gotowe = (s, _) => s.rycerzNosi("przeszywanica"),
+                    },
+                    new Krok
+                    {
+                        tekst = T("Statystyki pod skrzynią już się zmieniły: w lżejszym stroju rycerz chodzi szybciej i wolniej głodnieje, ale słabiej go chroni. Zielone liczby są lepsze niż na początku, czerwone — gorsze."),
+                        rozumiem = true,
+                    },
+                    new Krok
+                    {
+                        tekst = T("Przy rzeczach na sobie jest „Ulepsz”: kuźnia podniesie poziom za żelazo. Dotknij go przy mieczu."),
+                        wskaz = s => s.poleRzeczy("ulepsz", "miecz", "ulepsz"),
+                        gotowe = (s, _) => s.ulepszenieRycerza(),
+                    },
+                },
+                koniec = T("Ulepszenie czeka w kolejce kuźni: zrobi je grabarz, który w niej pracuje, gdy będzie żelazo — w oknie widać, ile już zrobił. Każdy zaczyna z rzeczami na 1. poziomie, najwyższy jest 5. Okno zamyka ×, kwadracik, I albo Esc."),
+            },
+
+            // 13 ---------------------------------------------------------------------------------------------- dom na łące
             new Lekcja
             {
                 tytul = "Dom na łące",
@@ -463,7 +502,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Dom na trawie stoi z drewna, izba pod ziemią jest wykuta w skale — działają tak samo. W sypialni zmęczony zrzuca osłabienia: w jego oknie wybierz „Idź spać”."),
             },
 
-            // 13 --------------------------------------------------------------------------------------------------- księga
+            // 14 --------------------------------------------------------------------------------------------------- księga
             new Lekcja
             {
                 tytul = "Księga",
@@ -510,7 +549,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Gdy na coś cię nie stać, możliwość w oknie postaci przygasa i mówi, czego brakuje."),
             },
 
-            // 14 ---------------------------------------------------------------------------------------- jedzenie na drogę
+            // 15 ---------------------------------------------------------------------------------------- jedzenie na drogę
             new Lekcja
             {
                 tytul = "Jedzenie na drogę",
@@ -540,7 +579,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Jabłek w workach ubywa. Na łące jest jednak stado — o mięsie za chwilę."),
             },
 
-            // 15 ------------------------------------------------------------------------------------------ siła i dźwignia
+            // 16 ------------------------------------------------------------------------------------------ siła i dźwignia
             new Lekcja
             {
                 tytul = "Siła i brama",
@@ -570,7 +609,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Puszczona brama powoli opada. Póki jest podniesiona, owce wychodzą paść się na łąkę, a najedzone same wracają do zagrody."),
             },
 
-            // 16 --------------------------------------------------------------------------------------------- owce i mięso
+            // 17 --------------------------------------------------------------------------------------------- owce i mięso
             new Lekcja
             {
                 tytul = "Owce i mięso",
@@ -600,7 +639,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Prawy klik w kółko odwołuje zlecenia. Owiec przybywa same: jagnięta rodzą się, póki w stadzie są co najmniej dwie dorosłe. Nie wybij całego stada."),
             },
 
-            // 17 ------------------------------------------------------------------------------------------------ kapliczka
+            // 18 ------------------------------------------------------------------------------------------------ kapliczka
             new Lekcja
             {
                 tytul = "Kapliczka",
@@ -633,7 +672,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Rytuał przepada, gdy mnich odejdzie od kapliczki — krew wtedy wraca."),
             },
 
-            // 18 ------------------------------------------------------------------------------------------------------ cud
+            // 19 ------------------------------------------------------------------------------------------------------ cud
             new Lekcja
             {
                 tytul = "Cud",
@@ -652,7 +691,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Cud podnosi oddanie każdego, kto go zobaczył — złożone dłonie w księdze napełniają się złotem."),
             },
 
-            // 19 ------------------------------------------------------------------------------------------- droga wiernych
+            // 20 ------------------------------------------------------------------------------------------- droga wiernych
             new Lekcja
             {
                 tytul = "Droga wiernych",
@@ -690,7 +729,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Kamień kruszy się od modlitwy — powoli, a im więcej mnichów klęczy, tym szybciej. Zaznaczonego mnicha odwołasz „Przerwij modlitwę”."),
             },
 
-            // 20 ----------------------------------------------------------------------------------------------------- lina
+            // 21 ----------------------------------------------------------------------------------------------------- lina
             new Lekcja
             {
                 tytul = "Lina",
@@ -716,7 +755,7 @@ namespace Trzewia.Aplikacja
                 koniec = s => $"Lina wisi od razu — nikt jej nie buduje. Powiesisz ją wszędzie, gdzie jest uskok i skała na hak: w jamie, w szybie, w grocie (w dołach na urobek grabarze wieszają je sami). Kilka pierwszych jest za darmo, każda następna kosztuje krew (teraz: {(Pomieszczenia.cenaLiny(s.sim) is var c && c > 0 ? $"{S(c)} krwi" : "jeszcze za darmo")}).",
             },
 
-            // 21 ----------------------------------------------------------------------------------------------- karta losu
+            // 22 ----------------------------------------------------------------------------------------------- karta losu
             new Lekcja
             {
                 tytul = "Karta losu",
@@ -734,7 +773,7 @@ namespace Trzewia.Aplikacja
                 koniec = T("Każdy wybór ma cenę i skutek, napisane wprost. W prawdziwej grze karty przychodzą same."),
             },
 
-            // 22 ------------------------------------------------------------------------------------------- czas i kronika
+            // 23 ------------------------------------------------------------------------------------------- czas i kronika
             new Lekcja
             {
                 tytul = "Czas i kronika",

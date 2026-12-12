@@ -41,6 +41,8 @@ namespace Trzewia.Aplikacja
                 if (okno.akcja == "zamknij") { odznacz(); app.gesty.klik(); }
                 // 1.12: pasek sterowania ↔ okno postaci (to samo, co klawisz Q)
                 else if (okno.akcja == "okno" || okno.akcja == "steruj") przelaczSterowanie();
+                // (12.12) kwadracik ze skrzynią — okno ekwipunku (to samo, co klawisz I)
+                else if (okno.akcja == "ekwipunek") przelaczEkwipunek();
                 else if (okno.akcja != "tlo")
                 {
                     // możliwość z paska sterowania: marsz trzymanym klawiszem jej nie nadpisze
@@ -86,6 +88,74 @@ namespace Trzewia.Aplikacja
             if (menuBudowy && szablon == null && naPlycie(x, y)) { menuBudowy = false; dirty = true; return true; }
             return false;
         }
+
+        /// <summary>(12.12) Postać, której ekwipunek pokazuje okno: sterowana albo jedyna zaznaczona z ludu.</summary>
+        Creature? postacEkwipunku()
+        {
+            var st = sterowanaPostac();
+            if (st != null) return SLud.rolaPostaci(st) != null ? st : null;
+            var z = zaznaczeniZywi();
+            return z.Count == 1 && SLud.rolaPostaci(z[0]) != null ? z[0] : null;
+        }
+
+        /// <summary>(12.12) Kwadracik ze skrzynią albo klawisz I: otwiera i zamyka okno ekwipunku.</summary>
+        void przelaczEkwipunek()
+        {
+            if (oknoEkwipunku) { oknoEkwipunku = false; app.gesty.klik(); dirty = true; return; }
+            if (sim.ending != null) return;
+            if (postacEkwipunku() == null)
+            {
+                ui.say($"Zaznacz jedną postać — {OknoEkwipunku.klawisz().ToUpperInvariant()} pokaże jej ekwipunek.", sim.tick);
+                app.gesty.odmowa();
+                return;
+            }
+            oknoEkwipunku = true; wiadomoscEkwipunkuOd = -1e9; app.gesty.klik(); dirty = true;
+            nasluch?.Invoke(new ZdarzenieGry { typ = "ekwipunek", rodzaj = "okno" });
+        }
+
+        /// <summary>(12.12) Dotknięcie okna ekwipunku: zakłada rzecz ze skrzyni, zleca albo odwołuje ulepszenie, zamyka okno.</summary>
+        bool dotykEkwipunku(Wskaznik e)
+        {
+            if (polaEkwipunku.Count == 0 || zapiski) return false;
+            double x = e.clientX, y = e.clientY;
+            bool wp(PoleEkwipunku p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+            var b = Enumerable.Reverse(polaEkwipunku).FirstOrDefault(p => p.akcja != "tlo" && wp(p));
+            if (b == null) return polaEkwipunku.Any(wp);
+            if (e.button == 2) return true;
+            var c = postacEkwipunku();
+            if (b.akcja == "zamknij" || c == null) { oknoEkwipunku = false; app.gesty.klik(); dirty = true; return true; }
+            var rzecz = c.ekw?.FirstOrDefault(p => p.nr == b.nr);
+            var nazwa = rzecz != null ? Ekwipunek.wzor(rzecz)?.nazwa.ToLowerInvariant() ?? "" : "";
+            if (b.akcja == "zaloz")
+            {
+                if (Ekwipunek.zaloz(sim, c, b.nr))
+                {
+                    app.gesty.klik();
+                    nasluch?.Invoke(new ZdarzenieGry { typ = "ekwipunek", rodzaj = "zaloz", opis = rzecz?.wzor });
+                }
+                else app.gesty.odmowa();
+            }
+            else if (b.akcja == "ulepsz")
+            {
+                var powod = Ekwipunek.zlecUlepszenie(sim, c, b.nr);
+                if (powod == null)
+                {
+                    var k = Ekwipunek.kuznie(sim).Any() ? "" : " Najpierw trzeba zbudować kuźnię.";
+                    powiedzWEkwipunku($"Kuźnia ulepszy: {nazwa} — gdy ktoś w niej pracuje i jest żelazo.{k}");
+                    app.gesty.klik();
+                    nasluch?.Invoke(new ZdarzenieGry { typ = "ekwipunek", rodzaj = "ulepsz", opis = rzecz?.wzor });
+                }
+                else { powiedzWEkwipunku($"Nie: {powod}."); app.gesty.odmowa(); }
+            }
+            else if (b.akcja == "odwolaj")
+            {
+                if (Ekwipunek.odwolajUlepszenie(sim, c, b.nr)) { powiedzWEkwipunku($"Odwołane ulepszenie: {nazwa}. Żelazo wraca do zasobów."); app.gesty.klik(); }
+            }
+            dirty = true;
+            return true;
+        }
+
+        void powiedzWEkwipunku(string t) { wiadomoscEkwipunku = t; wiadomoscEkwipunkuOd = Wydajnosc.Teraz(); }
 
         /// <summary>(7.12) Racja z okna: ustawia ją i zamyka okno (ta sama — tylko zamyka).</summary>
         void wybierzRacje(double r)
@@ -891,6 +961,8 @@ namespace Trzewia.Aplikacja
 
             // 2.12: zakładka z małą książką — chowa dolny panel w dół ekranu i wysuwa go z powrotem
             if (faza == Faza.dol && dotykZakladki(e)) return;
+            // (12.12) okno ekwipunku: dotknięcia w nim (zakładanie, ulepszenia) — poza nim idą dalej, okno zostaje
+            if (faza == Faza.dol && dotykEkwipunku(e)) return;
             // Alpha 1: okno postaci, „Budowa” i księga mają pierwszeństwo przed mapą
             if (faza == Faza.dol && dotykDolu(e)) return;
             if (faza == Faza.dol)
@@ -1141,6 +1213,7 @@ namespace Trzewia.Aplikacja
                 case Akcja.zapiski: zapiski = !zapiski; przewinZapiskow = 0; break;
                 // 2.12: przycisk atlasu przy księdze usunięty — atlas pod klawiszem
                 case Akcja.atlas: atlas.otworzAtlas(); break;
+                case Akcja.ekwipunek: przelaczEkwipunek(); break;
                 case Akcja.kamera: doMieszkancow(); break;
                 case Akcja.przyblizenie: cam.zoom = Math.Min(cam.maxZoom, cam.zoom * KAMERA.krokKlawisza); cam.clamp(sim.world.w, sim.world.h); nasluch?.Invoke(new ZdarzenieGry { typ = "kamera", rodzaj = "zoom" }); dirty = true; break;
                 case Akcja.oddalenie: cam.zoom = Math.Max(cam.minZoom, cam.zoom / KAMERA.krokKlawisza); cam.clamp(sim.world.w, sim.world.h); nasluch?.Invoke(new ZdarzenieGry { typ = "kamera", rodzaj = "zoom" }); dirty = true; break;
@@ -1171,7 +1244,7 @@ namespace Trzewia.Aplikacja
         /// </summary>
         public void zamknijOkna()
         {
-            zapiski = false; oknoOltarza = false; oknoZapasu = false; oknoRacji = false;
+            zapiski = false; oknoOltarza = false; oknoZapasu = false; oknoRacji = false; oknoEkwipunku = false;
             ui.selected = null; ui.verb = null; ui.tool = null;
             if (szablon != null || menuBudowy) ustawSzablon(null);
             menuBudowy = false;
@@ -1185,6 +1258,7 @@ namespace Trzewia.Aplikacja
             if (oknoOltarza) { oknoOltarza = false; return true; }
             if (oknoZapasu) { oknoZapasu = false; return true; }
             if (oknoRacji) { oknoRacji = false; return true; }
+            if (oknoEkwipunku) { oknoEkwipunku = false; return true; }
             if (ui.selected != null) { ui.selected = null; return true; }
             if (alarm != null) { alarm = null; return true; }
             if (ui.verb != null) { ui.verb = null; ui.tool = null; return true; }

@@ -148,7 +148,7 @@ namespace Trzewia.Atlas
             {
                 id = "zbroja", grupa = "lud", nazwa = "Zbroja rycerza", lacina = "Armatura militis",
                 opis = $"Rycerz zaczyna w kolczudze, z mieczem i w płaszczu — bez hełmu, z odsłoniętą twarzą. Resztę wykuwa kuźnia, a każda część, którą nosi, coś mu daje: {string.Join(", ", CZESCI_ZBROI.Select(id => $"{CZESC[id].nazwa} — {CZESC[id].skutek}"))}. Gdy na wieszaku coś czeka, nie ma rozkazu ani walki, a rycerz jest syty, sam idzie do kuźni: staje pod wieszakiem, zdejmuje część, przykłada ją na miejsce i dopina — część błyska, a nad nim widać, co mu dała. Potem wraca na wartę. Każda część zajmuje mu {ulamek(ZBROJA.zakladanieTikow / 120)} sekundy.",
-                kiedy = "Nie chcesz czekać? Zaznacz rycerza i wskaż kuźnię — pójdzie od razu (gdy nic nie wisi, odmówi). Co nosi, widać w oknie postaci.",
+                kiedy = "Nie chcesz czekać? Zaznacz rycerza i wskaż kuźnię — pójdzie od razu (gdy nic nie wisi, odmówi). Co nosi, widać w oknie postaci, a miecz i zbroję (kolczugę, przeszywanicę, brygantynę, płytę) zmienisz w oknie ekwipunku: kwadracik ze skrzynią albo I.",
                 rycina = zbrojaRycina,
             },
             new Tablica
@@ -307,8 +307,8 @@ namespace Trzewia.Atlas
             new Tablica
             {
                 id = "kuznia", grupa = "zasoby", nazwa = "Kuźnia", lacina = "Fabrica armorum",
-                opis = $"Grabarz przy kowadle wykuwa z żelaza kolejne części zbroi rycerza: {string.Join(", ", POMIESZCZENIA.kuznia.czesci.Select(c => $"{c.nazwa} ({S(c.zelazo)} żelaza)"))}. Palenisko bucha, młot dzwoni, iskry lecą w takt uderzeń, a gotowa część błyska nad kowadłem i trafia na wieszak. Bez żelaza grabarz czeka, a nad kuźnią widać, czego brakuje.",
-                kiedy = "Kuj zbroję przed walką z Cerberem. Gotowe części czekają na wieszaku, aż rycerz przyjdzie je założyć.",
+                opis = $"Grabarz przy kowadle wykuwa z żelaza kolejne części zbroi rycerza: {string.Join(", ", POMIESZCZENIA.kuznia.czesci.Select(c => $"{c.nazwa} ({S(c.zelazo)} żelaza)"))}. Palenisko bucha, młot dzwoni, iskry lecą w takt uderzeń, a gotowa część błyska nad kowadłem i trafia na wieszak. Bez żelaza grabarz czeka, a nad kuźnią widać, czego brakuje. Ulepszenia zlecone w oknie ekwipunku („Ulepsz” przy broni albo stroju) idą przed zbroją: grabarz podnosi poziom rzeczy — do piątego — za 2 żelaza na drugi poziom, 4 na trzeci, 6 na czwarty i 8 na piąty.",
+                kiedy = "Kuj zbroję przed walką z Cerberem. Gotowe części czekają na wieszaku, aż rycerz przyjdzie je założyć. Ile zostało do końca ulepszenia, widać w oknie ekwipunku.",
                 rycina = kuzniaRycina,
             },
 

@@ -19,6 +19,8 @@ public enum Akcja
     sterowanie,
     /// <summary>2.12: atlas tablic — przycisk atlasu przy księdze usunięty (EkranGry.PanelDolny.cs), został klawisz.</summary>
     atlas,
+    /// <summary>12.12: okno ekwipunku zaznaczonej (albo sterowanej) postaci — to samo, co kwadracik ze skrzynią w jej oknie.</summary>
+    ekwipunek,
 }
 
 public static class Keybinds
@@ -34,6 +36,7 @@ public static class Keybinds
         (Akcja.narzedzie1, ""), (Akcja.narzedzie2, "w"), (Akcja.narzedzie3, "e"), (Akcja.narzedzie4, "r"),
         (Akcja.kamera, "c"), (Akcja.przyblizenie, "]"), (Akcja.oddalenie, "["),
         (Akcja.zapis, "z"), (Akcja.wczytaj, "x"), (Akcja.odNowa, "n"), (Akcja.legenda, "l"), (Akcja.zapiski, "k"), (Akcja.atlas, "t"),
+        (Akcja.ekwipunek, "i"),
         (Akcja.robotnicy, "a"), (Akcja.pobozni, "s"), (Akcja.rycerz, "d"), (Akcja.kopDroge, "g"), (Akcja.odwolaj, "v"), (Akcja.planuj, "b"),
     };
 

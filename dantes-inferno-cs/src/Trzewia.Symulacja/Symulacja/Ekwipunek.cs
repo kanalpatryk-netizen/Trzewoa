@@ -217,6 +217,22 @@ namespace Trzewia.Symulacja
             return Math.Max(GLOD_MIN, Math.Min(GLOD_MAX, 1 + GLOD_ZA_KG * nadwaga));
         }
 
+        /// <summary>
+        /// Mnożniki szybkości i głodu od ciężaru, gdyby postać założyła tę rzecz zamiast tego, co nosi w tym miejscu (dla
+        /// podpowiedzi w oknie ekwipunku).
+        /// </summary>
+        public static (double szybkosc, double glod) poZalozeniu(Creature c, Przedmiot p)
+        {
+            var r = Lud.rolaPostaci(c);
+            var w = wzor(p);
+            if (r == null || w == null) return (1, 1);
+            var teraz = zalozony(c, w.slot);
+            var nadwaga = ciezar(c) - (teraz == null ? 0 : waga(teraz)) + waga(p) - ciezarStartowy(r);
+            if (nadwaga == 0) return (1, 1);
+            return (Math.Max(SZYBKOSC_MIN, Math.Min(SZYBKOSC_MAX, 1 - SZYBKOSC_ZA_KG * nadwaga)),
+                Math.Max(GLOD_MIN, Math.Min(GLOD_MAX, 1 + GLOD_ZA_KG * nadwaga)));
+        }
+
         /// <summary>Mnożnik tempa kucia od kilofa (tylko grabarz).</summary>
         public static double mnoznikKopania(Creature c)
         {
@@ -282,7 +298,8 @@ namespace Trzewia.Symulacja
         public static ZlecenieKuzni? zlecenie(Sim sim, Creature c, Przedmiot p) =>
             sim.lud.kuznia?.kolejka.FirstOrDefault(z => z.kto == c.id && z.nr == p.nr);
 
-        static IEnumerable<Pomieszczenie> kuznie(Sim sim) => sim.pomieszczenia.Where(q => q.rodzaj == "kuznia" && q.gotowe);
+        /// <summary>Gotowe kuźnie.</summary>
+        public static IEnumerable<Pomieszczenie> kuznie(Sim sim) => sim.pomieszczenia.Where(q => q.rodzaj == "kuznia" && q.gotowe);
 
         /// <summary>Zleca kuźni ulepszenie rzeczy. Zwraca powód, gdy się nie da (null — w kolejce).</summary>
         public static string? zlecUlepszenie(Sim sim, Creature c, double nr)
