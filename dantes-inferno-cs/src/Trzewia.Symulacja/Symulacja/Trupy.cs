@@ -21,6 +21,8 @@ namespace Trzewia.Symulacja
         public double od;
         public bool? okaleczony;
         public bool? helm;
+        /// <summary>(12.12) ekwipunek zmarłego — wskrzeszony wraca z tym, co miał (z ludzi łupy nie wypadają)</summary>
+        public List<Przedmiot>? ekw;
     }
 
     /// <summary>
@@ -50,7 +52,7 @@ namespace Trzewia.Symulacja
             trupy.Add(new Trup
             {
                 id = c.id, x = x + 0.5 + Math.Max(-0.3, Math.Min(0.3, c.x - x - 0.5)), y = y, rola = c.rola ?? "pobozny",
-                face = c.face >= 0 ? 1 : -1, od = sim.tick, okaleczony = c.okaleczony, helm = c.helm,
+                face = c.face >= 0 ? 1 : -1, od = sim.tick, okaleczony = c.okaleczony, helm = c.helm, ekw = c.ekw,
             });
             // za dużo — najstarszy rozsypuje się w kości
             while (trupy.Count > LUD.trupyMax)

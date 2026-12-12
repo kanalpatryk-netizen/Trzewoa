@@ -235,7 +235,7 @@ namespace Trzewia.Symulacja
             // walka według wzorów: zamach księgą przez „czas”, promień w chwili trafienia, potem przerwa
             if (!WalkaWzor.Zamach(sim, c, WalkaWzor.KSIEGA, true, ref c.ksiegaT)) return;
             for (var k = 1; k <= 5; k++) sim.spark(c.x + (s.x - c.x) * k / 6, c.y - 0.6 + (s.y - c.y) * k / 6, "pray");
-            ranStraznika(sim, s, c, WalkaWzor.O(WalkaWzor.Atak(sim, WalkaWzor.KSIEGA, mnoznik(sim, c, "modlitwa")), WalkaWzor.Pancerz(s)));
+            ranStraznika(sim, s, c, WalkaWzor.O(WalkaWzor.Atak(sim, WalkaWzor.KSIEGA, mnoznik(sim, c, "modlitwa") * Ekwipunek.mnoznikBroni(c)), WalkaWzor.Pancerz(s)));
             return;
         }
 

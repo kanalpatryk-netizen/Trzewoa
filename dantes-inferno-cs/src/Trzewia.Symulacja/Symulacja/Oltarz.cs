@@ -301,6 +301,7 @@ namespace Trzewia.Symulacja
             var x = o.x + 1;
             foreach (var dx in new double[] { 1, -1, 2, -2 }) if (stoi(sim, o.x + dx, o.y)) { x = o.x + dx; break; }
             var c = makeCreature(Race.GOBLIN, klan.id, x + 0.5, o.y, t.id);
+            c.ekw = t.ekw;
             sim.creatures.Add(c);
             sim.byId.set(c.id, c);
             klan.pop++;

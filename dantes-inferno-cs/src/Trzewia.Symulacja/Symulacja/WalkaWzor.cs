@@ -65,11 +65,12 @@ namespace Trzewia.Symulacja
         /// <summary>L tej broni (z mnożnikiem postaci), a losowane teraz.</summary>
         public static double Atak(Sim sim, Bron b, double skala) => L(b.min * skala, b.max * skala, LosujA(sim));
 
-        /// <summary>Pancerz celu: Cień 20, z tarczą 25, reszta (w tym Cerber) 0.</summary>
+        /// <summary>Pancerz celu: Cień 20, z tarczą 25, reszta (w tym Cerber) 0; lud — do tego strój z ekwipunku.</summary>
         public static double Pancerz(Creature c)
         {
             if (c.straznik == true && c.boss == null) return P_CIEN;
-            return nosi(c, "tarcza") ? P_TARCZA : 0;
+            // (12.12) strój z ekwipunku: ponad strój startowy roli (on daje 0) — Ekwipunek.pancerz
+            return (nosi(c, "tarcza") ? P_TARCZA : 0) + Ekwipunek.pancerz(c);
         }
 
         /// <summary>

@@ -39,7 +39,13 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Ile zostaje z rany (tarcza zmniejsza ciosy).</summary>
-        public static double ranyZbroi(Creature c) => nosi(c, "tarcza") ? ZBROJA.premie.tarcza.rany ?? 1 : 1;
+        public static double ranyZbroi(Creature c)
+        {
+            var r = nosi(c, "tarcza") ? ZBROJA.premie.tarcza.rany ?? 1 : 1;
+            // (12.12) strój z ekwipunku ponad startowy (startowy — 0: rany bez zmian, bit w bit)
+            var p = Ekwipunek.pancerz(c);
+            return p == 0 ? r : r * 100 / (100 + p);
+        }
 
         /// <summary>Miejsce rycerza w kuźni: pod wieszakiem, twarzą do wieszaka i kowadła.</summary>
         public static (double x, double y, double kier) miejscePodWieszakiem(Pomieszczenie pom)

@@ -420,6 +420,8 @@ namespace Trzewia.Symulacja
                 }
                 else
                 {
+                    // (12.12) ulepszenia przedmiotów zlecone przez gracza idą przed zbroją rycerza (Ekwipunek.krokKuzni)
+                    if (Ekwipunek.krokKuzni(sim, pom, ilu, sx, sy)) continue;
                     var cz = nastepnaCzesc(sim);
                     if (cz == null) { pom.brak = "zbroja gotowa"; continue; }
                     if (pom.zaplacone != true)

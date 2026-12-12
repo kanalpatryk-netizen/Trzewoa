@@ -181,6 +181,8 @@ namespace Trzewia.Symulacja
         public double? doKuzni;
         public double? zakladanie;
         public double? zbrojaBezDo;
+        /// <summary>(12.12, Ekwipunek.cs) przedmioty postaci ludu: założona broń i strój, reszta w skrzyni.</summary>
+        public List<Przedmiot>? ekw;
         public Naprawa? naprawia;
         public bool? wDloni;
         public Lot? lot;

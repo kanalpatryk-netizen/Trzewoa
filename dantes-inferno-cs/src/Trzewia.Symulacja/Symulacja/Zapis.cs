@@ -202,6 +202,7 @@ namespace Trzewia.Symulacja
             // nie przy najbliższym odświeżeniu
             if (Pole(data, "planDrogi") is Dictionary<string, object?> plan) sim.planDrogi = (PlanDrogi)ZJson(plan, typeof(PlanDrogi))!;
             sim.przeliczPoWczytaniu();
+            Ekwipunek.uzupelnijPoWczytaniu(sim);    // zapis sprzed ekwipunku — każdy z ludu dostaje zestaw swojej roli
             return sim;
         }
 
