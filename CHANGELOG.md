@@ -1,7 +1,7 @@
 # Zmiany
 
-## Dante's Inferno w C#: zapis pamięta stan losowania — 13.12
-Gałąź `claude/relaxed-gauss-vmmiyy`. Prośba użytkownika: „Tak, napraw to” (po wyjaśnieniu, że zapis nie pamięta
+## Dante's Inferno w C#: zapis pamięta stan losowania — na `main` — 13.12
+Gałąź `claude/relaxed-gauss-vmmiyy`, scalona z `main` 13.12 (prośba użytkownika: „Tak”). Prośba użytkownika: „Tak, napraw to” (po wyjaśnieniu, że zapis nie pamięta
 stanu losowania). Opis: `dantes-inferno-cs/README.md`, „Zapis”.
 - **Błąd:** zapis miał całą partię poza stanem generatora losowania. Przy wczytaniu gra budowała świat od ziarna,
   więc losowanie zaczynało się od początku, jakby partia dopiero ruszała. Wczytana partia toczyła się inaczej niż ta,
