@@ -1,7 +1,7 @@
 # Zmiany
 
-## TRZEWIA: wizja gry na jednej stronie (`WIZJA.md`) — 12.12
-Gałąź `claude/relaxed-gauss-vmmiyy`. Prośba użytkownika: „Zostajemy w kierunku tym co jest teraz, nazwa będzie trzewia.
+## TRZEWIA: wizja gry na jednej stronie (`WIZJA.md`) — na `main` — 13.12
+Gałąź `claude/relaxed-gauss-vmmiyy`, scalona z `main` 13.12 (prośba użytkownika: „Scal”). Prośba użytkownika: „Zostajemy w kierunku tym co jest teraz, nazwa będzie trzewia.
 Czy 2 punkt możesz wykonać za mnie? […] Porzucam projekt z unity” (punkt 2: jedna strona o grze — co gracz robi przez
 80% czasu, jak wygrywa, jak przegrywa, trzy filary).
 - **`WIZJA.md`** — decyzje (nazwa TRZEWIA, tylko Krąg Trzeci w C#, bez telefonu, bez Unity), gra w jednym zdaniu, kogo
