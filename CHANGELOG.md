@@ -1,5 +1,19 @@
 # Zmiany
 
+## Dante's Inferno w C#: zapis pamięta stan losowania — 13.12
+Gałąź `claude/relaxed-gauss-vmmiyy`. Prośba użytkownika: „Tak, napraw to” (po wyjaśnieniu, że zapis nie pamięta
+stanu losowania). Opis: `dantes-inferno-cs/README.md`, „Zapis”.
+- **Błąd:** zapis miał całą partię poza stanem generatora losowania. Przy wczytaniu gra budowała świat od ziarna,
+  więc losowanie zaczynało się od początku, jakby partia dopiero ruszała. Wczytana partia toczyła się inaczej niż ta,
+  z której zapisano (na ziarnach 3 i 6 już po 6000 tików postacie i zasoby były w innym stanie), a zapis od testera nie
+  odtwarzał tego, co widział.
+- **Poprawka** (`Symulacja/Zapis.cs`): zapis ma pole `rng` ze stanem generatora (`Rng.Stan`), a wczytanie ustawia go
+  na samym końcu. Zapis sprzed 13.12 nie ma tego pola i wczytuje się jak dawniej. Format zostaje w wersji 5 (gra
+  w przeglądarce nieznane pole pomija).
+- **Testy** (`ZapisTesty`): `WczytanaPartiaToczySieDalejTakSamo` — ziarna 1, 3 i 6, zapis w tiku 12 000, 35 000
+  i 60 000, potem 6000 tików dalej w obu partiach: ten sam stan i ten sam stan losowania (przed poprawką nie
+  przechodził żaden z trzech przypadków); `StaryZapisBezStanuLosowaniaSieWczytuje`.
+
 ## TRZEWIA: wizja gry na jednej stronie (`WIZJA.md`) — na `main` — 13.12
 Gałąź `claude/relaxed-gauss-vmmiyy`, scalona z `main` 13.12 (prośba użytkownika: „Scal”). Prośba użytkownika: „Zostajemy w kierunku tym co jest teraz, nazwa będzie trzewia.
 Czy 2 punkt możesz wykonać za mnie? […] Porzucam projekt z unity” (punkt 2: jedna strona o grze — co gracz robi przez

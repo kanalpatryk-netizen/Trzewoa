@@ -558,9 +558,11 @@ pliki (`zapis-*.json`, `osiagniecia-krag.json`, `atlas-krag.json`).
 - Ekran zapisów: strzałki, kółko i mysz wybierają. Enter wczytuje albo zapisuje, Delete albo „usuń” na karcie usuwa
   (w oknie potwierdzenia domyślnie wybrane jest „zostaw”). Esc albo „‹ menu” wraca. Przy zapisie Enter otwiera pole
   podpisu: pierwszy znak zastępuje podpis domyślny, Backspace kasuje, Enter zapisuje, Esc anuluje.
-- Treść zapisu partii się nie zmieniła (`Symulacja/Zapis.cs`). Tak jak przed 11.12 nie ma w niej stanu losowania:
-  po wczytaniu losowanie zaczyna od ziarna partii, więc przypadki mogą się potoczyć inaczej niż w partii, z której
-  zapisano.
+- Treść zapisu partii (`Symulacja/Zapis.cs`) ma od 13.12 także **stan losowania** (pole `rng`). Wczytana partia
+  toczy się dalej dokładnie tak samo jak ta, z której zapisano: dłoń z otchłani, ofiary Cerbera na tarasie, ciosy
+  w walce wypadają tak samo, więc zapis od testera odtwarza to, co widział. Zapis sprzed 13.12 (bez tego pola)
+  wczytuje się jak dawniej — losowanie zaczyna od ziarna partii. Testy: `ZapisTesty.WczytanaPartiaToczySieDalejTakSamo`
+  i `ZapisTesty.StaryZapisBezStanuLosowaniaSieWczytuje`.
 
 ## Budowa (dla twórców)
 

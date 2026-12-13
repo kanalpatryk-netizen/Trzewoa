@@ -71,6 +71,9 @@ namespace Trzewia.Symulacja
             {
                 ["v"] = (double)VERSION,
                 ["seed"] = sim.seed,
+                // (13.12) stan losowania — bez niego wczytana partia losowała od ziarna, jakby zaczynała się od nowa,
+                // i toczyła się inaczej niż ta, z której zapisano (TS tego pola nie zna i je pomija)
+                ["rng"] = (double)sim.rng.Stan,
                 ["tick"] = sim.tick,
                 ["wiara"] = sim.wiara, ["krew"] = sim.krew, ["zelazo"] = sim.zelazo, ["zloto"] = sim.zloto, ["sen"] = sim.sen,
                 ["pomieszczenia"] = DoJson(sim.pomieszczenia), ["nrPomieszczenia"] = sim.nrPomieszczenia, ["zbroja"] = DoJson(sim.zbroja),
@@ -203,6 +206,9 @@ namespace Trzewia.Symulacja
             if (Pole(data, "planDrogi") is Dictionary<string, object?> plan) sim.planDrogi = (PlanDrogi)ZJson(plan, typeof(PlanDrogi))!;
             sim.przeliczPoWczytaniu();
             Ekwipunek.uzupelnijPoWczytaniu(sim);    // zapis sprzed ekwipunku — każdy z ludu dostaje zestaw swojej roli
+            // (13.12) stan losowania na samym końcu, po wszystkim, co przy wczytaniu mogłoby losować; zapis sprzed 13.12
+            // go nie ma — wtedy losowanie zostaje od ziarna partii, jak dawniej
+            if (Pole(data, "rng") is double stanLosowania) sim.rng.Stan = (uint)stanLosowania;
             return sim;
         }
 
