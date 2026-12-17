@@ -48,10 +48,19 @@ namespace Trzewia.Symulacja
         public double k, wariant;
         /// <summary>(Zapasy.cs) goni kogoś z ludu po tarasie — biegnie z rozwartymi paszczami.</summary>
         public bool goni;
+        /// <summary>
+        /// (17.12, CerberTarasu.cs) głębia na tarasie, faza, czujność (oko), ścięte łby, życie; atak łba (postęp 0…1 i który
+        /// łeb), odstraszony pyłem (1 → 0), konanie (0 → 1).
+        /// </summary>
+        public double g;
+        public string? faza;
+        public double czujnosc, zycie = CerberTarasu.HP;
+        public double[]? sciete, scieteTik;
+        public double atak, atakLeb = -1, odstraszony, kona;
     }
 
     /// <summary>Ofiara Cerbera przy postoju `k`: gdzie leżała, kiedy zginęła, do kiedy leżą szczątki (ZabicieCerbera).</summary>
-    public sealed class ZabicieCerbera { public double k, x, zwrot, od, zabite, @do, wariant; }
+    public sealed class ZabicieCerbera { public double k, x, g, zwrot, od, zabite, @do, wariant; }
 
     public static class Krag
     {
@@ -259,7 +268,12 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Czy Cerber jest na tarasie (po rozbiciu pieczęci zszedł za potępionymi w trzewia).</summary>
-        public static bool cerberNaTarasie(Sim sim) { var faza = sim.lud.pomnik?.faza; return faza == null || faza == "stoi" || faza == "rozpada"; }
+        public static bool cerberNaTarasie(Sim sim)
+        {
+            // (17.12) Cerber nie schodzi już w trzewia: żyje na tarasie, póki go nie zabiją (CerberTarasu.cs)
+            if (Zapasy.Taras(sim)) return CerberTarasu.zywy(sim);
+            var faza = sim.lud.pomnik?.faza; return faza == null || faza == "stoi" || faza == "rozpada";
+        }
 
         /// <summary>Cerber nad szybem wiadra podjada dostawę, zanim zjedzie (raz na wiadro).</summary>
         static void cerberPodjada(Sim sim, StanKregu k)

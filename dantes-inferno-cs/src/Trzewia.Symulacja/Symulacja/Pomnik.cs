@@ -18,7 +18,10 @@ namespace Trzewia.Symulacja
 {
     public sealed class CiosDemona { public double kto, x, y; }
 
-    /// <summary>Stan pomnika (sim.lud.pomnik — trafia do zapisu). Faza: 'stoi' | 'rozpada' | 'wychodzi' | 'walka' | 'kona'.</summary>
+    /// <summary>
+    /// Stan pomnika (sim.lud.pomnik — trafia do zapisu). Faza: 'stoi' | 'rozpada' | (17.12) 'otwarty' | 'ofiara' | 'zapada'
+    /// (dawniej, gdy Cerber wychodził z pieczęci: 'wychodzi' | 'walka' | 'kona').
+    /// </summary>
     public sealed class StanPomnika
     {
         public string faza = "stoi";
@@ -28,6 +31,8 @@ namespace Trzewia.Symulacja
         public double stanT;
         /// <summary>Ostatnie uderzenie: kto je zadał i gdzie stał demon.</summary>
         public CiosDemona? cios;
+        /// <summary>(17.12, OfiaraZGlow.cs) kto składa łby Cerbera w ofierze.</summary>
+        public double? kto;
     }
 
     /// <summary>
@@ -73,8 +78,8 @@ namespace Trzewia.Symulacja
         {
             "",
             "Pieczęć zejścia pęka pod modlitwą — po kamieniu biegną pierwsze rysy, a spod nich bije czerwone światło.",
-            "Z pieczęci odpadają kawałki. Gdzieś nad kręgiem Cerber podnosi trzy łby i węszy.",
-            "Przez szczeliny pieczęci bije łuna kręgu czwartego. Cerber już wie — i idzie po nich.",
+            "Z pieczęci odpadają kawałki. W jaskini na tarasie Cerber podnosi trzy łby i węszy.",
+            "Przez szczeliny pieczęci bije łuna kręgu czwartego. Cerber już wie — warczy w jaskini na trzy gardła.",
         };
         static string[] LOG_STANU => LOG_STANU_KREGU;
 
@@ -96,13 +101,15 @@ namespace Trzewia.Symulacja
                 if (pomnikRozbity(sim))
                 {
                     s.faza = "rozpada"; s.od = sim.tick; s.stan = POMNIK.stany.Length; s.stanT = sim.tick;
-                    sim.gdzie(w.coreX + 0.5, w.coreY).log("Pieczęć zejścia pęka na kawałki — otwiera się zejście do kręgu czwartego. Nad kręgiem rozlega się wycie na trzy gardła.", "krew", "pomnik-rozpad");
+                    sim.gdzie(w.coreX + 0.5, w.coreY).log("Pieczęć zejścia pęka na kawałki. Ołtarz pod nią przyjmie tylko jedną ofiarę: trzy łby Cerbera.", "krew", "pomnik-rozpad");
                     zapisz(sim, "rytual", "pieczęć zejścia rozpada się", w.coreX, w.coreY);
                 }
                 return;
             }
             var t = sim.tick - s.od;
-            if (s.faza == "rozpada" && t >= POMNIK.rozpad) { s.faza = "wychodzi"; s.od = sim.tick; return; }
+            // (17.12) Cerber nie wychodzi z pieczęci — żyje na tarasie (CerberTarasu); skruszona pieczęć czeka na jego łby
+            if (s.faza == "rozpada" && t >= POMNIK.rozpad) { s.faza = "otwarty"; s.od = sim.tick; return; }
+            if (s.faza == "otwarty" || s.faza == "ofiara" || s.faza == "zapada") { OfiaraZGlow.tik(sim, s); return; }
             if (s.faza == "wychodzi" && t >= POMNIK.wyjscie)
             {
                 s.faza = "walka"; s.od = sim.tick;
@@ -155,7 +162,7 @@ namespace Trzewia.Symulacja
             var st = sim.lud.straznicy;
             if (st != null) st.fala = Math.Max(st.fala, fala);
             else sim.lud.straznicy = new StanStraznikow { fala = fala, trwa = false, klan = -1, od = 0 };
-            return "Pomnik rozpada się — za chwilę wstanie Cerber.";
+            return "Pieczęć rozpada się — ołtarz czeka na łby Cerbera.";
         }
     }
 }

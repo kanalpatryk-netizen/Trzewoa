@@ -24,7 +24,7 @@ namespace Trzewia.Visual
 {
     public static class Cutscena
     {
-        /// <summary>„wejscie” | „smierc” | null (nic nie gra).</summary>
+        /// <summary>„wejscie” | „smierc” | „ofiara” | null (nic nie gra).</summary>
         public static string? Scena { get; private set; }
         public static bool Trwa => Scena != null;
 
@@ -38,6 +38,11 @@ namespace Trzewia.Visual
         // ── śmierć: trup i miejsce złapane w chwili startu ──
         static Creature? trup;
         static double trupH, trupKier, trupX, trupY, smiercZoomPrzed;
+
+        // ── ofiara z łbów (17.12): zoom w chwili startu i chwila (zegar ekranu), od której gra się skończyła ──
+        static double ofiaraZoomPrzed, ofiaraKoniecOd = double.NaN;
+        static string? ostatniNapis;
+        static double napisOd;
 
         /// <summary>Nowa partia / zmiana trybu: nic z poprzedniej nie zostaje (także lista „już widziana”).</summary>
         public static void Nowa()
@@ -57,6 +62,17 @@ namespace Trzewia.Visual
             if (!Aktywna) return;
             Scena = "wejscie"; od = teraz; pominieta = false;
             wejscieZoomPrzed = cam.zoom;
+        }
+
+        /// <summary>
+        /// Pomnik: otwarty → ofiara (17.12). Ok. 20 s: kamera na ołtarzu, niosący kładzie trzy łby jeden po drugim, potem
+        /// ziemia się zapada (wstrząs, ściemnienie) — dopiero po tym ekran przechodzi do napisów końcowych.
+        /// </summary>
+        public static void RozpocznijOfiare(Sim sim, Camera cam, double teraz)
+        {
+            if (!Aktywna) return;
+            Scena = "ofiara"; od = teraz; pominieta = false;
+            ofiaraZoomPrzed = cam.zoom; ofiaraKoniecOd = double.NaN; ostatniNapis = null;
         }
 
         /// <summary>Pomnik: kona, w chwili gdy gra się kończy (sim.ending właśnie ustawione) — `zmarly` to Cerber.</summary>
@@ -109,6 +125,25 @@ namespace Trzewia.Visual
                 cam.clamp(sim.world.w, sim.world.h);
                 if (!double.IsNaN(walkaOd) && teraz - walkaOd >= C.WejsciePoWalceMs * Skrot("wejscie")) Koniec();
             }
+            else if (Scena == "ofiara")
+            {
+                if (pominieta) { Koniec(); return; }
+                var m = Pomnik.miejscePomnika(sim);
+                Ease(cam, m.x, m.y - 2.5, ofiaraZoomPrzed * C.OfiaraPrzyblizenie, dt, C.OfiaraKameraMs);
+                cam.clamp(sim.world.w, sim.world.h);
+                if (p?.faza == "zapada")
+                {
+                    // ziemia pęka: wstrząs narasta przez całe zapadanie (Uderzenie sam go wygasza, gdy przestaniemy dokładać)
+                    var k = Math.Min(1, (sim.tick - p.od) / OfiaraZGlow.T_ZAPADA);
+                    Uderzenie.Trauma(Math.Min(0.6, dt / 1000 * (1.2 + 2.2 * k)));
+                }
+                else if (p?.faza == "ofiara" && Array.Exists(OfiaraZGlow.KLADZIE, f => sim.tick - p.od == Math.Round(f * OfiaraZGlow.T_OFIARY)))
+                    Uderzenie.Trauma(0.35);
+                if (sim.ending != null && double.IsNaN(ofiaraKoniecOd)) ofiaraKoniecOd = teraz;
+                if (!double.IsNaN(ofiaraKoniecOd) && teraz - ofiaraKoniecOd >= C.OfiaraCiemnoMs) Koniec();
+                // (pomnik wrócił do innej fazy — wczytany zapis, nowa partia: nie ma czego pokazywać)
+                if (sim.ending == null && p?.faza != "ofiara" && p?.faza != "zapada") Koniec();
+            }
             else // "smierc"
             {
                 if (pominieta) { Koniec(); return; }
@@ -134,6 +169,10 @@ namespace Trzewia.Visual
         /// <summary>Czy HUD (księga, przyciski, pasek bossa…) ma być teraz schowany.</summary>
         public static bool UkryjHud(double teraz) => Trwa && !pominieta;
 
+        /// <summary>Ofiara: na koniec zapadania ekran gaśnie do czerni (0…1) — tak wchodzą napisy końcowe.</summary>
+        public static double Ciemnosc(double teraz) =>
+            Scena == "ofiara" && !pominieta && !double.IsNaN(ofiaraKoniecOd) ? Gladko((teraz - ofiaraKoniecOd) / (C.OfiaraCiemnoMs * 0.8)) : 0;
+
         // ───────────── pasy kinowe i napisy (ekran, po wszystkim) ─────────────
 
         static double otwarcieWejscia(double teraz, Sim sim)
@@ -145,6 +184,27 @@ namespace Trzewia.Visual
             if (double.IsNaN(walkaOd)) return wjazd;
             var wyjazd = 1 - Gladko((teraz - walkaOd) / C.PasMs);
             return Math.Min(wjazd, Math.Max(0, wyjazd));
+        }
+
+        static double otwarcieOfiary(double teraz)
+        {
+            if (!Trwa || Scena != "ofiara" || pominieta) return 0;
+            return Gladko((teraz - od) / C.PasMs);
+        }
+
+        /// <summary>Napis ofiary w tej chwili — z fazy pomnika i jej tiku (te same chwile, w których symulacja kładzie łby).</summary>
+        static string NapisOfiary(Sim sim)
+        {
+            var p = sim.lud.pomnik;
+            if (p == null) return "";
+            if (p.faza == "zapada" || sim.ending != null) return "Ziemia pod nimi pęka i zapada się.";
+            if (p.faza != "ofiara") return "";
+            var t = sim.tick - p.od;
+            var K = OfiaraZGlow.KLADZIE; var T = OfiaraZGlow.T_OFIARY;
+            if (t < K[0] * T) return "Trzy łby Cerbera u ołtarza pieczęci.";
+            if (t < K[1] * T) return "Pierwszy łeb — pieczęć zapala się czerwienią.";
+            if (t < K[2] * T) return "Drugi łeb — z pęknięć bucha żar kręgu czwartego.";
+            return "Trzeci łeb. Ziemia jęczy.";
         }
 
         static double otwarcieSmierci(double teraz)
@@ -166,7 +226,8 @@ namespace Trzewia.Visual
         {
             var kWej = otwarcieWejscia(teraz, sim);
             var kSm = otwarcieSmierci(teraz);
-            var k = Math.Max(kWej, kSm);
+            var kOf = otwarcieOfiary(teraz);
+            var k = Math.Max(kWej, Math.Max(kSm, kOf));
             if (k <= 0.002) return;
             var pas = WysokoscPasa(plate) * k;
             ctx.save();
@@ -208,6 +269,30 @@ namespace Trzewia.Visual
                         ctx.fillText(string.Join(" ", Boss.aktywnyBoss().nazwa.ToUpperInvariant().ToCharArray()), cx, plate.y + plate.h / 2);
                         ctx.restore();
                     }
+                }
+            }
+            else if (Scena == "ofiara" && kOf > 0.05)
+            {
+                var r = Math.Max(13, Math.Min(22, plate.w / 62)) * k;
+                var napis = NapisOfiary(sim);
+                if (napis != ostatniNapis) { ostatniNapis = napis; napisOd = teraz; }
+                if (napis != "")
+                {
+                    ctx.font = Czytelnosc.Kroj(Ink.SERIF, r * 1.25, true);
+                    ctx.fillStyle = Barwa.Rgba(222, 214, 186, 0.96 * Gladko((teraz - napisOd) / 450));
+                    ctx.fillText(napis, cx, plate.y + plate.h - pas / 2);
+                }
+                // trzy łby nad pasem górnym: kolejne gasną w miarę, jak trafiają na ołtarz
+                var p = sim.lud.pomnik;
+                var polozone = p?.faza == "ofiara" ? Array.FindAll(OfiaraZGlow.KLADZIE, f => sim.tick - p.od >= Math.Round(f * OfiaraZGlow.T_OFIARY)).Length : 3;
+                ctx.font = Czytelnosc.Kroj(Ink.SERIF, r * 0.9, false);
+                ctx.fillStyle = Barwa.Rgba(214, 104, 62, 0.9 * k);
+                ctx.fillText(polozone >= 3 ? "Ofiara złożona" : $"Łby na ołtarzu: {polozone} / 3", cx, plate.y + pas / 2);
+                var ciem = Ciemnosc(teraz);
+                if (ciem > 0)
+                {
+                    ctx.fillStyle = Barwa.Rgba(0, 0, 0, ciem);
+                    ctx.fillRect(plate.x, plate.y, plate.w, plate.h);
                 }
             }
             else if (Scena == "smierc" && kSm > 0.05)

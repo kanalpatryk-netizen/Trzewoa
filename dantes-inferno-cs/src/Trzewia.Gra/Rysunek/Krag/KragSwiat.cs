@@ -827,6 +827,8 @@ namespace Trzewia.Rysunek
         /// <summary>Cerber na tarasie kręgu: chodzi od żarłoka do żarłoka, szarpie, zabija, wyje w deszcz (nad mrokiem).</summary>
         public static void rysujCerberaNaKregu(IPlotno ctx, Sim sim, Camera cam, double teraz)
         {
+            // (17.12) na tarasie w trzech wymiarach Cerber stoi w kolejce głębi z ludem (RysTaras, Figury.rysujStworzenia)
+            if (RysTaras.jest(sim)) return;
             var c = Krag.cerberNaPowierzchni(sim, WIDOK_tik);
             if (!c.jest) return;
             // (6.12, użytkownik: „za mały”) przy zapasach Cerber na tarasie jest SKALA_CERBERA razy większy, a ofiara leży dalej

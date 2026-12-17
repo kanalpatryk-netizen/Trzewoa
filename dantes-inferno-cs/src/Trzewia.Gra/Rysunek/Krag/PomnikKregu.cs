@@ -54,6 +54,109 @@ namespace Trzewia.Rysunek
                 var s = sim.lud.pomnik!;
                 rysujWstajacegoCerbera(ctx, bx, by, Duszki.DuszkiDemona.wysokoscDemona(cam.zoom), Math.Min(1, (sim.tick - s.od) / POMNIK.wyjscie), teraz);
             }
+            else if (faza == "ofiara" || faza == "zapada") ofiaraNaOltarzu(ctx, sim, bx, by, top, H, faza, teraz);
+        }
+
+        /// <summary>
+        /// 17.12 — ofiara z łbów: niosący kładzie trzy łby Cerbera na brzegu zejścia (w tikach z OfiaraZGlow.KLADZIE,
+        /// każdy spada z rąk i ląduje), łuna z dołu rośnie z każdym łbem; w „zapada” od zejścia rozchodzą się pęknięcia,
+        /// gruz sypie się w głąb, a cała komora ciemnieje — ziemia pod nimi się zapada.
+        /// </summary>
+        static void ofiaraNaOltarzu(IPlotno ctx, Sim sim, double bx, double by, double top, double H, string faza, double teraz)
+        {
+            var s = sim.lud.pomnik!;
+            var t = sim.tick - s.od;
+            var T = OfiaraZGlow.T_OFIARY;
+            double R = H * 0.36, cy = top - R;
+            var zapada = faza == "zapada";
+            var kZ = zapada ? Math.Min(1, t / OfiaraZGlow.T_ZAPADA) : 0;
+            var sek = teraz / 1000;
+
+            // łuna z zejścia: z każdym łbem jaśniej (a w zapadaniu bije na całą komorę)
+            var polozone = zapada ? 3 : Array.FindAll(OfiaraZGlow.KLADZIE, f => t >= Math.Round(f * T)).Length;
+            var sila = 0.18 + 0.22 * polozone + 0.3 * kZ;
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            var Ro = R * (3 + 1.2 * polozone + 3 * kZ);
+            var g = ctx.createRadialGradient(bx, cy, 0, bx, cy, Ro);
+            g.addColorStop(0, Barwa.Rgba(255, 90, 30, Math.Min(0.8, sila * (0.9 + 0.1 * Math.Sin(sek * 4.1)))));
+            g.addColorStop(0.4, Barwa.Rgba(170, 30, 10, Math.Min(0.4, sila * 0.4)));
+            g.addColorStop(1, "rgba(90,10,5,0)");
+            ctx.fillStyle = g; ctx.fillRect(bx - Ro, cy - Ro, Ro * 2, Ro * 2);
+            ctx.restore();
+
+            // łby na brzegu zejścia: lewy, prawy, środkowy (na górze łuku) — każdy spada z rąk w 0,6 s
+            var hGl = H * 1.25;
+            var miejsca = new[] { (bx - R * 1.05, top - H * 0.02, -1), (bx + R * 1.05, top - H * 0.02, 1), (bx, cy - R * 1.02, 1) };
+            for (var i = 0; i < 3; i++)
+            {
+                var tk = Math.Round(OfiaraZGlow.KLADZIE[i] * T);
+                if (!zapada && t < tk) continue;
+                var po = zapada ? 9999 : t - tk;
+                var lad = gladko(po / 72.0);
+                var (x, y, kier) = miejsca[i];
+                // w zapadaniu łby osuwają się w głąb razem z brzegiem
+                if (zapada) { x += (bx - x) * gladko(kZ * 1.4 - 0.2) * 0.8; y += R * 1.8 * gladko(kZ * 1.3 - 0.25); }
+                var yy = y - (1 - lad) * H * 0.35;
+                ctx.save();
+                if (zapada) ctx.globalAlpha *= 1 - gladko(kZ * 1.5 - 0.5);
+                // żar pod łbem: zapala się w chwili, gdy łeb dotknie kamienia
+                if (lad >= 1)
+                {
+                    ctx.save(); ctx.globalCompositeOperation = "lighter";
+                    var zr = H * (0.16 + 0.04 * Math.Sin(sek * 5 + i));
+                    var gz = ctx.createRadialGradient(x, y, 0, x, y, zr * 1.6);
+                    gz.addColorStop(0, Barwa.Rgba(255, 120, 50, 0.55 * Math.Min(1, (po - 72) / 60.0 + 0.4))); gz.addColorStop(1, "rgba(200,40,10,0)");
+                    ctx.fillStyle = gz; ctx.fillRect(x - zr * 1.6, y - zr * 1.6, zr * 3.2, zr * 3.2);
+                    ctx.restore();
+                }
+                ctx.translate(x, yy);
+                ctx.scale(kier, 1);
+                RysCerber.rysujScietaGlowe(ctx, i, hGl, 3000, lad >= 1);
+                ctx.restore();
+            }
+
+            if (!zapada) return;
+            // pęknięcia od zejścia na boki posadzki, coraz dłuższe i szersze; z każdego bucha żar
+            ctx.save();
+            ctx.lineCap = "round";
+            for (var i = 0; i < 9; i++)
+            {
+                var kat = Math.PI * (0.05 + 0.9 * los(i * 13 + 2)) + (i % 2 == 0 ? 0 : Math.PI);
+                var dl = H * (0.8 + 1.6 * los(i * 7 + 1)) * gladko(kZ * 1.6 - los(i) * 0.4);
+                if (dl <= 0) continue;
+                double x0 = bx + Math.Cos(kat) * R * 0.9, y0 = by - H * 0.02;
+                ctx.beginPath(); ctx.moveTo(x0, y0);
+                double x = x0, y = y0;
+                for (var j = 1; j <= 5; j++)
+                {
+                    x = x0 + Math.Cos(kat) * dl * j / 5 + (los(i * 31 + j) - 0.5) * H * 0.12;
+                    y = y0 + Math.Abs(Math.Sin(kat)) * dl * j / 5 * 0.25 + (los(i * 17 + j) - 0.5) * H * 0.06;
+                    ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = Barwa.Rgba(255, 120, 40, 0.8);
+                ctx.lineWidth = Math.Max(1, H * 0.018 * (0.5 + kZ));
+                ctx.stroke();
+                ctx.strokeStyle = Barwa.Rgba(255, 220, 150, 0.6);
+                ctx.lineWidth = Math.Max(0.6, H * 0.006);
+                ctx.stroke();
+            }
+            // gruz sypie się w zejście
+            for (var i = 0; i < 26; i++)
+            {
+                var f = (sek * (0.6 + los(i * 3) * 0.5) + los(i * 9)) % 1;
+                var px = bx + (los(i * 5) - 0.5) * R * 3;
+                var py = top - H * 0.6 * los(i * 11) + f * H * 0.9;
+                var r = H * (0.012 + 0.02 * los(i * 7));
+                ctx.fillStyle = Barwa.Rgba(40, 30, 26, 0.9 * (1 - f) * gladko(kZ * 3));
+                ctx.fillRect(px - r, py - r, r * 2, r * 2);
+            }
+            // komora ciemnieje: ziemia odchodzi spod nóg
+            var Rc = H * 6;
+            var gc = ctx.createRadialGradient(bx, cy, R * 1.2, bx, cy, Rc);
+            gc.addColorStop(0, "rgba(0,0,0,0)"); gc.addColorStop(1, Barwa.Rgba(0, 0, 0, 0.75 * gladko(kZ * 1.2)));
+            ctx.fillStyle = gc; ctx.fillRect(bx - Rc, cy - Rc, Rc * 2, Rc * 2);
+            ctx.restore();
         }
 
         /// <summary>

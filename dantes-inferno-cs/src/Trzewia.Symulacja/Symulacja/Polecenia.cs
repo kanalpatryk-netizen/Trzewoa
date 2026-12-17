@@ -21,7 +21,7 @@ using JS = Trzewia.Js.Js;
 
 namespace Trzewia.Symulacja
 {
-    /// <summary>Rozkaz gracza (typ: 'idz' | 'kop' | 'droga' | 'praca' | 'sen' | 'zbroja' | 'naprawa').</summary>
+    /// <summary>Rozkaz gracza (typ: 'idz' | 'kop' | 'droga' | 'praca' | 'sen' | 'zbroja' | 'naprawa' | 'taras').</summary>
     public sealed class Polecenie
     {
         public string typ = "idz";
@@ -55,6 +55,10 @@ namespace Trzewia.Symulacja
         /// a nie gdzieś obok — krok o jeden kafel (pod ścianę, pod linę) też dochodzi. Bez flagi (null) jak w TS.
         /// </summary>
         public bool? dokladnie;
+        /// <summary>(17.12, TarasKregu.cs) „taras”: wyjdź po linie na taras i idź tam — x i głębia na tarasie (g).</summary>
+        public double? g;
+        /// <summary>(17.12) rozkaz „taras” po łby Cerbera: na miejscu bierze je i niesie do ołtarza na dnie (OfiaraZGlow).</summary>
+        public bool? poGlowy;
     }
 
     /// <summary>Odmowa wykonania rozkazu — dymek nad głową i kręcenie głową.</summary>
@@ -106,7 +110,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Szukanie drogi na rozkaz — poza budżetem tiku.</summary>
-        static List<double>? drogaTeraz(Sim sim, Creature c, Func<double, double, bool> cel, double limit)
+        internal static List<double>? drogaTeraz(Sim sim, Creature c, Func<double, double, bool> cel, double limit)
         {
             var zostalo = budzetDrog();
             nowyTik(1);
@@ -125,7 +129,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Postać przestaje robić to, co robiła — planer ludu weźmie rozkaz od razu.</summary>
-        static void przerwij(Sim sim, Creature c)
+        internal static void przerwij(Sim sim, Creature c)
         {
             c.wyprawa = false;
             if (c.job == Job.PIELGRZYM) c.job = Job.WANDER;
@@ -187,6 +191,15 @@ namespace Trzewia.Symulacja
                 return null;
             }
             if (!w.inb(x, y)) return odmow(sim, c, "tam nie sięgnę");
+            // (17.12) stoi na tarasie kręgu (albo na linie): najpierw zejdzie po linie — drogę sprawdzi planer pod liną
+            if (c.taras != null && typ == "idz")
+            {
+                var pp = w.solid(x, y) ? najblizszaPodloga(sim, x, y, P.celPromien) : podlogaPod(sim, x, y) ?? najblizszaPodloga(sim, x, y, P.celPromien);
+                if (pp == null) return odmow(sim, c, "tam nie ma na czym stanąć");
+                c.polecenie = new Polecenie { typ = "idz", x = pp.Value.x, y = pp.Value.y, od = sim.tick, dokladnie = dokladnie ? true : (bool?)null };
+                c.odmowa = null;
+                return null;
+            }
             // lita skała: robotnik się do niej przekopie, reszta stanie najbliżej, jak się da
             if (w.solid(x, y))
             {

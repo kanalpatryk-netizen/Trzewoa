@@ -134,8 +134,12 @@ namespace Trzewia.Aplikacja
             // oprawa (etap 4): w przerywniku (wejście/śmierć bossa) chowa się cały HUD — zamiast niego pasy kinowe
             var ukryjHud = Visual.Cutscena.UkryjHud(teraz);
             if (!ukryjHud)
+            {
                 // etap 3: fala Strażników Snu — pasek nad polem gry
                 RysStraznicy.rysujPasekFali(ctx, sim, plate.x + plate.w * 0.42, plate.y + 10, plate.w * 0.46);
+                // (17.12) taras: oko czujności Cerbera i ścięte łby w lewym górnym rogu
+                HudCerbera.rysuj(ctx, sim, cam, plate, teraz);
+            }
             if (pauza)
             {
                 // wstrzymany oddech: złota, pulsująca rama wewnątrz płyty

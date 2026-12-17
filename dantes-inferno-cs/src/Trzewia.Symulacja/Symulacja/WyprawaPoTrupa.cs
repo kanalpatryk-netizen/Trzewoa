@@ -53,6 +53,8 @@ namespace Trzewia.Symulacja
             // (6.12) z worem małego zapasu albo przy rzeźni — nie
             if (c.tobolekStan != null || (c.tobolek ?? 0) > 0 || c.rzeznia != null || c.niesieMieso != null) return false;
             if (c.polecenie?.dokladnie == true || c.wyprawa == true || c.job == Job.PIELGRZYM) return false;
+            // (17.12) na rozkaz na tarasie albo z łbami Cerbera — nie
+            if (c.polecenie?.typ == "taras" || c.taras != null || c.glowyNiesie == true) return false;
             if (!Krag.cerberNaTarasie(sim) && sim.lud.krag?.powierzchnia?.trupy.Count == 0) return false;
             if (!Zapasy.trzebaTrupow(sim)) return false;
             var role = liczRole(sim);

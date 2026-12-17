@@ -32,6 +32,8 @@ namespace Trzewia.Rysunek
             public double x, y, xa, xb, v;
             /// <summary>na powierzchni (grunt z grzbietu) czy w trzewiach (podłoga jaskini)</summary>
             public bool gora;
+            /// <summary>(17.12) głębia na tarasie w trzech wymiarach (−1 — taras płaski, jak dawniej)</summary>
+            public double g = -1;
         }
 
         sealed class Tlum { public readonly List<Potepiony> lista = new List<Potepiony>(); public double nr; }
@@ -49,10 +51,61 @@ namespace Trzewia.Rysunek
             x = x, y = y, xa = xa, xb = xb, v = (0.25 + los(ziarno * 5) * 0.35) * (los(ziarno * 7) < 0.5 ? 1 : -1), gora = gora,
         };
 
+        /// <summary>
+        /// (17.12, prośba użytkownika: „potępieni mają być głównie obok tej jaskini, po prawej nie ma być prawie nikogo”)
+        /// Tłum na tarasie w trzech wymiarach: gęsto wokół wylotu jaskini Cerbera (w głąb, przy ścianie), rzadko dalej
+        /// w lewo, za liną w prawo — prawie nikt. Od najdalszych (rysują się pierwsze).
+        /// </summary>
+        static Tlum zbudujTaras(Sim sim)
+        {
+            var w = sim.world;
+            var t = new Tlum();
+            double jx = TarasKregu.jaskiniaX(sim), lina = TarasKregu.wyjscieX(sim), G = TarasKregu.GLEB;
+            void dodaj(double x, double g, double ziarno)
+            {
+                if (x < 3 || x > w.w - 12) return;
+                // wylot jaskini zostaje wolny (stamtąd wychodzi Cerber), przy linie też nikt nie leży
+                if (Math.Abs(x - jx) < TarasKregu.SZER_JASKINI * 0.6 && g > G - 2.6) g = G - 2.6 - los(ziarno * 41) * 1.5;
+                if (Math.Abs(x - lina) < 3 && g < 3) return;
+                var typ = typLosowy(los(ziarno * 29 + 1), true);
+                var p = nowy(t, typ, x, SURFACE_Y - 1, true, x - 2, x + 2, ziarno); p.g = g;
+                t.lista.Add(p);
+                if (typ == Typ.szarpie)
+                {
+                    var q = nowy(t, Typ.szarpie, x + 0.9, SURFACE_Y - 1, true, x, x, ziarno + 999); q.g = g;
+                    p.face = 1; q.face = -1;
+                    t.lista.Add(q);
+                }
+            }
+            // przy jaskini: gęsty tłum, im bliżej wylotu, tym głębiej (przy ścianie)
+            for (int i = 0; i < 95; i++)
+            {
+                // rozkład prawie normalny wokół wylotu (suma trzech losów)
+                var r = (los(i * 13 + 1) + los(i * 17 + 2) + los(i * 19 + 3)) / 3 - 0.5;
+                var x = jx + r * 52;
+                var blisko = Math.Exp(-Math.Pow((x - jx) / 12, 2));
+                var g = G * (0.12 + 0.86 * (blisko * 0.55 + los(i * 23 + 5) * (1 - blisko * 0.55)));
+                if (x > lina - 4) continue;
+                dodaj(x, Math.Min(G - 0.6, g), i);
+            }
+            // dalej w lewo i między jaskinią a liną: rzadko
+            for (int i = 0; i < 26; i++)
+            {
+                var x = 4 + los(i * 31 + 7) * (lina - 10);
+                if (Math.Abs(x - jx) < 14) continue;
+                dodaj(x, G * (0.1 + 0.85 * los(i * 37 + 9)), 500 + i);
+            }
+            // za liną w prawo: pojedynczy
+            for (int i = 0; i < 3; i++) dodaj(lina + 6 + los(i * 43 + 11) * (w.w - 20 - lina - 6), G * (0.3 + 0.6 * los(i * 47 + 13)), 900 + i);
+            t.lista.Sort((a, b) => b.g.CompareTo(a.g));
+            return t;
+        }
+
         /// <summary>Rozmieszcza tłum raz na górę: taras (gęsto) i dno pustek pod ziemią, które były od początku.</summary>
         static Tlum zbuduj(Sim sim)
         {
             var w = sim.world;
+            if (RysTaras.jest(sim)) return zbudujTaras(sim);
             var t = new Tlum();
             var k = Katedra.ukladKatedry(w); var b = Konwoj.bloczekWiadra(w); var plac = Konwoj.placKonwoju(w);
             // taras kręgu
@@ -146,18 +199,25 @@ namespace Trzewia.Rysunek
                     if (p.x > p.xb) { p.x = p.xb; p.v = -Math.Abs(p.v); }
                     p.face = p.v > 0 ? 1 : -1;
                 }
-                if (p.x < xL || p.x > xP || p.y < yG || p.y > yD) continue;
-                var yStopy = p.gora ? RysTeren.stopa(sim, p.x) : p.y + 1;
+                var trzyD = p.g >= 0;
+                if (p.x < xL || p.x > xP || (!trzyD && (p.y < yG || p.y > yD))) continue;
+                var yStopy = trzyD ? RysTaras.stopa(sim, p.x, p.g) : p.gora ? RysTeren.stopa(sim, p.x) : p.y + 1;
                 if (!p.gora && (!w.passable(Math.Floor(p.x), p.y) || w.passable(Math.Floor(p.x), p.y + 1))) continue;
-                if (p.gora && cer.jest && Math.Abs(p.x - cer.x) < obokCerbera) continue;
+                if (trzyD)
+                {
+                    // (17.12) w głąb: przy Cerberze (w kole wokół cielska) i tam, gdzie stoi ktoś z ludu, nikt nie leży
+                    if (cer.jest && cer.faza != "jaskinia" && Math.Abs(p.x - cer.x) < obokCerbera * TarasKregu.skala(cer.g) && Math.Abs(p.g - cer.g) < 2.2) continue;
+                }
+                else if (p.gora && cer.jest && Math.Abs(p.x - cer.x) < obokCerbera) continue;
                 var zajety = false;
-                foreach (var c in lud) if (Math.Abs(c.x - p.x) < 0.8 && Math.Abs(c.y - p.y) < 1.5) { zajety = true; break; }
+                foreach (var c in lud)
+                    if (trzyD ? (c.gl is double cg && Math.Abs(c.x - p.x) < 0.8 && Math.Abs(cg - p.g) < 0.9) : (Math.Abs(c.x - p.x) < 0.8 && Math.Abs(c.y - p.y) < 1.5)) { zajety = true; break; }
                 if (zajety) continue;
                 // przy świeżym zabójstwie Cerbera — tu leżą szczątki, nie żywy (cień odrodzi się, gdy szczątki znikną)
                 if (p.gora)
                 {
                     var szczatki = false;
-                    foreach (var q in zabicia) if (Math.Abs(q.x - p.x) < 1.9) { szczatki = true; break; }
+                    foreach (var q in zabicia) if (Math.Abs(q.x - p.x) < 1.9 && (!trzyD || Math.Abs(q.g - p.g) < 1.5)) { szczatki = true; break; }
                     if (szczatki) continue;
                 }
                 double sx = cam.toScreenX(p.x), sy = cam.toScreenY(yStopy);
@@ -166,16 +226,17 @@ namespace Trzewia.Rysunek
                 var lezy = Math.Abs(poza.tulow) > 1.1;
                 ctx.save();
                 // (teren tarasu) w grzęzawisku tonie po kolana: pod lustrem nic nie widać
-                var lustro = p.gora ? RysTeren.lustroNaEkranie(sim, cam, p.x, czas) : null;
-                if (lustro is double yl) { ctx.beginPath(); ctx.rect(sx - h * 2, sy - h * 3, h * 4, yl - (sy - h * 3)); ctx.clip(); }
+                var lustro = p.gora && (!trzyD || p.g < TarasKregu.PAS_TERENU) ? RysTeren.lustroNaEkranie(sim, cam, p.x, czas) : null;
+                var hp = trzyD ? h * TarasKregu.skala(p.g) : h;
+                if (lustro is double yl) { ctx.beginPath(); ctx.rect(sx - hp * 2, sy - hp * 3, hp * 4, yl - (sy - hp * 3)); ctx.clip(); }
                 // (oprawa, etap 7c: biodro tak wysoko, by stopy i kolana stały na ziemi — nie wisiały nad nią)
-                ctx.translate(sx, sy - h * (lezy ? 0.08 : Ludzik.punkty(1, poza).Dno));
+                ctx.translate(sx, sy - hp * (lezy ? 0.08 : Ludzik.punkty(1, poza).Dno));
                 ctx.scale(p.face, 1);
-                Ludzik.rysujLudzika(ctx, h, poza);
+                Ludzik.rysujLudzika(ctx, hp, poza);
                 ctx.restore();
                 // błoto oblepia stopy (na tarasie — kałuża)
                 ctx.fillStyle = p.gora ? "rgba(44,42,30,0.85)" : "rgba(40,36,28,0.6)";
-                ctx.beginPath(); ctx.ellipse(sx, lustro ?? sy, h * (lezy ? 0.6 : 0.3), h * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(sx, lustro ?? sy, hp * (lezy ? 0.6 : 0.3), hp * 0.05, 0, 0, Math.PI * 2); ctx.fill();
             }
             // szczątki ofiar Cerbera i kałuże krwi
             foreach (var q in zabicia)
@@ -183,9 +244,10 @@ namespace Trzewia.Rysunek
                 if (tik < q.od + (q.zabite - q.od) * 2.25 || q.x < xL || q.x > xP) continue;
                 var a = Math.Min(1, (q.@do - tik) / 1500);
                 ctx.save();
-                ctx.translate(cam.toScreenX(q.x), cam.toScreenY(RysTeren.stopa(sim, q.x)));
+                var trzyD = RysTaras.jest(sim);
+                ctx.translate(cam.toScreenX(q.x), cam.toScreenY(trzyD ? RysTaras.stopa(sim, q.x, q.g) : RysTeren.stopa(sim, q.x)));
                 ctx.scale(q.zwrot, 1);
-                Zabijanie.rysujSzczatki(ctx, h, q.wariant, a, czas / 1000, q.k);
+                Zabijanie.rysujSzczatki(ctx, trzyD ? h * TarasKregu.skala(q.g) : h, q.wariant, a, czas / 1000, q.k);
                 ctx.restore();
             }
             ctx.restore();

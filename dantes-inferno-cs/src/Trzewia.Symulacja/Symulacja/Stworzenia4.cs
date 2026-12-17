@@ -138,6 +138,9 @@ namespace Trzewia.Symulacja
                 return poddajSie("nie dojdę tam — nie ma drogi");
             }
 
+            // (17.12) „taras”: do liny w szybie kosza i po niej na taras kręgu (TarasKregu.cs)
+            if (p.typ == "taras") return TarasKregu.planuj(sim, c, p, naDroge, zamiar, droga, podroz);
+
             // (11.12, łąka) dom na ziemi: stawia go z drewna, stojąc w obrysie przy podłodze (BudowaNaZiemi)
             if (p.typ == "buduj")
             {

@@ -294,7 +294,7 @@ namespace Trzewia.Rysunek
         const string KOSC = "rgb(176,162,134)", KOSC_C = "rgb(120,106,84)";
         const string BLOTO = "rgba(34,27,20,0.92)";
 
-        static void czaszka(IPlotno ctx, double h, double r)
+        internal static void czaszka(IPlotno ctx, double h, double r)
         {
             var s = h * 0.1;
             ctx.rotate((r - 0.5) * 0.8);
@@ -309,7 +309,7 @@ namespace Trzewia.Rysunek
             ctx.fillStyle = BLOTO; ctx.beginPath(); ctx.ellipse(0, s * 0.3, s * 1.4, s * 0.32, 0, 0, Math.PI * 2); ctx.fill();
         }
 
-        static void kosci(IPlotno ctx, double h, double x)
+        internal static void kosci(IPlotno ctx, double h, double x)
         {
             var n = 1 + (int)Math.Floor(los(x * 13) * 2);
             for (int i = 0; i < n; i++)
@@ -329,7 +329,7 @@ namespace Trzewia.Rysunek
             }
         }
 
-        static void zebra(IPlotno ctx, double h, double r)
+        internal static void zebra(IPlotno ctx, double h, double r)
         {
             var s = h * 0.2;
             ctx.scale(r < 0.5 ? 1 : -1, 1);
@@ -343,7 +343,7 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Gnijące resztki uczty: ochłap mięsa z robactwem, zielonkawy nalot.</summary>
-        static void zgnilizna(IPlotno ctx, double h, double x, double t)
+        internal static void zgnilizna(IPlotno ctx, double h, double x, double t)
         {
             var s = h * 0.13;
             ctx.fillStyle = "rgb(86,36,26)"; ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(0.8, s * 0.1);
@@ -362,7 +362,7 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Skorupy dzbana po winie.</summary>
-        static void skorupy(IPlotno ctx, double h, double x)
+        internal static void skorupy(IPlotno ctx, double h, double x)
         {
             var s = h * 0.09;
             ctx.fillStyle = "rgb(122,62,40)"; ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(0.8, s * 0.1);
@@ -376,7 +376,7 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Czaszka wieprza — Ciacco, „Wieprz”, żarłok z pieśni VI.</summary>
-        static void czaszkaWieprza(IPlotno ctx, double h, double r)
+        internal static void czaszkaWieprza(IPlotno ctx, double h, double r)
         {
             var s = h * 0.11;
             ctx.scale(r < 0.5 ? 1 : -1, 1); ctx.rotate(-0.15);

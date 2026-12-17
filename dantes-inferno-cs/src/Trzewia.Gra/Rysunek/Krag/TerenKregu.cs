@@ -354,7 +354,8 @@ namespace Trzewia.Rysunek
             ctx.lineWidth = Math.Max(1, z * 0.04);
             foreach (var c in sim.creatures)
             {
-                if (c.dead || c.poTrupa == null || c.y >= SURFACE_Y) continue;
+                // (17.12) brodzą tylko ci w pasie terenu przy przednim skraju tarasu
+                if (c.dead || c.gl is not double gl || gl >= TarasKregu.PAS_TERENU) continue;
                 var o = TerenTarasu.gdzie(sim, c.x);
                 if (o == null || o.rodzaj != "bagno") continue;
                 double sx = cam.toScreenX(c.x), sy = lustro(sim, cam, o, c.x, t);
@@ -366,7 +367,7 @@ namespace Trzewia.Rysunek
                 ctx.beginPath(); ctx.ellipse(sx, sy, h * 0.2, h * 0.035, 0, 0, Math.PI * 2); ctx.fill();
             }
             var cer = Krag.cerberNaPowierzchni(sim);
-            if (cer.jest && Krag.cerberNaTarasie(sim))
+            if (cer.jest && Krag.cerberNaTarasie(sim) && cer.g < TarasKregu.PAS_TERENU)
             {
                 var o = TerenTarasu.gdzie(sim, cer.x);
                 if (o != null && o.rodzaj == "bagno")

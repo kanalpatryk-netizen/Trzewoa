@@ -7,8 +7,8 @@ using Trzewia.Symulacja;
 namespace Trzewia.Testy;
 
 /// <summary>
-/// Okno postaci wg rysunku (17.12): pola ①–⑥ to szóstka — klik zaznacza tę postać, Shift dokłada; X zamyka;
-/// płytka możliwości nad oknem ma te same akcje co dawniej.
+/// Okno postaci wg rysunku (17.12): pola ①–⑥ to umiejętności zaznaczonych (nie szóstka) — klik wykonuje; X zamyka.
+/// Barwy okna nie z rysunku (niebieski, zielony, żółty).
 /// </summary>
 public class OknoPostaciTesty
 {
@@ -21,15 +21,11 @@ public class OknoPostaciTesty
     }
 
     [Fact]
-    public void PolaSzostkiZaznaczajaPostacie()
+    public void PolaToUmiejetnosciPostaci()
     {
         using var t = new SterowanieTesty.Partia();
         var sim = t.gra.sim;
-        var szostka = OknoPostaci.szostka(sim);
-        Assert.Equal(6, szostka.Count);
-        var mnich = szostka.First(c => Lud.rolaPostaci(c) == "pobozny");
-        var rycerz = szostka.First(c => Lud.rolaPostaci(c) == "rycerz");
-        var grabarz = szostka.First(c => Lud.rolaPostaci(c) == "robotnik");
+        var mnich = sim.creatures.First(c => !c.dead && Lud.rolaPostaci(c) == "pobozny");
 
         // klik w mnicha (sterowanie), Q — okno postaci
         t.kliknij(mnich);
@@ -37,22 +33,30 @@ public class OknoPostaciTesty
         Assert.False(t.gra.sterujesz);
         t.klatka(true);
 
-        // sześć pól, po jednym na członka szóstki; możliwości mnicha na płytce nad oknem
-        foreach (var c in szostka) Assert.NotNull(t.gra.poleOkna($"postac:{Js.Js.S(c.id)}"));
-        Assert.NotNull(t.gra.poleOkna("cud"));
+        // pola okna: umiejętności mnicha (najwyżej sześć), wszystkie w obrębie okna; żadnego pola z postacią
+        var um = OknoPostaci.umiejetnosci(OknoPostaci.mozliwosciPostaci(sim, new List<Creature> { mnich }));
+        Assert.InRange(um.Count, 1, 6);
+        Assert.Contains(um, m => m.akcja == "cud");
         var tlo = t.gra.poleOkna("tlo")!;
-        Assert.True(t.gra.poleOkna("cud")!.y >= tlo.y && t.gra.poleOkna($"postac:{Js.Js.S(rycerz.id)}")!.y + 1 <= tlo.y + tlo.h);
+        foreach (var m in um)
+        {
+            var p = t.gra.poleOkna(m.akcja)!;
+            Assert.NotNull(p);
+            Assert.True(p.y >= tlo.y && p.y + p.h <= tlo.y + tlo.h + 1 && p.x >= tlo.x && p.x + p.w <= tlo.x + tlo.w + 1);
+        }
 
-        // pole rycerza: zaznacza tylko jego
-        klik(t, t.gra.poleOkna($"postac:{Js.Js.S(rycerz.id)}")!);
-        Assert.Equal(new[] { rycerz.id }, t.gra.zaznaczeni.ToArray());
-        Assert.False(t.gra.sterujesz);
+        // klik w „Módl się” — mnich idzie się modlić (wydał rozkaz)
+        if (um.FirstOrDefault(m => m.akcja == "modl" && m.ok) is { } modl)
+        {
+            klik(t, t.gra.poleOkna("modl")!);
+            Assert.True(Moce.modliSie(mnich) || mnich.zamiar != null);
+        }
 
-        // z Shiftem — dokłada grabarza; drugi raz z Shiftem — zdejmuje
-        klik(t, t.gra.poleOkna($"postac:{Js.Js.S(grabarz.id)}")!, shift: true);
-        Assert.Equal(new[] { rycerz.id, grabarz.id }.OrderBy(i => i), t.gra.zaznaczeni.OrderBy(i => i));
-        klik(t, t.gra.poleOkna($"postac:{Js.Js.S(grabarz.id)}")!, shift: true);
-        Assert.Equal(new[] { rycerz.id }, t.gra.zaznaczeni.ToArray());
+        // barwy nie z rysunku: rycerz nie jest niebieski, grabarz nie zielony
+        var (rr, rg, rb) = OknoPostaci.BARWA_OKNA["rycerz"];
+        Assert.True(rr > rb && rr > rg);
+        var (gr, gg, gb) = OknoPostaci.BARWA_OKNA["robotnik"];
+        Assert.True(gr > gg);
 
         // X — odznacza, okno znika
         klik(t, t.gra.poleOkna("zamknij")!);

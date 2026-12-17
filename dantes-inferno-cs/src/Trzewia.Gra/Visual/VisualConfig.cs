@@ -211,6 +211,12 @@ namespace Trzewia.Visual
             public static double SmiercNapisPo = 400, SmiercNapisMs = 2200;
             /// <summary>Po napisie: tyle ms jeszcze, zanim pasy się schowają i przejście do kroniki ruszy dalej.</summary>
             public static double SmiercKoniecMs = 500;
+
+            // ── ofiara z łbów (17.12; pomnik: ofiara → zapada → koniec gry) ──
+            /// <summary>Kamera nad ołtarzem: przybliżenie względem tego, co było, i czas dojazdu (ms).</summary>
+            public static double OfiaraPrzyblizenie = 1.3, OfiaraKameraMs = 1400;
+            /// <summary>Po końcu gry (ziemia się zapadła): tyle ms ekran gaśnie do czerni, zanim ruszą napisy końcowe.</summary>
+            public static double OfiaraCiemnoMs = 1800;
         }
 
         /// <summary>„--oprawa wl|wyl” i podobne: „wl”, „on”, „1”, „tak” — włączona; „wyl”, „off”, „0”, „nie” — wyłączona.</summary>

@@ -80,6 +80,8 @@ namespace Trzewia.Rysunek
                 RysKrag.barwaKregu(ctx, 0, 0, cam.vw, cam.vh);
                 KragSwiat.rysujLej(ctx, sim, cam, teraz);
                 KragSwiat.rysujPrzepasc(ctx, sim, cam, teraz);
+                // (17.12) taras w trzech wymiarach: tylna ściana z jaskinią Cerbera i posadzka w głąb
+                RysTaras.rysujTlo(ctx, sim, cam, teraz);
                 RysKrag.rysujGruntKregu(ctx, sim, cam, teraz);
                 // (6.12) teren tarasu: grzęzawiska, rumowiska, pokoty ciał, kładka przy szybach
                 RysTeren.rysujTeren(ctx, sim, cam, teraz);

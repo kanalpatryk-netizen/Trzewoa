@@ -79,7 +79,8 @@ namespace Trzewia.Symulacja
             p.mysl = tekst; p.myslOd = sim.tick;
         }
 
-        static List<Creature> zywi(Sim sim) => sim.creatures.Where(c => !c.dead && c.race == Race.GOBLIN && c.straznik != true).ToList();
+        /// <summary>Lud, któremu bot daje zajęcia — (17.12) bez tego, kto niesie łby Cerbera do ołtarza (jego nie zawraca).</summary>
+        static List<Creature> zywi(Sim sim) => sim.creatures.Where(c => !c.dead && c.race == Race.GOBLIN && c.straznik != true && c.glowyNiesie != true).ToList();
         static List<Creature> zRola(Sim sim, string r) => zywi(sim).Where(c => (c.rola ?? "pobozny") == r).ToList();
         static IleRol role(Sim sim)
         {
@@ -91,7 +92,7 @@ namespace Trzewia.Symulacja
         static double jedzenie(Sim sim) => porcjiWWiadrach(sim);
         static string imie(Creature c) => $"{NAZWA_ROLI[c.rola ?? "pobozny"].ToLowerInvariant()} #{JS.S(c.id)}";
         /// <summary>Faza końcowa: pomnik rozbity, demon wychodzi albo walczy.</summary>
-        static bool walkaZDemonem(Sim sim) { var f = stanPomnika(sim).faza; return f == "rozpada" || f == "wychodzi" || f == "walka"; }
+        static bool walkaZDemonem(Sim sim) { var f = stanPomnika(sim).faza; return f == "rozpada" || f == "wychodzi" || f == "walka" || CerberTarasu.walczy(sim); }
         static Creature? demon(Sim sim) => sim.creatures.FirstOrDefault(c => !c.dead && c.boss != null);
         static bool oslabiony(Sim sim, Creature c) => c.okaleczony == true || (c.zatrutyDo != null && sim.tick < c.zatrutyDo);
 
@@ -679,6 +680,68 @@ namespace Trzewia.Symulacja
 
         // ---------------------------------------------------------------------------------------------------- walka z demonem
 
+        /// <summary>
+        /// (17.12) Taras: po rozbiciu pieczęci rycerz i grabarze (zdrowi i syci) wychodzą po linie na taras pod jaskinię —
+        /// oko Cerbera się otwiera, bestia wypada i walczą (bicie i pył w pysk idą same). Ranny albo głodny schodzi do
+        /// krypty. Gdy trzy łby spadną — rycerz (albo ktokolwiek) niesie je do ołtarza na ofiarę.
+        /// </summary>
+        /// <summary>
+        /// Odwołuje rozkaz (Polecenia.odwolajPolecenie) — ale nie temu, kto niesie łby Cerbera do ołtarza: jego „idź” na dno
+        /// to koniec partii, a reguły bota (głodny rycerz puszcza „idź”, bez walki „idź” przepada) by go zawracały.
+        /// </summary>
+        static void odwolajPolecenie(Sim sim, Creature c)
+        {
+            if (c.glowyNiesie == true) return;
+            Polecenia.odwolajPolecenie(sim, c);
+        }
+
+        static void walkaNaTarasie(Sim sim)
+        {
+            var faza = stanPomnika(sim).faza;
+            if (OfiaraZGlow.glowyZebrane(sim))
+            {
+                if (faza == "otwarty" && OfiaraZGlow.niosacy(sim) == null)
+                {
+                    // po łby idzie ten, kto już jest na tarasie, a z krypty — najbliższy liny; kto nie dojdzie — następny
+                    if (zywi(sim).Any(c => c.polecenie?.poGlowy == true)) return;
+                    var (lx, ly) = Zapasy.stopaLiny(sim);
+                    foreach (var kto in zywi(sim).Where(c => OfiaraZGlow.czemuNie(sim, c) == null)
+                                 .OrderBy(c => c.taras != null ? 0 : 1).ThenBy(c => Math.Abs(c.y - ly) + Math.Abs(c.x - lx) * 0.5))
+                        if (OfiaraZGlow.zanies(sim, kto) == null) { mysl(sim, $"{imie(kto)} idzie po trzy łby Cerbera — do ołtarza"); break; }
+                }
+                return;
+            }
+            if (faza != "otwarty" || !CerberTarasu.zywy(sim)) return;
+            // krew idzie w obrażenia (gałąź drzewa ulepszeń) — na trzy łby trzeba mocnej ręki
+            while (DrzewoUlepszen.kup(sim, "obrazenia") == null) mysl(sim, $"drzewo ulepszeń: obrażenia {JS.S(DrzewoUlepszen.poziom(sim, "obrazenia"))}");
+            var jx = TarasKregu.jaskiniaX(sim);
+            var i = 0;
+            // na Cerbera idzie tylko rycerz (grabarza pitbull połyka jednym kłapnięciem; bez rycerza bot czeka — ołtarz
+            // może go wskrzesić)
+            foreach (var c in zRola(sim, "rycerz"))
+            {
+                var hpMax = Lud.maxHp(sim, c);
+                var naTarasie = c.taras != null || c.gl != null;
+                if (naTarasie)
+                {
+                    // ranny albo głodny — schodzi (Cerber goni, ale pył w pysk daje chwilę)
+                    if ((c.hp < hpMax * 0.4 || c.hunger > 0.75) && c.polecenie?.typ != "zejdz" && c.taras == "chodzi")
+                    {
+                        if (TarasKregu.zejdz(sim, c) == null) mysl(sim, $"{imie(c)} schodzi z tarasu — {(c.hp < hpMax * 0.4 ? "ranny" : "głodny")}");
+                    }
+                    i++;
+                    continue;
+                }
+                if (c.polecenie?.typ == "taras") { i++; continue; }
+                if (c.hp < hpMax * 0.8 || c.hunger > 0.5 || c.poTrupa != null || c.niesieTrup != null || c.wDloni == true) continue;
+                // najpierw jedzenie: póki grabarze są na wyprawie po trupa albo w krypcie mało porcji, rycerz nie budzi Cerbera
+                if (Zapasy.naWyprawie(sim) > 0 || Zapasy.porcjiZDrogi(sim) < Zapasy.zywychLudu(sim) * Zapasy.PORCJI_NA_GLOWE * 0.5) continue;
+                if (TarasKregu.wydaj(sim, c, jx + 5 + i * 1.7, TarasKregu.GLEB - 4 - (i % 2) * 2.5) == null)
+                    mysl(sim, $"{imie(c)} wychodzi na taras — na Cerbera");
+                i++;
+            }
+        }
+
         static void walka(Sim sim)
         {
             var p = pamiec(sim);
@@ -940,7 +1003,8 @@ namespace Trzewia.Symulacja
             if (styl == "bierny") return;
             var k = Math.Floor(sim.tick / BOT_CO);
             naprawLine(sim);
-            walka(sim);
+            // (17.12) Krąg Trzeci: walka z Cerberem na tarasie (w trzech wymiarach) i ofiara z jego łbów
+            if (Zapasy.Taras(sim)) walkaNaTarasie(sim); else walka(sim);
             if (k % 2 == 1) brama(sim);
             if (k % 2 == 0) oltarz(sim, styl);
             if (k % 5 == 0)

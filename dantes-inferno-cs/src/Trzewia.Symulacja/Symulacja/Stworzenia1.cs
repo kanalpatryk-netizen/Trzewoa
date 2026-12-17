@@ -134,6 +134,8 @@ namespace Trzewia.Symulacja
             if (c.naLinie != null && krokNaLinie(sim, c)) return;
             // (Krąg ze zmianami, 6.12) na linie w szybie kosza i na tarasie kręgu — wyprawa po trupa (Zapasy.cs)
             if (c.poTrupa != null && Zapasy.krokWyprawy(sim, c)) return;
+            // (17.12) na rozkaz gracza na tarasie kręgu w trzech wymiarach i na linie (TarasKregu.cs)
+            if (c.taras != null && TarasKregu.krok(sim, c)) return;
             // Alpha, etap 4: skleja przeciętą linę wiadra (sim/lina-wiadra.ts)
             if (c.naprawia != null && krokNaprawy(sim, c)) return;
             // Alpha, etap 5b: w dłoni z otchłani albo ciśnięty przez nią (sim/dlon-demona.ts)

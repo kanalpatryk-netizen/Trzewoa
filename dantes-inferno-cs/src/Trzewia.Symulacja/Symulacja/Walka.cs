@@ -122,6 +122,18 @@ namespace Trzewia.Symulacja
             return r;
         }
 
+        /// <summary>
+        /// (17.12, taras w trzech wymiarach — TarasKregu.cs) rycerz na tarasie tnie Cerbera: ruch ataku w rytmie wzoru (trafienie
+        /// wypada po „czasie” miecza), sam cios liczy TarasKregu.
+        /// </summary>
+        public static void ciecieNaTarasie(Sim sim, Creature c, double kier)
+        {
+            var id = sim.rng.next() < 0.5 ? "ciecieZGory" : "ciecieBoczne";
+            var def = Ruch(id);
+            var r = zacznijRuch(sim, c, id, def.dl, null, q => { q.kier = kier; });
+            if (def.traf is { Length: > 0 } tk) WalkaWzor.UstawRytm(r, WalkaWzor.RYCERZ, def.dl, tk[0][0]);
+        }
+
         /// <summary>Siła jednego ciosu rycerza (bez mnożnika ruchu).</summary>
         static double silaRycerza(Sim sim, Creature c) => RACES[c.race].strength * mnoznik(sim, c, "sila") * OB.mnoznik * (0.85 + sim.rng.next() * 0.3);
 

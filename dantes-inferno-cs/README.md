@@ -27,12 +27,16 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
-- **Ekwipunek postaci** (od 12.12): w oknie postaci i na pasku sterowania, po prawej, jest mały kwadracik ze skrzynią
-  (albo klawisz **I**). Otwiera okno ekwipunku: broń i strój na sobie, skrzynię z resztą rzeczy i statystyki postaci
-  pod spodem. Każdy zaczyna z rzeczami swojej roli na 1. poziomie: rycerz ma trzy miecze i cztery zbroje, grabarz trzy
-  kilofy i cztery stroje, mnich trzy laski i cztery szaty. Każda rzecz ma inne obrażenia albo inną ochronę, ale przede
-  wszystkim inną wagę: im cięższe to, co na sobie, tym wolniej postać chodzi i tym szybciej głodnieje. Kuźnia ulepsza
-  rzeczy za żelazo, do 5. poziomu. Szczegóły niżej, w „Ekwipunek postaci”.
+- **Taras w trzech wymiarach, walka z Cerberem i ofiara z łbów** (od 17.12): taras jest długi i głęboki, postacie
+  chodzą po nim w każdą stronę. Cerber mieszka w jaskini w tylnej ścianie i co jakiś czas wychyla z niej łeb. Kto
+  podejdzie za blisko, temu otwiera się oko czujności. Gdy oko zrobi się czerwone, Cerber wybiega i atakuje. Postać
+  sama sypie mu pyłem w pysk, a cała walka toczy się na tarasie. Ścięte łby trafiają do lewego górnego rogu. Trzy łby
+  niesie się na ołtarz na dnie: przerywnik ok. 20 s, potem ziemia się zapada, a po napisach jest karta „Krąg Czwarty —
+  wkrótce”. Szczegóły niżej, w „Taras, Cerber i ofiara z łbów”.
+- **Drzewo ulepszeń zamiast ekwipunku** (od 17.12): ekwipunek zniknął. Jest jedno drzewo ulepszeń dla całej szóstki
+  (medalion przy księdze albo klawisz **U**), w trzech gałęziach po 8 węzłów: obrażenia za krew, chód za jedzenie,
+  kopanie za żelazo. Okno postaci jest według rysunku: witraż roli w kolorze postaci, przed nim oddychające popiersie,
+  a w 6 polach jej umiejętności.
 - **Nowy samouczek na łące** (od 12.12): stary samouczek w kręgu Dantego zniknął. Nauka toczy się teraz na łące, z dala
   od piekła i kopalni: obóz pielgrzymów z kapliczką, zagroda z owcami, las po bokach, a pod trawą ziemia i skała.
   Zamiast ludu, którym się karmi, są **owce**, zamiast Cerbera — **wilk** z lasu. Kopanie i budowanie działają jak
@@ -147,68 +151,52 @@ Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, no
 (na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
 przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
 
-### Ekwipunek postaci (12.12)
+### Taras, Cerber i ofiara z łbów (17.12)
 
-Prośba użytkownika: „Dodaj p prawej stronie mały kwadracik z możliwością otwarcia ekwipunku postaci, każdy domyślnie
-ma jakieś przedmioty na 1lvl. W kuźni będzie można przedmioty ulepszać, oraz z zabitych postaci w przyszłości będzie
-wypadać loot (nie ludzi). Z bossów będą wypadać lepsze rzeczy, póki co dodaj po parę dodatkowych zbroi i szat dla
-każdego, kazda zbroja miecz kilof i laska będą zadawały inne obrażenia będą dawały inna ochronę ale głównie im cięższa
-rzecz tym wolniej się poruszamy i szybciej męczymy przez co szybciej jesteśmy głodni. Pod ekwipunkiem mają być
-statystyki postaci”.
+Prośba użytkownika (w skrócie): usuń ekwipunek i dodaj jedno drzewo ulepszeń, nowe okno postaci według rysunku,
+taras „w 3D” z jaskinią Cerbera pośrodku tylnej ściany, oko czujności, pył w pysk, walka na tarasie (6000 życia,
+1,6 raza większa ochrona, 2,3 raza większy atak), łby w lewym górnym rogu, ofiara na ołtarzu (ok. 20 s)
+i zapadnięcie ziemi.
 
-**Okno** (`Rysunek/Interfejs/OknoEkwipunku.cs`): w oknie jednej zaznaczonej postaci i na pasku sterowania, po prawej,
-jest mały kwadracik ze skrzynią. Dotknięcie albo klawisz **I** otwiera obok kamienną tablicę:
-- **Na sobie** — broń i strój: ikona, nazwa, poziom (pięć rombów), obrażenia albo ochrona i waga. Obok przycisk
-  **Ulepsz** z ceną w żelazie. Gdy ulepszenie jest zlecone, w tym miejscu jest **Odwołaj**, a pod nazwą stan:
-  „w kuźni: 40%”, „w kolejce (2.)”, „czeka — brak żelaza (4)”, „czeka — nikt nie pracuje w kuźni”,
-  „czeka — nie ma kuźni”.
-- **W skrzyni** — reszta rzeczy postaci. Dotknięcie zakłada rzecz, a to, co postać miała na sobie, wraca do skrzyni.
-  Skrzynia nic nie waży. Gdy wskażesz rzecz, podpowiedź na dole okna mówi, co się zmieni, np. „Po założeniu: ochrona
-  30 zamiast 20, szybkość 103% zamiast 110%, głodnieje 92% zamiast 85%”.
-- **Statystyki** — życie, ciężar, obrażenia, szybkość, ochrona (z tarczą, gdy ją nosi), jak szybko głodnieje, siła
-  ciosu, a do tego kopanie (grabarz), modlitwa (mnich) albo poziom siły (rycerz). Liczby to wszystko naraz: rola, siła,
-  błogosławieństwo i ekwipunek. Barwa mówi, co zmienił ekwipunek: zielona — lepiej niż w zestawie startowym,
-  czerwona — gorzej.
+**Taras** (`Symulacja/TarasKregu.cs`, rysunek `Rysunek/Krag/Taras3D.cs`): jedyne miejsce w grze w trzech wymiarach.
+Ma 16 kroków głębokości: tylna krawędź jest wyżej i mniejsza, przednia — niżej i większa. Postać ma tu położenie
+x i głębokość. Klik na tarasie wysyła tam zaznaczonych, a strzałki albo WASD przy sterowaniu postacią prowadzą ją
+w każdą stronę. Jaskinia jest w tylnej ścianie, trochę na lewo od środka; lina do kopalni jest po prawej, daleko od
+niej. Potępieni tłoczą się głównie przy jaskini, po prawej prawie nikogo nie ma.
 
-Okno idzie za postacią: gdy zaznaczysz inną, pokaże jej rzeczy. Dotknięcie mapy go nie zamyka; zamyka je ×,
-kwadracik, I albo Esc. Przy zaznaczonej grupie okna nie ma. Odpowiedź na dotknięcie („Kuźnia ulepszy: …”) pojawia się
-w samym oknie, a nie na środku ekranu.
+**Oko czujności i Cerber** (`Symulacja/CerberTarasu.cs`, HUD `Rysunek/Interfejs/HudCerbera.cs`): co jakiś czas z
+jaskini wychyla się łeb. Kto podejdzie bliżej niż 16 kroków, temu nad głową otwiera się oko, tym szybciej, im bliżej.
+Otwarte do końca robi się czerwone: Cerber wybiega i goni. Nie odchodzi od jaskini dalej niż 24 kroki (smycz), więc
+ucieczka na prawo działa. Gdy jest blisko, postać sama, bez gracza, sypie mu pyłem w pysk (każda raz na ok. 20 s):
+Cerber odskakuje i przez ok. 3 s stoi odsłonięty. Liczby Cerbera: 6000 życia, pancerz 50 (rany × 100 / 150),
+ataki głów ×2,3. Bić może każdy, najmocniej rycerz (siła roli i gałąź obrażeń w drzewie ulepszeń). Co trzecia część
+życia spada łeb i ląduje w lewym górnym rogu ekranu.
 
-**Rzeczy** (`Symulacja/Ekwipunek.cs`). Każdy zaczyna w zestawie swojej roli (pogrubiony), na 1. poziomie, a reszta
-rzeczy roli leży w jego skrzyni:
+**Wyprawy po trupy** (`Symulacja/Zapasy.cs`): grabarz idzie skrajem tarasu, przy przedniej krawędzi, i skręca w głąb
+dopiero przy trupie. Przed wyjściem liczy, jak bardzo otworzy mu się oko po drodze; jeśli za bardzo, nie idzie.
 
-| Rola | Broń: obrażenia · waga | Strój: ochrona · waga |
-|---|---|---|
-| Rycerz | **Miecz rycerski** 10 · 1,5 kg; Krótki miecz 7 · 0,9 kg; Miecz półtoraręczny 14 · 3 kg | **Kolczuga** 20 · 12 kg; Przeszywanica 8 · 4 kg; Brygantyna 30 · 16 kg; Zbroja płytowa 45 · 25 kg |
-| Grabarz | **Kilof** 6 · 3 kg, kuje 100%; Lekki kilof 4 · 2 kg, 90%; Kilof górniczy 8 · 4,5 kg, 120% | **Skórzany fartuch** 6 · 3 kg; Wełniany kaftan 2 · 1,5 kg; Kurta nabijana ćwiekami 16 · 7 kg; Kolczy kaftan 24 · 11 kg |
-| Mnich | **Laska** 4 · 1,5 kg; Kij pielgrzymi 3 · 0,8 kg; Laska okuta żelazem 6 · 2,5 kg | **Wełniany habit** 4 · 2,5 kg; Lniana szata 1 · 1 kg; Gruba szata z kapturem 8 · 4 kg; Pikowana szata 14 · 6 kg |
+**Ofiara** (`Symulacja/OfiaraZGlow.cs`, przerywnik `Visual/Cutscena.cs`, rysunek `Rysunek/Krag/PomnikKregu.cs`):
+gdy łby są trzy, a mnisi skruszyli pieczęć, ktoś musi wejść na taras po łby i znieść je na półkę nad ołtarzem na dnie.
+Wtedy gra pokazuje przerywnik (ok. 20 s): kamera na ołtarzu, pasy kinowe, łby trafiają na brzeg zejścia jeden po
+drugim, łuna rośnie z każdym, potem 4,5 s zapadania (pęknięcia, gruz, wstrząs) i ekran gaśnie. Wygrana to
+„uwolnienie”. Po napisach końcowych jest karta „Krąg Czwarty — wkrótce” (`EkranNapisow.cs`).
 
-**Jak działają** — wszystko liczy się względem zestawu startowego roli, więc postać w swoim zestawie startowym chodzi,
-bije i głodnieje dokładnie tak jak przedtem:
-- **Ciężar:** każdy kilogram ponad zestaw startowy to 1,5% wolniejszy chód (najwyżej o 40%) i 2% szybszy głód
-  (najwyżej o 60%). Lżejszy zestaw działa odwrotnie: chód szybszy do 25%, głód wolniejszy do 25%.
-- **Broń:** obrażenia mnożą siłę ciosu, u mnicha także cios księgą. Miecz półtoraręczny bije 1,4 raza mocniej niż
-  rycerski.
-- **Strój:** ochrona ponad startową to pancerz (rana × 100 / (100 + pancerz)). Lżejszy strój chroni słabiej niż
-  startowy, więc rany są większe.
-- **Kilof:** tempo kucia grabarza.
+**Drzewo ulepszeń** (`Symulacja/DrzewoUlepszen.cs`, okno `Rysunek/Interfejs/OknoUlepszen.cs`): jedno dla całej szóstki.
+Trzy gałęzie po 8 węzłów, kupowanych po kolei:
+- obrażenia za krew, +12% na węzeł;
+- chód za jedzenie, +5% na węzeł;
+- kopanie za żelazo, +10% na węzeł.
 
-**Kuźnia ulepsza** — „Ulepsz” dopisuje rzecz do kolejki kuźni. Grabarz pracujący w gotowej kuźni bierze zlecenia po
-kolei, przed częściami zbroi rycerza. Żelazo bierze się, gdy kowal zaczyna, a odwołanie je oddaje (także gdy właściciel
-zginie). Poziom 2 kosztuje 2 żelaza, 3 — 4, 4 — 6, 5 — 8. Kucie trwa 10 s (poziom 2) do 17,5 s (poziom 5); dwóch
-grabarzy kuje półtora raza szybciej. Każdy poziom to +15% obrażeń, +25% ochrony i +8% tempa kucia kilofa. Najwyższy
-poziom to 5. Gdy grabarz kuje ulepszenie, w jego oknie widać „ulepsza w kuźni: miecz rycerski”.
+Bez kupionych węzłów wszystko liczy się jak dawniej.
 
-**Zapis i śmierć:** ekwipunek jest w zapisie gry; postać ze starego zapisu dostaje zestaw startowy. Poległy zostawia
-rzeczy przy ciele, a wskrzeszony przy ołtarzu wstaje w tym, co miał.
+**Pomiar botem** (`WalkaNaTarasieTesty.BotWygrywaWalkeNaTarasie`, tylko z `TRZEWIA_POMIAR=1`), na ziarnach 1, 2, 3,
+5, 8 i 13, z liczbami Cerbera jak wyżej:
+- bot wygrywa 2 partie z 6;
+- walka do trzeciego łba trwa 1313–1738 s (22–29 min);
+- przegrane to głód w długiej walce.
 
-**Na przyszłość:** `Ekwipunek.dodaj(postać, wzór, poziom)` dokłada rzecz do skrzyni. Tędy wejdzie łup z zabitych bestii
-(nie z ludzi) i lepsze rzeczy z bossów.
-
-Samouczek uczy tego w lekcji 12 „Ekwipunek”, a atlas — na tablicach „Kuźnia” i „Zbroja rycerza”. Testy:
-`EkwipunekTesty` (zestawy, ciężar, poziomy, kolejka kuźni, kuźnia na łące, zapis i wskrzeszenie) i
-`OknoEkwipunkuTesty` (kwadracik, I, zakładanie, ulepszanie i odwołanie, Esc, pasek sterowania). Krąg Dantego liczy
-bit w bit to samo co przedtem (odcisk partii botów jest identyczny).
+Test `LbyNaOltarzKonczaPartie` sprawdza drogę od trzech łbów do końca gry: niesienie, ofiara przez 2400 tików
+(20 s) i zapadanie przez 540 tików.
 
 ### Samouczek na łące (12.12)
 

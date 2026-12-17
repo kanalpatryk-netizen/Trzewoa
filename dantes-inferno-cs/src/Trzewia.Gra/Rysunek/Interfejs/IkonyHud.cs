@@ -270,6 +270,49 @@ namespace Trzewia.Rysunek
                     ctx.fillStyle = "rgba(0,0,0,0.9)"; ctx.fillRect(-C * 0.2, -C * 0.04, C * 0.4, C * 0.06); ctx.beginPath(); ctx.moveTo(0, -C * 0.36); ctx.lineTo(0, C * 0.34); ctx.stroke();
                     break;
                 }
+                case "tobolek":
+                case "upusc":
+                case "wezWor":
+                {
+                    // (17.12) wór związany u góry; upuść — strzałka w dół, weź — w górę
+                    var I = new Path2D();
+                    I.moveTo(-C * 0.1, -C * 0.16); I.quadraticCurveTo(-C * 0.34, -C * 0.02, -C * 0.28, C * 0.22); I.quadraticCurveTo(-C * 0.22, C * 0.36, 0, C * 0.36);
+                    I.quadraticCurveTo(C * 0.22, C * 0.36, C * 0.28, C * 0.22); I.quadraticCurveTo(C * 0.34, -C * 0.02, C * 0.1, -C * 0.16); I.closePath();
+                    ctx.stroke(I); kreskuj(ctx, I, C, Math.Max(2, C * 0.06), 0.8, 0.3 * E);
+                    ctx.beginPath(); ctx.moveTo(-C * 0.12, -C * 0.22); ctx.lineTo(C * 0.12, -C * 0.22); ctx.moveTo(-C * 0.08, -C * 0.22); ctx.lineTo(-C * 0.14, -C * 0.34); ctx.moveTo(C * 0.08, -C * 0.22); ctx.lineTo(C * 0.14, -C * 0.34); ctx.stroke();
+                    if (M != "tobolek")
+                    {
+                        var d = M == "upusc" ? 1 : -1; double ax = C * 0.4, a0 = -C * 0.18 * d, a1 = C * 0.2 * d;
+                        ctx.beginPath(); ctx.moveTo(ax, a0); ctx.lineTo(ax, a1); ctx.moveTo(ax - C * 0.07, a1 - C * 0.08 * d); ctx.lineTo(ax, a1); ctx.lineTo(ax + C * 0.07, a1 - C * 0.08 * d); ctx.stroke();
+                    }
+                    break;
+                }
+                case "taras":
+                case "zejdz":
+                {
+                    // (17.12) lina w szybie i krawędź tarasu; strzałka w górę (na taras) albo w dół (do krypty)
+                    ctx.beginPath(); ctx.moveTo(-C * 0.42, -C * 0.1); ctx.lineTo(-C * 0.06, -C * 0.1); ctx.lineTo(-C * 0.06, C * 0.4);
+                    ctx.moveTo(C * 0.06, C * 0.4); ctx.lineTo(C * 0.06, -C * 0.1); ctx.lineTo(C * 0.42, -C * 0.1); ctx.stroke();
+                    ctx.save(); ctx.setLineDash(Math.Max(1, C * 0.05), Math.Max(1, C * 0.04));
+                    ctx.beginPath(); ctx.moveTo(0, -C * 0.42); ctx.lineTo(0, C * 0.4); ctx.stroke(); ctx.restore();
+                    var d = M == "taras" ? -1 : 1; double ax = C * 0.28, a0 = C * 0.3 * -d, a1 = C * 0.3 * d;
+                    ctx.beginPath(); ctx.moveTo(ax, a0 + C * 0.05); ctx.lineTo(ax, a1); ctx.moveTo(ax - C * 0.08, a1 - C * 0.09 * d); ctx.lineTo(ax, a1); ctx.lineTo(ax + C * 0.08, a1 - C * 0.09 * d); ctx.stroke();
+                    break;
+                }
+                case "glowy":
+                {
+                    // (17.12) trzy ścięte łby Cerbera na płycie ołtarza, krew ścieka po kamieniu
+                    ctx.beginPath(); ctx.moveTo(-C * 0.42, C * 0.24); ctx.lineTo(C * 0.42, C * 0.24); ctx.moveTo(-C * 0.36, C * 0.24); ctx.lineTo(-C * 0.36, C * 0.4); ctx.moveTo(C * 0.36, C * 0.24); ctx.lineTo(C * 0.36, C * 0.4); ctx.stroke();
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        double hx = i * C * 0.25, hy = C * 0.06 - (i == 0 ? C * 0.05 : 0);
+                        ctx.beginPath(); ctx.arc(hx, hy, C * 0.1, 0, PI * 2); ctx.moveTo(hx + C * 0.08, hy - C * 0.03); ctx.lineTo(hx + C * 0.2, hy + C * 0.02); ctx.lineTo(hx + C * 0.08, hy + C * 0.07);
+                        ctx.moveTo(hx - C * 0.07, hy - C * 0.07); ctx.lineTo(hx - C * 0.04, hy - C * 0.18); ctx.lineTo(hx, hy - C * 0.09); ctx.stroke();
+                    }
+                    ctx.fillStyle = Barwa.Rgba(200, 30, 24, 0.9 * E);
+                    ctx.beginPath(); ctx.ellipse(-C * 0.1, C * 0.32, C * 0.025, C * 0.05, 0, 0, PI * 2); ctx.ellipse(C * 0.16, C * 0.3, C * 0.02, C * 0.04, 0, 0, PI * 2); ctx.fill();
+                    break;
+                }
             }
             ctx.restore();
         }

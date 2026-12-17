@@ -3,7 +3,7 @@
 Ta strona mówi, czym gra jest i czym nie jest. Każdy nowy pomysł — nasz, testerów albo prośba do Claude'a — przechodzi
 przez „Sito” niżej. Jeśli gra i ta strona zaczną się rozjeżdżać, poprawiamy jedno albo drugie świadomie, nie po cichu.
 
-Stan: 12.12.2026. Najnowsza wersja: [`dantes-inferno-cs/`](dantes-inferno-cs/) (C#, Windows i Linux).
+Stan: 17.12.2026. Najnowsza wersja: [`dantes-inferno-cs/`](dantes-inferno-cs/) (C#, Windows i Linux).
 
 ## Decyzje
 - Gra nazywa się **TRZEWIA** (nie „Dante's Inferno”), na motywach Boskiej komedii.
@@ -30,8 +30,10 @@ trzeba czegoś dokładnie: walka, wyprawa na taras, dźwignia. Reszta szóstki �
 - Wskazuje grabarzom, co kuć i gdzie sypać urobek; wyznacza sypialnię, kuźnię, szyby i liny.
 - Pilnuje jedzenia: racje, zapasy w sali, a gdy się skończą — wyprawy na taras po trupy, pod nosem Cerbera.
 - Posyła mnichów do modlitwy i patrzy, kto zaczyna wariować.
+- Wydaje zasoby w jednym, wspólnym dla całej szóstki drzewie ulepszeń na dole ekranu: obrażenia (płaci się krwią),
+  szybkość chodu (jedzeniem), szybkość kopania (żelazem). Ekwipunku nie ma — to był błąd.
 
-Rytuały, wydarzenia, ekwipunek i reszta to przyprawy. Jeśli zaczynają zajmować więcej uwagi niż kopanie i głód,
+Rytuały, wydarzenia, drzewo ulepszeń i reszta to przyprawy. Jeśli zaczynają zajmować więcej uwagi niż kopanie i głód,
 coś poszło nie tak.
 
 ## Przebieg partii
@@ -39,13 +41,21 @@ coś poszło nie tak.
    pomieszczenia, żelazo.
 2. **Głód.** Zapasy się kończą: mniejsze racje, trupy z tarasu, rosnący obłęd. Grabarze kopią drogę wiernych do bramy
    lochu.
-3. **Pieczęć.** Mnisi modlą się w krypcie, rycerz trzyma wartę, pieczęć pęka w trzech stanach.
-4. **Cerber.** Zeskakuje za nimi. Rycerz ścina mu trzy głowy, jedną po drugiej.
+3. **Pieczęć.** Mnisi modlą się w krypcie, rycerz trzyma wartę, pieczęć pęka w trzech stanach. Pod nią jest ołtarz
+   na dnie (dawny posąg).
+4. **Cerber.** Mieszka w jaskini w tylnej ścianie tarasu. Taras to jedyne miejsce w grze w trzech wymiarach: jest
+   długi i głęboki, chodzi się po nim w każdą stronę. Kto podejdzie do jaskini za blisko, temu otwiera się oko
+   czujności. Gdy oko się otworzy (czerwone), Cerber wybiega i goni. Każda postać, gdy Cerber jest blisko, sama sypie
+   mu pyłem w pysk (raz na ok. 20 s, odstrasza go na chwilę). Cała walka toczy się na tarasie: 6000 życia, pancerz 50,
+   atak ×2,3. Walczyć może każdy, najlepiej rycerz. Ścięte łby trafiają kolejno do lewego górnego rogu ekranu.
+5. **Ofiara.** Trzy łby trzeba zabrać z tarasu i zanieść na ołtarz na dnie (gdy pieczęć jest już skruszona).
+   Przerywnik ok. 20 s: łby trafiają na ołtarz jeden po drugim, potem ziemia pod szóstką się zapada.
 
 Cel na pierwszą partię człowieka: 30–45 minut (do sprawdzenia w testach; boty kończą w ok. 15–20).
 
 ## Wygrana i przegrana
-- **Wygrana:** Cerber ginie — „Zejście do kręgu czwartego” i napisy końcowe.
+- **Wygrana:** trzy łby Cerbera złożone w ofierze na ołtarzu — ziemia się zapada, szóstka spada w krąg czwarty.
+  Napisy końcowe i karta „Krąg Czwarty — wkrótce”.
 - **Przegrana:** nie żyje żaden mnich, więc nikt już nie skruszy pieczęci. Najczęściej przez głód.
 
 ## Trzy filary
@@ -95,6 +105,8 @@ testy pokażą, czy coś wnoszą. Każda na końcu zostaje, bo służy filarowi,
 
 ## Po Kręgu Trzecim
 Pomysły, które czekają — nie są odrzucone, tylko nie teraz:
+- **Krąg Czwarty** (zaczyna się tam, gdzie zapada się ziemia po ofierze) — robimy go dopiero, gdy Krąg Trzeci osiągnie
+  perfekcję;
 - kolejne kręgi piekła;
 - łup z bestii i bossów;
 - minimapa od nowa;

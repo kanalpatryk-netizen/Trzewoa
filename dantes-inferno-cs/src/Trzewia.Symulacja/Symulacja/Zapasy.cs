@@ -19,8 +19,8 @@
 //    plecy (wolniej z nim chodzi), wraca, schodzi i kładzie trupa w krypcie — leży tam jak wiadro, każdy z niego je.
 //    Na tarasie ruch jest poza zwykłą fizyką (krokWyprawy): po linie w pionie, po tarasie w poziomie (kładka nad szybem
 //    ze światłem jest tylko na rysunku).
-// 4. RYZYKO: trupa wybiera się tak, żeby Cerber — tam, dokąd idzie, i przy postoju — był dalej niż ODSTEP przez całą
-//    wyprawę; dokąd pójdzie potem, lud nie wie. Na tarasie grabarz zawraca, gdy Cerber się zbliża (ALARM), ucieka przed nim
+// 4. RYZYKO: trupa wybiera się tak, żeby według przewidywań oko Cerbera nie otworzyło się ponad OKO_PROG przez całą
+//    wyprawę (17.12: Cerber mieszka w jaskini i rusza, gdy oko się otworzy); dokąd pójdzie potem, lud nie wie. Na tarasie grabarz zawraca, gdy Cerber się zbliża (ALARM), ucieka przed nim
 //    od szybu, gdy ten stoi między nim a liną, a goniony z bliska rzuca trupa i ucieka.
 // 5. (6.12, prośba użytkownika: „branie ludzi ma być bardziej niebezpieczne niż jest teraz”) zarzucenie trupa na plecy
 //    trwa dłużej (BIERZE_TIKOW) i słychać je dalej (HALAS — Cerber zwęszy z WZROK + HALAS), z trupem idzie się wolniej
@@ -43,6 +43,8 @@ namespace Trzewia.Symulacja
         /// <summary>Numer postoju Cerbera (rysunek: kształt szczątków) i sposób zabicia (Zabijanie, 0…4).</summary>
         public double k, wariant;
         public double x, zwrot;
+        /// <summary>(17.12, TarasKregu.cs) głębia na tarasie.</summary>
+        public double g;
         /// <summary>Ile porcji jedzenia (0 — połknięty, została ręka i krew).</summary>
         public double porcje;
         /// <summary>Kiedy Cerber zaczął go szarpać, kiedy zginął, od kiedy leży (da się go zabrać), do kiedy leży.</summary>
@@ -69,6 +71,21 @@ namespace Trzewia.Symulacja
         /// <summary>(6.12, Mieso.cs) trupy położone w rzeźni w krypcie i zlecenia „zdobądź mięso” (kółko obok księgi).</summary>
         public List<TrupWKrypcie>? rzeznia;
         public double? zlecenia;
+        /// <summary>
+        /// (17.12, CerberTarasu.cs) taras w trzech wymiarach: głębia Cerbera (za TarasKregu.GLEB — w jaskini), tik temu, cel
+        /// głębi; życie (null — pełne) i ścięte łby (numery, po kolei); czujność 0…1 (oko na ekranie); atak łba: od kiedy,
+        /// którego, na kogo, przerwa do kiedy; odstraszony pyłem do kiedy i skąd (od kogo się cofa); kiedy wyjdzie na łowy;
+        /// od kiedy nikogo z ludu nie ma na tarasie; kto ostatnio go ciął.
+        /// </summary>
+        public double g, gPoprz, celG;
+        public double? hp;
+        public List<double>? sciete;
+        /// <summary>Tiki, w których spadały łby (rysunek: fontanny krwi z kikutów, głowy w rogu ekranu).</summary>
+        public List<double>? scieteTik;
+        public double czujnosc;
+        public double? zamachOd, zamachGlowa, zamachCel;
+        public double przerwaDo, odstraszonyDo, odX, odG, polowanieDo;
+        public double? bezLuduOd, ktoCial;
     }
 
     public static class Zapasy
@@ -142,10 +159,11 @@ namespace Trzewia.Symulacja
         /// <summary>Trup na plecach: chód × tyle; zarzucenie na plecy trwa tyle tików.</summary>
         public const double NIESIE_WOLNIEJ = 0.5, BIERZE_TIKOW = 300;
         /// <summary>
-        /// Plan wyprawy: przewidziany Cerber dalej niż ODSTEP przez całą wyprawę. Z głodu (porcji mniej niż jedna na głowę)
-        /// ryzykują więcej — wystarczy ODSTEP_Z_GLODU.
+        /// (17.12, taras w trzech wymiarach) Wyprawa nie idzie, jeśli według przewidywań oko Cerbera otworzyłoby się ponad tyle
+        /// (z głodu — porcji mniej niż jedna na głowę — ryzykują więcej: ponad OKO_Z_GLODU); ani bliżej niż PASZCZA_ODSTEP
+        /// od Cerbera, który wyszedł na łowy.
         /// </summary>
-        public const double ODSTEP = 25, ODSTEP_Z_GLODU = 15;
+        public const double OKO_PROG = 0.55, OKO_Z_GLODU = 0.85, PASZCZA_ODSTEP = 9;
         /// <summary>Na tarasie: Cerber bliżej niż ALARM i idzie w jego stronę (albo goni) — zawraca; z trupem goniony z bliska RZUCA.</summary>
         public const double ALARM = 23, RZUCA = 9;
         /// <summary>W szybie pod wylotem czeka najwyżej tyle tików, aż Cerber odejdzie, potem schodzi.</summary>
@@ -166,20 +184,21 @@ namespace Trzewia.Symulacja
             var k = Krag.stanKregu(sim);
             if (k.powierzchnia == null)
             {
-                var p = new PowierzchniaKregu { k = 1, faza = "idzie", od = sim.tick };
-                p.x = p.xPoprz = Krag.celCerbera(sim, 0);
-                p.cel = Krag.celCerbera(sim, 1);
-                p.zwrot = p.cel >= p.x ? 1 : -1;
+                // (17.12, CerberTarasu.cs) zaczyna w jaskini; pierwsze łowy niedługo — żeby na tarasie leżały trupy
+                var p = new PowierzchniaKregu { k = 1, faza = "jaskinia", od = sim.tick, zwrot = 1 };
+                p.x = p.xPoprz = TarasKregu.jaskiniaX(sim);
+                p.g = p.gPoprz = CerberTarasu.W_JASKINI_G;
+                p.polowanieDo = sim.tick + 900;
                 k.powierzchnia = p;
             }
             return k.powierzchnia;
         }
 
         /// <summary>Lud chodzi po tarasie w tych granicach (dalej — skraj przepaści i ściany leja).</summary>
-        static double ludXa(Sim sim) => 12;
-        static double ludXb(Sim sim) => sim.world.w - 20;
+        static double ludXa(Sim sim) => TarasKregu.xa(sim);
+        static double ludXb(Sim sim) => TarasKregu.xb(sim);
 
-        static int zywychLudu(Sim sim)
+        public static int zywychLudu(Sim sim)
         {
             var n = 0;
             foreach (var c in sim.creatures) if (!c.dead && Lud.rolaPostaci(c) != null) n++;
@@ -256,7 +275,7 @@ namespace Trzewia.Symulacja
             if (p == null) return wynik;
             foreach (var t in p.trupy)
                 // szczątki widać od chwili, gdy leży (od = zabite = lezyOd: rysunek czeka, aż skończy się scena zabijania)
-                wynik.Add(new ZabicieCerbera { k = t.k, x = t.x, zwrot = t.zwrot, od = t.lezyOd, zabite = t.lezyOd, @do = t.@do, wariant = t.wariant });
+                wynik.Add(new ZabicieCerbera { k = t.k, x = t.x, g = t.g, zwrot = t.zwrot, od = t.lezyOd, zabite = t.lezyOd, @do = t.@do, wariant = t.wariant });
             return wynik;
         }
 
@@ -264,188 +283,88 @@ namespace Trzewia.Symulacja
         public static CerberNaKregu cerberNaTarasie(Sim sim)
         {
             var p = powierzchnia(sim);
-            var u = p.faza == "szarpie" ? (sim.tick - p.od) / T_SZARPIE : p.faza == "zre" ? (sim.tick - p.od) / T_ZRE : 0;
+            var u = p.faza == "szarpie" ? (sim.tick - p.od) / T_SZARPIE : p.faza == "zre" ? (sim.tick - p.od) / CerberTarasu.T_ZRE_WALKA : 0;
+            var biegnie = p.faza == "idzie" || p.faza == "goni" || p.faza == "wraca" || p.faza == "odstraszony";
+            var rusza = Math.Abs(p.x - p.xPoprz) + Math.Abs(p.g - p.gPoprz) > 0.004;
             return new CerberNaKregu
             {
-                x = p.x, y = World.SURFACE_Y - 1, zwrot = p.zwrot,
-                idzie = p.faza == "idzie" || p.faza == "goni" ? 1 : 0,
+                x = p.x, y = TarasKregu.yNaTarasie(sim, p.x, Math.Min(p.g, TarasKregu.GLEB)), g = p.g, zwrot = p.zwrot,
+                idzie = biegnie && rusza ? 1 : 0,
                 szarpie = p.faza == "szarpie" || p.faza == "zre" ? Math.Max(0.001, Math.Min(1, u)) : 0,
-                jest = Krag.cerberNaTarasie(sim),
+                jest = Krag.cerberNaTarasie(sim) || p.faza == "kona" || p.faza == "martwy",
                 k = p.k,
                 // pożera złapanego z ludu: połyka go w całości
                 wariant = p.faza == "zre" ? 2 : Krag.wariantZabicia(sim, p.k),
-                goni = p.faza == "goni",
+                goni = p.faza == "goni" || p.faza == "odstraszony",
+                faza = p.faza, czujnosc = p.czujnosc,
+                sciete = p.sciete?.ToArray(), zycie = CerberTarasu.zycie(p),
+                atak = p.zamachOd is double za && p.zamachGlowa is double zg ? Math.Min(1, (sim.tick - za) / Math.Max(1, CerberTarasu.bronLba((int)zg).CzasT)) : 0,
+                atakLeb = p.zamachGlowa ?? -1, scieteTik = p.scieteTik?.ToArray(),
+                odstraszony = p.faza == "odstraszony" ? Math.Max(0, (p.odstraszonyDo - sim.tick) / CerberTarasu.PYL_ODSTRASZA) : 0,
+                kona = p.faza == "kona" ? Math.Min(1, (sim.tick - p.od) / CerberTarasu.T_KONA) : p.faza == "martwy" ? 1 : 0,
             };
         }
 
         // ───────────────────────────── Cerber: krok
 
         /// <summary>Czy postać jest na tarasie kręgu (wyszła z szybu) — tylko tam sięga jej Cerber.</summary>
-        public static bool naTarasie(Creature c) => !c.dead && c.race == Race.GOBLIN && c.straznik != true && c.y < World.SURFACE_Y - 0.5;
-
-        static Creature? wypatrz(Sim sim, PowierzchniaKregu p, double zasieg)
-        {
-            Creature? best = null; var bd = double.PositiveInfinity;
-            foreach (var c in sim.creatures)
-            {
-                if (!naTarasie(c)) continue;
-                // (6.12) kto zarzuca trupa na plecy, hałasuje — słychać go dalej
-                var d = Math.Abs(c.x - p.x) - (c.poTrupa == "bierze" ? HALAS : 0);
-                if (d <= zasieg && d < bd) { bd = d; best = c; }
-            }
-            return best;
-        }
-
-        static bool idzDo(Sim sim, PowierzchniaKregu p, double x, double v)
-        {
-            // (teren tarasu) w grzęzawisku, po głazach i po ciałach Cerber też zwalnia, choć mniej niż lud
-            v *= TerenTarasu.mnoznik(sim, p.x, true);
-            var dx = x - p.x;
-            if (Math.Abs(dx) > 0.05) p.zwrot = dx > 0 ? 1 : -1;
-            if (Math.Abs(dx) <= v) { p.x = x; return true; }
-            p.x += Math.Sign(dx) * v;
-            return false;
-        }
-
-        static void nastepnyCel(Sim sim, PowierzchniaKregu p)
-        {
-            p.k++;
-            p.cel = Krag.celCerbera(sim, p.k);
-            p.faza = "idzie"; p.od = sim.tick; p.ofiara = null;
-        }
-
-        /// <summary>Postój: Cerber szarpie potępionego, który leży przed nim — po zabiciu zostaje trup.</summary>
-        static void zacznijSzarpac(Sim sim, PowierzchniaKregu p)
-        {
-            p.faza = "szarpie"; p.od = sim.tick;
-            var wariant = Krag.wariantZabicia(sim, p.k);
-            var w = sim.world;
-            var x = Math.Max(2, Math.Min(w.w - 3, p.x + p.zwrot * ODSUNIECIE_OFIARY));
-            p.trupy.Add(new TrupPotepionego
-            {
-                id = ++p.nr, k = p.k, wariant = wariant, x = x, zwrot = p.zwrot, porcje = porcjiTrupa(wariant),
-                od = sim.tick, zabite = sim.tick + T_SZARPIE * 0.45, lezyOd = sim.tick + T_SZARPIE, @do = sim.tick + TRUP_LEZY,
-            });
-        }
-
-        /// <summary>Szarpanie przerwane (rusza w pościg): potępiony jeszcze żył — przeżył; już nie — leży od teraz.</summary>
-        static void przerwijSzarpanie(Sim sim, PowierzchniaKregu p)
-        {
-            var t = p.trupy.LastOrDefault(q => q.k == p.k && q.lezyOd > sim.tick);
-            if (t == null) return;
-            if (sim.tick < t.zabite) p.trupy.Remove(t);
-            else t.lezyOd = sim.tick;
-        }
-
-        static void zacznijPogon(Sim sim, PowierzchniaKregu p, Creature c)
-        {
-            if (p.faza == "szarpie") przerwijSzarpanie(sim, p);
-            p.faza = "goni"; p.od = sim.tick; p.ofiara = c.id; p.poscigow++;
-            p.zwrot = c.x >= p.x ? 1 : -1;
-            sim.gdzie(c.x, c.y).log($"Cerber zwęszył na tarasie {nazwa(c)} i rusza za nim w trzy paszcze!", "krew", "cerber-goni",
-                n => $"Cerber goni twoich po tarasie ({JS.S(n)}).");
-        }
-
-        static void pozryj(Sim sim, PowierzchniaKregu p, Creature c)
-        {
-            // (6.12, panel dewelopera) nieśmiertelnego Cerber chwyta, ale nie połknie — wypluwa i odchodzi
-            if (c.niesmiertelny == true)
-            {
-                for (var i = 0; i < 4; i++) sim.spark(c.x + sim.rng.range(-0.6, 0.6), c.y + 0.5, "hit");
-                sim.gdzie(c.x, c.y).log($"Cerber chwycił na tarasie {nazwa(c)}, ale nie zdołał go połknąć (nieśmiertelny — panel dewelopera).", "krew");
-                nastepnyCel(sim, p); p.spokojDo = sim.tick + SPOKOJ;
-                return;
-            }
-            // niesiony trup przepada razem z nim
-            c.niesieTrup = null; c.trupWariant = null; c.poTrupa = null; c.trupCel = null;
-            var kto = nazwa(c);
-            sim.kill(c, "pożarty przez Cerbera na tarasie kręgu", "zjedzony");
-            p.zjedzonych++;
-            // (6.12) krzyk połykanego słyszą wszyscy — obłęd
-            Obled.Pozarty(sim);
-            p.faza = "zre"; p.od = sim.tick; p.ofiara = c.id;
-            p.zwrot = c.x >= p.x ? 1 : -1;
-            for (var i = 0; i < 8; i++) sim.spark(c.x + sim.rng.range(-0.6, 0.6), c.y + 0.5, "hit");
-            sim.gdzie(c.x, c.y).log($"Cerber dopadł na tarasie {kto} i połknął go w całości. Zostały krew i błoto.", "krew", "cerber-zjadl",
-                n => $"Cerber pożarł na tarasie już {JS.S(n)} twoich.");
-        }
+        public static bool naTarasie(Creature c) => TarasKregu.naTarasie(c) && c.race == Race.GOBLIN && c.straznik != true;
 
         /// <summary>Krok tarasu — raz na tik, z Krag.tikKregu.</summary>
         public static void tikPowierzchni(Sim sim)
         {
             if (!Aktywne(sim)) return;
             var p = powierzchnia(sim);
-            p.xPoprz = p.x;
             if (sim.tick % 60 == 0) p.trupy.RemoveAll(t => sim.tick >= t.@do || (t.porcje <= 0 && t.wariant != 2));
-            // po rozbiciu pieczęci Cerber zszedł w trzewia — na tarasie spokój (trupy leżą dalej)
-            if (!Krag.cerberNaTarasie(sim)) return;
-            switch (p.faza)
-            {
-                case "idzie":
-                {
-                    var lup = sim.tick >= p.spokojDo ? wypatrz(sim, p, WZROK) : null;
-                    if (lup != null) { zacznijPogon(sim, p, lup); break; }
-                    if (idzDo(sim, p, p.cel, V_IDZIE)) zacznijSzarpac(sim, p);
-                    break;
-                }
-                case "szarpie":
-                {
-                    var lup = sim.tick >= p.spokojDo ? wypatrz(sim, p, BLISKO_PRZY_ZERZE) : null;
-                    if (lup != null) { zacznijPogon(sim, p, lup); break; }
-                    if (sim.tick - p.od >= T_SZARPIE) nastepnyCel(sim, p);
-                    break;
-                }
-                case "goni":
-                {
-                    var o = p.ofiara is double id ? sim.creatureById(id) : null;
-                    if (sim.tick - p.od > T_POSCIG)
-                    {
-                        // za długo — odpuszcza (lud wie, że może przejść)
-                        nastepnyCel(sim, p); p.spokojDo = sim.tick + SPOKOJ;
-                        break;
-                    }
-                    if (o == null || !naTarasie(o) || Math.Abs(o.x - p.x) > PORZUCA)
-                    {
-                        var inny = wypatrz(sim, p, WZROK);
-                        if (inny != null) { p.ofiara = inny.id; break; }
-                        nastepnyCel(sim, p);
-                        break;
-                    }
-                    // przyparty do skraju tarasu nie ucieknie — paszcza sięga do granicy, po której chodzi lud
-                    idzDo(sim, p, o.x, V_GONI);
-                    if (Math.Abs(o.x - p.x) <= PASZCZA) pozryj(sim, p, o);
-                    break;
-                }
-                default:
-                    if (sim.tick - p.od >= T_ZRE) nastepnyCel(sim, p);
-                    break;
-            }
+            // (17.12) Cerber w jaskini, na łowach i w walce — CerberTarasu.cs (na łące tarasu nie ma)
+            if (Taras(sim)) CerberTarasu.tik(sim, p);
         }
 
         // ───────────────────────────── przewidywanie Cerbera (plan wyprawy)
 
         /// <summary>
-        /// Gdzie lud spodziewa się Cerbera za `dt` tików: dojdzie do celu, przy nim postoi; dokąd pójdzie potem — nie wie,
-        /// więc zakłada, że zostanie przy celu (stąd ryzyko). Goniący albo pożerający — null (teraz na taras nie wychodzą).
+        /// Gdzie lud spodziewa się Cerbera za `dt` tików (x, głębia): w jaskini — u jej wylotu (patrzy stamtąd); na łowach
+        /// dojdzie do celu, przy nim postoi i wróci do jaskini — dokąd i kiedy pójdzie potem, lud nie wie, więc zakłada, że
+        /// zostanie w jaskini. Goni albo walczy — null (teraz na taras nie wychodzą).
         /// </summary>
-        static double? przewidzCerbera(Sim sim, PowierzchniaKregu p, double dt)
+        static (double x, double g)? przewidzCerbera(Sim sim, PowierzchniaKregu p, double dt)
         {
-            if (!Krag.cerberNaTarasie(sim)) return double.NaN;
-            if (p.faza == "goni" || p.faza == "zre") return null;
-            if (p.faza == "szarpie") return p.x;
-            // (teren tarasu) po prawdziwym terenie — w grzęzawisku i na głazach wolniej
-            return TerenTarasu.poCzasie(sim, p.x, p.cel, V_IDZIE, dt, true);
+            if (!Krag.cerberNaTarasie(sim)) return (double.NaN, 0);
+            if (CerberTarasu.walczy(sim)) return null;
+            var wylot = (TarasKregu.jaskiniaX(sim), TarasKregu.GLEB);
+            if (p.faza == "jaskinia") return wylot;
+            if (p.faza == "szarpie") return dt < T_SZARPIE - (sim.tick - p.od) ? (p.x, p.g) : wylot;
+            if (p.faza == "wraca") return dt < TarasKregu.odl(p.x, p.g, wylot.Item1, wylot.Item2) / V_IDZIE ? (p.x, p.g) : wylot;
+            // idzie: po prawdziwym terenie (w grzęzawisku i na głazach wolniej), potem postój
+            var dTam = TarasKregu.odl(p.x, p.g, p.cel, p.celG) / V_IDZIE;
+            if (dt >= dTam) return (p.cel, p.celG);
+            var f = dt / Math.Max(1, dTam);
+            return (p.x + (p.cel - p.x) * f, p.g + (p.celG - p.g) * f);
         }
 
-        /// <summary>Wyprawa bezpieczna według przewidywań: lud na tarasie (od `t0` do `t1`, w x od `ludX(t)`) daleko od Cerbera.</summary>
-        static bool bezpiecznie(Sim sim, PowierzchniaKregu p, double t0, double t1, Func<double, double> ludX, double odstep)
+        /// <summary>
+        /// Wyprawa bezpieczna według przewidywań: lud na tarasie (od `t0` do `t1`, w miejscu `lud(t)`, zarzuca trupa na plecy
+        /// od `bierzeOd` do `bierzeDo`). (17.12) Cerber mieszka w jaskini i rusza, gdy oko czujności się otworzy — więc wyprawa
+        /// liczy oko jak CerberTarasu.oko (rośnie bliżej niż OKO_ZASIEG, przy zarzucaniu trupa dwa razy szybciej, dalej opada)
+        /// i nie idzie, jeśli otworzyłoby się ponad `prog`; ani bliżej niż PASZCZA_ODSTEP od Cerbera na łowach.
+        /// </summary>
+        static bool bezpiecznie(Sim sim, PowierzchniaKregu p, double t0, double t1, double bierzeOd, double bierzeDo, Func<double, (double x, double g)> lud, double prog)
         {
-            for (var t = t0; t <= t1 + 30; t += 30)
+            if (p.czujnosc > 0.5) return false;
+            var cz = p.czujnosc;
+            const double KROK = 30;
+            for (var t = t0; t <= t1 + KROK; t += KROK)
             {
                 var cx = przewidzCerbera(sim, p, t);
                 if (cx == null) return false;
-                if (double.IsNaN(cx.Value)) continue;
-                if (Math.Abs(cx.Value - ludX(Math.Min(t, t1))) < odstep) return false;
+                if (double.IsNaN(cx.Value.x)) continue;
+                var (lx, lg) = lud(Math.Min(t, t1));
+                var d = TarasKregu.odl(cx.Value.x, cx.Value.g, lx, lg);
+                if (d < PASZCZA_ODSTEP) return false;
+                if (d < CerberTarasu.OKO_ZASIEG)
+                    cz += KROK * CerberTarasu.OKO_PRZYROST * Math.Pow(1 - d / CerberTarasu.OKO_ZASIEG, 1.5) * (t >= bierzeOd && t < bierzeDo ? 2 : 1);
+                else cz = Math.Max(0, cz - KROK * CerberTarasu.OKO_SPADEK);
+                if (cz >= prog) return false;
             }
             return true;
         }
@@ -475,7 +394,7 @@ namespace Trzewia.Symulacja
             var v = CzasDoJedzenia.szybkosc(sim, c);
             var (wGore, _) = czasLiny(sim, c);
             var glod = zGlodu(sim);
-            var odstep = glod ? ODSTEP_Z_GLODU : ODSTEP;
+            var prog = glod ? OKO_Z_GLODU : OKO_PROG;
             var najdalej = glod || !Krag.cerberNaTarasie(sim) ? NAJDALEJ_Z_GLODU : NAJDALEJ;
             var zajete = new HashSet<double>();
             foreach (var o in sim.creatures) if (!o.dead && o != c && idziePoTrupa(o) && o.trupCel is double tc) zajete.Add(tc);
@@ -484,15 +403,16 @@ namespace Trzewia.Symulacja
             {
                 if (t.porcje <= 0 || zajete.Contains(t.id) || t.x < ludXa(sim) || t.x > ludXb(sim) || Math.Abs(t.x - wyjscie) > najdalej) continue;
                 var t0 = doLinyTikow + wGore;
-                // (teren tarasu) czas drogi po grzęzawiskach, głazach i ciałach, nie po prostej
-                double tTam = TerenTarasu.czas(sim, wyjscie, t.x, v), tWroc = TerenTarasu.czas(sim, t.x, wyjscie, v * NIESIE_WOLNIEJ);
+                // (teren tarasu) czas drogi po grzęzawiskach, głazach i ciałach (pas przy skraju), (17.12) i w głąb tarasu
+                double tTam = TerenTarasu.czas(sim, wyjscie, t.x, v) + t.g / v, tWroc = TerenTarasu.czas(sim, t.x, wyjscie, v * NIESIE_WOLNIEJ) + t.g / (v * NIESIE_WOLNIEJ);
                 var na = Math.Max(t0 + tTam, t.lezyOd - sim.tick);
                 var t1 = na + BIERZE_TIKOW + tWroc;
                 if (sim.tick + t1 >= t.@do) continue;
-                double ludX(double s) => s < t0 + tTam ? TerenTarasu.poCzasie(sim, wyjscie, t.x, v, Math.Max(0, s - t0))
-                    : s < na + BIERZE_TIKOW ? t.x
-                    : TerenTarasu.poCzasie(sim, t.x, wyjscie, v * NIESIE_WOLNIEJ, s - na - BIERZE_TIKOW);
-                if (!bezpiecznie(sim, p, t0, t1, ludX, odstep)) continue;
+                // (17.12) drogą skrajem: w bok przy przednim skraju, w głąb po skosie przy trupie (etapSkrajem)
+                (double x, double g) lud(double s) => s < t0 + tTam ? naDrodzeSkrajem(wyjscie, 0, t.x, t.g, Math.Max(0, s - t0) / tTam)
+                    : s < na + BIERZE_TIKOW ? (t.x, t.g)
+                    : naDrodzeSkrajem(t.x, t.g, wyjscie, 0, (s - na - BIERZE_TIKOW) / tWroc);
+                if (!bezpiecznie(sim, p, t0, t1, na, na + BIERZE_TIKOW, lud, prog)) continue;
                 if (t1 < bt) { bt = t1; best = t; }
             }
             return best;
@@ -569,29 +489,67 @@ namespace Trzewia.Symulacja
 
         static void faza(Sim sim, Creature c, string f) { c.poTrupa = f; c.poTrupaOd = sim.tick; }
 
-        /// <summary>Krok w poziomie po tarasie: true — doszedł.</summary>
-        static bool poTarasie(Sim sim, Creature c, double x, double v)
+        /// <summary>Krok po tarasie (17.12: w obie strony i w głąb) — true: doszedł.</summary>
+        static bool poTarasie(Sim sim, Creature c, double x, double g, double v) => TarasKregu.idz(sim, c, x, g, v);
+
+        /// <summary>
+        /// (17.12) Wyprawa trzyma się przedniego skraju tarasu (głębia KORYTARZ), z dala od jaskini w tylnej ścianie: w bok
+        /// idzie skrajem, w głąb skręca po skosie dopiero przy celu — oko Cerbera prawie się wtedy nie otwiera.
+        /// </summary>
+        public const double KORYTARZ = 0.8;
+
+        /// <summary>Następny punkt drogi skrajem z (x0, g0) do (x1, g1): zejście do skraju, skraj albo prosto do celu.</summary>
+        static (double x, double g) etapSkrajem(double x0, double g0, double x1, double g1)
         {
-            c.y = World.SURFACE_Y - 1;
-            x = Math.Max(ludXa(sim), Math.Min(ludXb(sim), x));
-            // (teren tarasu) brnie w grzęzawisku, wspina się po głazach, przełazi po ciałach
-            v *= TerenTarasu.mnoznik(sim, c.x);
-            var dx = x - c.x;
-            if (Math.Abs(dx) > 0.02) c.face = dx > 0 ? 1 : -1;
-            if (Math.Abs(dx) <= v) { c.x = x; return true; }
-            c.x += Math.Sign(dx) * v;
-            return false;
+            double s = Math.Sign(x1 - x0), wGlab0 = Math.Max(0, g0 - KORYTARZ), wGlab1 = Math.Max(0, g1 - KORYTARZ);
+            if (Math.Abs(x1 - x0) <= wGlab0 + wGlab1 + 0.05) return (x1, g1);
+            return wGlab0 > 0.05 ? (x0 + s * wGlab0, KORYTARZ) : (x1 - s * wGlab1, KORYTARZ);
         }
 
-        /// <summary>Cerber blisko i idzie w tę stronę (albo goni) — trzeba zawracać.</summary>
+        /// <summary>Krok wyprawy drogą skrajem (etapSkrajem) — true: doszedł do (x, g).</summary>
+        static bool skrajem(Sim sim, Creature c, double x, double g, double v)
+        {
+            var (ex, eg) = etapSkrajem(c.x, c.gl ?? 0, x, g);
+            var doszedl = poTarasie(sim, c, ex, eg, v);
+            return doszedl && Math.Abs(ex - x) < 1e-6 && Math.Abs(eg - g) < 1e-6;
+        }
+
+        /// <summary>Punkt na drodze skrajem z (x0, g0) do (x1, g1) po przejściu ułamka q jej długości (do przewidywań oka).</summary>
+        static (double x, double g) naDrodzeSkrajem(double x0, double g0, double x1, double g1, double q)
+        {
+            var pkt = new List<(double x, double g)> { (x0, g0) };
+            for (var i = 0; i < 3; i++)
+            {
+                var (ox, og) = pkt[pkt.Count - 1];
+                var e = etapSkrajem(ox, og, x1, g1);
+                pkt.Add(e);
+                if (Math.Abs(e.x - x1) < 1e-6 && Math.Abs(e.g - g1) < 1e-6) break;
+            }
+            double dl = 0;
+            for (var i = 1; i < pkt.Count; i++) dl += TarasKregu.odl(pkt[i - 1].x, pkt[i - 1].g, pkt[i].x, pkt[i].g);
+            var zostalo = Math.Max(0, Math.Min(1, q)) * dl;
+            for (var i = 1; i < pkt.Count; i++)
+            {
+                var d = TarasKregu.odl(pkt[i - 1].x, pkt[i - 1].g, pkt[i].x, pkt[i].g);
+                if (zostalo <= d && d > 0) { var f = zostalo / d; return (pkt[i - 1].x + (pkt[i].x - pkt[i - 1].x) * f, pkt[i - 1].g + (pkt[i].g - pkt[i - 1].g) * f); }
+                zostalo -= d;
+            }
+            return (x1, g1);
+        }
+
+        /// <summary>
+        /// Trzeba zawracać: Cerber goni albo walczy, oko się otwiera (ponad połowę) przy kimś blisko, albo Cerber na łowach
+        /// idzie w jego stronę.
+        /// </summary>
         static bool zagrozenie(Sim sim, PowierzchniaKregu p, Creature c)
         {
             if (!Krag.cerberNaTarasie(sim)) return false;
-            var d = c.x - p.x;
-            if (Math.Abs(d) >= ALARM) return false;
-            if (p.faza == "goni" || p.faza == "zre") return true;
-            if (p.faza == "szarpie") return Math.Abs(d) < BLISKO_PRZY_ZERZE + 3;
-            return Math.Sign(p.cel - p.x) == Math.Sign(d) || Math.Abs(d) < WZROK + 1;
+            var (ox, og) = CerberTarasu.skadPatrzy(sim, p);
+            var d = TarasKregu.odl(c.x, c.gl ?? 0, ox, og);
+            if (CerberTarasu.walczy(sim)) return d < ALARM + 8;
+            if (p.czujnosc > 0.5 && d < CerberTarasu.OKO_ZASIEG) return true;
+            if (p.faza == "idzie") return TarasKregu.odl(c.x, c.gl ?? 0, p.cel, p.celG) < ALARM * 0.8 || d < ALARM * 0.6;
+            return false;
         }
 
         /// <summary>Trup rzucony na taras w ucieczce — leży, póki się nie rozłoży; ktoś może po niego wrócić.</summary>
@@ -601,7 +559,7 @@ namespace Trzewia.Symulacja
             if (c.niesieTrup is double n && n > 0)
                 p.trupy.Add(new TrupPotepionego
                 {
-                    id = ++p.nr, k = p.k * 1000 + p.nr, wariant = c.trupWariant ?? 0, x = c.x, zwrot = c.face >= 0 ? 1 : -1, porcje = n,
+                    id = ++p.nr, k = p.k * 1000 + p.nr, wariant = c.trupWariant ?? 0, x = c.x, g = c.gl ?? 0, zwrot = c.face >= 0 ? 1 : -1, porcje = n,
                     od = sim.tick, zabite = sim.tick, lezyOd = sim.tick, @do = sim.tick + TRUP_LEZY * 0.5,
                 });
             c.niesieTrup = null; c.trupWariant = null;
@@ -615,15 +573,15 @@ namespace Trzewia.Symulacja
         static bool jedzNaTarasie(Sim sim, PowierzchniaKregu p, Creature c, double v)
         {
             TrupPotepionego? best = null; var bd = JE_NA_TARASIE_DO;
-            var odCerbera = Math.Abs(c.x - p.x);
+            var odCerbera = TarasKregu.odl(c.x, c.gl ?? 0, p.x, p.g);
             foreach (var t in p.trupy)
             {
-                if (t.porcje <= 0 || sim.tick < t.lezyOd || Math.Abs(t.x - p.x) < Math.Min(odCerbera, ALARM)) continue;
-                var d = Math.Abs(t.x - c.x);
+                if (t.porcje <= 0 || sim.tick < t.lezyOd || TarasKregu.odl(t.x, t.g, p.x, p.g) < Math.Min(odCerbera, ALARM)) continue;
+                var d = TarasKregu.odl(t.x, t.g, c.x, c.gl ?? 0);
                 if (d < bd) { bd = d; best = t; }
             }
             if (best == null) return false;
-            if (!poTarasie(sim, c, best.x, v)) { c.zamiar = "odcięty od szybu i głodny — idzie do trupa w błocie"; c.zamiarDo = sim.tick + 120; return true; }
+            if (!poTarasie(sim, c, best.x, best.g, v)) { c.zamiar = "odcięty od szybu i głodny — idzie do trupa w błocie"; c.zamiarDo = sim.tick + 120; return true; }
             c.zamiar = "odcięty od szybu — gryzie trupa potępionego w błocie"; c.zamiarDo = sim.tick + 120;
             if ((sim.tick + c.id) % Nastawy.NastawyWiadro.WIADRO.jedzenieCo == 0 && best.porcje > 0)
             {
@@ -659,7 +617,7 @@ namespace Trzewia.Symulacja
         {
             var f = c.poTrupa;
             if (f == null) return false;
-            if (!Aktywne(sim)) { c.poTrupa = null; return false; }
+            if (!Aktywne(sim)) { c.poTrupa = null; c.gl = null; return false; }
             var p = powierzchnia(sim);
             var (lx, ly) = stopaLiny(sim);
             var sx = lx + 0.5;
@@ -669,16 +627,20 @@ namespace Trzewia.Symulacja
             c.vy = 0; c.droga = null;
             jeZNiesionego(sim, c);
             var od = sim.tick - (c.poTrupaOd ?? sim.tick);
+            // (17.12) na tarasie, gdy Cerber blisko — pył w pysk (bez udziału gracza)
+            if (c.gl != null) CerberTarasu.rzucPyl(sim, c);
             switch (f)
             {
                 case "w_gore":
                 {
+                    c.gl = null;
                     c.x += Math.Max(-0.06, Math.Min(0.06, sx - c.x));
                     c.wspina = sim.tick;
                     var cel = trup(sim, c.trupCel);
-                    // pod wylotem: Cerber blisko — wisi na linie i czeka; za długo albo trupa już nie ma — schodzi
+                    // pod wylotem: Cerber blisko albo czujny — wisi na linie i czeka; za długo albo trupa już nie ma — schodzi
                     if (cel == null || od > CZEKA_W_SZYBIE + 1200) { c.trupCel = null; faza(sim, c, "w_dol"); return true; }
-                    if (c.y <= World.SURFACE_Y + 1.2 && Krag.cerberNaTarasie(sim) && (Math.Abs(p.x - sx) < ALARM + 4 || Math.Abs(p.x - cel.x) < ALARM || p.faza == "goni"))
+                    if (c.y <= World.SURFACE_Y + 1.2 && Krag.cerberNaTarasie(sim) && (CerberTarasu.walczy(sim) || p.czujnosc > 0.35
+                        || (p.faza != "jaskinia" && (TarasKregu.odl(p.x, p.g, sx, 0) < ALARM + 4 || TarasKregu.odl(p.x, p.g, cel.x, cel.g) < ALARM))))
                     {
                         c.zamiar = "wisi na linie pod wylotem szybu — czeka, aż Cerber odejdzie"; c.zamiarDo = sim.tick + 120;
                         return true;
@@ -686,7 +648,7 @@ namespace Trzewia.Symulacja
                     c.y -= v * STWORZENIA.wspinanie;
                     if (c.y <= World.SURFACE_Y - 1)
                     {
-                        c.y = World.SURFACE_Y - 1; c.x = sx;
+                        TarasKregu.postaw(sim, c, sx, 0);
                         faza(sim, c, "idzie");
                         c.zamiar = "wyszedł na taras kręgu — idzie po trupa potępionego"; c.zamiarDo = sim.tick + 600;
                     }
@@ -706,14 +668,14 @@ namespace Trzewia.Symulacja
                     {
                         // trup jeszcze w paszczach (Cerber kończy szarpać) — czeka z dala
                         var docel = sim.tick < cel.lezyOd ? cel.x + Math.Sign(sx - cel.x) * 4 : cel.x;
-                        if (poTarasie(sim, c, docel, vTaras) && sim.tick >= cel.lezyOd && Math.Abs(c.x - cel.x) < 0.1)
+                        if (skrajem(sim, c, docel, cel.g, vTaras) && sim.tick >= cel.lezyOd && Math.Abs(c.x - cel.x) < 0.1)
                         {
                             faza(sim, c, "bierze");
                             c.zamiar = "zarzuca na plecy trupa potępionego"; c.zamiarDo = sim.tick + BIERZE_TIKOW;
                         }
                         return true;
                     }
-                    c.y = World.SURFACE_Y - 1;
+                    c.y = TarasKregu.yNaTarasie(sim, c.x, c.gl ?? 0);
                     if (od >= BIERZE_TIKOW)
                     {
                         p.trupy.Remove(cel);
@@ -725,31 +687,29 @@ namespace Trzewia.Symulacja
                 }
                 case "wraca":
                 {
-                    var d = c.x - p.x;
-                    var goniMnie = p.faza == "goni" && p.ofiara == c.id;
+                    var g = c.gl ?? 0;
+                    var goniMnie = CerberTarasu.walczy(sim) && p.ofiara == c.id;
                     if (goniMnie) c.fear = Math.Max(c.fear, 0.9);
-                    if (zTrupem && goniMnie && Math.Abs(d) < RZUCA) { rzucTrupa(sim, c); vTaras = v; }
+                    if (zTrupem && goniMnie && TarasKregu.odl(c.x, g, p.x, p.g) < RZUCA) { rzucTrupa(sim, c); vTaras = v; }
                     // Cerber stoi między nim a liną — ucieka od szybu i czeka, aż ten przejdzie
-                    // (Cerber, który odpuścił pościg, przez chwilę nikogo nie wypatruje — wtedy przemyka obok niego)
-                    var miedzy = Krag.cerberNaTarasie(sim) && sim.tick >= p.spokojDo && Math.Sign(sx - c.x) == Math.Sign(p.x - c.x) && Math.Abs(p.x - c.x) < Math.Abs(sx - c.x) + PASZCZA + 1;
+                    var dx = c.x - p.x;
+                    var miedzy = Krag.cerberNaTarasie(sim) && p.faza != "jaskinia" && Math.Sign(sx - c.x) == Math.Sign(p.x - c.x) && Math.Abs(p.x - c.x) < Math.Abs(sx - c.x) + PASZCZA + 1;
                     // odcięty i głodny — gryzie trupa w błocie (po swojej stronie Cerbera), zamiast umierać z głodu na tarasie
                     if (miedzy && !zTrupem && c.hunger > LUD.glodSam && jedzNaTarasie(sim, p, c, vTaras)) return true;
-                    // ucieka tylko, gdy Cerber idzie na niego (goni, zbliża się, szarpie tuż obok); stojący dalej — czeka w błocie
-                    var naMnie = p.faza == "goni" || (p.faza == "idzie" && Math.Sign(p.cel - p.x) == Math.Sign(d) && Math.Abs(p.cel - p.x) > 0.5)
-                        || (p.faza == "szarpie" && Math.Abs(d) < BLISKO_PRZY_ZERZE + 3);
-                    if (miedzy && naMnie && Math.Abs(d) < ALARM + 2)
+                    if (miedzy && goniMnie && Math.Abs(dx) < ALARM + 2)
                     {
-                        poTarasie(sim, c, c.x + Math.Sign(d) * 10, vTaras);
+                        // ucieka w bok i w głąb, z dala od paszczy
+                        poTarasie(sim, c, c.x + Math.Sign(dx) * 10, g < TarasKregu.GLEB / 2 ? g + 3 : g - 3, vTaras);
                         c.zamiar = "Cerber odciął mu drogę do szybu — ucieka po tarasie"; c.zamiarDo = sim.tick + 120;
                         return true;
                     }
-                    if (miedzy && Math.Abs(d) < ALARM + 8)
+                    if (miedzy && !CerberTarasu.walczy(sim) && Math.Abs(dx) < ALARM + 8 && p.faza != "wraca")
                     {
-                        c.y = World.SURFACE_Y - 1;
+                        c.y = TarasKregu.yNaTarasie(sim, c.x, g);
                         c.zamiar = "przypadł do błota — czeka, aż Cerber przejdzie"; c.zamiarDo = sim.tick + 120;
                         return true;
                     }
-                    if (poTarasie(sim, c, sx, vTaras))
+                    if (skrajem(sim, c, sx, 0, vTaras))
                     {
                         faza(sim, c, "w_dol");
                         c.zamiar = zTrupem ? "schodzi po linie z trupem potępionego na plecach" : "schodzi po linie do krypty"; c.zamiarDo = sim.tick + 600;
@@ -758,6 +718,7 @@ namespace Trzewia.Symulacja
                 }
                 default: // w_dol
                 {
+                    c.gl = null;
                     c.x += Math.Max(-0.06, Math.Min(0.06, sx - c.x));
                     c.wspina = sim.tick;
                     c.y += v * STWORZENIA.schodzenie;

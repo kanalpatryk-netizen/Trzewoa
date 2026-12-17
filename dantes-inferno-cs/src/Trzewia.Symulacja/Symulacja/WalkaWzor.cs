@@ -39,6 +39,11 @@ namespace Trzewia.Symulacja
 
         /// <summary>Pancerz Cienia Żarłoka.</summary>
         public const double P_CIEN = 20;
+        /// <summary>
+        /// (17.12) Pancerz Cerbera na tarasie — użytkownik: „daj Cerberowi pancerz 50” (rana × 100/150; „1,6 raza większa
+        /// ochrona” liczona od rany przy p = 0 dawałaby p = 60).
+        /// </summary>
+        public const double P_CERBER = 50;
         /// <summary>Tarcza: dziś rany × 0,8 — w tym wzorze to dokładnie p = 25.</summary>
         public const double P_TARCZA = 25;
 

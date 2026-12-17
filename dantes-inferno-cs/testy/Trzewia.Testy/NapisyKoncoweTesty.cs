@@ -266,8 +266,33 @@ public class NapisyKoncoweTesty
         Assert.True(brazu > 300, $"nie widać logo Dollum na początku napisów ({brazu})");
     }
 
+    /// <summary>17.12: karta „Krąg Czwarty — wkrótce” — biały tytuł na środku, żar szczeliny pod nim (zrzut napisy-karta.png).</summary>
     [Fact]
-    public void PominiecieOdRazuDoKroniki()
+    public void KartaKreguCzwartego()
+    {
+        przygotuj();
+        const int W = 1280, H = 720;
+        using var p = new PlotnoSkia(W, H);
+        EkranNapisow.RysujKarte(p, W, H, H / 38.0, EkranNapisow.KARTA_MS / 2);
+        Directory.CreateDirectory(Path.Combine(Sciezka.Testy, "wyniki"));
+        Assert.True(p.ZapiszPng(Path.Combine(Sciezka.Testy, "wyniki", "napisy-karta.png")));
+        var px = Piksele(p, W, H);
+        int biel = 0, zar = 0;
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                var i = (y * W + x) * 4;
+                if (y > H * 0.4 && y < H * 0.52 && px[i] > 220 && px[i + 1] > 220 && px[i + 2] > 220) biel++;
+                if (y > H * 0.65 && px[i] > 180 && px[i] > px[i + 2] + 80) zar++;
+            }
+        wyj.WriteLine($"karta: {biel} białych pikseli tytułu, {zar} pikseli żaru");
+        Assert.True(biel > 2000, $"nie widać „KRĄG CZWARTY” ({biel})");
+        Assert.True(zar > 500, $"nie widać szczeliny z żarem ({zar})");
+    }
+
+    /// <summary>17.12: pominięcie w czasie napisów skacze do karty „Krąg Czwarty — wkrótce”, a na karcie — do kroniki.</summary>
+    [Fact]
+    public void PominiecieNajpierwKartaPotemKronika()
     {
         przygotuj();
         using var p = new PlotnoSkia(640, 360);
@@ -283,6 +308,12 @@ public class NapisyKoncoweTesty
         {
             app.idz("napisy", Skonczona("uwolnienie:Pobożni"));
             app.aktywny!.krok(16, 1000); app.aktywny.rysuj(p, 640, 360, 1000);
+            pomin(app.aktywny);
+            Assert.Equal("napisy", app.aktywny?.nazwa);
+            // od razu drugi raz — za wcześnie (to mógł być ten sam klik), karta zostaje
+            pomin(app.aktywny!);
+            Assert.Equal("napisy", app.aktywny?.nazwa);
+            app.aktywny!.krok(16, 1600); app.aktywny.rysuj(p, 640, 360, 1600);
             pomin(app.aktywny);
             Assert.Equal("kronika", app.aktywny?.nazwa);
         }

@@ -257,6 +257,8 @@ namespace Trzewia.Rysunek
         /// </summary>
         public static double uniesienieNaTarasie(Sim sim, Creature c)
         {
+            // (17.12) taras w trzech wymiarach: grzbiet przy przednim skraju i teren w pasie przy nim (RysTaras)
+            if (c.gl is double g) return RysTaras.uniesienie(sim, c.x, g);
             if (c.poTrupa == null || c.y >= World.SURFACE_Y) return 0;
             var k = Math.Min(1, World.SURFACE_Y - c.y);
             // (teren tarasu) na głazach i ciałach wyżej, w grzęzawisku po kolana w błocie
@@ -264,7 +266,9 @@ namespace Trzewia.Rysunek
         }
 
         public static double wysokoscPostaci(Creature c, double zoom) =>
-            Math.Max(16, Races.RACES[c.race].size * zoom * 1.9 * ustawienia.wielkoscSylwetek) * (c.rola == "rycerz" ? 1.3 : 1);
+            Math.Max(16, Races.RACES[c.race].size * zoom * 1.9 * ustawienia.wielkoscSylwetek) * (c.rola == "rycerz" ? 1.3 : 1)
+            // (17.12) na tarasie w głębi sylwetka maleje
+            * (c.gl is double g ? TarasKregu.skala(g) : 1);
 
         sealed class DoRysowania { public Creature c = null!; public int n; }
 
@@ -331,11 +335,14 @@ namespace Trzewia.Rysunek
             // oprawa (etap 2): postacie przy bossie — czy boss już stoi na płycie w tej kolejności
             var czytelnosc = Visual.Czytelnosc.WKlatce;
             var bossJuz = false;
+            // (17.12) Cerber na tarasie staje w tej samej kolejce głębi co lud
+            RysTaras.scenaPoczatek(sim);
             Lud.Oswietlenie.NaMapie = true;      // 8.12: pochodnie na mapie migoczą (portrety — nie)
 
             foreach (var wpis in doRysowania)
             {
                 var c = wpis.c; var n = wpis.n;
+                RysTaras.rysujDo(ctx, sim, cam, czas, kolejnosc(c));
                 // minimalny rozmiar w pikselach: sylwetka musi być widoczna przy każdym zoomie
                 var h = wysokoscPostaci(c, z);
                 var dx = n > 1 ? 0 : przesuniecieX(c);
@@ -360,7 +367,7 @@ namespace Trzewia.Rysunek
                 var tlo = n > 1 ? 0 : wTle(c);
 
                 // cień kontaktowy — tylko na ziemi: miękka plama, najciemniejsza tuż pod stopami
-                var naZiemi = (c.vy <= 0.3 && sim.world.solid(Math.Floor(c.x + dx), Math.Floor(c.y) + 1)) || podloga > 0;
+                var naZiemi = (c.vy <= 0.3 && sim.world.solid(Math.Floor(c.x + dx), Math.Floor(c.y) + 1)) || podloga > 0 || (c.gl != null && c.taras != "w_gore" && c.taras != "w_dol");
                 if (naZiemi) cienKontaktowy(ctx, sx, sy, h);
                 // 6.11: na schodach kręconych — cień na stopnicy pod stopami (i słabiej na następnej niższej), przycięty do niej
                 var naSchodach = n == 1 && chodNaSchodach(c) != null;
@@ -510,6 +517,7 @@ namespace Trzewia.Rysunek
                     ctx.fill();
                 }
             }
+            RysTaras.scenaKoniec(ctx, sim, cam, czas);
             Lud.Oswietlenie.NaMapie = false;
         }
 

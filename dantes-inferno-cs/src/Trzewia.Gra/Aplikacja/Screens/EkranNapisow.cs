@@ -13,6 +13,10 @@
 // nagłówek i nazwiska — białe, większe niż w reszcie napisów.
 // Ten sam dzień, nowe sekcje (docs/napisy-koncowe.md): obrazki z menu (logo Dollum na początku, podpis Brycha pod
 // Inicjatorem) w swoich barwach, małe dopiski, drobne spisy (narzędzia, kroje) i wers Dantego przed „Koniec”.
+// 17.12 (prośba użytkownika: po ofierze z łbów „wchodzimy wtedy do kręgu 4, który jeszcze nie istnieje”): po napisach,
+// zanim przyjdzie kronika, jest karta „Krąg Czwarty — wkrótce” — szczelina z żarem na czerni (RysujKarte). „Koniec”
+// zostaje ostatnią linijką napisów (docs/napisy-koncowe.md). Pominięcie w czasie napisów skacze do karty, a na karcie
+// — do kroniki.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,8 +69,11 @@ namespace Trzewia.Aplikacja
         /// <summary>Rozstrzelenie nagłówków (odstęp między literami w ułamkach wielkości litery).</summary>
         const double ROZSTRZEL = 0.35;
 
+        /// <summary>Karta „Krąg Czwarty — wkrótce” po napisach: ile trwa, jak długo wchodzi i jak długo gaśnie (ms).</summary>
+        public const double KARTA_MS = 5200, KARTA_WEJSCIE_MS = 1100, KARTA_GASNIE_MS = 800;
+
         Sim? sim;
-        double od = -1, koniecMs;
+        double od = -1, koniecMs, kartaOd = -1, zegar;
         bool poszlo;
         IObraz? logo;
         /// <summary>Obrazki z linijek Rodzaj.Obraz (plik → obrazek), wczytane przy wejściu.</summary>
@@ -81,7 +88,7 @@ namespace Trzewia.Aplikacja
         public override void wejdz(object? dane)
         {
             sim = dane as Sim;
-            od = -1; koniecMs = 0; poszlo = false;
+            od = -1; koniecMs = 0; poszlo = false; kartaOd = -1;
             logo ??= Plotno.Wczytaj(NapisyKoncowe.LOGO_ZESPOLU);
             foreach (var wp in NapisyKoncowe.TEKST)
                 if (wp.rodzaj == R.Obraz && !obrazki.ContainsKey(wp.tekst)) obrazki[wp.tekst] = Plotno.Wczytaj(wp.tekst);
@@ -93,7 +100,16 @@ namespace Trzewia.Aplikacja
         {
             // zegar od pierwszej klatki ekranu (nie od zegara komputera — w nagraniu bez okna czas płynie inaczej)
             if (od < 0) od = teraz;
-            if (koniecMs > 0 && teraz - od >= koniecMs) dalej();
+            zegar = teraz;
+            if (kartaOd < 0 && koniecMs > 0 && teraz - od >= koniecMs) kartaOd = teraz;
+            if (kartaOd >= 0 && teraz - kartaOd >= KARTA_MS) dalej();
+        }
+
+        /// <summary>Pominięcie: w czasie napisów — od razu karta, na karcie (po chwili, żeby nie przeskoczyć jej wtórnym klikiem) — kronika.</summary>
+        void pomin()
+        {
+            if (kartaOd < 0) { kartaOd = zegar; return; }
+            if (zegar - kartaOd >= 400) dalej();
         }
 
         void dalej()
@@ -103,11 +119,11 @@ namespace Trzewia.Aplikacja
             app.idz("kronika", sim);
         }
 
-        public override void dotyk(Wskaznik e, Faza faza) { if (faza == Faza.dol) dalej(); }
+        public override void dotyk(Wskaznik e, Faza faza) { if (faza == Faza.dol) pomin(); }
 
         public override void klawisz(Akcja? akcja, Klawisz e)
         {
-            if (akcja == Akcja.menu || akcja == Akcja.pauza || e?.key == "Enter" || e?.key == " " || e?.key == "Escape") dalej();
+            if (akcja == Akcja.menu || akcja == Akcja.pauza || e?.key == "Enter" || e?.key == " " || e?.key == "Escape") pomin();
         }
 
         /// <summary>Wielkość litery i odstęp do następnej linijki (w „r” — jednostce z wysokości ekranu); sekcja muzyki ma
@@ -300,8 +316,10 @@ namespace Trzewia.Aplikacja
         public override void rysuj(IPlotno ctx, double w, double h, double teraz)
         {
             if (od < 0) od = teraz;
+            zegar = teraz;
             var t = (teraz - od) / 1000.0;
             var r = Math.Max(13, Math.Min(34, h / 38));
+            if (kartaOd >= 0) { RysujKarte(ctx, w, h, r, teraz - kartaOd); return; }
             ctx.save();
             ctx.fillStyle = TLO; ctx.fillRect(0, 0, w, h);
             ctx.textBaseline = "middle";
@@ -417,6 +435,51 @@ namespace Trzewia.Aplikacja
             if (gasnie > 0) { ctx.fillStyle = Barwa.Rgba(0, 0, 0, Math.Min(1, gasnie)); ctx.fillRect(0, 0, w, h); }
             ctx.font = Arial(r * 0.62); ctx.fillStyle = "rgba(150,150,150,0.55)"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
             ctx.fillText("Esc — pomiń", w - r, h - r * 0.6);
+            ctx.restore();
+        }
+
+        /// <summary>
+        /// Karta po napisach (`ms` od jej początku): na czerni szczelina z żarem — ziemia, która się zapadła — a nad nią
+        /// „KRĄG TRZECI PRZEBYTY”, „KRĄG CZWARTY” i „— wkrótce —”. Wchodzi z ciemności i w nią gaśnie.
+        /// </summary>
+        public static void RysujKarte(IPlotno ctx, double w, double h, double r, double ms)
+        {
+            var k = Do01(ms / KARTA_WEJSCIE_MS) * Do01((KARTA_MS - ms) / KARTA_GASNIE_MS);
+            k = k * k * (3 - 2 * k);
+            ctx.save();
+            ctx.fillStyle = TLO; ctx.fillRect(0, 0, w, h);
+            // szczelina: poszarpana linia w poprzek dołu ekranu, z niej łuna w górę
+            double ys = h * 0.72, sek = ms / 1000;
+            ctx.globalAlpha = k;
+            ctx.globalCompositeOperation = "lighter";
+            var g = ctx.createRadialGradient(w / 2, ys, 0, w / 2, ys, w * 0.42);
+            g.addColorStop(0, Barwa.Rgba(220, 70, 24, 0.34 + 0.05 * Math.Sin(sek * 2.3)));
+            g.addColorStop(0.45, "rgba(120,24,8,0.12)"); g.addColorStop(1, "rgba(60,8,2,0)");
+            ctx.fillStyle = g; ctx.fillRect(0, ys - w * 0.42, w, w * 0.84);
+            ctx.beginPath();
+            const int N = 28;
+            for (int i = 0; i <= N; i++)
+            {
+                var f = (double)i / N;
+                var x = w * (0.18 + 0.64 * f);
+                var y = ys + Math.Sin(i * 2.7) * r * 0.35 + Math.Sin(i * 1.3 + 1) * r * 0.2;
+                if (i == 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.strokeStyle = "rgba(255,110,40,0.75)"; ctx.lineWidth = r * 0.32; ctx.stroke();
+            ctx.strokeStyle = "rgba(255,214,150,0.85)"; ctx.lineWidth = r * 0.09; ctx.stroke();
+            ctx.globalCompositeOperation = "source-over";
+            // napisy
+            ctx.textBaseline = "middle";
+            ctx.font = Arial(r * 0.85); ctx.fillStyle = SZAROSC;
+            Rozstrzel(ctx, "KRĄG TRZECI PRZEBYTY", w / 2, h * 0.34, r * 0.85, ROZSTRZEL, true);
+            ctx.font = Arial(r * 2.6); ctx.fillStyle = BIEL;
+            Rozstrzel(ctx, "KRĄG CZWARTY", w / 2, h * 0.46, r * 2.6, 0.18, true);
+            ctx.font = Arial(r * 1.15); ctx.fillStyle = Barwa.Rgba(214, 104, 62, 1); ctx.textAlign = "center";
+            ctx.fillText("— wkrótce —", w / 2, h * 0.56);
+            ctx.globalAlpha = 1;
+            ctx.font = Arial(r * 0.62); ctx.fillStyle = "rgba(150,150,150,0.55)"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+            ctx.fillText("Esc — dalej", w - r, h - r * 0.6);
             ctx.restore();
         }
     }

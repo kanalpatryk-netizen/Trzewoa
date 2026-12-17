@@ -161,6 +161,9 @@ namespace Trzewia.Aplikacja
                 Visual.Cutscena.RozpocznijWejscie(sim, cam, teraz);
             }
             else if (p.faza == "wychodzi") g.pekniecie();
+            // 17.12: trzy łby na ołtarzu — przerywnik ofiary (ok. 20 s) i zapadnięcie ziemi
+            else if (p.faza == "ofiara") { g.rozpadPomnika(); Visual.Cutscena.RozpocznijOfiare(sim, cam, teraz); }
+            else if (p.faza == "zapada") g.pekniecie();
             else if (p.faza == "kona")
             {
                 g.ostatnieUderzenie();
@@ -367,7 +370,8 @@ namespace Trzewia.Aplikacja
                         endingObsluzone = true;
                         // (scena gra też w grze obserwowanej/bocie — tylko przejście do kroniki niżej czeka na nią,
                         // a to i tak dotyczy wyłącznie żywego gracza: w BOT/nasluch ten ekran nie zmienia się samo)
-                        if (nasluch == null)
+                        // (po ofierze z łbów scena już gra — trupa Cerbera nie ma na mapie, leży na tarasie)
+                        if (nasluch == null && !Visual.Cutscena.Trwa)
                         {
                             var zmarly = sim.creatures.FirstOrDefault(c => c.boss != null);
                             if (zmarly != null) Visual.Cutscena.RozpocznijSmierc(sim, cam, teraz, zmarly);

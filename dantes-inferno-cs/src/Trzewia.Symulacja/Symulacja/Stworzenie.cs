@@ -207,6 +207,21 @@ namespace Trzewia.Symulacja
         public string? poTrupa;
         public double? poTrupaOd, trupCel, niesieTrup, trupWariant;
         /// <summary>
+        /// (17.12, Symulacja/TarasKregu.cs) taras kręgu w trzech wymiarach: głębia na tarasie (0 — przedni skraj, TarasKregu.GLEB —
+        /// ściana z jaskinią Cerbera; null — nie stoi na tarasie). y postaci na tarasie to y rzutu (TarasKregu.yNaTarasie), więc
+        /// to, co rysuje się przy postaci (pierścień, dymek, iskry), trafia tam, gdzie ona stoi.
+        /// </summary>
+        public double? gl;
+        /// <summary>
+        /// (17.12) wyjście na taras na rozkaz gracza: „w_gore” (po linie w szybie kosza), „chodzi” (po tarasie, poza zwykłą
+        /// fizyką), „w_dol” (po linie do krypty); null — nie.
+        /// </summary>
+        public string? taras;
+        /// <summary>(17.12) pył w pysk Cerbera — znów może rzucić od tego tiku; zamach na tarasie: od kiedy, przerwa do kiedy.</summary>
+        public double? pylDo, zamachTarasOd, ciosTarasDo;
+        /// <summary>(17.12) niesie trzy głowy Cerbera do ołtarza.</summary>
+        public bool? glowyNiesie;
+        /// <summary>
         /// Etap 8 (Krąg, ZmianyKregu — Symulacja/Sila.cs): poziom siły (null — jeszcze nie urósł: tyle, ile daje rola),
         /// punkty zebrane ku następnemu poziomowi i gdzie postać stała tik temu (z tego liczy się chód).
         /// </summary>

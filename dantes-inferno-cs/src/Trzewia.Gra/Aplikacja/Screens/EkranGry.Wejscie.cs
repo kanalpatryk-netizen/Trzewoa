@@ -41,12 +41,6 @@ namespace Trzewia.Aplikacja
                 if (okno.akcja == "zamknij") { odznacz(); app.gesty.klik(); }
                 // 1.12: pasek sterowania ↔ okno postaci (to samo, co klawisz Q)
                 else if (okno.akcja == "okno" || okno.akcja == "steruj") przelaczSterowanie();
-                // (17.12) pola ①–⑥ okna postaci: klik zaznacza tę postać, z Shiftem dokłada (albo zdejmuje)
-                else if (okno.akcja.StartsWith("postac:"))
-                {
-                    if (double.TryParse(okno.akcja.Substring(7), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var id))
-                        zaznacz(new[] { id }, e.shiftKey, "okno");
-                }
                 else if (okno.akcja != "tlo")
                 {
                     // możliwość z paska sterowania: marsz trzymanym klawiszem jej nie nadpisze
@@ -198,6 +192,33 @@ namespace Trzewia.Aplikacja
             {
                 case "droga": kopDroge(); break;
                 case "naprawa": naprawLine(m.ids); break;
+                case "taras":
+                {
+                    // (17.12) na taras — staje kilka kroków od liny, w głąb; dalej klik w posadzkę tarasu
+                    var r = TarasKregu.wydajGrupie(sim, m.ids, TarasKregu.wyjscieX(sim) - 3, 2.5);
+                    if (r.przyjeli > 0) { ui.say(r.przyjeli == 1 ? "Wspina się po linie na taras." : $"Wspinają się na taras: {Js.Js.S(r.przyjeli)}.", sim.tick); app.gesty.klik(); }
+                    else { ui.say($"Teraz nie: {(r.odmowy.Count > 0 ? r.odmowy[0] : "nie może")}.", sim.tick); app.gesty.odmowa(); }
+                    nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "taras", przyjeli = r.przyjeli });
+                    break;
+                }
+                case "zejdz":
+                {
+                    var ile = 0;
+                    foreach (var c in kto) if (TarasKregu.zejdz(sim, c) == null) ile++;
+                    if (ile > 0) { ui.say(ile == 1 ? "Schodzi z tarasu do krypty." : $"Schodzą z tarasu: {Js.Js.S(ile)}.", sim.tick); app.gesty.klik(); }
+                    else app.gesty.odmowa();
+                    nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "zejdz", przyjeli = ile });
+                    break;
+                }
+                case "glowy":
+                {
+                    // (17.12) trzy łby Cerbera — do ołtarza w krypcie, na ofiarę
+                    var r = kto.Count > 0 ? OfiaraZGlow.zanies(sim, kto[0]) : "nie ma kto";
+                    if (r == null) { ui.say("Bierze trzy łby Cerbera i niesie je do ołtarza.", sim.tick); app.gesty.klik(); }
+                    else { ui.say($"Teraz nie: {r}.", sim.tick); app.gesty.odmowa(); }
+                    nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "glowy", przyjeli = r == null ? 1 : 0 });
+                    break;
+                }
                 case "cud": if (kto.Count > 0) cudPrzy(kto[0]); break;
                 case "modl": case "przerwij": szepnij(kto, akcja); break;
                 case "tobolek":
@@ -685,6 +706,17 @@ namespace Trzewia.Aplikacja
             var pom = Pomieszczenia.pomieszczenieW(sim, Math.Floor(fx), Math.Floor(fy));
             if (pom != null && ids.Count == 0) { ui.say(pom.gotowe ? $"{NAZWA_POMIESZCZENIA[pom.rodzaj]} — zaznacz kogoś i wskaż." : "Plan — zaznacz grabarzy i wskaż go, a wykują.", sim.tick); return; }
             if (ids.Count == 0) return;
+            // (17.12) posadzka tarasu w trzech wymiarach pod palcem — zaznaczeni wychodzą po linie i idą tam (x i głębia)
+            if (pom == null && RysTaras.jest(sim) && TarasKregu.glebiaKlikniecia(sim, fx, fy) is double gTar)
+            {
+                var rt = TarasKregu.wydajGrupie(sim, ids, fx, gTar);
+                falaRozkazu = new FalaRozkazu { x = fx, y = fy, t = Wydajnosc.Teraz(), ok = rt.przyjeli > 0 };
+                if (rt.przyjeli == 0) { app.gesty.odmowa(); if (rt.odmowy.Count > 0) ui.say($"Teraz nie: {rt.odmowy[0]}.", sim.tick); }
+                else { ui.say(rt.przyjeli == 1 ? "Idzie na taras." : $"Idą na taras: {Js.Js.S(rt.przyjeli)}.", sim.tick); app.gesty.klik(); }
+                nasluch?.Invoke(new ZdarzenieGry { typ = "polecenie", rodzaj = "taras", przyjeli = rt.przyjeli });
+                dirty = true;
+                return;
+            }
             var wr = pom != null ? Polecenia.wydajNaPomieszczenie(sim, ids, pom) : Polecenia.wydajGrupie(sim, ids, Math.Floor(fx), Math.Floor(fy));
             falaRozkazu = new FalaRozkazu { x = fx, y = fy, t = Wydajnosc.Teraz(), ok = wr.przyjeli > 0 };
             if (wr.przyjeli == 0) app.gesty.odmowa();

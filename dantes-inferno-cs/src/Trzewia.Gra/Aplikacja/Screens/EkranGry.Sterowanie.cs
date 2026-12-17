@@ -289,6 +289,41 @@ namespace Trzewia.Aplikacja
         }
 
         /// <summary>
+        /// (17.12) Sterowanie na tarasie w trzech wymiarach. True — obsłużone (postać na tarasie, na linie do niego albo pod
+        /// liną z kierunkiem w górę): rozkaz „taras” kilka kafli dalej w bok i w głąb, przy linie w dół — „zejdź”.
+        /// </summary>
+        bool krokSterowaniaNaTarasie(Creature c, int dx, int dy)
+        {
+            if (!RysTaras.jest(sim)) return false;
+            if (c.taras is "w_gore" or "w_dol") { kierunekRozkazu = (dx, dy); ruchTrwal = true; return true; }
+            if (c.taras == null)
+            {
+                // pod liną w szybie kosza, strzałka w górę — wspina się na taras
+                var (lx, ly) = Zapasy.stopaLiny(sim);
+                if (dy >= 0 || Math.Abs(c.x - (lx + 0.5)) > 1.5 || Math.Abs(Math.Floor(c.y) - ly) > 1) return false;
+                if (ruchTrwal && kierunekRozkazu == (dx, dy)) return true;
+                var blad = TarasKregu.wydaj(sim, c, TarasKregu.wyjscieX(sim), 1.5);
+                if (blad != null) { ui.say($"{SLud.NAZWA_ROLI[SLud.rolaPostaci(c)!]}: {blad}.", sim.tick); app.gesty.odmowa(); }
+                ruchTrwal = true; kierunekRozkazu = (dx, dy);
+                return true;
+            }
+            var g = c.gl ?? 0;
+            var nowy = !ruchTrwal || (dx, dy) != kierunekRozkazu;
+            ruchTrwal = true; kierunekRozkazu = (dx, dy);
+            // przy linie, w dół — schodzi do krypty
+            if (dy > 0 && dx == 0 && g < 0.8 && Math.Abs(c.x - TarasKregu.wyjscieX(sim)) < 2.5)
+            {
+                if (c.polecenie?.typ != "zejdz") TarasKregu.zejdz(sim, c);
+                return true;
+            }
+            var p = c.polecenie;
+            // marsz trwa: cel jeszcze daleko — nie przerywa
+            if (!nowy && p?.typ == "taras" && p.na != true && TarasKregu.odl(p.x, p.g ?? 0, c.x, g) > 1.2) return true;
+            TarasKregu.wydaj(sim, c, c.x + dx * 3, g - dy * 2.5, cicho: true);
+            return true;
+        }
+
+        /// <summary>
         /// Co klatkę, gdy świat płynie: trzymany kierunek → rozkaz „idź tam” kilka kafli dalej albo „kop tam” w skałę obok.
         /// Nowy rozkaz tylko wtedy, gdy cel się zmienił, a postać zbliża się do poprzedniego (marsz bez szarpania).
         /// </summary>
@@ -299,6 +334,9 @@ namespace Trzewia.Aplikacja
             var (dx, dy) = kierunekRuchu();
             if (dx == 0 && dy == 0)
             {
+                // (17.12) na tarasie: puszczony kierunek — staje tam, gdzie jest
+                if (ruchTrwal && c.taras == "chodzi" && c.polecenie?.typ == "taras" && c.polecenie.na != true)
+                    TarasKregu.wydaj(sim, c, c.x, c.gl ?? 0, cicho: true);
                 // puszczony kierunek: staje tam, gdzie jest (wykuwany kafel kończy)
                 if (ruchTrwal && c.polecenie != null && c.polecenie == rozkazSterowania && rozkazSterowania.typ == "idz")
                 {
@@ -309,6 +347,8 @@ namespace Trzewia.Aplikacja
                 ruchTrwal = false;
                 return;
             }
+            // (17.12) na tarasie w trzech wymiarach: w bok — x, w górę ekranu — w głąb tarasu, w dół — do przodu (przy linie: zejście)
+            if (krokSterowaniaNaTarasie(c, dx, dy)) return;
             var nowy = !ruchTrwal || (dx, dy) != kierunekRozkazu;
             ruchTrwal = true;
             var p = c.polecenie;

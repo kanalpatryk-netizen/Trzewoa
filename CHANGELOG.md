@@ -1,5 +1,30 @@
 # Zmiany
 
+## TRZEWIA: taras w 3D, walka z Cerberem, ofiara z łbów; drzewo ulepszeń zamiast ekwipunku — 17.12
+Gałąź `claude/upbeat-brown-stygoh`. Prośba użytkownika: „usuń system ekwipunku — to był błąd, dodaj na dole ekranu
+drzewo ulepszeń […] usuń podgląd postaci dotychczasowy i użyj tego, który ci wysłałem […] zmień taras, po lewej stronie
+ma być jaskinia, w której jest Cerber […] cerber ma mieć 6000 punktów życia, 1,6 razy większą ochronę i 2,3 raza większy
+atak […] gdy zbierzemy wszystkie 3, trzeba je zanieść do ołtarza […] a pod nami ma zapaść się ziemia”. Opis:
+`dantes-inferno-cs/README.md`, „Taras, Cerber i ofiara z łbów”.
+- **Ekwipunek usunięty.** Zamiast niego jest jedno drzewo ulepszeń dla całej szóstki, w trzech gałęziach po 8 węzłów:
+  obrażenia za krew, chód za jedzenie, kopanie za żelazo.
+- **Okno postaci według rysunku.** Witraż roli w kolorze postaci (rycerz — krew, grabarz — rdza, mnich — fiolet), przed
+  nim oddychające popiersie, a w 6 polach umiejętności postaci.
+- **Pieczęć.** Nowy wygląd; mnisi kruszą ją 15 razy szybciej.
+- **Taras w trzech wymiarach.** Jest długi i głęboki, a postacie chodzą po nim w każdą stronę (klik albo strzałki).
+  Jaskinia Cerbera jest w tylnej ścianie, potępieni tłoczą się przy niej, a lina do kopalni jest po prawej.
+- **Oko czujności.** Otwiera się, gdy postać jest bliżej niż 16 kroków od jaskini. Otwarte do końca robi się czerwone
+  i Cerber wybiega.
+- **Walka z Cerberem.** Cała toczy się na tarasie: 6000 życia, pancerz 50, atak ×2,3, smycz 24 kroki od jaskini.
+  Postać sama sypie mu pyłem w pysk (raz na 20 s, odstrasza na 3 s). Ścięte łby trafiają do lewego górnego rogu.
+- **Ofiara.** Trzy łby niesie się na ołtarz na dnie. Przerywnik trwa 20 s, potem ziemia się zapada (wygrana
+  „uwolnienie”). Po napisach jest karta „Krąg Czwarty — wkrótce”.
+- **Wyprawy po trupy.** Idą skrajem tarasu. Grabarz liczy z góry, jak bardzo otworzy mu się oko po drodze.
+- **Pomiar botem** (6 ziaren, liczby Cerbera jak wyżej): bot wygrywa 2 partie z 6. Walka do trzeciego łba trwa
+  22–29 min, a przegrane to głód w długiej walce.
+- **`WIZJA.md`.** Zmienione: przebieg partii (Cerber na tarasie, ofiara), wygrana i ekwipunek w „Co gracz robi”.
+  Krąg Czwarty dopisany do listy „Po Kręgu Trzecim”.
+
 ## Dante's Inferno w C#: zapis pamięta stan losowania — na `main` — 13.12
 Gałąź `claude/relaxed-gauss-vmmiyy`, scalona z `main` 13.12 (prośba użytkownika: „Tak”). Prośba użytkownika: „Tak, napraw to” (po wyjaśnieniu, że zapis nie pamięta
 stanu losowania). Opis: `dantes-inferno-cs/README.md`, „Zapis”.

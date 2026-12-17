@@ -18,11 +18,12 @@ namespace Trzewia.Rysunek
     public static class PasekSterowania
     {
         /// <summary>Krótkie nazwy możliwości pod ikonami pola (pełna nazwa i opis — po najechaniu).</summary>
-        static readonly Dictionary<string, string> KROTKO = new Dictionary<string, string>
+        internal static readonly Dictionary<string, string> KROTKO = new Dictionary<string, string>
         {
             ["naprawa"] = "Lina", ["cud"] = "Cud", ["modl"] = "Módl się", ["przerwij"] = "Przerwij", ["oltarz"] = "Ołtarz",
             ["kociol"] = "Kocioł", ["dzwignia"] = "Dźwignia", ["zaInnych"] = "Za innych", ["droga"] = "Droga",
             ["warsztat"] = "Warsztat", ["kuznia"] = "Kuźnia", ["zbroja"] = "Zbroja", ["sen"] = "Sen",
+            ["tobolek"] = "Zapas", ["upusc"] = "Upuść wór", ["wezWor"] = "Weź wór", ["glowy"] = "Głowy", ["taras"] = "Na taras", ["zejdz"] = "Zejdź",
         };
 
         /// <summary>Klawisz przełączania (domyślnie Q) — do napisów.</summary>
