@@ -54,20 +54,36 @@ public class GlowyCerberaTesty
             Krok(sim);
             if (!string.IsNullOrEmpty(sim.lud.dlonDemona?.akcja)) dlonWstala = true;
         }
-        wyj.WriteLine($"ziarno {ziarno}: {sim.ending}, karmień {sim.lud.krag?.okupow ?? 0}, dłoń {dlonWstala}");
-        Assert.StartsWith("uwolnienie", sim.ending);
+        wyj.WriteLine($"ziarno {ziarno}: {sim.ending}, karmień {sim.lud.krag?.okupow ?? 0}, dłoń {dlonWstala}, łbów {CerberTarasu.scietych(sim)}");
+        // (17.12: walka jest na tarasie — bez wymogu wygranej w tym czasie; pieczęć musi być skruszona, by była walka)
+        Assert.True(OfiaraZGlow.pieczecSkruszona(sim) || sim.ending != null);
         Assert.Equal(0, sim.lud.krag?.okupow ?? 0);
         Assert.False(dlonWstala);
     }
 
-    /// <summary>Głowy ścina się po kolei: pitbull, wilk, doberman.</summary>
+    /// <summary>
+    /// Głowy ścina się po kolei: pitbull, wilk, doberman — (17.12) na tarasie, co trzecią część z 6000 życia; po trzecim
+    /// łbie cielsko kona.
+    /// </summary>
     [Fact]
     public void GlowySpadajaPoKolei()
     {
         var sim = new Sim(5);
-        while (sim.ending == null && sim.tick < 250000) Krok(sim);
-        var b = sim.creatures.First(c => c.boss == "demon");
-        Assert.NotNull(b.glowyOdciete);
-        Assert.Equal(new double[] { 2, 1, 0 }, b.glowyOdciete!.Select(o => o.nr).ToArray());
+        for (var i = 0; i < 600; i++) sim.step();
+        var p = Zapasy.powierzchnia(sim);
+        var rycerz = sim.creatures.First(c => !c.dead && Lud.rolaPostaci(c) == "rycerz");
+        p.faza = "goni"; p.od = sim.tick; p.x = TarasKregu.jaskiniaX(sim) + 6; p.g = TarasKregu.GLEB * 0.5;
+        Assert.True(CerberTarasu.mozeOberwac(sim));
+        var scietePo = new List<int>();
+        for (var i = 0; i < 7; i++)
+        {
+            CerberTarasu.zran(sim, rycerz, 1000);
+            scietePo.Add(CerberTarasu.scietych(sim));
+        }
+        wyj.WriteLine($"łby po kolejnych ranach po 1000: {string.Join(" ", scietePo)}");
+        Assert.Equal(new[] { 0, 1, 1, 2, 2, 3, 3 }, scietePo.ToArray());
+        Assert.Equal(new double[] { 2, 1, 0 }, p.sciete!.ToArray());
+        Assert.Equal("kona", p.faza);
+        Assert.False(CerberTarasu.zywy(sim));
     }
 }

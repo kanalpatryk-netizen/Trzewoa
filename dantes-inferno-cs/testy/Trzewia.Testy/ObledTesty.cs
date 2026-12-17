@@ -160,11 +160,13 @@ public class ObledTesty
         // obłąkany i nie ma napadów — groźne stadia dopiero w długiej grze (obłędu nie da się leczyć). Od 10.12 z kopaniem
         // ziemi budowniczy 1 i speedrun 1 zamiast 2 i 2: tam partia kończy się po 16,5 i 15,2 min, a najbardziej
         // niespokojny ma 29% i 27% — tuż pod progiem niepokoju (30%); na 1 (16,8 i 17,1 min) ktoś już go przekroczył
+        // (17.12: partia trwa teraz dłużej — walka z Cerberem na tarasie — więc miara to te same 17 minut gry, co dawniej
+        // cała partia botów)
         var sim = new Sim(ziarno);
-        while (sim.ending == null && sim.tick < 120 * 60 * 40) Krok(sim, styl);
+        while (sim.ending == null && sim.tick < 120 * 60 * 17) Krok(sim, styl);
         var l = lud(sim);
         wyj.WriteLine($"{styl} {ziarno}: {sim.ending} po {sim.tick / 7200.0:F1} min; stopnie {string.Join(" ", l.Select(c => $"{Obled.Skala(Obled.Poziom(c)):P0}"))}");
-        Assert.StartsWith("uwolnienie", sim.ending);
+        Assert.Null(sim.ending);
         Assert.Contains(l, c => Obled.Stopien(c) == 1);
         Assert.DoesNotContain(l, c => Obled.Stopien(c) >= 2);
         Assert.Null(sim.stat.napadowObledu);

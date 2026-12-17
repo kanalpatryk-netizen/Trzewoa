@@ -71,7 +71,8 @@ public class ZapasyTesty
         int zGlodu = 0, pozarci = 0;
         double maxKrok = 0, xPoprz = double.NaN;
         var wTarasie = false;
-        while (sim.ending == null && sim.tick < 120 * 60 * 40)
+        // (17.12) do skruszenia pieczęci — dalej to już walka z Cerberem na tarasie (WalkaNaTarasieTesty)
+        while (sim.ending == null && sim.tick < 120 * 60 * 40 && !OfiaraZGlow.pieczecSkruszona(sim))
         {
             Krok(sim, styl);
             var p = sim.lud.krag?.powierzchnia;
@@ -92,37 +93,48 @@ public class ZapasyTesty
         var pp = sim.lud.krag!.powierzchnia!;
         pozarci = (int)pp.zjedzonych;
         wyj.WriteLine($"{styl}, ziarno {ziarno}: {sim.ending} po {sim.tick / 7200.0:F1} min; trupów zniesiono {pp.zniesionych}, pościgów {pp.poscigow}, pożarci {pozarci}, z głodu {zGlodu}; najszybszy krok Cerbera {maxKrok:F3}");
-        Assert.StartsWith("uwolnienie", sim.ending);
+        Assert.True(OfiaraZGlow.pieczecSkruszona(sim), $"pieczęć cała ({sim.ending})");
         Assert.True(wTarasie, "nikt nie wyszedł na taras");
         Assert.True(pp.zniesionych >= 5, $"zniesiono tylko {pp.zniesionych} trupów");
         Assert.Equal(0, zGlodu);
         // Cerber na tarasie nie biega szybciej niż w pościgu
         Assert.True(maxKrok <= Zapasy.V_GONI + 1e-9, $"Cerber przeszedł {maxKrok} kafla w tiku");
-        // na tych ziarnach Cerber dopada jednego z ludu (sprawdzone botami; od 6.12 z mięsem i groźniejszymi wyprawami —
-        // rozsądny 5, budowniczy 2, speedrun 6; na speedrun 5 pożera dwóch, na rozsądny 2 wszyscy wracają cało; od 10.12
-        // z kopaniem ziemi rozsądny 1, budowniczy 5, speedrun 1 — pierwsze ziarna z dokładnie jednym pożartym, bo na
-        // dawnych rozsądny 5 pożera dwóch, a na budowniczy 2 i speedrun 6 wszyscy wracają cało) — połknięty nie zostawia ciała
-        Assert.Equal(1, pozarci);
-        Assert.True(sim.deaths.TryGet("zjedzony:" + Races.RACES[Race.GOBLIN].@short, out var zj) && zj >= 1);
+        // (do 17.12 na tych ziarnach Cerber dopadał dokładnie jednego; od 17.12 siedzi w jaskini, a wyprawy idą skrajem
+        // i liczą oko z góry — pożarcie sprawdza CerberWybiegaIPozeraTegoKtoPodejdzieDoJaskini)
     }
 
+    /// <summary>
+    /// (17.12) Grabarz stoi na tarasie tuż przed jaskinią: oko otwiera się do końca, Cerber wybiega, grabarz raz sypie mu
+    /// pyłem w pysk (odstrasza go na chwilę), ale nie ucieka — Cerber go dopada i połyka.
+    /// </summary>
     [Fact]
-    public void CerberGoniIPozeraTegoKtoStanieObokNaTarasie()
+    public void CerberWybiegaIPozeraTegoKtoPodejdzieDoJaskini()
     {
         var sim = new Sim(3);
         for (int i = 0; i < 1200; i++) sim.step();
         var p = Zapasy.powierzchnia(sim);
-        Assert.Equal("idzie", p.faza);
-        // grabarz stoi na tarasie 12 kafli od Cerbera, przyparty do skraju — nie ucieknie
+        Assert.Equal("jaskinia", p.faza);
+        var jx = TarasKregu.jaskiniaX(sim);
         var c = sim.creatures.First(x => !x.dead && Lud.rolaPostaci(x) == "robotnik");
-        p.x = 30; p.cel = 60; p.zwrot = -1;
-        c.x = 18; c.y = World.SURFACE_Y - 1; c.poTrupa = "wraca"; c.poTrupaOd = sim.tick;
+        Polecenia.przerwij(sim, c);
+        c.poTrupa = null; c.taras = "chodzi";
+        TarasKregu.postaw(sim, c, jx + 1.5, TarasKregu.GLEB - 2);
+        c.polecenie = new Polecenie { typ = "taras", x = c.x, y = World.SURFACE_Y - 1, g = c.gl, od = sim.tick, na = true };
         var zywychPrzed = sim.creatures.Count(x => !x.dead && Lud.rolaPostaci(x) != null);
-        for (int i = 0; i < 2400 && !c.dead; i++) sim.step();
-        Assert.True(c.dead, "Cerber nie dopadł grabarza przypartego do skraju tarasu");
+        double? okoPelne = null, goniOd = null;
+        var odstraszony = false;
+        for (int i = 0; i < 4800 && !c.dead; i++)
+        {
+            sim.step();
+            if (okoPelne == null && p.czujnosc >= 1) okoPelne = sim.tick;
+            if (goniOd == null && p.faza == "goni") goniOd = sim.tick;
+            if (p.faza == "odstraszony") odstraszony = true;
+        }
+        wyj.WriteLine($"oko pełne po {(okoPelne - 1200) / 120:F1} s, pościg od {(goniOd - 1200) / 120:F1} s, pył {odstraszony}, pożarty {c.dead} w tiku {sim.tick}");
+        Assert.NotNull(goniOd);
+        Assert.True(odstraszony, "grabarz nie sypnął Cerberowi pyłem w pysk");
+        Assert.True(c.dead, "Cerber nie dopadł grabarza stojącego przed jaskinią");
         Assert.Equal(1, p.zjedzonych);
-        Assert.Equal(1, p.poscigow);
-        Assert.Equal("zre", p.faza);
         Assert.Equal(zywychPrzed - 1, sim.creatures.Count(x => !x.dead && Lud.rolaPostaci(x) != null));
     }
 

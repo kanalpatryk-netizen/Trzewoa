@@ -27,12 +27,14 @@ public class CzasDoJedzeniaTesty
     [InlineData("budowniczy", 7)]
     [InlineData("speedrun", 19)]
     [InlineData("rozsadny", 8)]
-    public void NiktNieUmieraZGloduIPartiaWygrana(string styl, double ziarno)
+    public void NiktNieUmieraZGloduDoSkruszeniaPieczeci(string styl, double ziarno)
     {
+        // (17.12: walka z Cerberem jest na tarasie i trwa długo, a głód w niej to już balans walki — WalkaNaTarasieTesty;
+        // ten test pilnuje, że postacie same zdążają do jedzenia przez całą drogę do pieczęci)
         var sim = new Sim(ziarno);
         var zywi = new Dictionary<double, Creature>();
         var zGlodu = new List<string>();
-        while (sim.ending == null && sim.tick < 120 * 60 * 40)
+        while (sim.ending == null && sim.tick < 120 * 60 * 40 && !OfiaraZGlow.pieczecSkruszona(sim))
         {
             Krok(sim, styl);
             foreach (var c in sim.creatures) if (!c.dead && Lud.rolaPostaci(c) != null) zywi[c.id] = c;
@@ -43,9 +45,9 @@ public class CzasDoJedzeniaTesty
                 if (c.rana == "glod") zGlodu.Add($"{Lud.rolaPostaci(c)} #{id} w tiku {sim.tick} („{c.zamiar}”)");
             }
         }
-        wyj.WriteLine($"{styl}, ziarno {ziarno}: {sim.ending} po {sim.tick / 7200.0:F1} min, z głodu: {zGlodu.Count}");
+        wyj.WriteLine($"{styl}, ziarno {ziarno}: {sim.ending} — pieczęć po {sim.tick / 7200.0:F1} min, z głodu: {zGlodu.Count}");
         Assert.True(zGlodu.Count == 0, "umarli z głodu: " + string.Join("; ", zGlodu));
-        Assert.StartsWith("uwolnienie", sim.ending);
+        Assert.True(OfiaraZGlow.pieczecSkruszona(sim), $"pieczęć cała ({sim.ending})");
     }
 
     [Fact]

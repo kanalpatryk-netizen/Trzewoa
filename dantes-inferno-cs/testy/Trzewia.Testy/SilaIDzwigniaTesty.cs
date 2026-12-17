@@ -148,8 +148,8 @@ public class SilaIDzwigniaTesty
     }
 
     /// <summary>
-    /// Partia z botem: brama lochu podnosi się dźwignią (bot posyła dwóch z siłą 4, a gdy jest jeden — jego samego), a partia
-    /// kończy się wygraną. Siła rośnie w prawdziwej grze: grabarze kopią drogę wiernych i dochodzą do 4 mniej więcej wtedy, gdy brama
+    /// Partia z botem: brama lochu podnosi się dźwignią (bot posyła dwóch z siłą 4, a gdy jest jeden — jego samego), a mnisi
+    /// kruszą potem pieczęć (17.12: do niej, bo walka z Cerberem jest teraz na tarasie — WalkaNaTarasieTesty). Siła rośnie w prawdziwej grze: grabarze kopią drogę wiernych i dochodzą do 4 mniej więcej wtedy, gdy brama
     /// jest potrzebna (ok. 6. minuty).
     /// </summary>
     [Theory]
@@ -161,7 +161,7 @@ public class SilaIDzwigniaTesty
         double? pelna = null;
         var ciagneli = new HashSet<double>();
         double maksRobotnika = 0;
-        while (sim.ending == null && sim.tick < 250000)
+        while (sim.ending == null && sim.tick < 250000 && !OfiaraZGlow.pieczecSkruszona(sim))
         {
             Krok(sim);
             foreach (var c in Dzwignia.ciagnacy(sim)) { ciagneli.Add(c.id); Assert.True(Dzwignia.dosycSilny(c)); }
@@ -173,6 +173,6 @@ public class SilaIDzwigniaTesty
         Assert.NotNull(pelna);
         Assert.NotEmpty(ciagneli);
         Assert.True(maksRobotnika >= 3, $"grabarze za słabi po 6 min: {maksRobotnika}");
-        Assert.StartsWith("uwolnienie", sim.ending);
+        Assert.True(OfiaraZGlow.pieczecSkruszona(sim), $"pieczęć cała ({sim.ending})");
     }
 }

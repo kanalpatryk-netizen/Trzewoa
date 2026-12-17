@@ -37,6 +37,9 @@ namespace Trzewia.Symulacja
         /// <summary>Pieczęć skruszona — ołtarz przyjmie ofiarę.</summary>
         public static bool oltarzOtwarty(Sim sim) => sim.lud.pomnik?.faza == "otwarty";
 
+        /// <summary>Mnisi skruszyli pieczęć (ołtarz czeka na łby, przyjmuje je albo ziemia już się zapada).</summary>
+        public static bool pieczecSkruszona(Sim sim) => sim.lud.pomnik?.faza is "otwarty" or "ofiara" or "zapada";
+
         /// <summary>Czemu ta postać nie może teraz zanieść łbów (null — może).</summary>
         public static string? czemuNie(Sim sim, Creature c)
         {
