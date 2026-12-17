@@ -10,6 +10,8 @@
 // --zwykle-tempo (30.11, prośba użytkownika: „pełny film … bez pomijania ani przyspieszania żadnej czynności”): budowa też
 // w zwykłym tempie (bot z tempem 1, klatka co 1/30 s sceny, jak walka), a menu — klawisz co 0,4 s, klatka co 1/30 s;
 // od menu do kroniki sekunda gry to sekunda filmu.
+// 17.12: po pęknięciu pieczęci walka z Cerberem toczy się na tarasie (CerberTarasu), a partia kończy się ofiarą z łbów
+// (przerywnik „ofiara” w Visual/Cutscena.cs) — ekran gaśnie do czerni i od razu idą napisy, potem karta „Krąg Czwarty”.
 using System.Reflection;
 using System.Text.Json;
 using Trzewia.Aplikacja;
@@ -249,6 +251,8 @@ static class FilmPelnejGry
                     bool gotowe = (cutscenaWidziana && !Visual.Cutscena.Trwa) || teraz - endingOd > 8000;
                     if (gotowe)
                     {
+                        // (17.12) po ofierze ekran już zgasł do czerni — od razu napisy (z buforem gra mignęłaby spod czerni)
+                        if (faza(sim) == "zapada") break;
                         if (koniecOd < 0) koniecOd = teraz;
                         else if (teraz - koniecOd >= BUFOR_PO_KONCU_S * 1000) break;
                     }
