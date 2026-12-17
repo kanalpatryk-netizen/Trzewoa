@@ -43,6 +43,12 @@ namespace Trzewia.Symulacja
         static Typ_RYTUAL R => RYTUAL;
         static Typ_PIELGRZYMKA P => PIELGRZYMKA;
 
+        /// <summary>
+        /// (17.12, prośba użytkownika) W Kręgu Trzecim mnisi kruszą pieczęć 15 razy szybciej niż w nastawach z TS —
+        /// pieczęć to już nie cała partia, tylko furtka do ofiary z głów Cerbera. Łąka zostaje przy dawnym tempie.
+        /// </summary>
+        public const double PIECZEC_SZYBCIEJ = 15;
+
         public static void tikRytualu(Sim sim, StanRytualu stan)
         {
             var w = sim.world;
@@ -82,7 +88,7 @@ namespace Trzewia.Symulacja
                 if (klan.dead && n > 0) klan.dead = false;
                 var opor = 1 + klan.pekniecia * R.oporNaPekniecie;
                 var przed = klan.rytual;
-                var laska = sim.koszmar ? R.koszmarMnoznik : 1;
+                var laska = (sim.koszmar ? R.koszmarMnoznik : 1) * (sim.laka ? 1 : PIECZEC_SZYBCIEJ);
                 var wczesnie = R.wczesnieOd + (1 - R.wczesnieOd) * Math.Min(1, sim.tick / (TIKOW_NA_MINUTE * R.wczesnieMinut));
                 klan.rytual = Math.Min(1, klan.rytual + R.tempo * laska * wczesnie * (Math.Min(R.maxWiernychLiczonych, n) / R.normaWiernych) * (R.podstawaOddania + klan.devotion) / opor);
 

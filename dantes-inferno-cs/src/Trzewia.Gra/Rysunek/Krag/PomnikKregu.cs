@@ -4,6 +4,7 @@
 // studnia, łuna i ogień z dołu). Z góry zeskakuje Cerber, ląduje i wyje na trzy gardła; boss na mapie to Cerber
 // (Rysunek/Krag/Cerber.cs), a po ostatniej ściętej głowie wali się w kałużę krwi — żadnego świętego światła.
 using System;
+using System.Collections.Generic;
 using Trzewia.Plotna;
 using Trzewia.Symulacja;
 using static Trzewia.Nastawy.NastawyPomnik;
@@ -40,8 +41,6 @@ namespace Trzewia.Rysunek
             gruz(ctx, bx, by, H, gladko(kk * 1.6), teraz, z);
             var L = warstwaPieczeci(ctx, H, z, teraz);
             rozbite(ctx, bx, top - H * 0.42, H * 0.5, kk, 300, 1, () => { ctx.drawImage(L.c, 0, 0, L.cw, L.ch, bx - L.ox, top - L.oy, L.W, L.Hh); });
-            lancuch(ctx, (bx - H * 0.2, top - H * 0.6), (bx - H * 0.29, top + H * 0.02), z, gladko(kk * 2));
-            lancuch(ctx, (bx + H * 0.2, top - H * 0.6), (bx + H * 0.29, top + H * 0.02), z, gladko(kk * 2));
         }
 
         /// <summary>Po rozpadzie: rozbity cokół, otwarte zejście, kopiec gruzu; w fazie „wychodzi” z góry zeskakuje Cerber.</summary>
@@ -58,76 +57,287 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>
-        /// Pieczęć zejścia: kamienne koło stojące na cokole, w nim wyryty trójgłowy pies, dookoła runy, na krzyż dwa łańcuchy.
-        /// Rysy (`stan` 0…3) świecą czerwono — spod spodu bije łuna kręgu czwartego. `napiecie` > 1 — łańcuchy pękają.
+        /// Pieczęć zejścia (17.12, nowy wygląd na prośbę użytkownika): w łuku z ciosów stoi kamienny krąg w brązowej
+        /// obręczy z nitami; w pasie napis z bramy Kręgu Czwartego (Piekło VII, 1: „PAPE SATÀN, PAPE SATÀN ALEPPE”),
+        /// w polu płaskorzeźba trójgłowego psa. Na krzyż i w poprzek trzymają go trzy łańcuchy — każde pęknięcie
+        /// (`stan` 1…3) zrywa jeden, otwiera ciemną szczelinę, z której sączy się żar, i zapala oczy kolejnej głowy.
+        /// `swieze` — pęknięcie przed chwilą (najnowsza rysa jaśniej). `napiecie` &gt; 1 — rozpad: krąg drży.
         /// </summary>
-        static void pieczec(IPlotno ctx, double bx, double top, double H, double z, double stan, double teraz, double swieze, double napiecie)
+        static void pieczec(IPlotno ctx, double bx, double top, double H, double z, double stan, double teraz, double swieze, double napiecie, bool zCokolem = true)
         {
-            double R = H * 0.4, cx = bx, cy = top - R - H * 0.02;
+            double R = H * 0.36, cx = bx, cy = top - R - H * 0.05, RP = R * 1.3, RW = R * 1.06;
             var t = teraz / 1000;
-            ctx.save();
-            ctx.lineJoin = "round";
-            // koło
-            var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R);
-            g.addColorStop(0, "rgb(128,126,116)"); g.addColorStop(1, "rgb(58,56,50)");
-            ctx.fillStyle = g; ctx.strokeStyle = "rgba(14,10,8,0.95)"; ctx.lineWidth = Math.Max(1.5, H * 0.012);
-            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = "rgb(74,72,64)";
-            ctx.beginPath(); ctx.arc(cx, cy, R * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            // runy w pierścieniu
-            ctx.strokeStyle = "rgba(20,14,10,0.7)"; ctx.lineWidth = Math.Max(1, H * 0.006);
-            for (int i = 0; i < 24; i++)
+            var lw = Math.Max(0.8, H * 0.006);
+            var migot = 0.8 + 0.2 * Math.Sin(t * 5.3) * Math.Sin(t * 1.7 + 1);
+            var drz = napiecie > 1 ? Math.Sin(t * 38) * H * 0.004 * (napiecie - 1) : 0;
+            ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+
+            // ── portal: łuk z ciosów, w otworze czerń (od drugiej rysy spod kręgu bije łuna) ──
+            var podloga = top + H * 0.0885;
+            void lukPortalu(double r)
             {
-                double a = (i / 24.0) * Math.PI * 2, r1 = R * 0.83, r2 = R * 0.95;
-                ctx.beginPath();
-                ctx.moveTo(cx + Math.Cos(a) * r1, cy + Math.Sin(a) * r1);
-                ctx.lineTo(cx + Math.Cos(a + 0.08 * (los(i) - 0.5)) * r2, cy + Math.Sin(a + 0.1) * r2);
-                if (los(i * 3) < 0.5) ctx.lineTo(cx + Math.Cos(a + 0.12) * (r1 + r2) / 2, cy + Math.Sin(a + 0.12) * (r1 + r2) / 2);
-                ctx.stroke();
+                ctx.moveTo(cx - r, podloga); ctx.lineTo(cx - r, cy); ctx.arc(cx, cy, r, Math.PI, Math.PI * 2); ctx.lineTo(cx + r, podloga);
             }
-            // płaskorzeźba: trójgłowy pies (oczy żarzą się z kolejnymi rysami)
-            ctx.save();
-            ctx.beginPath(); ctx.arc(cx, cy, R * 0.74, 0, Math.PI * 2); ctx.clip();
-            ctx.globalAlpha = 0.85;
-            ctx.translate(cx - R * 0.12, cy + R * 0.5);
-            var p = pozaPieczeci.Zeruj();
-            p.czas = teraz; p.kamien = 1; p.lezy = 0;
-            for (int i = 0; i < 3; i++) { var gl = p.glowy[i]; gl.oczy = stan > i ? 0.4 + 0.4 * (0.5 + 0.5 * Math.Sin(t * 4 + i)) : 0; gl.paszcza = 0.3; gl.pochyl = -0.2; }
-            RysCerber.rysujCerbera(ctx, R * 1.15, p);
-            ctx.restore();
-            // rysy — świecą czerwono od spodu
-            if (stan > 0 || swieze > 0)
+            ctx.beginPath(); lukPortalu(RP); ctx.closePath();
+            var gp = ctx.createLinearGradient(cx - RP, cy - RP, cx + RP, top);
+            gp.addColorStop(0, "rgb(92,82,72)"); gp.addColorStop(1, "rgb(40,34,30)");
+            ctx.fillStyle = gp; ctx.fill();
+            ctx.strokeStyle = "rgba(14,10,8,0.95)"; ctx.lineWidth = lw * 1.4; ctx.stroke();
+            ctx.beginPath(); lukPortalu(RW); ctx.closePath();
+            ctx.fillStyle = "rgb(8,5,4)"; ctx.fill(); ctx.stroke();
+            if (stan >= 2)
             {
-                ctx.save();
-                ctx.globalCompositeOperation = "lighter";
-                var n = (int)(stan * 4 + 2);
-                for (int i = 0; i < n; i++)
-                {
-                    var a = los(i * 13 + 5) * Math.PI * 2;
-                    double x = cx + Math.Cos(a) * R * 0.1, y = cy + Math.Sin(a) * R * 0.1;
-                    ctx.strokeStyle = Barwa.Rgba(255, 80 + 40 * Math.Sin(t * 3 + i), 40, 0.35 + 0.15 * stan + 0.3 * swieze);
-                    ctx.lineWidth = Math.Max(1, H * (0.006 + 0.003 * stan));
-                    ctx.beginPath(); ctx.moveTo(x, y);
-                    for (int j = 0; j < 5; j++)
-                    {
-                        var d = R * (0.18 + 0.17 * j);
-                        x = cx + Math.Cos(a + (los(i * 7 + j) - 0.5) * 0.5) * d; y = cy + Math.Sin(a + (los(i * 11 + j) - 0.5) * 0.5) * d;
-                        ctx.lineTo(x, y);
-                    }
-                    ctx.stroke();
-                }
-                if (stan >= 3)
-                {
-                    var lg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.4);
-                    lg.addColorStop(0, Barwa.Rgba(255, 80, 30, 0.18 + 0.08 * Math.Sin(t * 5))); lg.addColorStop(1, "rgba(255,40,10,0)");
-                    ctx.fillStyle = lg; ctx.fillRect(cx - R * 1.4, cy - R * 1.4, R * 2.8, R * 2.8);
-                }
+                ctx.save(); ctx.globalCompositeOperation = "lighter";
+                var lu = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, RW);
+                lu.addColorStop(0, Barwa.Rgba(255, 70, 20, (stan >= 3 ? 0.45 : 0.22) * migot)); lu.addColorStop(1, "rgba(255,40,10,0)");
+                ctx.fillStyle = lu; ctx.beginPath(); lukPortalu(RW); ctx.closePath(); ctx.fill();
                 ctx.restore();
             }
-            // łańcuchy na krzyż, uwiązane do cokołu
-            var dr = napiecie > 1 ? Math.Sin(t * 40) * H * 0.004 * (napiecie - 1) : 0;
-            lancuch(ctx, (cx - R * 0.95, cy - R * 0.55 + dr), (bx + H * 0.29, top + H * 0.02), z);
-            lancuch(ctx, (cx + R * 0.95, cy - R * 0.55 - dr), (bx - H * 0.29, top + H * 0.02), z);
+            // spoiny ciosów: kliny łuku i bloki węgarów
+            ctx.strokeStyle = "rgba(18,12,10,0.75)"; ctx.lineWidth = lw;
+            ctx.beginPath();
+            for (int i = 1; i < 9; i++)
+            {
+                var a = Math.PI + i * Math.PI / 9;
+                ctx.moveTo(cx + Math.Cos(a) * RW, cy + Math.Sin(a) * RW); ctx.lineTo(cx + Math.Cos(a) * RP, cy + Math.Sin(a) * RP);
+            }
+            for (double y = cy + R * 0.38; y < podloga - R * 0.1; y += R * 0.38)
+            {
+                ctx.moveTo(cx - RP, y); ctx.lineTo(cx - RW, y); ctx.moveTo(cx + RW, y); ctx.lineTo(cx + RP, y);
+            }
+            ctx.stroke();
+            // zwornik
+            ctx.fillStyle = "rgb(104,94,82)"; ctx.strokeStyle = "rgba(14,10,8,0.95)"; ctx.lineWidth = lw * 1.2;
+            ctx.beginPath(); ctx.moveTo(cx - R * 0.13, cy - RW + R * 0.02); ctx.lineTo(cx - R * 0.18, cy - RP - R * 0.06);
+            ctx.lineTo(cx + R * 0.18, cy - RP - R * 0.06); ctx.lineTo(cx + R * 0.13, cy - RW + R * 0.02); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(255,236,200,0.12)"; ctx.fillRect(cx - R * 0.17, cy - RP - R * 0.05, R * 0.34, R * 0.04);
+            // cokół stoi przed portalem (rysowany przed pieczęcią — portal go zasłonił)
+            if (zCokolem) cokol(ctx, bx, podloga, H, false, z);
+
+            ctx.save(); ctx.translate(drz, 0);
+            // ── krąg: cień w otworze, brązowa obręcz z nitami ──
+            ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.beginPath(); ctx.arc(cx + R * 0.05, cy + R * 0.06, R, 0, Math.PI * 2); ctx.fill();
+            var go = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.45, R * 0.1, cx, cy, R * 1.05);
+            go.addColorStop(0, "rgb(170,128,72)"); go.addColorStop(0.55, "rgb(112,78,40)"); go.addColorStop(1, "rgb(52,34,18)");
+            ctx.fillStyle = go; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(14,8,4,0.95)"; ctx.lineWidth = lw * 1.3; ctx.stroke();
+            for (int i = 0; i < 12; i++)
+            {
+                var a = i * Math.PI / 6 + Math.PI / 12; double nx = cx + Math.Cos(a) * R * 0.93, ny = cy + Math.Sin(a) * R * 0.93, nr = Math.Max(1, R * 0.035);
+                ctx.fillStyle = "rgba(20,12,6,0.8)"; ctx.beginPath(); ctx.arc(nx + nr * 0.3, ny + nr * 0.3, nr, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "rgb(150,112,64)"; ctx.beginPath(); ctx.arc(nx, ny, nr, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "rgba(255,230,170,0.55)"; ctx.beginPath(); ctx.arc(nx - nr * 0.3, ny - nr * 0.3, nr * 0.4, 0, Math.PI * 2); ctx.fill();
+            }
+            // pas z napisem: ciemny bazalt, litery ryte (ciemne, z jasnym brzegiem od dołu)
+            ctx.fillStyle = "rgb(44,40,36)"; ctx.beginPath(); ctx.arc(cx, cy, R * 0.87, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(10,6,4,0.9)"; ctx.lineWidth = lw; ctx.stroke();
+            double rn = R * 0.785, fn = R * 0.115;
+            if (fn >= 4.5)
+            {
+                const string NAPIS = "PAPE SATÀN · PAPE SATÀN ALEPPE · ";
+                ctx.font = $"600 {Js.Js.S(fn)}px {Ink.SERIF_TYTUL}"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                for (int i = 0; i < NAPIS.Length; i++)
+                {
+                    var a = -Math.PI / 2 + (i + 0.5) * Math.PI * 2 / NAPIS.Length;
+                    ctx.save(); ctx.translate(cx + Math.Cos(a) * rn, cy + Math.Sin(a) * rn); ctx.rotate(a + Math.PI / 2);
+                    ctx.fillStyle = "rgba(170,150,120,0.35)"; ctx.fillText(NAPIS[i].ToString(), 0, fn * 0.06);
+                    ctx.fillStyle = "rgba(12,8,6,0.95)"; ctx.fillText(NAPIS[i].ToString(), 0, 0);
+                    ctx.restore();
+                }
+            }
+            else
+            {
+                ctx.strokeStyle = "rgba(12,8,6,0.8)"; ctx.lineWidth = Math.Max(0.6, lw * 0.6); ctx.beginPath();
+                for (int i = 0; i < 28; i++)
+                {
+                    var a = i * Math.PI * 2 / 28;
+                    ctx.moveTo(cx + Math.Cos(a) * R * 0.73, cy + Math.Sin(a) * R * 0.73); ctx.lineTo(cx + Math.Cos(a + 0.05) * R * 0.84, cy + Math.Sin(a + 0.05) * R * 0.84);
+                }
+                ctx.stroke();
+            }
+            // pole: bazalt z płaskorzeźbą psa (cień, odblask, kamień — wygląda na rytą w kamieniu)
+            double RF = R * 0.71;
+            var gf = ctx.createRadialGradient(cx - RF * 0.3, cy - RF * 0.4, RF * 0.1, cx, cy, RF);
+            gf.addColorStop(0, "rgb(100,96,86)"); gf.addColorStop(1, "rgb(46,44,40)");
+            ctx.fillStyle = gf; ctx.beginPath(); ctx.arc(cx, cy, RF, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(10,6,4,0.9)"; ctx.lineWidth = lw * 1.2; ctx.stroke();
+            ctx.strokeStyle = "rgba(255,236,200,0.12)"; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(cx, cy, RF - lw * 1.5, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+            ctx.save();
+            ctx.beginPath(); ctx.arc(cx, cy, RF * 0.97, 0, Math.PI * 2); ctx.clip();
+            var p = pozaPieczeci.Zeruj();
+            p.czas = teraz; p.kamien = 1; p.lezy = 0;
+            for (int i = 0; i < 3; i++) { var gl = p.glowy[i]; gl.oczy = 0; gl.paszcza = 0.3; gl.pochyl = -0.15; }
+            double px0 = cx - RF * 0.12, py0 = cy + RF * 0.7, hr = RF * 1.42, d = Math.Max(1, RF * 0.022);
+            PunktyCerbera pk = default;
+            foreach (var (dx, filtr, alfa) in new[] { (d, "brightness(0)", 0.6), (-d * 0.7, "grayscale(1) brightness(1.5)", 0.3), (0.0, "grayscale(0.85) brightness(0.6)", 1.0) })
+            {
+                ctx.save(); ctx.translate(px0 + dx, py0 + dx); ctx.filter = filtr; ctx.globalAlpha = alfa;
+                pk = RysCerber.rysujCerbera(ctx, hr, p);
+                ctx.restore();
+            }
+            // oczy zapalają się po kolei — jedna głowa na każdą rysę
+            ctx.save(); ctx.globalCompositeOperation = "lighter";
+            var paszcze = new[] { pk.paszcza0, pk.paszcza1, pk.paszcza2 };
+            for (int i = 0; i < 3; i++)
+            {
+                if (stan <= i) continue;
+                double ox = px0 + paszcze[i].x - hr * 0.075, oy = py0 + paszcze[i].y - hr * 0.06, or = Math.Max(1.5, hr * 0.035);
+                var zar = 0.7 + 0.3 * Math.Sin(t * 4 + i * 2);
+                var go2 = ctx.createRadialGradient(ox, oy, 0, ox, oy, or * 3);
+                go2.addColorStop(0, Barwa.Rgba(255, 200, 120, 0.9 * zar)); go2.addColorStop(0.3, Barwa.Rgba(255, 70, 20, 0.6 * zar)); go2.addColorStop(1, "rgba(255,30,10,0)");
+                ctx.fillStyle = go2; ctx.fillRect(ox - or * 3, oy - or * 3, or * 6, or * 6);
+            }
+            ctx.restore();
+            ctx.restore();
+
+            // ── rysy: ciemne szczeliny, z których sączy się żar ──
+            for (int k = 0; k < Math.Min(3, (int)stan); k++)
+            {
+                var swiezosc = k == (int)stan - 1 ? swieze : 0;
+                rysaPieczeci(ctx, cx, cy, R, k, lw, migot, swiezosc);
+            }
+            if (stan >= 2)
+            {
+                // wyszczerbiona obręcz: brak kawałka przy drugiej rysie
+                double a0 = -0.62, a1 = -0.38;
+                ctx.save();
+                ctx.beginPath(); ctx.arc(cx, cy, R * 1.01, a0, a1); ctx.lineTo(cx + Math.Cos(a1 - 0.04) * R * 0.8, cy + Math.Sin(a1 - 0.04) * R * 0.8);
+                ctx.lineTo(cx + Math.Cos((a0 + a1) / 2) * R * 0.86, cy + Math.Sin((a0 + a1) / 2) * R * 0.86); ctx.lineTo(cx + Math.Cos(a0 + 0.03) * R * 0.82, cy + Math.Sin(a0 + 0.03) * R * 0.82); ctx.closePath();
+                ctx.fillStyle = "rgb(10,6,4)"; ctx.fill();
+                ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = Barwa.Rgba(255, 90, 30, 0.5 * migot); ctx.lineWidth = lw * 1.2; ctx.stroke();
+                ctx.restore();
+            }
+            if (stan >= 3)
+            {
+                ctx.save(); ctx.globalCompositeOperation = "lighter";
+                var lg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.2);
+                lg.addColorStop(0, Barwa.Rgba(255, 90, 30, 0.16 + 0.08 * Math.Sin(t * 5))); lg.addColorStop(1, "rgba(255,40,10,0)");
+                ctx.fillStyle = lg; ctx.fillRect(cx - R * 1.2, cy - R * 1.2, R * 2.4, R * 2.4);
+                ctx.restore();
+            }
+            ctx.restore();
+
+            // ── łańcuchy: dwa na krzyż i jeden w poprzek; pęknięcie k zrywa łańcuch k (najpierw poprzeczny) ──
+            var kotwice = new[]
+            {
+                ((cx - RP * 0.99, cy + R * 0.02), (cx + RP * 0.99, cy + R * 0.02)),
+                ((cx - RP * 0.8, cy - RP * 0.62), (cx + RP * 0.86, top - H * 0.004)),
+                ((cx + RP * 0.8, cy - RP * 0.62), (cx - RP * 0.86, top - H * 0.004)),
+            };
+            for (int k = 0; k < 3; k++)
+            {
+                var (a, b) = kotwice[k];
+                if (stan > k) { zerwanyLancuch(ctx, a, b, R, lw, podloga); }
+                else lancuchPieczeci(ctx, (a.Item1, a.Item2 + (k == 0 ? 0 : drz)), b, R, lw, 0.05);
+                foreach (var q in new[] { a, b }) kolkoKotwicy(ctx, q.Item1, q.Item2, R, lw);
+            }
+            ctx.restore();
+        }
+
+        /// <summary>Rysa `k` pieczęci: od brzegu ku środkowi, z odnogami (kształt stały — z `los`).</summary>
+        static void rysaPieczeci(IPlotno ctx, double cx, double cy, double R, int k, double lw, double migot, double swieze)
+        {
+            double[] START = { 2.55, -0.5, 1.25 };
+            var pkt = new List<(double x, double y)>();
+            double a = START[k], r = R * 0.99;
+            for (int j = 0; j < 16; j++)
+            {
+                pkt.Add((cx + Math.Cos(a) * r, cy + Math.Sin(a) * r));
+                a += (los(k * 31 + j * 7 + 3) - 0.5) * 0.32; r -= R * (0.045 + 0.035 * los(k * 13 + j));
+                if (r < R * 0.06) break;
+            }
+            var odnogi = new List<List<(double x, double y)>>();
+            foreach (var j in new[] { 3, 7, 10 })
+            {
+                if (j >= pkt.Count) continue;
+                var o = new List<(double x, double y)> { pkt[j] };
+                var kat = Math.Atan2(pkt[j].y - cy, pkt[j].x - cx) + Math.PI + (los(k * 5 + j) < 0.5 ? 1 : -1) * (0.7 + 0.5 * los(k * 9 + j));
+                double x = pkt[j].x, y = pkt[j].y;
+                for (int m = 0; m < 4; m++) { var dl = R * (0.05 - 0.008 * m); x += Math.Cos(kat) * dl; y += Math.Sin(kat) * dl; kat += (los(k * 3 + j + m) - 0.5) * 0.9; o.Add((x, y)); }
+                odnogi.Add(o);
+            }
+            void sciezka(List<(double x, double y)> l) { ctx.beginPath(); ctx.moveTo(l[0].x, l[0].y); for (int i = 1; i < l.Count; i++) ctx.lineTo(l[i].x, l[i].y); }
+            var wszystkie = new List<List<(double x, double y)>> { pkt }; wszystkie.AddRange(odnogi);
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            foreach (var l in wszystkie)
+            {
+                sciezka(l);
+                ctx.strokeStyle = Barwa.Rgba(255, 60, 20, (0.16 + 0.25 * swieze) * migot); ctx.lineWidth = lw * 6; ctx.stroke();
+                ctx.strokeStyle = Barwa.Rgba(255, 80, 30, (0.3 + 0.3 * swieze) * migot); ctx.lineWidth = lw * 3; ctx.stroke();
+            }
+            ctx.globalCompositeOperation = "source-over";
+            foreach (var l in wszystkie) { sciezka(l); ctx.strokeStyle = "rgba(10,5,3,0.95)"; ctx.lineWidth = lw * (l == pkt ? 1.9 : 1.2); ctx.stroke(); }
+            ctx.globalCompositeOperation = "lighter";
+            foreach (var l in wszystkie) { sciezka(l); ctx.strokeStyle = Barwa.Rgba(255, 170, 80, (0.55 + 0.4 * swieze) * migot); ctx.lineWidth = lw * (l == pkt ? 0.7 : 0.45); ctx.stroke(); }
+            ctx.restore();
+        }
+
+        /// <summary>Ogniwa łańcucha wzdłuż krzywej (punkty co `krok`): na przemian płasko (owal) i bokiem (belka).</summary>
+        static void ogniwa(IPlotno ctx, Func<double, (double x, double y)> krzywa, double dl, double R, double lw)
+        {
+            var og = Math.Max(2.2, R * 0.07);
+            var n = Math.Max(3, (int)Math.Floor(dl / (og * 1.25)));
+            for (int pass = 0; pass < 2; pass++)
+            {
+                ctx.strokeStyle = pass == 0 ? "rgba(16,14,12,0.95)" : "rgba(128,120,108,0.95)";
+                for (int i = 0; i <= n; i++)
+                {
+                    double u = (double)i / n;
+                    var (x, y) = krzywa(u); var (x2, y2) = krzywa(Math.Min(1, u + 0.01)); var (x1, y1) = krzywa(Math.Max(0, u - 0.01));
+                    var kat = Math.Atan2(y2 - y1, x2 - x1);
+                    ctx.save(); ctx.translate(x, y); ctx.rotate(kat);
+                    if (i % 2 == 0)
+                    {
+                        ctx.lineWidth = pass == 0 ? og * 0.42 : og * 0.18;
+                        ctx.beginPath(); ctx.ellipse(0, 0, og * 0.62, og * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+                    }
+                    else
+                    {
+                        ctx.lineWidth = pass == 0 ? og * 0.5 : og * 0.22;
+                        ctx.beginPath(); ctx.moveTo(-og * 0.62, 0); ctx.lineTo(og * 0.62, 0); ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+            }
+        }
+
+        /// <summary>Napięty łańcuch od a do b (lekko zwisa).</summary>
+        static void lancuchPieczeci(IPlotno ctx, (double x, double y) a, (double x, double y) b, double R, double lw, double zwis)
+        {
+            double dx = b.x - a.x, dy = b.y - a.y, dl = Math.Sqrt(dx * dx + dy * dy);
+            ctx.save(); ctx.lineCap = "round";
+            ogniwa(ctx, u => (a.x + dx * u, a.y + dy * u + Math.Sin(u * Math.PI) * dl * zwis), dl, R, lw);
+            ctx.restore();
+        }
+
+        /// <summary>Zerwany łańcuch: połowa z górnej kotwicy zwisa, z dolnej (przy podłodze) leży; koniec nie schodzi pod `podloga`.</summary>
+        static void zerwanyLancuch(IPlotno ctx, (double x, double y) a, (double x, double y) b, double R, double lw, double podloga)
+        {
+            double dx = b.x - a.x, dy = b.y - a.y, dl = Math.Sqrt(dx * dx + dy * dy) * 0.42;
+            ctx.save(); ctx.lineCap = "round";
+            foreach (var (k, kier) in new[] { (a, Math.Sign(dx)), (b, -Math.Sign(dx)) })
+            {
+                double ex, ey, kx, ky;
+                if (podloga - k.y < R * 0.3) { ex = k.x + kier * dl * 0.75; ey = podloga - R * 0.03; kx = k.x + kier * dl * 0.3; ky = podloga - R * 0.02; }
+                else
+                {
+                    // od kotwicy: chwilę w stronę zerwania, potem w dół — swobodnie zwisa
+                    ex = k.x + kier * dl * 0.22; ey = Math.Min(podloga - R * 0.03, k.y + dl * 0.9); kx = k.x + kier * dl * 0.45; ky = k.y + dl * 0.05;
+                }
+                ogniwa(ctx, u => { var v = 1 - u; return (v * v * k.x + 2 * v * u * kx + u * u * ex, v * v * k.y + 2 * v * u * ky + u * u * ey); }, dl, R, lw);
+            }
+            ctx.restore();
+        }
+
+        /// <summary>Żelazne kółko kotwicy łańcucha, wbite w kamień.</summary>
+        static void kolkoKotwicy(IPlotno ctx, double x, double y, double R, double lw)
+        {
+            var r = Math.Max(1.5, R * 0.055);
+            ctx.save();
+            ctx.fillStyle = "rgba(12,10,8,0.95)"; ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(16,14,12,0.95)"; ctx.lineWidth = r * 0.55; ctx.beginPath(); ctx.arc(x, y + r * 0.4, r, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = "rgba(140,130,116,0.95)"; ctx.lineWidth = r * 0.22; ctx.stroke();
             ctx.restore();
         }
 
@@ -147,7 +357,7 @@ namespace Trzewia.Rysunek
             g.setTransform(1, 0, 0, 1, 0, 0);
             g.clearRect(0, 0, warstwaP.width, warstwaP.height);
             g.setTransform(dpr, 0, 0, dpr, 0, 0);
-            pieczec(g, ox, oy, H, z, 3, teraz, 1, 1);
+            pieczec(g, ox, oy, H, z, 3, teraz, 1, 1, false);
             g.setTransform(1, 0, 0, 1, 0, 0);
             wP.c = warstwaP; wP.cw = cw; wP.ch = ch; wP.W = W; wP.Hh = Hh; wP.ox = ox; wP.oy = oy;
             return wP;
