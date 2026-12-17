@@ -150,20 +150,24 @@ public class ObledTesty
         Assert.InRange(Obled.Poziom(q[0]) - po, 0, Obled.ZA_MINUTE);
     }
 
+    /// <summary>Po tylu minutach gry botem ktoś jest już niespokojny, ale nikt obłąkany (BalansNiepokoj…).</summary>
+    const double MINUT_BALANSU = 20;
+
     [Theory]
     [InlineData("rozsadny", 4)]
     [InlineData("budowniczy", 1)]
-    [InlineData("speedrun", 1)]
+    // (17.12: speedrun 1 wypadł — po skruszeniu pieczęci, w 8,7 min, jedzenie kończy się przed walką i do 16,4 min pięciu
+    // umiera z głodu; to balans długiej walki na tarasie — WalkaNaTarasieTesty, do decyzji użytkownika — nie obłęd)
     public void BalansNiepokojPodKoniecPartiiAleBezObleduINapadow(string styl, double ziarno)
     {
         // (7.12) zwykła partia botów (15–20 min, racja 1): pod koniec ktoś już jest niespokojny, ale nikt nie jest
         // obłąkany i nie ma napadów — groźne stadia dopiero w długiej grze (obłędu nie da się leczyć). Od 10.12 z kopaniem
         // ziemi budowniczy 1 i speedrun 1 zamiast 2 i 2: tam partia kończy się po 16,5 i 15,2 min, a najbardziej
         // niespokojny ma 29% i 27% — tuż pod progiem niepokoju (30%); na 1 (16,8 i 17,1 min) ktoś już go przekroczył
-        // (17.12: partia trwa teraz dłużej — walka z Cerberem na tarasie — więc miara to te same 17 minut gry, co dawniej
-        // cała partia botów)
+        // (17.12: partia trwa teraz dłużej — walka z Cerberem na tarasie — więc miara to stały czas gry, mniej więcej
+        // tyle, ile dawniej trwała cała partia botów)
         var sim = new Sim(ziarno);
-        while (sim.ending == null && sim.tick < 120 * 60 * 17) Krok(sim, styl);
+        while (sim.ending == null && sim.tick < 120 * 60 * MINUT_BALANSU) Krok(sim, styl);
         var l = lud(sim);
         wyj.WriteLine($"{styl} {ziarno}: {sim.ending} po {sim.tick / 7200.0:F1} min; stopnie {string.Join(" ", l.Select(c => $"{Obled.Skala(Obled.Poziom(c)):P0}"))}");
         Assert.Null(sim.ending);

@@ -195,6 +195,10 @@ Bez kupionych węzłów wszystko liczy się jak dawniej.
 - walka do trzeciego łba trwa 1313–1738 s (22–29 min);
 - przegrane to głód w długiej walce.
 
+Skąd głód: Cerber szarpie potępionych po obu stronach jaskini, ale lina jest po prawej. Trupy na lewo od jaskini
+są za daleko albo za blisko wylotu, a wyprawy ich nie biorą. Do pieczęci starczają zapasy z krypty; potem jedzenie
+wystarcza na kilka minut. Na ziarnie 1 (styl „speedrun”) pięciu umiera z głodu, zanim walka się zacznie.
+
 Test `LbyNaOltarzKonczaPartie` sprawdza drogę od trzech łbów do końca gry: niesienie, ofiara przez 2400 tików
 (20 s) i zapadanie przez 540 tików.
 

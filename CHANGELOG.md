@@ -21,7 +21,10 @@ atak […] gdy zbierzemy wszystkie 3, trzeba je zanieść do ołtarza […] a po
   „uwolnienie”). Po napisach jest karta „Krąg Czwarty — wkrótce”.
 - **Wyprawy po trupy.** Idą skrajem tarasu. Grabarz liczy z góry, jak bardzo otworzy mu się oko po drodze.
 - **Pomiar botem** (6 ziaren, liczby Cerbera jak wyżej): bot wygrywa 2 partie z 6. Walka do trzeciego łba trwa
-  22–29 min, a przegrane to głód w długiej walce.
+  22–29 min, a przegrane to głód w długiej walce. Trupy na lewo od jaskini są dla wypraw z liny po prawej za
+  daleko albo za groźne. Po pieczęci jedzenie kończy się w kilka minut, co jest do decyzji o balansie.
+- **Testy dawnej walki przy pieczęci** usunięte (zastępuje je `WalkaNaTarasieTesty`). Głód, dźwignia, zapasy
+  i naprawione ziarna grają do skruszenia pieczęci, a nie do wygranej. Łby i pościg Cerbera są sprawdzane na tarasie.
 - **`WIZJA.md`.** Zmienione: przebieg partii (Cerber na tarasie, ofiara), wygrana i ekwipunek w „Co gracz robi”.
   Krąg Czwarty dopisany do listy „Po Kręgu Trzecim”.
 
