@@ -76,6 +76,42 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>
+        /// (17.12, prośba użytkownika: „dodaj na dole ekranu drzewo ulepszeń”) medalion z drzewem — tuż za młotkiem: pień
+        /// i trzy gałęzie z węzłami w barwach gałęzi (obrażenia — krew, chód — zieleń, kopanie — żelazo). `otwarte` — okno
+        /// drzewa otwarte (złota ramka); `mozna` — jakiś węzeł da się teraz kupić (węzły na końcach gałęzi lekko się żarzą).
+        /// </summary>
+        public static void rysujDrzewo(IPlotno ctx, double cx, double cy, bool nad, bool otwarte, bool mozna, double czas)
+        {
+            ctx.save();
+            ctx.translate(cx, cy);
+            tarcza(ctx, R, nad, otwarte);
+            ctx.lineJoin = "round"; ctx.lineCap = "round";
+            double k = Math.Max(1.6, R * 0.1);
+            // pień z korzeniami
+            ctx.strokeStyle = OBRYS; ctx.lineWidth = k * 2.6;
+            ctx.beginPath(); ctx.moveTo(0, R * 0.62); ctx.lineTo(0, -R * 0.05); ctx.stroke();
+            ctx.strokeStyle = "rgba(150,104,62,1)"; ctx.lineWidth = k * 1.5;
+            ctx.beginPath(); ctx.moveTo(0, R * 0.62); ctx.lineTo(0, -R * 0.05);
+            ctx.moveTo(0, R * 0.5); ctx.lineTo(-R * 0.24, R * 0.66); ctx.moveTo(0, R * 0.5); ctx.lineTo(R * 0.24, R * 0.66); ctx.stroke();
+            // trzy gałęzie
+            var galezie = new (double x, double y, string barwa)[] { (-R * 0.5, -R * 0.42, "rgba(206,52,40,1)"), (0, -R * 0.62, "rgba(150,176,70,1)"), (R * 0.5, -R * 0.42, "rgba(176,180,190,1)") };
+            foreach (var (x, y, barwa) in galezie)
+            {
+                ctx.strokeStyle = "rgba(150,104,62,1)"; ctx.lineWidth = k * 1.1;
+                ctx.beginPath(); ctx.moveTo(0, -R * 0.02); ctx.quadraticCurveTo(x * 0.35, y * 0.3, x, y); ctx.stroke();
+            }
+            var zar = mozna && !Nastroj.wolnoRuszac() ? 0.5 + 0.5 * Math.Sin(czas * 0.005) : mozna ? 0.7 : 0;
+            foreach (var (x, y, barwa) in galezie)
+            {
+                if (zar > 0) { ctx.shadowColor = "rgba(255,210,120,0.9)"; ctx.shadowBlur = 4 + 6 * zar; }
+                ctx.beginPath(); ctx.arc(x, y, R * 0.17, 0, Math.PI * 2);
+                ctx.fillStyle = barwa; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+                ctx.lineWidth = k * 0.8; ctx.strokeStyle = OBRYS; ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /// <summary>
         /// 2.12 (prośba użytkownika: „dodaj jeszcze obok ikonkę małą z odwołaniem rozkazu”): mały medalion — chorągiewka
         /// rozkazu „idź tam” na kiju z czerwonym krzyżykiem w kółku, płaska jak młotek obok. `czynny` — ktoś z zaznaczonych
         /// ma rozkaz (inaczej przygaszony).

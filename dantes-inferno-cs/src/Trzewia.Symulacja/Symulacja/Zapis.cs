@@ -205,7 +205,6 @@ namespace Trzewia.Symulacja
             // nie przy najbliższym odświeżeniu
             if (Pole(data, "planDrogi") is Dictionary<string, object?> plan) sim.planDrogi = (PlanDrogi)ZJson(plan, typeof(PlanDrogi))!;
             sim.przeliczPoWczytaniu();
-            Ekwipunek.uzupelnijPoWczytaniu(sim);    // zapis sprzed ekwipunku — każdy z ludu dostaje zestaw swojej roli
             // (13.12) stan losowania na samym końcu, po wszystkim, co przy wczytaniu mogłoby losować; zapis sprzed 13.12
             // go nie ma — wtedy losowanie zostaje od ziarna partii, jak dawniej
             if (Pole(data, "rng") is double stanLosowania) sim.rng.Stan = (uint)stanLosowania;

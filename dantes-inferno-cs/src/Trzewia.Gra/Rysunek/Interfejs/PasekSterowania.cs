@@ -55,7 +55,7 @@ namespace Trzewia.Rysunek
         /// do dołu ekranu, a obok leży księga — pasek kończy się przed nią (`prawa`, w razie potrzeby węższy, z mniejszymi
         /// polami), a gdy się tam nie zmieści — stoi nad pasem z księgą (`gora`).
         /// </summary>
-        public static List<PoleOkna> rysujPasekSterowania(IPlotno ctx, Sim sim, Plate g, Creature c, (double x, double y) kursor, double czas, (double prawa, double gora)? miejsce = null, bool ekwipunekOtwarty = false)
+        public static List<PoleOkna> rysujPasekSterowania(IPlotno ctx, Sim sim, Plate g, Creature c, (double x, double y) kursor, double czas, (double prawa, double gora)? miejsce = null)
         {
             var pola = new List<PoleOkna>();
             var lista = OknoPostaci.mozliwosciPostaci(sim, new List<Creature> { c }).Take(9).ToList();
@@ -111,15 +111,12 @@ namespace Trzewia.Rysunek
             ctx.restore();
 
             // --- życie i sytość obok siebie, pod nimi zamiar
-            // (12.12) na końcu rzędu z paskami: mały kwadracik ze skrzynią — ekwipunek postaci (OknoEkwipunku, klawisz I)
-            double kwadrat = Math.Round(i * 2.6);
-            pola.Add(OknoEkwipunku.przycisk(ctx, xMax - kwadrat, ny + i * 2.95, kwadrat, ekwipunekOtwarty, kursor, czas));
-            double pw = (xMax - x0 - 12 - kwadrat - 10) / 2;
+            double pw = (xMax - x0 - 12) / 2;
             OknoPostaci.pasek(ctx, x0, ny + i * 3.65, pw, c.hp / SLud.maxHp(sim, c), "rgba(196,58,40,0.95)", "życie", i * 0.82);
             OknoPostaci.pasek(ctx, x0 + pw + 12, ny + i * 3.65, pw, 1 - c.hunger, "rgba(150,170,80,0.95)", c.hunger > 0.6 ? "sytość — głodny!" : "sytość", i * 0.82);
             ctx.save(); ctx.font = $"italic {Js.Js.S(i * 0.88)}px {Ink.SERIF}"; ctx.fillStyle = "rgba(232,214,180,0.95)"; ctx.textAlign = "left";
             var zamiar = !string.IsNullOrEmpty(c.zamiar) ? $"Teraz: {c.zamiar}." : "Czeka.";
-            var linie = OknoPostaci.lamLinie(ctx, zamiar, xMax - x0 - kwadrat - 10, 1);
+            var linie = OknoPostaci.lamLinie(ctx, zamiar, xMax - x0, 1);
             if (linie.Count > 0) ctx.fillText(linie[0], x0, ny + i * 5.75);
             ctx.restore();
 

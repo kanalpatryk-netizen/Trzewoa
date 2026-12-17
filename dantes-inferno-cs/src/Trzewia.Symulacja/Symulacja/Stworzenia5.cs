@@ -297,7 +297,7 @@ namespace Trzewia.Symulacja
             c.kujeT = sim.tick; c.kujeX = x; c.kujeY = y;
             // (etap 8, Krąg ze zmianami: silniejszy kuje lekko szybciej — Sila.Mnoznik; poza tym ×1)
             var sila = RACES[c.race].digPower * mnoznik(sim, c, "kopanie") * cechaNacji(sim.clans[c.clan]).kopanie * (1 + c.mad * K.kopanieOdSzalenstwa) * Sila.Mnoznik(c) * KopanieZiemi.mnoznikKucia(c)
-                * Ekwipunek.mnoznikKopania(c);
+                * DrzewoUlepszen.kopanie(sim);
             // Alpha, etap 3: postęp zostaje w kaflu (w.kucie), nie w kopaczu
             var wSzybie = w.wSzybie(x, y) && y > w.salaOltarza.y1;
             var tempo = rolaPostaci(c) != null && t != T.CORE

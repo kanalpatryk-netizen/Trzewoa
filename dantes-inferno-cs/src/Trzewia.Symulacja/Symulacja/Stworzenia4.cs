@@ -128,7 +128,7 @@ namespace Trzewia.Symulacja
                     c.face = kier;
                     zamiar(p.typ == "sen" ? "śpi w sypialni — sen zdejmie osłabienia"
                         : !string.IsNullOrEmpty(pom.brak) ? $"czeka: {nazwa} — {pom.brak}" : pom.rodzaj == "warsztat" ? "robi krzyże ze złota w warsztacie"
-                        : Ekwipunek.coUlepsza(sim, pom) is { } co ? $"ulepsza w kuźni: {co}" : "kuje zbroję dla rycerza w kuźni", Job.STOI, Z);
+                        : "kuje zbroję dla rycerza w kuźni", Job.STOI, Z);
                     return true;
                 }
                 bool tam(double x, double y) => Math.Abs(x - mx) <= 1 && y == my && stoi(sim, x, y);

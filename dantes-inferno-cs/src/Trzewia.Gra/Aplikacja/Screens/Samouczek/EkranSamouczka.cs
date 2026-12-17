@@ -750,29 +750,10 @@ namespace Trzewia.Aplikacja
         public Wskazanie? przyciskPauzy() =>
             gra.miejscePrzycisku("pauza") is { } b ? Wskazanie.Pole(new Obszar(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2)) : null;
 
-        // ------------------------------------------------------------------ ekwipunek
-
-        /// <summary>
-        /// Pole okna ekwipunku przy rzeczy rycerza o tym wzorze: „zaloz” (karta w skrzyni) albo „ulepsz” (przycisk przy
-        /// rzeczy na sobie) — null, gdy okna nie ma albo rzecz jest gdzie indziej.
-        /// </summary>
-        public Wskazanie? poleRzeczy(string akcja, string wzor, string? podpis = null)
-        {
-            var p = ludRoli("rycerz").FirstOrDefault()?.ekw?.FirstOrDefault(q => q.wzor == wzor);
-            return p != null && gra.poleEkwipunku(akcja, p.nr) is { } f ? Wskazanie.Pole(new Obszar(f.x, f.y, f.w, f.h), podpis) : null;
-        }
-
-        /// <summary>Rycerz ma na sobie rzecz o tym wzorze.</summary>
-        public bool rycerzNosi(string wzor) =>
-            ludRoli("rycerz").FirstOrDefault() is { } r && Ekwipunek.wzor(wzor) is { } w && Ekwipunek.zalozony(r, w.slot)?.wzor == wzor;
-
-        /// <summary>Któraś rzecz rycerza czeka na ulepszenie w kuźni (albo już jest kuta).</summary>
-        public bool ulepszenieRycerza() =>
-            ludRoli("rycerz").FirstOrDefault() is { } r && r.ekw != null && r.ekw.Any(p => Ekwipunek.zlecenie(sim, r, p) != null);
-
         // ------------------------------------------------------------------ zasoby na naukę
 
         public void zapewnijKrew(double n) { if (sim.krew - sim.rezerwa.krew < n) sim.krew = sim.rezerwa.krew + n; }
+        public void zapewnijZelazo(double n) { if (sim.zelazo < n) sim.zelazo = n; }
         public void zapewnijWiare(double n) { if (sim.wiara - sim.rezerwa.wiara < n) sim.wiara = sim.rezerwa.wiara + n; }
 
         /// <summary>Rycerz od razu ma siłę na dźwignię (lekcja mówi o tym wprost).</summary>

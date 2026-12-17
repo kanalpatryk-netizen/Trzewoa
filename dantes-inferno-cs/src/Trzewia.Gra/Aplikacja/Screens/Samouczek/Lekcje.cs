@@ -434,46 +434,34 @@ namespace Trzewia.Aplikacja
                     },
                     grabarzeNaPlan("kuznia", "Zaznacz grabarzy (A) i dotknij planu — wykują izbę.", p => p.naZiemi != true),
                 },
-                koniec = T("Kuźnia przerabia żelazo na zbroję dla rycerza i ulepsza rzeczy z ekwipunku, warsztat — złoto na wiarę. Żelazo i złoto grabarze wybierają z żył: rdzawej i złotej skały. Gotowa izba pojawi się w oknie grabarza jako „Pracuj w kuźni”."),
+                koniec = T("Kuźnia przerabia żelazo na zbroję dla rycerza, warsztat — złoto na wiarę. Żelazo i złoto grabarze wybierają z żył: rdzawej i złotej skały. Gotowa izba pojawi się w oknie grabarza jako „Pracuj w kuźni”."),
             },
 
-            // 12 ----------------------------------------------------------------------------------------------- ekwipunek
+            // 12 ------------------------------------------------------------------------------------- drzewo ulepszeń
+            // (17.12) zamiast lekcji „Ekwipunek” — ekwipunek usunięty na prośbę użytkownika
             new Lekcja
             {
-                tytul = "Ekwipunek",
-                slowo = "Każdy pielgrzym niesie swoje rzeczy: broń, strój i skrzynię z zapasem. Co cięższe, mocniej bije albo lepiej chroni — ale ciąży w marszu.",
-                przygotuj = s => { s.gra.odznaczWszystkich(); s.pokazObozu(13); },
+                tytul = "Drzewo ulepszeń",
+                slowo = "Szóstka nie zbiera łupów. Rośnie razem: każdy węzeł drzewa działa od razu na wszystkich.",
+                przygotuj = s => { s.gra.odznaczWszystkich(); s.zapewnijZelazo(1); },
                 kroki = new List<Krok>
                 {
-                    zaznaczRole("rycerz", "Zaznacz rycerza: jego ramka w księdze albo D."),
                     new Krok
                     {
-                        tekst = T("W oknie rycerza, po prawej, jest mały kwadracik ze skrzynią. Dotknij go albo naciśnij I."),
-                        klawisze = new[] { Akcja.ekwipunek },
-                        wskaz = s => Wskazanie.Pole(s.gra.poleOkna("ekwipunek"), "ekwipunek"),
-                        gotowe = (s, _) => s.gra.otwarteOknoEkwipunku,
+                        tekst = T("Na dole, za młotkiem, jest medalion z drzewem. Dotknij go albo naciśnij U."),
+                        klawisze = new[] { Akcja.ulepszenia },
+                        wskaz = s => Wskazanie.Pole(s.gra.poleBudowy("drzewo"), "drzewo"),
+                        gotowe = (s, _) => s.gra.otwarteOknoUlepszen,
                         cofa = true,
                     },
                     new Krok
                     {
-                        tekst = T("U góry to, co rycerz ma na sobie, niżej jego skrzynia. Dotknij „Przeszywanicy” — jest dużo lżejsza od kolczugi."),
-                        wskaz = s => s.poleRzeczy("zaloz", "przeszywanica", "załóż"),
-                        // stan, nie zdarzenie: kto wrócił do lekcji w przeszywanicy, nie musi jej zdejmować i zakładać
-                        gotowe = (s, _) => s.rycerzNosi("przeszywanica"),
-                    },
-                    new Krok
-                    {
-                        tekst = T("Statystyki pod skrzynią już się zmieniły: w lżejszym stroju rycerz chodzi szybciej i wolniej głodnieje, ale słabiej go chroni. Zielone liczby są lepsze niż na początku, czerwone — gorsze."),
-                        rozumiem = true,
-                    },
-                    new Krok
-                    {
-                        tekst = T("Przy rzeczach na sobie jest „Ulepsz”: kuźnia podniesie poziom za żelazo. Dotknij go przy mieczu."),
-                        wskaz = s => s.poleRzeczy("ulepsz", "miecz", "ulepsz"),
-                        gotowe = (s, _) => s.ulepszenieRycerza(),
+                        tekst = T("Trzy gałęzie: obrażenia płaci się krwią, chód — jedzeniem z worów, kopanie — żelazem. Dotknij pierwszego węzła kopania."),
+                        wskaz = s => s.gra.poleUlepszen("kup", "kopanie") is { } p ? Wskazanie.Pole(new Obszar(p.x, p.y, p.w, p.h), "kup") : null,
+                        gotowe = (s, _) => DrzewoUlepszen.poziom(s.gra.sim, "kopanie") >= 1,
                     },
                 },
-                koniec = T("Ulepszenie czeka w kolejce kuźni: zrobi je grabarz, który w niej pracuje, gdy będzie żelazo — w oknie widać, ile już zrobił. Każdy zaczyna z rzeczami na 1. poziomie, najwyższy jest 5. Okno zamyka ×, kwadracik, I albo Esc."),
+                koniec = T("Grabarze kują już szybciej. Węzły kupuje się po kolei, każda gałąź ma ich osiem. Okno zamyka ×, medalion, U albo Esc."),
             },
 
             // 13 ---------------------------------------------------------------------------------------------- dom na łące

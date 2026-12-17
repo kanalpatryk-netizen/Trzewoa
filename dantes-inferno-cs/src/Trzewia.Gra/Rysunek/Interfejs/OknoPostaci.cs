@@ -1,8 +1,8 @@
-// Port: alpha-1/src/render/okno-postaci.ts — okno postaci (Alpha 1): po zaznaczeniu postaci (albo grupy) w lewym dolnym
-// rogu płyty staje kamienna tablica — imię (albo „Robotnicy”, „Oddział”) i role, portret w złotej niszy z paskami życia
-// i sytości, zamiarem i stanami (dla grupy — wszyscy w jednej niszy), a pod spodem „możliwości”: Cud, Módl się,
-// Do ołtarza, Kop drogę wiernych, praca w warsztacie i kuźni, zbroja, sen, naprawa liny. Zwraca pola do kliknięcia.
-// Nazwy jednoliterowe jak w źródle.
+// Port: alpha-1/src/render/okno-postaci.ts — okno postaci. 17.12: wygląd według rysunku użytkownika — czarna tablica
+// w ramie barwy roli, w lewym górnym rogu łukowy witraż roli z oddychającym popiersiem, obok nazwa roli, życie (serce)
+// i sytość (wątroba), zamiar i stany; u góry „okno postaci” i X, na dole szóstka ①–⑥ (klik zaznacza). „Możliwości”
+// (Cud, Módl się, Do ołtarza, Kop drogę wiernych, praca w warsztacie i kuźni, zbroja, naprawa liny…) stoją na osobnej
+// kamiennej płytce nad oknem. Zwraca pola do kliknięcia. Nazwy jednoliterowe jak w źródle.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -245,57 +245,6 @@ namespace Trzewia.Rysunek
             return C;
         }
 
-        /// <summary>Miejsca w niszy grupowej: x (część szerokości), rząd (0 — z przodu), skala.</summary>
-        static readonly (double x, double st, double s)[] MIEJSCA_W_NISZY = { (0, 0, 1), (-0.27, 1, 0.92), (0.27, 1, 0.92), (-0.47, 2, 0.84), (0.47, 2, 0.84), (-0.14, 2, 0.8), (0.15, 2, 0.8) };
-        static readonly Dictionary<string, int> KOLEJNOSC_ROLI = new Dictionary<string, int> { ["rycerz"] = 0, ["pobozny"] = 1, ["robotnik"] = 2 };
-
-        static (Path2D sciezka, (double cx, double cy, double R, double a0, double a1) luk) lukNiszy(double A, double M, double g, double B)
-        {
-            var C = Math.Min(B * 0.3, g * 0.16); var o = (Math.Pow(g / 2, 2) + C * C) / (2 * C); double E = A + g / 2, Q = M + o, I = Math.Asin(g / 2 / o); var Y = new Path2D();
-            // Math.asin: JsMath nie ma asin — wynik .NET (różnica co najwyżej w ostatnim bicie)
-            Y.moveTo(A, M + B); Y.lineTo(A, M + C); Y.arc(E, Q, o, -Math.PI / 2 - I, -Math.PI / 2 + I); Y.lineTo(A + g, M + B); Y.closePath();
-            return (Y, (E, Q, o, -Math.PI / 2 - I, -Math.PI / 2 + I));
-        }
-
-        /// <summary>Cały oddział w jednej złotej niszy, rzędami (rycerz z przodu), z „+N”, gdy się nie mieszczą.</summary>
-        static void grupaWNiszy(IPlotno ctx, Sim M, List<Creature> g, double B, double C, double o, double E, double Q)
-        {
-            var (I, Y) = lukNiszy(B, C, o, E);
-            ctx.save(); Fresk.pigment(ctx, I, FRESK.zloto, 0.9, "zloto");
-            var i = 0.5 + 0.5 * JsM.Sin(Q * 13e-4); var w = ctx.createRadialGradient(B + o * (0.4 + 0.2 * i), C + E * 0.35, 1, B + o / 2, C + E * 0.5, o * 0.6);
-            w.addColorStop(0, "rgba(255,236,170,0.36)"); w.addColorStop(1, "rgba(60,30,8,0.42)"); ctx.fillStyle = w; ctx.fill(I); ctx.clip(I);
-            double G = C + E - 9, h = E * 0.085;
-            for (int K = 2; K >= 1; K--)
-            {
-                double S = G - K * h, J = o * (K == 2 ? 0.98 : 0.8), m = B + (o - J) / 2;
-                ctx.fillStyle = K == 2 ? "rgba(92,62,36,0.85)" : "rgba(110,76,44,0.9)"; ctx.fillRect(m, S, J, G - S + 9); ctx.fillStyle = "rgba(255,226,170,0.28)"; ctx.fillRect(m, S, J, 1.5); ctx.fillStyle = "rgba(30,14,4,0.25)"; ctx.fillRect(m, S + h * 0.55, J, h * 0.45);
-            }
-            ctx.fillStyle = "rgba(46,24,10,0.6)"; ctx.fillRect(B, G, o, 9);
-            var a = ctx.createRadialGradient(B + o / 2, G - E * 0.5, 4, B + o / 2, G - E * 0.5, E * 0.75);
-            a.addColorStop(0, "rgba(255,244,200,0.4)"); a.addColorStop(1, "rgba(255,240,190,0)"); ctx.fillStyle = a; ctx.fillRect(B, C, o, E);
-            var k = g.OrderBy(K => KOLEJNOSC_ROLI[SLud.rolaPostaci(K)!]).ThenBy(K => K.id).Take(MIEJSCA_W_NISZY.Length).ToList();
-            double D = E * 0.66, l = Math.Min(o * 0.92, D * 2.1);
-            var U = k.Select((K, S) => (c: K, m: MIEJSCA_W_NISZY[S])).OrderByDescending(K => K.m.st).ThenByDescending(K => Math.Abs(K.m.x)).ToList();
-            foreach (var (K, S) in U)
-            {
-                double J = B + o / 2 + S.x * l, m = G - S.st * h;
-                ctx.fillStyle = "rgba(30,14,4,0.38)"; ctx.beginPath(); ctx.ellipse(J, m, D * S.s * 0.2, D * S.s * 0.045, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.save(); ctx.translate(J, m); Figury.rysujPostac(ctx, M, kopiaDoOkna(K, S.x > 0.01 ? -1 : 1), D * S.s, Q + K.id * 131, "stoi"); ctx.restore();
-            }
-            ctx.restore(); ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = FRESK.czerwien; ctx.stroke(I); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(227,214,182,0.7)"; ctx.stroke(I); ctx.fillStyle = "rgba(236,224,196,0.9)";
-            for (int K = 1; K < 14; K++)
-            {
-                var S = Y.a0 + (Y.a1 - Y.a0) * (K / 14.0);
-                ctx.beginPath(); ctx.arc(Y.cx + JsM.Cos(S) * (Y.R - 6), Y.cy + JsM.Sin(S) * (Y.R - 6), 1.6, 0, Math.PI * 2); ctx.fill();
-            }
-            ctx.restore();
-            if (g.Count > MIEJSCA_W_NISZY.Length)
-            {
-                ctx.save(); ctx.font = $"600 {Js.Js.S(Math.Max(13, E * 0.13))}px {Ink.SERIF_TYTUL}"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(40,20,6,0.9)";
-                ctx.fillText($"+{g.Count - MIEJSCA_W_NISZY.Length}", B + o - 10, C + E - 12); ctx.restore();
-            }
-        }
-
         internal static Styl barwaRoli(string r, double a) { var b = Druzyna.BARWA_ROLI[r]; return Barwa.Rgba(b.r, b.g, b.b, a); }
 
         /// <summary>Etap 8: siła za nazwą roli — po kropce, w barwie złota.</summary>
@@ -305,86 +254,340 @@ namespace Trzewia.Rysunek
             ctx.fillStyle = "rgba(244,214,150,0.95)"; ctx.fillText(tekst, x, y);
         }
 
-        /// <param name="miejsce">
-        /// 2.12: płyta sięga do dołu ekranu, a obok leży księga — okno kończy się przed nią (`prawa`, w razie potrzeby
-        /// węższe), a gdy się tam nie zmieści — stoi nad pasem z księgą (`gora`).
-        /// </param>
-        public static List<PoleOkna> rysujOknoPostaci(IPlotno ctx, Sim M, Plate g, List<Creature> B, (double x, double y) kursor, double czas, (double prawa, double gora)? miejsce = null, bool ekwipunekOtwarty = false)
+        // ── 17.12: okno postaci według rysunku ────────────────────────────────────────────────────────────────────────
+        // Czarna tablica w ramie barwy roli. W lewym górnym rogu łukowy witraż roli (rycerz — miecz, grabarz — kilof,
+        // mnich — krzyż), a przed nim popiersie postaci (od pół tułowia do czubka głowy), które oddycha. Obok nazwa roli,
+        // pasek życia z sercem i pasek sytości z wątrobą; u góry „okno postaci” i X; na dole sześć pól ①–⑥ — szóstka
+        // (klik zaznacza tę postać, z Shiftem dokłada). Możliwości stoją osobno, na kamiennej płytce nad oknem.
+
+        /// <summary>Barwy okna wg roli. Na rysunku niebieski, zielony i żółty — w grze stal, mech grobowy i złoto.</summary>
+        public static readonly Dictionary<string, (double r, double g, double b)> BARWA_OKNA = new Dictionary<string, (double, double, double)>
         {
-            if (B.Count == 0) return new List<PoleOkna>();
-            var o = new List<PoleOkna>(); var E = B.Count == 1 ? B[0] : null; var Q = mozliwosciPostaci(M, B);
-            double I = Math.Floor((E != null ? Math.Max(300, Math.Min(360, g.w * 0.3)) : Math.Max(360, Math.Min(440, g.w * 0.36))) + 0.5);
-            var nadPasem = false;
-            if (miejsce is { } mi && g.x + 12 + I > mi.prawa)
+            ["rycerz"] = (134, 170, 224), ["robotnik"] = (126, 168, 98), ["pobozny"] = (232, 184, 86),
+        };
+        /// <summary>Oddział z różnych ról: rama w złocie.</summary>
+        static readonly (double r, double g, double b) BARWA_ODDZIALU = (204, 160, 92);
+
+        /// <summary>Odcień barwy: j &gt; 0 — ku bieli, j &lt; 0 — ku czerni.</summary>
+        static (double r, double g, double b) odcien((double r, double g, double b) k, double j) => j >= 0
+            ? (k.r + (255 - k.r) * j, k.g + (255 - k.g) * j, k.b + (255 - k.b) * j)
+            : (k.r * (1 + j), k.g * (1 + j), k.b * (1 + j));
+        static Styl rgb((double r, double g, double b) k, double a) => Barwa.Rgba(Math.Round(k.r), Math.Round(k.g), Math.Round(k.b), a);
+
+        /// <summary>Witraż roli w częściach łuku (u: 0..1 w poprzek, v: 0..1 w dół): godło z jasnego szkła i ołowiane linie.</summary>
+        sealed class Witraz { public double[][] godlo = null!, olow = null!; public double su, sv; }
+
+        // rozrysowane z rysunków (łuk 425×506 na arkuszu 2000×1500)
+        static readonly Dictionary<string, Witraz> WITRAZE = new Dictionary<string, Witraz>
+        {
+            ["rycerz"] = new Witraz
             {
-                var wz = Math.Floor(mi.prawa - g.x - 12);
-                if (wz >= (E != null ? 280 : 330)) I = wz; else nadPasem = true;
+                su = 0.5, sv = 0.42,
+                godlo = new[]
+                {
+                    new[] { 0.452, 0.184, 0.499, 0.125, 0.546, 0.184, 0.546, 0.57, 0.452, 0.57 },                     // ostrze
+                    new[] { 0.271, 0.625, 0.38, 0.578, 0.499, 0.559, 0.62, 0.578, 0.734, 0.625,
+                            0.734, 0.648, 0.62, 0.607, 0.499, 0.594, 0.38, 0.607, 0.271, 0.648 },                      // jelec
+                    new[] { 0.48, 0.594, 0.518, 0.594, 0.518, 0.767, 0.48, 0.767 },                                    // rękojeść
+                    new[] { 0.499, 0.752, 0.527, 0.785, 0.499, 0.818, 0.471, 0.785 },                                  // głowica
+                },
+                olow = new[]
+                {
+                    new[] { 0.459, 0.0, 0.499, 0.128 }, new[] { 0.536, 0.0, 0.499, 0.128 },
+                    new[] { 0.259, 0.071, 0.452, 0.194 }, new[] { 0.734, 0.075, 0.546, 0.194 },
+                    new[] { 0.0, 0.362, 0.452, 0.549 }, new[] { 1.0, 0.362, 0.546, 0.549 },
+                    new[] { 0.0, 0.777, 0.278, 0.638 }, new[] { 1.0, 0.777, 0.725, 0.638 },
+                    new[] { 0.466, 0.64, 0.224, 1.0 }, new[] { 0.532, 0.64, 0.776, 1.0 },
+                    new[] { 0.482, 0.79, 0.424, 1.0 }, new[] { 0.518, 0.79, 0.569, 1.0 },
+                    new[] { 0.499, 0.233, 0.499, 0.535 },
+                },
+            },
+            ["robotnik"] = new Witraz
+            {
+                su = 0.493, sv = 0.36,
+                godlo = new[]
+                {
+                    new[] { 0.452, 0.174, 0.534, 0.174, 0.534, 0.743, 0.493, 0.775, 0.452, 0.743 },                   // trzonek
+                    new[] { 0.176, 0.381, 0.3, 0.262, 0.493, 0.204, 0.69, 0.262, 0.819, 0.381,
+                            0.8, 0.392, 0.66, 0.305, 0.493, 0.277, 0.33, 0.305, 0.19, 0.392 },                         // grot kilofa
+                },
+                olow = new[]
+                {
+                    new[] { 0.412, 0.0, 0.452, 0.174 }, new[] { 0.584, 0.0, 0.534, 0.174 },
+                    new[] { 0.452, 0.21, 0.534, 0.21 },
+                    new[] { 0.122, 0.164, 0.318, 0.243 }, new[] { 0.875, 0.164, 0.682, 0.243 },
+                    new[] { 0.0, 0.445, 0.176, 0.391 }, new[] { 1.0, 0.445, 0.819, 0.391 },
+                    new[] { 0.452, 0.3, 0.047, 1.0 }, new[] { 0.534, 0.3, 0.953, 1.0 },
+                    new[] { 0.478, 0.757, 0.412, 1.0 }, new[] { 0.512, 0.757, 0.576, 1.0 },
+                },
+            },
+            ["pobozny"] = new Witraz
+            {
+                su = 0.494, sv = 0.39,
+                godlo = new[]
+                {
+                    new[] { 0.428, 0.209, 0.56, 0.209, 0.56, 0.348, 0.776, 0.348, 0.776, 0.441, 0.56, 0.441,
+                            0.56, 0.777, 0.428, 0.777, 0.428, 0.441, 0.224, 0.441, 0.224, 0.348, 0.428, 0.348 },       // krzyż
+                },
+                olow = new[]
+                {
+                    new[] { 0.341, 0.0, 0.428, 0.194 }, new[] { 0.647, 0.0, 0.56, 0.194 }, new[] { 0.428, 0.194, 0.56, 0.194 },
+                    new[] { 0.165, 0.134, 0.412, 0.346 }, new[] { 0.824, 0.134, 0.569, 0.346 },
+                    new[] { 0.0, 0.283, 0.224, 0.366 }, new[] { 1.0, 0.283, 0.776, 0.366 },
+                    new[] { 0.0, 0.628, 0.224, 0.441 }, new[] { 1.0, 0.628, 0.776, 0.441 },
+                    new[] { 0.0, 0.974, 0.419, 0.46 }, new[] { 1.0, 0.974, 0.576, 0.46 },
+                    new[] { 0.358, 1.0, 0.428, 0.792 }, new[] { 0.64, 1.0, 0.56, 0.792 }, new[] { 0.428, 0.792, 0.56, 0.792 },
+                },
+            },
+        };
+
+        /// <summary>Łuk okna: prostokąt z półkolistym szczytem.</summary>
+        static Path2D lukOkna(double x, double y, double w, double h)
+        {
+            var p = new Path2D(); var r = w / 2;
+            p.moveTo(x, y + h); p.lineTo(x, y + r); p.arc(x + r, y + r, r, Math.PI, Math.PI * 2); p.lineTo(x + w, y + h); p.closePath();
+            return p;
+        }
+
+        /// <summary>Oddech postaci w oknie: -1..1, okres ok. 3,8 s (bez ruchu, gdy gracz wyłączył animacje).</summary>
+        static double oddech(Creature c, double czas) => Nastroj.wolnoRuszac() ? JsM.Sin(czas * (2 * Math.PI / 3800) + c.id * 1.7) : 0;
+
+        /// <summary>
+        /// Witraż roli i przed nim popiersie postaci: od pół tułowia do czubka głowy, oddycha (pierś wznosi się wokół pasa).
+        /// Światło zza szkła drga jak płomień świec.
+        /// </summary>
+        static void witraz(IPlotno ctx, Sim sim, string rola, Creature? postac, double x, double y, double w, double h, (double r, double g, double b) k, double czas)
+        {
+            var luk = lukOkna(x, y, w, h); var wz = WITRAZE[rola];
+            double U(double u) => x + u * w; double V(double v) => y + v * h;
+            var migot = Nastroj.wolnoRuszac() ? 0.9 + 0.1 * JsM.Sin(czas * 1.7e-3) * JsM.Sin(czas * 0.63e-3 + 1) : 1;
+            ctx.save(); ctx.clip(luk);
+            ctx.fillStyle = rgb(odcien(k, -0.82), 1); ctx.fillRect(x, y, w, h);
+            double sx = U(wz.su), sy = V(wz.sv);
+            var sw = ctx.createRadialGradient(sx, sy, 1, sx, sy, h * 0.8);
+            sw.addColorStop(0, rgb(odcien(k, 0.3), 0.8 * migot)); sw.addColorStop(0.5, rgb(odcien(k, -0.25), 0.5 * migot)); sw.addColorStop(1, rgb(odcien(k, -0.6), 0.25));
+            ctx.fillStyle = sw; ctx.fillRect(x, y, w, h);
+            // szyby między ołowiem: co druga przyciemniona — klinami od środka godła
+            ctx.fillStyle = "rgba(0,0,0,0.16)";
+            for (int i = 0; i < 12; i += 2)
+            {
+                double a0 = i * Math.PI / 6 + 0.2, a1 = a0 + Math.PI / 6;
+                ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + JsM.Cos(a0) * h * 2, sy + JsM.Sin(a0) * h * 2); ctx.lineTo(sx + JsM.Cos(a1) * h * 2, sy + JsM.Sin(a1) * h * 2); ctx.closePath(); ctx.fill();
             }
-            double Y = 14, i = Math.Max(12, Math.Min(15, I * 0.042)), w = i * 3.1;
-            double G = E != null ? Math.Min(150, g.h * 0.26) : Math.Min(150, g.h * 0.27), h = 2, a = Math.Max(32, i * 2.5), k = 6, D = Math.Ceiling(Q.Count / h), l = i * 2.7;
-            double U = Math.Floor(Y + w + G + 10 + i * 1.6 + Math.Max(1, D) * (a + k) + l + Y * 0.4 + 0.5), K = g.x + 12;
-            double S = nadPasem ? Math.Max(g.y + 12, miejsce!.Value.gora - U) : Math.Max(g.y + 12, g.y + g.h - U - 12);
-            bool J(Obszar N) => kursor.x >= N.x && kursor.x <= N.x + N.w && kursor.y >= N.y && kursor.y <= N.y + N.h;
-            Panele.panelKamien(ctx, K, S, I, U, 10); o.Add(new PoleOkna { akcja = "tlo", x = K, y = S, w = I, h = U }); ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-            var m = E != null ? SLud.rolaPostaci(E) : null; var s = new HashSet<string?>(B.Select(N => SLud.rolaPostaci(N)));
-            var R = E == null && s.Count == 1 ? SLud.rolaPostaci(B[0]) : null;
-            var V = E != null ? Overlay.creatureName(E) : R != null ? SLud.NAZWA_ROLI_MNOGA[R].Substring(0, 1).ToUpperInvariant() + SLud.NAZWA_ROLI_MNOGA[R].Substring(1) : "Oddział";
-            ctx.font = $"600 {Js.Js.S(i * 1.6)}px {Ink.SERIF_TYTUL}"; ctx.fillStyle = "rgba(250,228,174,1)"; ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 3; ctx.fillText(V, K + Y, S + Y + i * 1.25, I - Y * 2 - 30); ctx.shadowBlur = 0; ctx.font = $"{Js.Js.S(i * 0.85)}px {Ink.SERIF}";
-            if (E != null && m != null)
+            void sciezka(double[] p, bool zamknij)
             {
-                var rolaNapis = string.Join(" ", SLud.NAZWA_ROLI[m].ToUpperInvariant().ToCharArray());
-                ctx.fillStyle = barwaRoli(m, 0.95); ctx.fillText(rolaNapis, K + Y, S + Y + i * 2.55);
-                // etap 8 (Krąg ze zmianami): poziom siły i ile już do następnego
-                napisSily(ctx, $"siła {Js.Js.S(Sila.Poziom(E))}  ({Js.Js.S(Math.Floor(Sila.Postep(E) * 100))}% do {Js.Js.S(Sila.Poziom(E) + 1)})", K + Y + ctx.measureText(rolaNapis).width, S + Y + i * 2.55);
+                ctx.beginPath(); ctx.moveTo(U(p[0]), V(p[1]));
+                for (int i = 2; i < p.Length; i += 2) ctx.lineTo(U(p[i]), V(p[i + 1]));
+                if (zamknij) ctx.closePath();
+            }
+            // godło: jasne szkło
+            foreach (var p in wz.godlo)
+            {
+                sciezka(p, true);
+                var gs = ctx.createLinearGradient(0, y, 0, y + h);
+                gs.addColorStop(0, rgb(odcien(k, 0.72), 0.95 * migot)); gs.addColorStop(1, rgb(odcien(k, 0.35), 0.85 * migot));
+                ctx.fillStyle = gs; ctx.fill();
+            }
+            // ołów: ciemna linia z wąskim odblaskiem w barwie roli
+            double L = Math.Max(2, w * 0.032);
+            ctx.lineCap = "round"; ctx.lineJoin = "round";
+            foreach (var (gr, styl) in new[] { (L, (Styl)"rgba(14,11,10,0.95)"), (L * 0.34, rgb(odcien(k, 0.15), 0.6)) })
+            {
+                ctx.lineWidth = gr; ctx.strokeStyle = styl;
+                foreach (var p in wz.olow) { sciezka(p, false); ctx.stroke(); }
+                foreach (var p in wz.godlo) { sciezka(p, true); ctx.stroke(); }
+            }
+            // popiersie przed witrażem
+            if (postac != null) popiersie(ctx, sim, postac, x + w * 0.5, y + h, h, czas, w);
+            // dół łuku tonie w cieniu — popiersie wyrasta z tablicy, nie wisi w powietrzu
+            var cien = ctx.createLinearGradient(0, y + h * 0.72, 0, y + h);
+            cien.addColorStop(0, "rgba(8,6,6,0)"); cien.addColorStop(1, "rgba(8,6,6,0.75)");
+            ctx.fillStyle = cien; ctx.fillRect(x, y + h * 0.72, w, h * 0.28);
+            ctx.restore();
+            ctx.save();
+            ctx.lineWidth = Math.Max(2.5, w * 0.03); ctx.strokeStyle = rgb(k, 0.95); ctx.stroke(luk);
+            ctx.restore();
+        }
+
+        /// <summary>
+        /// Popiersie: cała postać w skali, przy której dół łuku (`dol`) tnie ją w pół tułowia — nad głową zostaje witraż.
+        /// Duszki są upieczone najwyżej na 80 px, więc postać nie rośnie ponad ~2,3 raza (dalej robi się z niej mydło).
+        /// Oddycha: pierś i barki rosną i opadają wokół pasa.
+        /// </summary>
+        static void popiersie(IPlotno ctx, Sim sim, Creature c, double cx, double dol, double wysLuku, double czas, double szer)
+        {
+            double fh = Math.Min(wysLuku * 1.5, 185), stopy = dol + fh * 0.47, pas = stopy - fh * 0.5, b = oddech(c, czas);
+            ctx.save();
+            ctx.translate(cx, pas); ctx.scale(1 + 0.012 * b, 1 + 0.024 * b); ctx.translate(0, stopy - pas);
+            ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = Math.Max(4, szer * 0.06);
+            Figury.rysujPostac(ctx, sim, kopiaDoOkna(c, 1), fh, czas + c.id * 131, "stoi");
+            ctx.restore();
+        }
+
+        /// <summary>Serce przy pasku życia (bije szybciej, gdy życia mało).</summary>
+        static void serce(IPlotno ctx, double cx, double cy, double s, (double r, double g, double b) obrys, double zycie, double czas)
+        {
+            var tempo = zycie < 0.35 ? 2.6 : 1.1;
+            var bicie = Nastroj.wolnoRuszac() ? Math.Pow(Math.Max(0, JsM.Sin(czas * 6.283e-3 * tempo)), 8) : 0;
+            ctx.save(); ctx.translate(cx, cy); var sk = s * (1 + 0.07 * bicie); ctx.scale(sk, sk);
+            ctx.beginPath();
+            ctx.moveTo(0, 0.42);
+            ctx.bezierCurveTo(-0.14, 0.3, -0.52, 0.06, -0.5, -0.18);
+            ctx.bezierCurveTo(-0.48, -0.5, -0.08, -0.52, 0, -0.24);
+            ctx.bezierCurveTo(0.08, -0.52, 0.48, -0.5, 0.5, -0.18);
+            ctx.bezierCurveTo(0.52, 0.06, 0.14, 0.3, 0, 0.42);
+            ctx.closePath();
+            var gr = ctx.createLinearGradient(0, -0.5, 0, 0.45);
+            gr.addColorStop(0, "rgba(222,40,30,1)"); gr.addColorStop(1, "rgba(130,10,10,1)");
+            ctx.fillStyle = gr; ctx.fill();
+            ctx.lineWidth = 0.09; ctx.strokeStyle = rgb(obrys, 0.95); ctx.stroke();
+            ctx.fillStyle = "rgba(255,200,180,0.45)"; ctx.beginPath(); ctx.ellipse(-0.24, -0.22, 0.09, 0.05, -0.6, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        /// <summary>Wątroba przy pasku sytości: dwa płaty, ostry koniec w lewo w dół.</summary>
+        static void watroba(IPlotno ctx, double cx, double cy, double s, (double r, double g, double b) obrys)
+        {
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+            ctx.beginPath();
+            ctx.moveTo(-0.42, 0.3);
+            ctx.bezierCurveTo(-0.56, 0.06, -0.46, -0.28, -0.14, -0.3);
+            ctx.bezierCurveTo(0.1, -0.32, 0.4, -0.36, 0.52, -0.27);
+            ctx.bezierCurveTo(0.57, -0.12, 0.4, 0.02, 0.18, 0.04);
+            ctx.bezierCurveTo(0.0, 0.06, -0.15, 0.12, -0.24, 0.24);
+            ctx.bezierCurveTo(-0.3, 0.33, -0.37, 0.35, -0.42, 0.3);
+            ctx.closePath();
+            var gr = ctx.createLinearGradient(0, -0.35, 0, 0.3);
+            gr.addColorStop(0, "rgba(160,52,22,1)"); gr.addColorStop(1, "rgba(98,26,10,1)");
+            ctx.fillStyle = gr; ctx.fill();
+            ctx.lineWidth = 0.08; ctx.strokeStyle = rgb(obrys, 0.95); ctx.stroke();
+            ctx.strokeStyle = "rgba(60,14,6,0.6)"; ctx.lineWidth = 0.035; ctx.beginPath(); ctx.moveTo(0.04, -0.3); ctx.quadraticCurveTo(0.02, -0.1, -0.12, 0.08); ctx.stroke();
+            ctx.restore();
+        }
+
+        /// <summary>Pasek okna: rama w barwie roli, ciemny żłób, wypełnienie z odblaskiem u góry.</summary>
+        static void pasekOkna(IPlotno ctx, double x, double y, double w, double h, double v, (double r, double g, double b) wypelnienie, (double r, double g, double b) rama, bool alarm, double czas)
+        {
+            v = Math.Max(0, Math.Min(1, v));
+            ctx.save();
+            ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(x, y, w, h);
+            if (v > 0)
+            {
+                var gr = ctx.createLinearGradient(0, y, 0, y + h);
+                gr.addColorStop(0, rgb(odcien(wypelnienie, 0.25), 1)); gr.addColorStop(0.45, rgb(wypelnienie, 1)); gr.addColorStop(1, rgb(odcien(wypelnienie, -0.35), 1));
+                ctx.fillStyle = gr; ctx.fillRect(x, y, w * v, h);
+            }
+            var puls = alarm && Nastroj.wolnoRuszac() ? 0.5 + 0.5 * JsM.Sin(czas * 8e-3) : 0;
+            ctx.lineWidth = Math.Max(1.5, h * 0.22); ctx.strokeStyle = alarm ? Barwa.Rgba(236, 80, 60, 0.6 + 0.4 * puls) : rgb(rama, 0.9);
+            ctx.strokeRect(x, y, w, h);
+            ctx.restore();
+        }
+
+        static string wielka(string s) => s.Length == 0 ? s : s.Substring(0, 1).ToUpperInvariant() + s.Substring(1);
+
+        /// <summary>Szóstka do pól ①–⑥: lud z rolą, po kolei (żywi i polegli, póki ich ciało jest w świecie).</summary>
+        public static List<Creature> szostka(Sim sim) => sim.creatures.Where(c => SLud.rolaPostaci(c) != null).OrderBy(c => c.id).Take(6).ToList();
+
+        static readonly string[] CYFRY = { "1", "2", "3", "4", "5", "6" };
+
+        /// <summary>Pole ①–⑥: popiersie członka szóstki (głowa i barki), kreska życia, numer w kółku; wybrany — jasna rama.</summary>
+        static void poleSzostki(IPlotno ctx, Sim sim, Creature? c, int nr, double x, double y, double s, bool wybrany, bool nad,
+            (double r, double g, double b) barwaOkna, double czas)
+        {
+            var rola = c != null ? SLud.rolaPostaci(c) : null;
+            var k = rola != null ? BARWA_OKNA[rola] : barwaOkna;
+            bool zywy = c != null && !c.dead;
+            ctx.save();
+            ctx.fillStyle = "rgba(8,7,6,0.95)"; ctx.fillRect(x, y, s, s);
+            if (c != null)
+            {
+                ctx.save(); ctx.beginPath(); ctx.rect(x, y, s, s); ctx.clip();
+                var tl = ctx.createRadialGradient(x + s * 0.5, y + s * 0.42, 1, x + s * 0.5, y + s * 0.5, s * 0.75);
+                tl.addColorStop(0, rgb(odcien(k, -0.45), zywy ? 0.7 : 0.25)); tl.addColorStop(1, rgb(odcien(k, -0.85), 0.6));
+                ctx.fillStyle = tl; ctx.fillRect(x, y, s, s);
+                if (!zywy) ctx.globalAlpha = 0.35;
+                double fh = s * 1.75, stopy = y + s * 0.2 + fh * 0.98;
+                ctx.translate(x + s * 0.5, stopy);
+                Figury.rysujPostac(ctx, sim, kopiaDoOkna(c, 1), fh, czas + c.id * 131, "stoi");
+                ctx.restore();
+                if (!zywy)
+                {
+                    ctx.strokeStyle = "rgba(200,190,170,0.7)"; ctx.lineWidth = Math.Max(2, s * 0.04); ctx.lineCap = "round";
+                    ctx.beginPath(); ctx.moveTo(x + s * 0.5, y + s * 0.3); ctx.lineTo(x + s * 0.5, y + s * 0.78); ctx.moveTo(x + s * 0.36, y + s * 0.44); ctx.lineTo(x + s * 0.64, y + s * 0.44); ctx.stroke();
+                }
+                else
+                {
+                    double hh = Math.Max(3, s * 0.06), z = Math.Max(0, Math.Min(1, c.hp / SLud.maxHp(sim, c)));
+                    ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(x + s * 0.08, y + s - hh - s * 0.07, s * 0.84, hh);
+                    ctx.fillStyle = z < 0.35 ? "rgba(236,70,50,1)" : "rgba(196,34,26,1)"; ctx.fillRect(x + s * 0.08, y + s - hh - s * 0.07, s * 0.84 * z, hh);
+                }
+            }
+            // rama pola i numer w kółku
+            var gr = Math.Max(2, s * 0.035);
+            if (wybrany) { ctx.shadowColor = rgb(odcien(k, 0.2), 0.9); ctx.shadowBlur = s * 0.12; }
+            ctx.lineWidth = wybrany ? gr * 1.5 : gr; ctx.strokeStyle = rgb(wybrany ? odcien(k, 0.35) : k, wybrany ? 1 : nad ? 0.95 : c != null ? 0.7 : 0.35);
+            ctx.strokeRect(x, y, s, s); ctx.shadowBlur = 0;
+            double r = s * 0.1, ox = x + s * 0.16, oy = y + s * 0.16;
+            ctx.fillStyle = "rgba(8,7,6,0.75)"; ctx.beginPath(); ctx.arc(ox, oy, r, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = Math.Max(1.2, r * 0.16); ctx.strokeStyle = rgb(k, c != null ? 0.95 : 0.45); ctx.stroke();
+            ctx.font = $"{Js.Js.S(r * 1.45)}px {Ink.SERIF_PISMO}"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillStyle = rgb(k, c != null ? 1 : 0.5); ctx.fillText(CYFRY[nr], ox, oy + r * 0.08);
+            ctx.restore();
+        }
+
+        /// <summary>Opis do wolnego miejsca pod paskami: dwa wiersze (zamiar albo kto pod kursorem; stany i siła).</summary>
+        static void opisPostaci(IPlotno ctx, Sim sim, List<Creature> B, Creature? nadPolem, double x, double y, double szer, double f)
+        {
+            ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+            var E = nadPolem ?? (B.Count == 1 ? B[0] : null);
+            if (E != null)
+            {
+                var rola = SLud.rolaPostaci(E);
+                string w1 = nadPolem != null
+                    ? $"{wielka(rola != null ? SLud.NAZWA_ROLI[rola] : "")} {Overlay.creatureName(E)}{(E.dead ? " — poległ" : $" — życie {Js.Js.S(Math.Ceiling(E.hp))} z {Js.Js.S(SLud.maxHp(sim, E))}")}"
+                    : !string.IsNullOrEmpty(E.zamiar) ? $"Teraz: {E.zamiar}." : "Czeka.";
+                ctx.font = $"italic {Js.Js.S(f)}px {Ink.SERIF}"; ctx.fillStyle = "rgba(232,214,180,0.95)";
+                ctx.fillText(lamLinie(ctx, w1, szer, 1)[0], x, y);
+                if (E.dead) { ctx.restore(); return; }
+                var stany = SLud.stanyPostaci(sim, E).Take(2).ToList();
+                double xx = x, y2 = y + f * 1.45;
+                ctx.font = $"{Js.Js.S(f * 0.92)}px {Ink.SERIF}";
+                foreach (var st in stany)
+                {
+                    var t = $"• {st.nazwa}   ";
+                    ctx.fillStyle = st.uspiony == true ? "rgba(190,180,160,0.85)" : st.dobry ? "rgba(250,226,150,0.98)" : "rgba(236,112,96,0.98)";
+                    ctx.fillText(t, xx, y2); xx += ctx.measureText(t).width;
+                }
+                ctx.fillStyle = "rgba(244,214,150,0.95)";
+                ctx.fillText($"siła {Js.Js.S(Sila.Poziom(E))} ({Js.Js.S(Math.Floor(Sila.Postep(E) * 100))}% do {Js.Js.S(Sila.Poziom(E) + 1)})", xx, y2, Math.Max(10, x + szer - xx));
             }
             else
             {
-                var N = new[] { "rycerz", "pobozny", "robotnik" }.Select(d => (r: d, n: B.Count(x => SLud.rolaPostaci(x) == d))).Where(d => d.n > 0).ToList();
-                var z = K + Y;
-                for (int di = 0; di < N.Count; di++)
+                var N = new[] { "rycerz", "pobozny", "robotnik" }.Select(d => (r: d, n: B.Count(c => SLud.rolaPostaci(c) == d))).Where(d => d.n > 0).ToList();
+                ctx.font = $"{Js.Js.S(f)}px {Ink.SERIF}";
+                double xx = x;
+                for (int i = 0; i < N.Count; i++)
                 {
-                    var d = N[di]; var t = liczebnik(d.n, d.r);
-                    ctx.fillStyle = barwaRoli(d.r, 0.95); ctx.fillText(t, z, S + Y + i * 2.55); z += ctx.measureText(t).width;
-                    if (di != N.Count - 1) { ctx.fillStyle = "rgba(204,160,92,0.7)"; ctx.fillText("  ·  ", z, S + Y + i * 2.55); z += ctx.measureText("  ·  ").width; }
+                    var t = liczebnik(N[i].n, N[i].r) + (i < N.Count - 1 ? "  ·  " : "");
+                    ctx.fillStyle = rgb(BARWA_OKNA[N[i].r], 0.95); ctx.fillText(t, xx, y); xx += ctx.measureText(t).width;
                 }
-                napisSily(ctx, $"najsilniejszy: {Js.Js.S(B.Max(Sila.Poziom))}", z, S + Y + i * 2.55);
+                ctx.font = $"{Js.Js.S(f * 0.92)}px {Ink.SERIF}"; ctx.fillStyle = "rgba(244,214,150,0.95)";
+                ctx.fillText($"najsilniejszy: siła {Js.Js.S(B.Max(Sila.Poziom))}", x, y + f * 1.45);
             }
-            double q = K + I - Y - 12, F = S + Y + 4; var yy = Math.Sqrt(Math.Pow(kursor.x - q, 2) + Math.Pow(kursor.y - F, 2)) < 12;
-            ctx.strokeStyle = yy ? "rgba(255,220,160,1)" : "rgba(204,170,120,0.7)"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(q - 5, F - 5); ctx.lineTo(q + 5, F + 5); ctx.moveTo(q + 5, F - 5); ctx.lineTo(q - 5, F + 5); ctx.stroke();
-            o.Add(new PoleOkna { akcja = "zamknij", x = q - 12, y = F - 12, w = 24, h = 24 }); ctx.restore();
-            // 1.12: „Q · steruj” — przejmij tę postać (z grupy: pierwszą zaznaczoną); to samo, co klawisz Q
-            o.Add(PasekSterowania.przyciskPrzelacz(ctx, q - 18, F, i, "steruj", "steruj", kursor));
-            var Z = S + Y + w;
-            if (E != null)
-            {
-                double N = Math.Floor(G * 0.72 + 0.5), z = G, d = K + Y; var nisza = Freski.zlotaNisza(ctx, d, Z, N, z, czas);
-                ctx.save(); ctx.clip(nisza);
-                var YA = ctx.createLinearGradient(0, Z + z * 0.8, 0, Z + z);
-                YA.addColorStop(0, "rgba(60,30,10,0)"); YA.addColorStop(1, "rgba(60,30,10,0.45)"); ctx.fillStyle = YA; ctx.fillRect(d, Z, N, z);
-                ctx.fillStyle = "rgba(30,14,4,0.35)"; ctx.beginPath(); ctx.ellipse(d + N / 2, Z + z - 7, N * 0.3, 4, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.translate(d + N / 2, Z + z - 7); Figury.rysujPostac(ctx, M, kopiaDoOkna(E, 1), z * 0.66, czas); ctx.restore(); Freski.brzegNiszy(ctx, nisza, d, Z, N);
-                double EA = d + N + 14, KA = K + I - Y - EA;
-                // (12.12) po prawej, przy paskach: mały kwadracik ze skrzynią — ekwipunek postaci (OknoEkwipunku, klawisz I)
-                double kwadrat = Math.Round(i * 2.9);
-                if (SLud.rolaPostaci(E) != null) o.Add(OknoEkwipunku.przycisk(ctx, K + I - Y - kwadrat, Z + i * 0.15, kwadrat, ekwipunekOtwarty, kursor, czas));
-                var KP = SLud.rolaPostaci(E) != null ? KA - kwadrat - 10 : KA;
-                pasek(ctx, EA, Z + i * 1, KP, E.hp / SLud.maxHp(M, E), "rgba(196,58,40,0.95)", "życie", i * 0.85);
-                pasek(ctx, EA, Z + i * 3, KP, 1 - E.hunger, "rgba(150,170,80,0.95)", E.hunger > 0.6 ? "sytość — głodny!" : "sytość", i * 0.85);
-                ctx.save(); ctx.font = $"italic {Js.Js.S(i * 0.92)}px {Ink.SERIF}"; ctx.fillStyle = "rgba(232,214,180,0.95)"; ctx.textAlign = "left";
-                var qA = !string.IsNullOrEmpty(E.zamiar) ? $"Teraz: {E.zamiar}." : "Czeka."; var GA = lamLinie(ctx, qA, KA, 2);
-                for (int vA = 0; vA < GA.Count; vA++) ctx.fillText(GA[vA], EA, Z + i * 5.4 + vA * i * 1.15);
-                var PA = SLud.stanyPostaci(M, E).Take(2).ToList();
-                ctx.font = $"{Js.Js.S(i * 0.82)}px {Ink.SERIF}";
-                for (int vA = 0; vA < PA.Count; vA++)
-                {
-                    var aA = PA[vA];
-                    ctx.fillStyle = aA.uspiony == true ? "rgba(190,180,160,0.85)" : aA.dobry ? "rgba(250,226,150,0.98)" : "rgba(236,112,96,0.98)";
-                    ctx.fillText($"• {aA.nazwa}", EA, Z + i * (5.6 + GA.Count * 1.15) + vA * i * 1.1, KA);
-                }
-                ctx.restore();
-            }
-            else grupaWNiszy(ctx, M, B, K + Y, Z, I - Y * 2, G, czas);
-            var p = Z + G + 10;
+            ctx.restore();
+        }
+
+        /// <summary>Ile wysokości zajmie płytka możliwości przy tej szerokości.</summary>
+        static double wysokoscMozliwosci(int ile, double i) => i * 0.9 + i * 1.6 + Math.Max(1, Math.Ceiling(ile / 2.0)) * (Math.Max(30, i * 2.3) + 6) + i * 2.6;
+
+        /// <summary>Możliwości (dawniej w oknie pod niszą): kamienna płytka nad oknem postaci, dwie kolumny przycisków i opis.</summary>
+        static void rysujMozliwosci(IPlotno ctx, Sim M, List<Creature> B, Creature? E, List<Mozliwosc> Q, double K, double S, double I, double U, double i,
+            (double x, double y) kursor, double czas, List<PoleOkna> o)
+        {
+            const double h = 2, k = 6; double Y = i * 0.9, a = Math.Max(30, i * 2.3), D = Math.Ceiling(Q.Count / h);
+            bool J(Obszar N) => kursor.x >= N.x && kursor.x <= N.x + N.w && kursor.y >= N.y && kursor.y <= N.y + N.h;
+            Panele.panelKamien(ctx, K, S, I, U, 8);
+            var p = S + Y * 0.6;
             ctx.save(); ctx.font = $"{Js.Js.S(i * 0.72)}px {Ink.SERIF}"; ctx.textAlign = "center";
             const string c = "M O Ż L I W O Ś C I"; var tt = ctx.measureText(c).width;
             ctx.strokeStyle = "rgba(204,160,92,0.4)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(K + Y, p + i * 0.55); ctx.lineTo(K + I / 2 - tt / 2 - 8, p + i * 0.55); ctx.moveTo(K + I / 2 + tt / 2 + 8, p + i * 0.55); ctx.lineTo(K + I - Y, p + i * 0.55); ctx.stroke();
@@ -434,16 +637,112 @@ namespace Trzewia.Rysunek
                 }
                 ctx.restore(); o.Add(new PoleOkna { akcja = N.akcja, x = d.x, y = d.y, w = d.w, h = d.h });
             }
-            var T = j + Math.Max(1, D) * (a + k) + i * 0.4;
+            var T = j + Math.Max(1, D) * (a + k) + i * 0.2;
             ctx.save(); ctx.textAlign = "left"; ctx.font = $"italic {Js.Js.S(i * 0.82)}px {Ink.SERIF}";
             var x = n; var L = x != null ? x.ok ? x.opis : $"teraz nie: {x.powod ?? ""}" : "dotknij mapy — idą tam (w skałę: kopią) · prawy przycisk — odznacz";
-            // (12.12) kwadracik ze skrzynią pod wskaźnikiem
-            if (x == null && o.FirstOrDefault(pp => pp.akcja == "ekwipunek") is { } pe && kursor.x >= pe.x && kursor.x <= pe.x + pe.w && kursor.y >= pe.y && kursor.y <= pe.y + pe.h)
-                L = $"Ekwipunek ({OknoEkwipunku.klawisz().ToUpperInvariant()}): broń, strój, rzeczy w skrzyni, ulepszenia w kuźni i statystyki postaci.";
             ctx.fillStyle = x != null && !x.ok ? "rgba(236,128,100,0.95)" : x != null ? "rgba(240,222,180,0.95)" : "rgba(190,172,140,0.75)";
             var ll = lamLinie(ctx, L, I - Y * 2, 2);
             for (int z = 0; z < ll.Count; z++) ctx.fillText(ll[z], K + Y, T + i * 0.9 + z * i * 1.1);
             ctx.restore();
+        }
+
+        /// <param name="miejsce">
+        /// 2.12: płyta sięga do dołu ekranu, a obok leży księga — okno kończy się przed nią (`prawa`, w razie potrzeby
+        /// węższe), a gdy się tam nie zmieści — stoi nad pasem z księgą (`gora`).
+        /// </param>
+        public static List<PoleOkna> rysujOknoPostaci(IPlotno ctx, Sim M, Plate g, List<Creature> B, (double x, double y) kursor, double czas, (double prawa, double gora)? miejsce = null)
+        {
+            if (B.Count == 0) return new List<PoleOkna>();
+            var o = new List<PoleOkna>(); var E = B.Count == 1 ? B[0] : null; var Q = mozliwosciPostaci(M, B);
+            var lider = B[0]; var rolaLidera = SLud.rolaPostaci(lider) ?? "pobozny";
+            var role = new HashSet<string?>(B.Select(c => SLud.rolaPostaci(c)));
+            var barwa = role.Count == 1 ? BARWA_OKNA[rolaLidera] : BARWA_ODDZIALU;
+            double W = Math.Floor(Math.Max(420, Math.Min(600, g.w * 0.34)) + 0.5);
+            var nadPasem = false;
+            if (miejsce is { } mi && g.x + 12 + W > mi.prawa)
+            {
+                var wz = Math.Floor(mi.prawa - g.x - 12);
+                if (wz >= 400) W = wz; else nadPasem = true;
+            }
+            double H = Math.Floor(W / 2.02 + 0.5), X = g.x + 12;
+            double i = Math.Max(12, Math.Min(15, W * 0.026)), PH = Math.Floor(wysokoscMozliwosci(Q.Count, i) + 0.5), odstep = 8;
+            double Y = nadPasem ? miejsce!.Value.gora - H : g.y + g.h - H - 12;
+            Y = Math.Max(g.y + 12 + PH + odstep, Y);
+            bool w(double x, double y, double ww, double hh) => kursor.x >= x && kursor.x <= x + ww && kursor.y >= y && kursor.y <= y + hh;
+
+            // jedno tło na płytkę możliwości i okno (samouczek patrzy, gdzie się zaczyna i czy coś pod nim leży)
+            o.Add(new PoleOkna { akcja = "tlo", x = X, y = Y - odstep - PH, w = W, h = PH + odstep + H });
+            // możliwości — osobno, nad oknem
+            rysujMozliwosci(ctx, M, B, E, Q, X, Y - odstep - PH, W, PH, i, kursor, czas, o);
+
+            // tablica: czerń w ramie barwy roli
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(X, Y, W, H, 3);
+            var tlo = ctx.createLinearGradient(0, Y, 0, Y + H); tlo.addColorStop(0, "rgba(17,14,13,0.97)"); tlo.addColorStop(1, "rgba(9,8,8,0.97)");
+            ctx.fillStyle = tlo; ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0;
+            var ramka = Math.Max(2, W * 0.0055);
+            ctx.lineWidth = ramka; ctx.strokeStyle = rgb(barwa, 0.95); ctx.stroke();
+            ctx.lineWidth = 1; ctx.strokeStyle = "rgba(0,0,0,0.85)"; ctx.beginPath(); ctx.roundRect(X + ramka * 1.5, Y + ramka * 1.5, W - ramka * 3, H - ramka * 3, 2); ctx.stroke();
+            ctx.restore();
+
+            // witraż z popiersiem
+            witraz(ctx, M, rolaLidera, lider, X + W * 0.0255, Y + H * 0.048, W * 0.217, H * 0.522, barwa, czas);
+
+            // nazwa roli (grupa: mnoga albo „Oddział”), a za nią drobniej imię albo liczba
+            double f = H * 0.078, tx = X + W * 0.268;
+            ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+            var nazwa = E != null ? wielka(SLud.NAZWA_ROLI[rolaLidera]) : role.Count == 1 ? wielka(SLud.NAZWA_ROLI_MNOGA[rolaLidera]) : "Oddział";
+            ctx.font = $"{Js.Js.S(f * 1.15)}px {Ink.SERIF_PISMO}"; ctx.fillStyle = rgb(odcien(barwa, 0.12), 1);
+            ctx.shadowColor = rgb(barwa, 0.45); ctx.shadowBlur = f * 0.5;
+            ctx.fillText(nazwa, tx, Y + H * 0.237); ctx.shadowBlur = 0;
+            var nx = tx + ctx.measureText(nazwa).width;
+            ctx.font = $"italic {Js.Js.S(f * 0.62)}px {Ink.SERIF}"; ctx.fillStyle = "rgba(214,196,160,0.75)";
+            ctx.fillText(E != null ? $"  ·  {Overlay.creatureName(E)}" : $"  ·  {Js.Js.S(B.Count)}", nx, Y + H * 0.237);
+            ctx.restore();
+
+            // u góry: „Q · steruj”, „okno postaci”, X
+            double px = X + W * 0.739, py = Y + H * 0.046, pw = W * 0.182, ph = H * 0.066;
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(px, py, pw, ph, ph / 2);
+            ctx.fillStyle = "rgba(10,8,8,0.9)"; ctx.fill(); ctx.lineWidth = Math.Max(1.5, ramka * 0.8); ctx.strokeStyle = rgb(barwa, 0.9); ctx.stroke();
+            ctx.font = $"{Js.Js.S(ph * 0.62)}px {Ink.SERIF_PISMO}"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = rgb(odcien(barwa, 0.1), 0.95);
+            ctx.fillText("okno postaci", px + pw / 2, py + ph / 2 + 0.5, pw - ph * 0.6);
+            double xs = H * 0.095, xx0 = X + W * 0.975 - xs, xy0 = Y + H * 0.031;
+            var nadX = w(xx0 - 4, xy0 - 4, xs + 8, xs + 8);
+            ctx.lineCap = "square"; ctx.lineWidth = Math.Max(2, ramka * 1.25); ctx.strokeStyle = nadX ? rgb(odcien(barwa, 0.45), 1) : rgb(barwa, 0.9);
+            ctx.beginPath(); ctx.moveTo(xx0, xy0); ctx.lineTo(xx0 + xs, xy0 + xs); ctx.moveTo(xx0 + xs, xy0); ctx.lineTo(xx0, xy0 + xs); ctx.stroke();
+            ctx.restore();
+            o.Add(new PoleOkna { akcja = "zamknij", x = xx0 - 4, y = xy0 - 4, w = xs + 8, h = xs + 8 });
+            // 1.12: „Q · steruj” — przejmij tę postać (z grupy: pierwszą zaznaczoną); to samo, co klawisz Q
+            o.Add(PasekSterowania.przyciskPrzelacz(ctx, px - 10, py + ph / 2, Math.Max(12, f * 0.72), "steruj", "steruj", kursor));
+
+            // paski: życie z sercem, sytość z wątrobą (grupa: średnio)
+            double zycie = B.Average(c => Math.Max(0, c.hp / SLud.maxHp(M, c))), syt = B.Average(c => 1 - c.hunger);
+            double by = Y + H * 0.36, bh = Math.Max(6, H * 0.046), lf = f * 0.82;
+            ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.font = $"{Js.Js.S(lf)}px {Ink.SERIF_PISMO}";
+            ctx.fillStyle = rgb(odcien(barwa, 0.25), 0.92); ctx.fillText("życie", X + W * 0.432, by - bh * 0.55);
+            var glodny = B.Any(c => c.hunger > 0.6);
+            ctx.fillStyle = glodny ? (Styl)"rgba(236,112,96,0.98)" : rgb(odcien(barwa, 0.25), 0.92); ctx.fillText(glodny ? "sytość — głodny!" : "sytość", X + W * 0.754, by - bh * 0.55);
+            ctx.restore();
+            pasekOkna(ctx, X + W * 0.311, by, W * 0.243, bh, zycie, (200, 24, 18), barwa, zycie < 0.35, czas);
+            pasekOkna(ctx, X + W * 0.625, by, W * 0.258, bh, syt, (96, 176, 58), barwa, glodny, czas);
+            serce(ctx, X + W * 0.3, by + bh * 0.5, H * 0.1, barwa, zycie, czas);
+            watroba(ctx, X + W * 0.626, by + bh * 0.4, H * 0.125, barwa);
+
+            // szóstka ①–⑥
+            var sz = szostka(M); var wybrani = new HashSet<double>(B.Select(c => c.id));
+            double sy = Y + H * 0.639, ss = W * 0.147, sp = W * 0.1617; Creature? nadPolem = null;
+            for (int n = 0; n < 6; n++)
+            {
+                double sx = X + W * 0.0255 + n * sp; var c = n < sz.Count ? sz[n] : null;
+                var nad = c != null && w(sx, sy, ss, ss);
+                if (nad) nadPolem = c;
+                poleSzostki(ctx, M, c, n, sx, sy, ss, c != null && wybrani.Contains(c.id), nad, barwa, czas);
+                if (c != null && !c.dead) o.Add(new PoleOkna { akcja = $"postac:{Js.Js.S(c.id)}", x = sx, y = sy, w = ss, h = ss });
+            }
+
+            // wolne miejsce pod paskami: zamiar i stany (albo kto pod kursorem na polu szóstki)
+            opisPostaci(ctx, M, B, nadPolem, tx, Y + H * 0.49, X + W * 0.975 - tx, Math.Max(11, f * 0.62));
             return o;
         }
     }

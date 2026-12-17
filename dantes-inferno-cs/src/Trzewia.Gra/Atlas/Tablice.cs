@@ -307,7 +307,7 @@ namespace Trzewia.Atlas
             new Tablica
             {
                 id = "kuznia", grupa = "zasoby", nazwa = "Kuźnia", lacina = "Fabrica armorum",
-                opis = $"Grabarz przy kowadle wykuwa z żelaza kolejne części zbroi rycerza: {string.Join(", ", POMIESZCZENIA.kuznia.czesci.Select(c => $"{c.nazwa} ({S(c.zelazo)} żelaza)"))}. Palenisko bucha, młot dzwoni, iskry lecą w takt uderzeń, a gotowa część błyska nad kowadłem i trafia na wieszak. Bez żelaza grabarz czeka, a nad kuźnią widać, czego brakuje. Ulepszenia zlecone w oknie ekwipunku („Ulepsz” przy broni albo stroju) idą przed zbroją: grabarz podnosi poziom rzeczy — do piątego — za 2 żelaza na drugi poziom, 4 na trzeci, 6 na czwarty i 8 na piąty.",
+                opis = $"Grabarz przy kowadle wykuwa z żelaza kolejne części zbroi rycerza: {string.Join(", ", POMIESZCZENIA.kuznia.czesci.Select(c => $"{c.nazwa} ({S(c.zelazo)} żelaza)"))}. Palenisko bucha, młot dzwoni, iskry lecą w takt uderzeń, a gotowa część błyska nad kowadłem i trafia na wieszak. Bez żelaza grabarz czeka, a nad kuźnią widać, czego brakuje.",
                 kiedy = "Kuj zbroję przed walką z Cerberem. Gotowe części czekają na wieszaku, aż rycerz przyjdzie je założyć. Ile zostało do końca ulepszenia, widać w oknie ekwipunku.",
                 rycina = kuzniaRycina,
             },

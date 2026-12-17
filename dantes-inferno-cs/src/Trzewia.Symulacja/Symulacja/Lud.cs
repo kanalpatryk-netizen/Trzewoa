@@ -80,8 +80,8 @@ namespace Trzewia.Symulacja
         public double? szczescie;
         /// <summary>(11.12, Laka.cs) samouczek na łące: owce, wilk, budowy na ziemi (null — krąg, nie łąka).</summary>
         public StanLaki? laka;
-        /// <summary>(12.12, Ekwipunek.cs) kolejka ulepszeń przedmiotów w kuźni.</summary>
-        public StanKuzni? kuznia;
+        /// <summary>(17.12, DrzewoUlepszen.cs) kupione poziomy gałęzi drzewa ulepszeń.</summary>
+        public StanUlepszen? ulepszenia;
     }
 
     /// <summary>Jedna spiżarnia ludu — siedziby albo obozu — z tym, co się z nią robi.</summary>
@@ -241,11 +241,9 @@ namespace Trzewia.Symulacja
             }
             // etap 3f: zbroja z kuźni (tylko rycerz ją nosi)
             if (r == "rycerz" && c.zbroja != null && c.zbroja.Count > 0) v *= mnoznikZbroi(c, co);
-            // (12.12) ekwipunek: broń bije mocniej albo słabiej, ciężar spowalnia i męczy — więc szybciej głodnieje
-            // (Ekwipunek.cs; zestaw startowy roli daje dokładnie 1)
-            if (co == "sila") v *= Ekwipunek.mnoznikBroni(c);
-            else if (co == "szybkosc") v *= Ekwipunek.mnoznikSzybkosci(c);
-            else if (co == "glod") v *= Ekwipunek.mnoznikGlodu(c);
+            // (17.12) drzewo ulepszeń — wspólne dla całej szóstki (DrzewoUlepszen.cs; bez kupionych węzłów dokładnie 1)
+            if (co == "sila") v *= DrzewoUlepszen.obrazenia(sim);
+            else if (co == "szybkosc") v *= DrzewoUlepszen.chod(sim);
             // 6.11: błogosławieństwo pobożnego, który modli się za innych
             if (c.blogDo != null && sim.tick < c.blogDo)
             {
@@ -441,7 +439,6 @@ namespace Trzewia.Symulacja
         public static void nadajRole(Sim sim, Creature c, string r)
         {
             c.rola = r;
-            Ekwipunek.nadajZestaw(c, r);
             c.hp = maxHp(sim, c);
         }
 

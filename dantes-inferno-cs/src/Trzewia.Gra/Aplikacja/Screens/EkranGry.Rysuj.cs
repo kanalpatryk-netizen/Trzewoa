@@ -164,26 +164,23 @@ namespace Trzewia.Aplikacja
                 var sterowana = sim.ending == null && !zapiski && !atlas.otwarte ? sterowanaPostac() : null;
                 // (2.12: płyta sięga do dołu ekranu — okno i pasek kończą się przed księgą albo stoją nad jej pasem)
                 var miejsce = miejsceOkna(h);
-                // (12.12) okno ekwipunku idzie za postacią: sterowaną albo jedyną zaznaczoną (bez niej — zamyka się)
-                var doEkwipunku = sim.ending == null && !zapiski && !atlas.otwarte ? postacEkwipunku() : null;
-                if (doEkwipunku == null) oknoEkwipunku = false;
-                polaOkna = sterowana != null ? PasekSterowania.rysujPasekSterowania(ctx, sim, plate, sterowana, ui.pointer, teraz, miejsce, oknoEkwipunku)
+                if (sim.ending != null) oknoUlepszen = false;
+                polaOkna = sterowana != null ? PasekSterowania.rysujPasekSterowania(ctx, sim, plate, sterowana, ui.pointer, teraz, miejsce)
                     : sim.ending == null && !zapiski && !atlas.otwarte
-                    ? OknoPostaci.rysujOknoPostaci(ctx, sim, plate, zaznaczeniZywi(), ui.pointer, teraz, miejsce, oknoEkwipunku) : new List<PoleOkna>();
+                    ? OknoPostaci.rysujOknoPostaci(ctx, sim, plate, zaznaczeniZywi(), ui.pointer, teraz, miejsce) : new List<PoleOkna>();
                 if (sim.ending != null) menuBudowy = false;
                 // księga, „Budowa” (z „odwołaj”), atlas i rząd przycisków — a nad środkiem księgi zakładka z małą książką,
                 // która chowa to wszystko w dół ekranu (2.12, EkranGry.PanelDolny.cs). Atlas stoi osobno, przy księdze;
                 // panel przycisków z przegródkami (rysunek Pawła). (Alpha 1: kroniki na dole już nie ma — wszystko w zapiskach.)
                 rysujPanelDolny(ctx, h, teraz);
-                // (12.12) okno ekwipunku — obok okna postaci (karta wydarzenia ma pierwszeństwo — okno czeka pod nią)
-                var tloOkna = polaOkna.FirstOrDefault(p => p.akcja == "tlo");
-                polaEkwipunku = oknoEkwipunku && doEkwipunku != null && sim.wydarzenia.biezace == null
-                    ? OknoEkwipunku.rysuj(ctx, plate, sim, doEkwipunku, tloOkna != null ? new Obszar(tloOkna.x, tloOkna.y, tloOkna.w, tloOkna.h) : (Obszar?)null, miejsce, ui.pointer, teraz,
-                        Wydajnosc.Teraz() - wiadomoscEkwipunkuOd < 3500 ? wiadomoscEkwipunku : null)
-                    : new List<PoleEkwipunku>();
+                // (17.12) okno drzewa ulepszeń — nad księgą (karta wydarzenia ma pierwszeństwo — okno czeka pod nią)
+                polaUlepszen = oknoUlepszen && sim.wydarzenia.biezace == null && !zapiski && !atlas.otwarte
+                    ? OknoUlepszen.rysuj(ctx, sim, OknoUlepszen.miejsce(plate, h - Plyta.pasDolu(h)), ui.pointer, teraz,
+                        Wydajnosc.Teraz() - wiadomoscUlepszenOd < 3500 ? wiadomoscUlepszen : null)
+                    : new List<PoleUlepszen>();
                 ui.draw(ctx, sim, teraz);
             }
-            else { polaKsiegi = new List<PoleKsiegi>(); polaOkna = new List<PoleOkna>(); polaBudowy = new List<PoleBudowy>(); przyciski = new List<Przycisk>(); poleZakladki = null; polaEkwipunku = new List<PoleEkwipunku>(); }
+            else { polaKsiegi = new List<PoleKsiegi>(); polaOkna = new List<PoleOkna>(); polaBudowy = new List<PoleBudowy>(); przyciski = new List<Przycisk>(); poleZakladki = null; polaUlepszen = new List<PoleUlepszen>(); }
             ui.plan = pauza ? rozkazy : null;
             const double nadPrzyciskami = 0;
             var wyd = sim.wydarzenia.biezace;
@@ -291,9 +288,9 @@ namespace Trzewia.Aplikacja
         /// <summary>Alpha 1: pole w oknie postaci (np. „modl”, „cud”) — samouczek je wskazuje.</summary>
         public PoleOkna? poleOkna(string akcja) => polaOkna.FirstOrDefault(p => p.akcja == akcja);
 
-        /// <summary>(12.12) Pole okna ekwipunku: „zaloz”, „ulepsz”, „odwolaj” (z numerem rzeczy) albo „zamknij” — samouczek je wskazuje.</summary>
-        public PoleEkwipunku? poleEkwipunku(string akcja, double? nr = null) =>
-            polaEkwipunku.FirstOrDefault(p => p.akcja == akcja && (nr == null || p.nr == nr));
+        /// <summary>(17.12) Pole okna drzewa ulepszeń: „kup” (z gałęzią) albo „zamknij” — samouczek je wskazuje.</summary>
+        public PoleUlepszen? poleUlepszen(string akcja, string? galaz = null) =>
+            polaUlepszen.FirstOrDefault(p => p.akcja == akcja && (galaz == null || p.galaz == galaz));
 
         /// <summary>Etap 3d: ilu zaznaczonych ma tę rolę (samouczek ołtarza).</summary>
         public int zaznaczeniRoli(string rola) => zaznaczeniZywi().Count(c => SLud.rolaPostaci(c) == rola);

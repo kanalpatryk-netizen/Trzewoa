@@ -16,6 +16,7 @@
 // jazdy i po schowaniu nic z nich się nie klika.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Trzewia.Plotna;
 using Trzewia.Rysunek;
 using Trzewia.Symulacja;
@@ -66,7 +67,7 @@ namespace Trzewia.Aplikacja
             var t = panelSchowany ? z : 1 - z;   // ułamek drogi już przebytej w nowym kierunku
             panelOd = teraz - CZAS_PANELU * odwrotnoscWygladzenia(t);
             // menu „Budowy” jedzie razem z panelem — zamyka się (wybrany szablon zostaje)
-            if (panelSchowany) menuBudowy = false;
+            if (panelSchowany) { menuBudowy = false; oknoUlepszen = false; }
             nasluch?.Invoke(new ZdarzenieGry { typ = "panel", stoi = panelSchowany });
             dirty = true;
         }
@@ -111,6 +112,8 @@ namespace Trzewia.Aplikacja
             // młotek tuż obok księgi po prawej, „odwołaj rozkaz” tuż obok niej po lewej (prośba użytkownika: „ikona usunięcia
             // rozkazu ma być po lewo od książki”)
             double xMlotka = cx + R + 8 + R, xOdwolaj = cx - R - 8 - r;
+            // (17.12, prośba użytkownika: „dodaj na dole ekranu drzewo ulepszeń”) — medalion z drzewem za młotkiem
+            double xDrzewa = xMlotka + R + 8 + R;
             // (6.12, prośba użytkownika: „kółko na dole na lewo od książki, które nakazuje zdobyć mięso”) — za „odwołaj”
             double xMiesa = xOdwolaj - r - 8 - r;
             var miesoWidac = Zapasy.Aktywne(sim);
@@ -123,6 +126,8 @@ namespace Trzewia.Aplikacja
                 var ksiega = Ksiega.rysujKsiege(ctx, sim, plate, h, zaznaczeni, kursor, teraz, urobki);
                 var maRozkaz = zaznaczeniZywi().Exists(c => c.polecenie != null);
                 ZakladkaKsiegi.rysujMlotek(ctx, xMlotka, yGora, ZakladkaKsiegi.trafia(xMlotka, yGora, kursor.x, kursor.y), menuBudowy && naMiejscu, teraz);
+                ZakladkaKsiegi.rysujDrzewo(ctx, xDrzewa, yGora, ZakladkaKsiegi.trafia(xDrzewa, yGora, kursor.x, kursor.y), oknoUlepszen && naMiejscu,
+                    DrzewoUlepszen.GALEZIE.Any(g => DrzewoUlepszen.czemuNie(sim, g.id) == null), teraz);
                 ZakladkaKsiegi.rysujOdwolaj(ctx, xOdwolaj, yGora, ZakladkaKsiegi.trafia(xOdwolaj, yGora, kursor.x, kursor.y, r), maRozkaz);
                 if (miesoWidac)
                     ZakladkaKsiegi.rysujMieso(ctx, xMiesa, yGora, ZakladkaKsiegi.trafia(xMiesa, yGora, kursor.x, kursor.y, r), Mieso.zlecenia(sim), Zapasy.naWyprawie(sim) > 0, teraz);
@@ -131,6 +136,8 @@ namespace Trzewia.Aplikacja
                 {
                     new PoleBudowy { akcja = "buduj", x = poleMlotka.x, y = poleMlotka.y, w = poleMlotka.w, h = poleMlotka.h },
                 };
+                var poleDrzewa = ZakladkaKsiegi.pole(xDrzewa, yGora, R);
+                budowa.Add(new PoleBudowy { akcja = "drzewo", x = poleDrzewa.x, y = poleDrzewa.y, w = poleDrzewa.w, h = poleDrzewa.h });
                 var poleOdwolaj = ZakladkaKsiegi.pole(xOdwolaj, yGora, r);
                 budowa.Add(new PoleBudowy { akcja = "odwolaj", x = poleOdwolaj.x, y = poleOdwolaj.y, w = poleOdwolaj.w, h = poleOdwolaj.h });
                 if (miesoWidac)

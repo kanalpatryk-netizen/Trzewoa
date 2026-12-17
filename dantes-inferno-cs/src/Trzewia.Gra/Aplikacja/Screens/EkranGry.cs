@@ -64,12 +64,12 @@ namespace Trzewia.Aplikacja
         bool oknoRacji;
         List<PoleRacji> polaRacji = new List<PoleRacji>();
         List<PoleOltarza> polaOltarza = new List<PoleOltarza>();
-        /// <summary>(12.12) Okno ekwipunku (kwadracik ze skrzynią w oknie postaci, klawisz I) — idzie za zaznaczoną postacią.</summary>
-        bool oknoEkwipunku;
-        List<PoleEkwipunku> polaEkwipunku = new List<PoleEkwipunku>();
-        /// <summary>(12.12) Odpowiedź na ostatnie dotknięcie okna ekwipunku — w oknie, nie na środku ekranu (nie zasłania okna).</summary>
-        string? wiadomoscEkwipunku;
-        double wiadomoscEkwipunkuOd = -1e9;
+        /// <summary>(17.12) Okno drzewa ulepszeń (medalion z drzewem obok młotka, klawisz U).</summary>
+        bool oknoUlepszen;
+        List<PoleUlepszen> polaUlepszen = new List<PoleUlepszen>();
+        /// <summary>(17.12) Odpowiedź na ostatnie dotknięcie drzewa — w oknie, nie na środku ekranu.</summary>
+        string? wiadomoscUlepszen;
+        double wiadomoscUlepszenOd = -1e9;
         /// <summary>Planujesz: szablon pod kursorem (null — nie planujesz).</summary>
         public string? szablon;
         string ostatniSzablon = "warsztat";
@@ -103,14 +103,14 @@ namespace Trzewia.Aplikacja
         public bool otwarteOknoOltarza => oknoOltarza;
         public bool otwarteOknoRacji => oknoRacji;
         public bool otwarteOknoZapasu => oknoZapasu;
-        public bool otwarteOknoEkwipunku => oknoEkwipunku;
+        public bool otwarteOknoUlepszen => oknoUlepszen;
         /// <summary>(12.12) Samouczek: prostokąty otwartych okien na płycie (rytuały, racje, zapas) — tabliczka ich unika.</summary>
         public IEnumerable<Obszar> oknaGry()
         {
             foreach (var q in polaOltarza) if (q.akcja == "tlo") yield return new Obszar(q.x, q.y, q.w, q.h);
             foreach (var q in polaRacji) if (q.akcja == "tlo") yield return new Obszar(q.x, q.y, q.w, q.h);
             foreach (var q in polaZapasu) if (q.akcja == "tlo") yield return new Obszar(q.x, q.y, q.w, q.h);
-            foreach (var q in polaEkwipunku) if (q.akcja == "tlo") yield return new Obszar(q.x, q.y, q.w, q.h);
+            foreach (var q in polaUlepszen) if (q.akcja == "tlo") yield return new Obszar(q.x, q.y, q.w, q.h);
         }
 
         public (double x, double y) camTarget = (0, 0);
