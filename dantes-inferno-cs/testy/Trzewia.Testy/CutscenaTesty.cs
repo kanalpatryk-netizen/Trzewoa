@@ -62,6 +62,39 @@ public class CutscenaTesty
         finally { Cutscena.Nowa(); }
     }
 
+    /// <summary>
+    /// 17.12: po rozpadzie pieczęć stoi otworem („otwarty”), nikt z pieca nie wychodzi — scena wejścia kończy się sama
+    /// chwilę po skruszeniu (wcześniej czekała na fazę „walka”, której już nie ma: kamera stała na piecu, HUD schowany
+    /// przez całą walkę na tarasie, aż do ofiary).
+    /// </summary>
+    [Fact]
+    public void WejscieKonczySieSamoPoSkruszeniuPieczeci()
+    {
+        using var tryb = new WTrybieKregu();
+        try
+        {
+            Cutscena.Nowa();
+            var sim = DoRozpadu(3, out _);
+            var cam = new Camera(1280, 720) { x = 50, y = 50, zoom = 14 };
+            Cutscena.RozpocznijWejscie(sim, cam, 1000);
+            double teraz = 1000, otwartyOd = double.NaN;
+            // zegar ekranu i tiki razem, jak w grze w zwykłym tempie (120 tików/s, klatka co 1/60 s)
+            for (int i = 0; i < 60 * 30 && Cutscena.Trwa; i++)
+            {
+                teraz += 1000.0 / 60; sim.step(); sim.step();
+                if (sim.lud.pomnik?.faza == "otwarty" && double.IsNaN(otwartyOd)) otwartyOd = teraz;
+                Cutscena.Krok(sim, cam, teraz);
+            }
+            Assert.False(Cutscena.Trwa, $"scena wejścia nie skończyła się po skruszeniu pieczęci (faza {sim.lud.pomnik?.faza})");
+            Assert.False(Cutscena.UkryjHud(teraz), "HUD po scenie wejścia powinien wrócić");
+            Assert.Equal("otwarty", sim.lud.pomnik?.faza);
+            var po = teraz - otwartyOd;
+            wyj.WriteLine($"scena wejścia: {teraz - 1000:F0} ms, z tego {po:F0} ms po skruszeniu pieczęci");
+            Assert.InRange(po, VisualConfig.Przerywnikowe.WejsciePoOtwarciuMs - 50, VisualConfig.Przerywnikowe.WejsciePoOtwarciuMs + 100);
+        }
+        finally { Cutscena.Nowa(); }
+    }
+
     [Fact]
     public void PominiecieKonczyScenaNiezwlocznieBezZmianyTiku()
     {

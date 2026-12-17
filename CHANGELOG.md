@@ -25,6 +25,10 @@ atak […] gdy zbierzemy wszystkie 3, trzeba je zanieść do ołtarza […] a po
   daleko albo za groźne. Po pieczęci jedzenie kończy się w kilka minut, co jest do decyzji o balansie.
 - **Testy dawnej walki przy pieczęci** usunięte (zastępuje je `WalkaNaTarasieTesty`). Głód, dźwignia, zapasy
   i naprawione ziarna grają do skruszenia pieczęci, a nie do wygranej. Łby i pościg Cerbera są sprawdzane na tarasie.
+- **Poprawka kamery po pieczęci.** Przerywnik pęknięcia pieczęci czekał na wyjście dawnego bossa z pieca, które już nie
+  następuje. Kamera stała więc na pieczęci, a HUD był schowany przez całą walkę, aż do pominięcia. Teraz scena kończy się
+  2,2 s po skruszeniu, z podpisem „Pieczęć skruszona. Ołtarz czeka na trzy łby Cerbera.”. Kamera za ludem patrzy na walkę
+  na tarasie, gdy Cerber goni albo gdy lud wyszedł na taras po łby. Test: `CutscenaTesty.WejscieKonczySieSamoPoSkruszeniuPieczeci`.
 - **`WIZJA.md`.** Zmienione: przebieg partii (Cerber na tarasie, ofiara), wygrana i ekwipunek w „Co gracz robi”.
   Krąg Czwarty dopisany do listy „Po Kręgu Trzecim”.
 

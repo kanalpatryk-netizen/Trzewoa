@@ -117,13 +117,17 @@ namespace Trzewia.Visual
             var p = sim.lud.pomnik;
             if (Scena == "wejscie")
             {
-                if (p?.faza == "walka") { if (double.IsNaN(walkaOd)) walkaOd = teraz; }
+                // koniec sceny: dawny boss stanął do walki („walka”) albo — 17.12 — pieczęć jest już skruszona („otwarty”,
+                // Cerber czeka na tarasie, a nie wychodzi z pieca); wcześniej scena czekała na „walkę”, która już nie
+                // przychodzi, i trzymała kamerę na piecu oraz chowała HUD aż do pominięcia
+                var po = PoWejsciu(p?.faza);
+                if (!double.IsNaN(po)) { if (double.IsNaN(walkaOd)) walkaOd = teraz; }
                 else walkaOd = double.NaN;
                 if (pominieta || p == null || p.faza == "stoi") { Koniec(); return; }
                 var m = Pomnik.miejscePomnika(sim);
                 Ease(cam, m.x, m.y - 2, wejscieZoomPrzed * C.WejsciePrzyblizenie, dt, C.WejscieKameraMs);
                 cam.clamp(sim.world.w, sim.world.h);
-                if (!double.IsNaN(walkaOd) && teraz - walkaOd >= C.WejsciePoWalceMs * Skrot("wejscie")) Koniec();
+                if (!double.IsNaN(walkaOd) && teraz - walkaOd >= po) Koniec();
             }
             else if (Scena == "ofiara")
             {
@@ -160,6 +164,16 @@ namespace Trzewia.Visual
             }
         }
 
+        /// <summary>
+        /// Ile ms scena wejścia trwa jeszcze od chwili, w której pomnik wszedł w tę fazę — NaN, gdy to jeszcze nie koniec.
+        /// „walka” (dawny boss z pieca): krótko, żeby gracz zobaczył bossa w całości; „otwarty” (17.12): dłużej — skruszona
+        /// pieczęć z podpisem, co teraz (trzy łby na ołtarz).
+        /// </summary>
+        static double PoWejsciu(string? faza) =>
+            faza == "walka" ? C.WejsciePoWalceMs * Skrot("wejscie")
+            : faza == "otwarty" ? C.WejsciePoOtwarciuMs * Skrot("wejscie")
+            : double.NaN;
+
         static void Koniec()
         {
             widziane.Add(Scena!);
@@ -182,7 +196,10 @@ namespace Trzewia.Visual
             var t = teraz - od;
             var wjazd = Gladko(t / C.PasMs);
             if (double.IsNaN(walkaOd)) return wjazd;
-            var wyjazd = 1 - Gladko((teraz - walkaOd) / C.PasMs);
+            // pasy chowają się tak, żeby zniknąć razem z końcem sceny (po „walce” od razu — scena i tak krótsza niż pas)
+            var po = PoWejsciu(sim.lud.pomnik?.faza);
+            var odWyjazdu = double.IsNaN(po) ? walkaOd : walkaOd + Math.Max(0, po - C.PasMs);
+            var wyjazd = 1 - Gladko((teraz - odWyjazdu) / C.PasMs);
             return Math.Min(wjazd, Math.Max(0, wyjazd));
         }
 
@@ -241,9 +258,12 @@ namespace Trzewia.Visual
             {
                 var r = Math.Max(13, Math.Min(22, plate.w / 62)) * k;
                 var t = teraz - od;
-                // podpis dolny: „Pieczęć pęka.” aż do wyjścia bossa, potem cisza (karta mówi za niego)
+                // podpis dolny: „Pieczęć pęka.” aż do wyjścia bossa, potem cisza (karta mówi za niego); 17.12: po rozpadzie
+                // pieczęć stoi otworem — podpis mówi, czego teraz chce ołtarz
                 var p = sim.lud.pomnik;
-                string napis = p?.faza == "rozpada" ? "Pieczęć pęka." : p?.faza == "wychodzi" ? "Cerber wychodzi z pieca." : "";
+                string napis = p?.faza == "rozpada" ? "Pieczęć pęka."
+                    : p?.faza == "wychodzi" ? "Cerber wychodzi z pieca."
+                    : p?.faza == "otwarty" ? "Pieczęć skruszona. Ołtarz czeka na trzy łby Cerbera." : "";
                 if (napis != "" && t > 150)
                 {
                     ctx.font = Czytelnosc.Kroj(Ink.SERIF, r * 1.25, true);

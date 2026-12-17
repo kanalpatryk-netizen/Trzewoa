@@ -482,9 +482,37 @@ namespace Trzewia.Aplikacja
                 var przy = lud.Where(c => c.wDloni == true || c.lot != null || (Math.Abs(c.x - boss.x) < KAMERA.grupaX * 1.5 && Math.Abs(c.y - boss.y) < KAMERA.grupaY * 1.5));
                 return ramkaG(new[] { boss }.Concat(przy).ToList());
             }
+            // 17.12: walka z Cerberem na tarasie — Cerber i lud tarasu, który jest przy nim
+            var naTarasie = ogniskoTarasu(skupiska, wybierz);
+            if (naTarasie != null) return naTarasie;
             bool dzieje(Creature c) => c.polecenie != null || c.job == Job.DIG || c.job == Job.PRAY || c.job == Job.FIGHT
                 || c.job == Job.PIELGRZYM || c.job == Job.BUILD || c.job == Job.SACRIFICE;
             return wybierz(skupiska(lud), g => g.Count + g.Count(dzieje) * KAMERA.wagaCzynnosci);
+        }
+
+        /// <summary>
+        /// (17.12) Ognisko kamery za ludem przy walce na tarasie: gdy Cerber goni (albo zżera, albo cofa się przed pyłem) —
+        /// on i lud tarasu przy nim; gdy pieczęć już skruszona, a lud wyszedł na taras po łby — ci ludzie, z Cerberem,
+        /// jeśli jest blisko. Inaczej null (zwykłe ognisko). Bez tego kamera nie wiedziała o walce z Cerberem, bo Cerber
+        /// tarasu nie jest stworzeniem z `boss`.
+        /// </summary>
+        (double x, double y, double w, double h)? ogniskoTarasu(Func<IReadOnlyList<Creature>, List<List<Creature>>> skupiska,
+            Func<List<List<Creature>>, Func<List<Creature>, double>, (double x, double y, double w, double h)?> wybierz)
+        {
+            var p = sim.lud.krag?.powierzchnia;
+            if (p == null || !Zapasy.Taras(sim) || !CerberTarasu.zywy(sim)) return null;
+            var walczy = CerberTarasu.walczy(sim);
+            if (!walczy && !OfiaraZGlow.oltarzOtwarty(sim)) return null;
+            var lud = CerberTarasu.ludNaTarasie(sim).ToList();
+            if (!walczy && lud.Count == 0) return null;
+            // Cerber: cielsko na posadzce (głębia rzutem), nie w jaskini — z jaskini tylko jej wylot
+            var (cx, cg) = CerberTarasu.skadPatrzy(sim, p);
+            var cy = RysTaras.stopa(sim, cx, cg) - 1.2;
+            var przy = lud.Where(c => Math.Abs(c.x - cx) < KAMERA.grupaX * 1.5 && Math.Abs(c.y - cy) < KAMERA.grupaY * 1.5).ToList();
+            if (przy.Count == 0 && !walczy) return wybierz(skupiska(lud), g => g.Count);
+            double x0 = cx - 2.5, x1 = cx + 2.5, y0 = cy - 1.5, y1 = cy + 1;
+            foreach (var c in przy) { x0 = Math.Min(x0, c.x); x1 = Math.Max(x1, c.x); y0 = Math.Min(y0, c.y - 1); y1 = Math.Max(y1, c.y); }
+            return ((x0 + x1) / 2, (y0 + y1) / 2, Math.Max(6, x1 - x0), Math.Max(4, y1 - y0));
         }
 
         void doSerca(bool natychmiast = false)

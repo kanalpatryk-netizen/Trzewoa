@@ -187,13 +187,18 @@ namespace Trzewia.Visual
             /// <summary>Pasy kinowe: wysokość (ułamek wysokości płyty), czas wjazdu i zjazdu (ms).</summary>
             public static double PasWysokosc = 0.1, PasMs = 400;
 
-            // ── wejście bossa (pomnik: stoi → rozpada → wychodzi → walka) ──
+            // ── wejście bossa (pomnik: stoi → rozpada → wychodzi → walka; 17.12: stoi → rozpada → otwarty) ──
             /// <summary>Kamera: przybliżenie względem tego, co było przed wejściem, i czas dojazdu (ms).</summary>
             public static double WejsciePrzyblizenie = 1.4, WejscieKameraMs = 800;
             /// <summary>Scena wejścia: karta tytułu (imię bossa) pokazuje się na tyle ms przed końcem fazy „wychodzi”, trwa tyle ms.</summary>
             public static double WejscieKartaPrzed = 1700, WejscieKartaMs = 1500;
             /// <summary>Po „walka”: tyle ms jeszcze trzyma pasy, zanim zaczną się chować (żeby gracz zobaczył bossa w całości).</summary>
             public static double WejsciePoWalceMs = 300;
+            /// <summary>
+            /// 17.12: po rozpadzie pieczęć stoi otworem („otwarty”) — tyle ms kamera jeszcze patrzy na skruszoną pieczęć
+            /// z podpisem, zanim odda widok i HUD (Cerber czeka na tarasie, nie wychodzi z pieca).
+            /// </summary>
+            public static double WejsciePoOtwarciuMs = 2200;
             /// <summary>
             /// Wysokość skoku Cerbera przy wejściu (× jego wysokość) — zamiast spadania z nieoznaczonej wysokości nad
             /// korytarzem (stary błąd: przebijał sufit i podłogę), skromny skok znad otworu zejścia, który już stoi otworem.
