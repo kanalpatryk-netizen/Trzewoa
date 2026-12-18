@@ -9,7 +9,8 @@
 //
 // 1. JASKINIA („jaskinia”): Cerber leży w jaskini w tylnej ścianie tarasu (TarasKregu.jaskiniaX) i się zrasta (ZRASTA, nie
 //    ponad próg najbliższego łba). Co T_W_JASKINI_OD…DO tików wychodzi na łowy: idzie do potępionego blisko jaskini
-//    („idzie”), szarpie go (T_SZARPIE — zostaje trup, jak dotąd) i wraca („wraca”).
+//    („idzie”; 18.12: trzy razy na cztery po stronie liny — KU_LINIE), szarpie go (T_SZARPIE — zostaje trup, jak dotąd)
+//    i wraca („wraca”).
 // 2. OKO (czujność 0…1): rośnie, gdy ktoś z ludu stoi na tarasie bliżej niż OKO_ZASIEG od Cerbera (w jaskini — od jej
 //    wylotu), tym szybciej, im bliżej; kto zarzuca trupa na plecy, hałasuje (dwa razy szybciej). Bez nikogo w zasięgu
 //    opada. Pełne — Cerber wypada i goni najbliższego („goni”).
@@ -45,6 +46,15 @@ namespace Trzewia.Symulacja
         public const double OKO_ZASIEG = 16, OKO_PRZYROST = 0.005, OKO_SPADEK = 0.0004;
         /// <summary>W jaskini leży tyle tików między łowami (losowo z przedziału).</summary>
         public const double T_W_JASKINI_OD = 2400, T_W_JASKINI_DO = 5400;
+        /// <summary>Łowy: potępiony leży od wylotu jaskini (w bok) najbliżej i najdalej o tyle kafli.</summary>
+        public const double LOWY_OD = 7, LOWY_DO = 26;
+        /// <summary>
+        /// (18.12, balans — użytkownik wybrał „Trupy bliżej liny”) Tyle łowów (ułamek) Cerber robi po stronie liny, między
+        /// jaskinią a liną — trupy leżą wtedy w zasięgu wypraw z krypty; reszta po drugiej stronie jaskini. Wcześniej po
+        /// połowie: trupy z dalekiej strony były dla wypraw za daleko (za NAJDALEJ od liny) albo wymagały przejścia pod samym
+        /// wylotem, i po skruszeniu pieczęci krypta głodowała w długiej walce (bot: 2 wygrane na 6, przegrane z głodu).
+        /// </summary>
+        public const double KU_LINIE = 0.75;
         /// <summary>Pył: Cerber bliżej niż tyle kafli od postaci; postać rzuca raz na tyle tików (20 s); odstrasza na tyle (3 s).</summary>
         public const double PYL_ZASIEG = 3.5, PYL_CO = 2400, PYL_ODSTRASZA = 360;
         /// <summary>Odstraszony pyłem odskakuje o tyle kafli przez tyle tików — resztę odstraszenia stoi w miejscu.</summary>
@@ -214,15 +224,18 @@ namespace Trzewia.Symulacja
             return false;
         }
 
-        /// <summary>Wychodzi z jaskini do potępionego obok niej.</summary>
+        /// <summary>
+        /// Wychodzi z jaskini do potępionego obok niej: potępieni leżą głównie obok jaskini, po obu stronach wylotu i przed
+        /// nim — częściej (KU_LINIE) po stronie liny, nie dalej od jaskini niż LOWY_DO (dalej, przy linie i za nią, prawie nikogo).
+        /// </summary>
         static void naLowy(Sim sim, PowierzchniaKregu p)
         {
             p.k++;
             var jx = TarasKregu.jaskiniaX(sim);
             double r = hasz(sim, p.k), q = hasz(sim, p.k * 5 + 2);
-            // potępieni leżą głównie obok jaskini — po obu stronach wylotu i przed nim
-            var x = jx + (r - 0.5) * 2 * 26;
-            if (Math.Abs(x - jx) < 7) x = jx + (x >= jx ? 7 : -7);
+            var kuLinie = TarasKregu.wyjscieX(sim) >= jx ? 1 : -1;
+            var strona = hasz(sim, p.k * 11 + 4) < KU_LINIE ? kuLinie : -kuLinie;
+            var x = jx + strona * (LOWY_OD + r * (LOWY_DO - LOWY_OD));
             p.cel = Math.Max(14, Math.Min(sim.world.w - 24, x));
             p.celG = 1.2 + q * (TarasKregu.GLEB - 3.6);
             p.faza = "idzie"; p.od = sim.tick; p.ofiara = null;

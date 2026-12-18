@@ -172,6 +172,10 @@ Cerber odskakuje i przez ok. 3 s stoi odsłonięty. Liczby Cerbera: 6000 życia,
 ataki głów ×2,3. Bić może każdy, najmocniej rycerz (siła roli i gałąź obrażeń w drzewie ulepszeń). Co trzecia część
 życia spada łeb i ląduje w lewym górnym rogu ekranu.
 
+**Łowy Cerbera** (18.12, balans): co 20–45 s Cerber wychodzi z jaskini i szarpie potępionego 7–26 kroków od wylotu.
+Trzy łowy na cztery są po stronie liny, między jaskinią a liną (`CerberTarasu.KU_LINIE`), a czwarty po drugiej stronie.
+Trupy leżą więc zwykle w zasięgu wypraw z krypty. Przy linie i za nią dalej prawie nikogo nie ma.
+
 **Wyprawy po trupy** (`Symulacja/Zapasy.cs`): grabarz idzie skrajem tarasu, przy przedniej krawędzi, i skręca w głąb
 dopiero przy trupie. Przed wyjściem liczy, jak bardzo otworzy mu się oko po drodze; jeśli za bardzo, nie idzie.
 
@@ -190,14 +194,14 @@ Trzy gałęzie po 8 węzłów, kupowanych po kolei:
 Bez kupionych węzłów wszystko liczy się jak dawniej.
 
 **Pomiar botem** (`WalkaNaTarasieTesty.BotWygrywaWalkeNaTarasie`, tylko z `TRZEWIA_POMIAR=1`), na ziarnach 1, 2, 3,
-5, 8 i 13, z liczbami Cerbera jak wyżej:
-- bot wygrywa 2 partie z 6;
-- walka do trzeciego łba trwa 1313–1738 s (22–29 min);
-- przegrane to głód w długiej walce.
+5, 8 i 13, z liczbami Cerbera jak wyżej. Po zmianie łowów (18.12):
+- bot wygrywa 4 partie z 6 (ziarna 1, 2, 5, 8), wygrana po 26–39 min gry;
+- walka do trzeciego łba trwa 964–1483 s (16–25 min);
+- ziarno 3: Cerber pożera rycerza, a bot walczy tylko rycerzem, więc dalej nie wygra; potem dwóch umiera z głodu;
+- ziarno 13: po 54 min jest dopiero pierwszy łeb, dwóch umiera z głodu.
 
-Skąd głód: Cerber szarpie potępionych po obu stronach jaskini, ale lina jest po prawej. Trupy na lewo od jaskini
-są za daleko albo za blisko wylotu, a wyprawy ich nie biorą. Do pieczęci starczają zapasy z krypty; potem jedzenie
-wystarcza na kilka minut. Na ziarnie 1 (styl „speedrun”) pięciu umiera z głodu, zanim walka się zacznie.
+Przed 18.12 Cerber szarpał potępionych po obu stronach jaskini po równo. Trupy na lewo od jaskini były dla wypraw
+z liny za daleko albo za blisko wylotu. Bot wygrywał 2 partie z 6, walka trwała 22–29 min, a przegrane były z głodu.
 
 Test `LbyNaOltarzKonczaPartie` sprawdza drogę od trzech łbów do końca gry: niesienie, ofiara przez 2400 tików
 (20 s) i zapadanie przez 540 tików.

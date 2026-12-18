@@ -1,5 +1,14 @@
 # Zmiany
 
+## TRZEWIA: balans walki z Cerberem — trupy bliżej liny — na `main` — 18.12
+Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 18.12 (prośba użytkownika: „Tak, scal z main”). Prośba użytkownika: „zrób zmianę balansu i nagraj nowy gameplay” (wybór: „Trupy
+bliżej liny”). Opis: `dantes-inferno-cs/README.md`, „Łowy Cerbera” i „Pomiar botem”.
+- **Łowy Cerbera.** Trzy łowy na cztery są po stronie liny, 7–26 kroków od jaskini (`CerberTarasu.KU_LINIE`), a czwarty
+  po drugiej stronie. Wcześniej było po równo, a trupy na lewo od jaskini były dla wypraw z liny za daleko.
+- **Pomiar botem** (6 ziaren; 219 testów przechodzi). Bot wygrywa 4 partie z 6, wcześniej 2 z 6. Walka do trzeciego łba trwa 16–25 min
+  (wcześniej 22–29 min). Przegrane: na jednym ziarnie Cerber pożera rycerza, na drugim walka idzie za wolno i dwóch
+  umiera z głodu.
+
 ## TRZEWIA: taras w 3D, walka z Cerberem, ofiara z łbów; drzewo ulepszeń zamiast ekwipunku — na `main` — 17.12
 Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 18.12 (prośba użytkownika: „Tak, scal z main”). Prośba użytkownika: „usuń system ekwipunku — to był błąd, dodaj na dole ekranu
 drzewo ulepszeń […] usuń podgląd postaci dotychczasowy i użyj tego, który ci wysłałem […] zmień taras, po lewej stronie
