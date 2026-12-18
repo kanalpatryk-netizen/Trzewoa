@@ -1,7 +1,7 @@
 # Zmiany
 
-## TRZEWIA: taras w 3D, walka z Cerberem, ofiara z łbów; drzewo ulepszeń zamiast ekwipunku — 17.12
-Gałąź `claude/upbeat-brown-stygoh`. Prośba użytkownika: „usuń system ekwipunku — to był błąd, dodaj na dole ekranu
+## TRZEWIA: taras w 3D, walka z Cerberem, ofiara z łbów; drzewo ulepszeń zamiast ekwipunku — na `main` — 17.12
+Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 18.12 (prośba użytkownika: „Tak, scal z main”). Prośba użytkownika: „usuń system ekwipunku — to był błąd, dodaj na dole ekranu
 drzewo ulepszeń […] usuń podgląd postaci dotychczasowy i użyj tego, który ci wysłałem […] zmień taras, po lewej stronie
 ma być jaskinia, w której jest Cerber […] cerber ma mieć 6000 punktów życia, 1,6 razy większą ochronę i 2,3 raza większy
 atak […] gdy zbierzemy wszystkie 3, trzeba je zanieść do ołtarza […] a pod nami ma zapaść się ziemia”. Opis:
