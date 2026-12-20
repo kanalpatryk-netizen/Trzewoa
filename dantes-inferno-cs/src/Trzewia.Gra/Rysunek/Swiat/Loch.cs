@@ -196,7 +196,7 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Wnętrze i mur prostokąta: tylna ściana na pustych kaflach, ciosy na kamiennych kaflach muru dookoła.</summary>
-        static void wnetrze(IPlotno ctx, Sim sim, Camera cam, Prost r, double mur, double jas, bool stare)
+        static void wnetrze(IPlotno ctx, Sim sim, Camera cam, Prost r, double mur, double jas, bool stare, int co = 3)
         {
             var w = sim.world; var z = cam.zoom;
             var v = wKadrze(cam, r, mur);
@@ -206,8 +206,8 @@ namespace Trzewia.Rysunek
                     if (!w.inb(x, y) || !widziany(sim, x, y)) continue;
                     var i = (int)(y * w.w + x);
                     var wSrodku = x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
-                    if (w.passable(x, y)) { if (wSrodku) tlo(ctx, cam, x, y, z, jas, stare); }
-                    else if (w.tile.d[i] == T.STONE && !w.wBramie(x, y)) cios(ctx, cam, x, y, z, jas);
+                    if (w.passable(x, y)) { if (wSrodku && (co & 1) != 0) tlo(ctx, cam, x, y, z, jas, stare); }
+                    else if ((co & 2) != 0 && w.tile.d[i] == T.STONE && !w.wBramie(x, y)) cios(ctx, cam, x, y, z, jas);
                 }
         }
 
@@ -326,7 +326,7 @@ namespace Trzewia.Rysunek
         public static void linaDzwigni(IPlotno ctx, Sim sim, Camera cam, Creature c, string rola, double sx, double sy, double kier, double h, double u, double czas)
         {
             var (twx, twy) = SzczytDzwigni(sim, czas);
-            double tx = cam.toScreenX(twx), ty = cam.toScreenY(twy);
+            var (tx, ty, _) = Glebia3D.ekran(sim, cam, twx, twy, Glebia.DZWIGNIA);
             var k = Ludzie.Animacje.Klatka(new Ludzie.Stroj { rola = rola, wzor = 3, zbroja = 0 }, "ciagnie", u);
             var q = Ludzie.Postac.Punkty(k.p, h);
             double hx = sx + kier * (q.dlonP.x + q.dlonL.x) / 2, hy = sy + (q.dlonP.y + q.dlonL.y) / 2;
@@ -468,9 +468,12 @@ namespace Trzewia.Rysunek
             var km = w.komnata;
             if (wKadrze(cam, km, 2) != null)
             {
-                wnetrze(ctx, sim, cam, km, 1, 0.95, true);
+                // (20.12) tylna ściana komnaty i to, co na niej (nisze, pajęczyny) — w głębi; mur przodu zostaje na przekroju
+                Glebia3D.naTylnejScianie(ctx, cam, g => wnetrze(g, sim, cam, km, 1, 0.95, true, 1));
+                wnetrze(ctx, sim, cam, km, 1, 0.95, true, 2);
                 if (widziany(sim, km.x0, km.y1) || widziany(sim, km.x1, km.y1) || widziany(sim, w.kociol.x, w.kociol.y))
                 {
+                    Glebia3D.naTylnejScianie(ctx, cam, ctx => {
                     // nisze z półkami w tylnej ścianie: słoje, czaszki, księgi
                     foreach (var fx in new[] { 0.2, 0.8 })
                     {
@@ -493,9 +496,16 @@ namespace Trzewia.Rysunek
                         // ogarek świecy na dolnej półce (płomień — nad mrokiem)
                         ctx.fillStyle = "rgb(150,136,110)"; ctx.fillRect(nx + z * 0.95, ny + z * 2.25, z * 0.14, z * 0.35);
                     }
-                    // dwa złamane filary
-                    foreach (var fx in new[] { 0.36, 0.64 })
+                    // pajęczyny w górnych rogach
+                    double lx = cam.toScreenX(km.x0), rx = cam.toScreenX(km.x1 + 1), gy = cam.toScreenY(km.y0);
+                    pajeczyna(ctx, lx, gy, z * 2.6, 0, Math.PI / 2, 5, czas);
+                    pajeczyna(ctx, rx, gy, z * 2.2, Math.PI / 2, Math.PI, 4, czas);
+                    pajeczyna(ctx, cam.toScreenX(km.x0 + (km.x1 - km.x0 + 1) * 0.5) - z * 6, gy, z * 1.4, Math.PI * 0.15, Math.PI * 0.85, 3, czas);
+                    });
+                    // dwa złamane filary — w różnej głębi (Glebia.FILARY), dalszy pierwszy
+                    foreach (var fx in new[] { 0.64, 0.36 })
                     {
+                        Glebia3D.wGlebi(ctx, sim, cam, Glebia.FILARY[fx < 0.5 ? 0 : 1], km.y1 + 1, () => {
                         double px = cam.toScreenX(km.x0 + (km.x1 - km.x0 + 1) * fx), dno = cam.toScreenY(km.y1 + 1), wys = z * (fx < 0.5 ? 4.2 : 2.6);
                         ctx.fillStyle = "rgb(90,80,70)"; ctx.fillRect(px - z * 0.42, dno - wys, z * 0.84, wys);
                         ctx.fillStyle = "rgba(220,200,170,0.12)"; ctx.fillRect(px - z * 0.42, dno - wys, z * 0.14, wys);
@@ -503,16 +513,17 @@ namespace Trzewia.Rysunek
                         ctx.beginPath(); ctx.moveTo(px - z * 0.42, dno - wys); ctx.lineTo(px - z * 0.1, dno - wys - z * 0.3); ctx.lineTo(px + z * 0.2, dno - wys + z * 0.05); ctx.lineTo(px + z * 0.42, dno - wys - z * 0.15); ctx.lineTo(px + z * 0.42, dno - wys); ctx.closePath(); ctx.fillStyle = "rgb(90,80,70)"; ctx.fill();
                         // gruz u stóp
                         for (int k = 0; k < 4; k++) { ctx.fillStyle = Barwa.Rgba(76 + k * 4, 68 + k * 3, 60); ctx.beginPath(); ctx.ellipse(px + (k - 1.5) * z * 0.45 + z * 0.9, dno - z * 0.1, z * (0.12 + los(k + fx * 10) * 0.12), z * 0.09, 0, 0, Math.PI * 2); ctx.fill(); }
+                        });
                     }
-                    // pajęczyny w górnych rogach i łańcuch z kajdanami
-                    double lx = cam.toScreenX(km.x0), rx = cam.toScreenX(km.x1 + 1), gy = cam.toScreenY(km.y0);
-                    pajeczyna(ctx, lx, gy, z * 2.6, 0, Math.PI / 2, 5, czas);
-                    pajeczyna(ctx, rx, gy, z * 2.2, Math.PI / 2, Math.PI, 4, czas);
-                    pajeczyna(ctx, cam.toScreenX(km.x0 + (km.x1 - km.x0 + 1) * 0.5) - z * 6, gy, z * 1.4, Math.PI * 0.15, Math.PI * 0.85, 3, czas);
-                    lancuch(ctx, cam.toScreenX(km.x0 + (km.x1 - km.x0) * 0.12), gy, z * 2.2, z, czas, 1.3, true);
-                    lancuch(ctx, cam.toScreenX(km.x0 + (km.x1 - km.x0) * 0.9), gy, z * 1.6, z, czas, 2.7, false);
-                    // etap 8 (Krąg ze zmianami): zamiast kotła — dźwignia
-                    dzwignia(ctx, sim, cam, czas);
+                    // łańcuch z kajdanami spod stropu, w głębi
+                    Glebia3D.wGlebi(ctx, sim, cam, Glebia.LANCUCH, km.y1 + 1, () =>
+                    {
+                        var gy = cam.toScreenY(km.y0);
+                        lancuch(ctx, cam.toScreenX(km.x0 + (km.x1 - km.x0) * 0.12), gy, z * 2.2, z, czas, 1.3, true);
+                        lancuch(ctx, cam.toScreenX(km.x0 + (km.x1 - km.x0) * 0.9), gy, z * 1.6, z, czas, 2.7, false);
+                    }, true);
+                    // etap 8 (Krąg ze zmianami): zamiast kotła — dźwignia (w głębi; ciągnący podchodzą na tę samą głębokość)
+                    Glebia3D.wGlebi(ctx, sim, cam, Glebia.DZWIGNIA, km.y1 + 1, () => dzwignia(ctx, sim, cam, czas));
                 }
             }
 
@@ -520,8 +531,9 @@ namespace Trzewia.Rysunek
             var pp = w.przedproze;
             if (wKadrze(cam, pp, 2) != null)
             {
-                wnetrze(ctx, sim, cam, pp, 1, 1, false);
-                if (widziany(sim, pp.x1, pp.y1))
+                Glebia3D.naTylnejScianie(ctx, cam, g => wnetrze(g, sim, cam, pp, 1, 1, false, 1));
+                wnetrze(ctx, sim, cam, pp, 1, 1, false, 2);
+                if (widziany(sim, pp.x1, pp.y1)) Glebia3D.naTylnejScianie(ctx, cam, ctx =>
                 {
                     foreach (var (ppx, ppy) in pochodnie(sim))
                     {
@@ -534,7 +546,7 @@ namespace Trzewia.Rysunek
                     double fx = cam.toScreenX(w.brama.x0 + 1), fy = cam.toScreenY(pp.y0 + 0.4);
                     ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = Math.Max(1, z * 0.05);
                     ctx.beginPath(); ctx.moveTo(fx - z * 0.6, fy - z * 0.1); ctx.quadraticCurveTo(fx - z * 0.9, fy - z * 0.7, fx - z * 0.4, fy - z * 0.8); ctx.moveTo(fx + z * 0.6, fy - z * 0.1); ctx.quadraticCurveTo(fx + z * 0.9, fy - z * 0.7, fx + z * 0.4, fy - z * 0.8); ctx.stroke();
-                }
+                });
             }
 
             // --- loch: mur i tylna ściana, filary przęseł, łuki sklepienia, łańcuchy, chorągwie, kosze ognia, mgła
@@ -542,9 +554,11 @@ namespace Trzewia.Rysunek
             var vl = wKadrze(cam, l, L.mur + 1);
             if (vl != null)
             {
-                wnetrze(ctx, sim, cam, l, L.mur, 1, false);
+                Glebia3D.naTylnejScianie(ctx, cam, g => wnetrze(g, sim, cam, l, L.mur, 1, false, 1));
+                wnetrze(ctx, sim, cam, l, L.mur, 1, false, 2);
                 var podloga = l.y1 + 1;
-                // pilastry na granicach przęseł (od posadzki do nasady łuku)
+                // pilastry na granicach przęseł (od posadzki do nasady łuku) — przy tylnej ścianie
+                Glebia3D.naTylnejScianie(ctx, cam, ctx => {
                 for (var x = l.x0; x <= l.x1 + 1; x += L.przeslo)
                 {
                     if (Math.Abs(x - w.coreX) < L.nawaSzer - 1 || !widziany(sim, Math.Min(l.x1, x), l.y1)) continue;
@@ -553,6 +567,7 @@ namespace Trzewia.Rysunek
                     ctx.fillStyle = "rgba(220,200,170,0.12)"; ctx.fillRect(px - z * 0.45, gora, z * 0.16, dol - gora);
                     ctx.fillStyle = "rgb(100,78,66)"; ctx.fillRect(px - z * 0.6, gora, z * 1.2, z * 0.35); ctx.fillRect(px - z * 0.6, dol - z * 0.35, z * 1.2, z * 0.35);
                 }
+                });
                 // łuki sklepienia: pas klińców wzdłuż gładkiej linii
                 ctx.strokeStyle = "rgb(94,72,60)"; ctx.lineWidth = z * 0.55;
                 ctx.beginPath();
@@ -571,22 +586,31 @@ namespace Trzewia.Rysunek
                     ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - z * 0.55);
                 }
                 ctx.stroke();
-                // łańcuchy z kajdanami w co drugim przęśle, chorągwie przy nawie
-                int kk = 0;
-                for (var x = l.x0 + L.przeslo / 2; x < l.x1; x += L.przeslo, kk++)
+                // chorągwie przy nawie — pod tylną ścianą; łańcuchy z kajdanami w co drugim przęśle — w głębi
+                Glebia3D.naTylnejScianie(ctx, cam, ctx =>
                 {
-                    if (Math.Abs(x - w.coreX) < L.nawaSzer || kk % 2 != 0 || !widziany(sim, Rnd(x), l.y1)) continue;
-                    var sy = cam.toScreenY(podloga - lukLochu(sim, x));
-                    lancuch(ctx, cam.toScreenX(x - 1.2), sy, z * 3.4, z, czas, kk, true);
-                    lancuch(ctx, cam.toScreenX(x + 1.4), sy, z * 2.4, z, czas, kk + 2, false);
-                }
-                foreach (var s in new[] { -1, 1 })
+                    foreach (var s in new[] { -1, 1 })
+                    {
+                        var x = w.coreX + s * (L.nawaSzer + 0.5);
+                        if (!widziany(sim, Rnd(x), l.y1)) continue;
+                        choragiew(ctx, cam.toScreenX(x), cam.toScreenY(podloga - L.sklepienie + 0.4), z, z * 4.2, czas, s);
+                    }
+                });
+                Glebia3D.wGlebi(ctx, sim, cam, Glebia.LANCUCH, podloga, () =>
                 {
-                    var x = w.coreX + s * (L.nawaSzer + 0.5);
-                    if (!widziany(sim, Rnd(x), l.y1)) continue;
-                    choragiew(ctx, cam.toScreenX(x), cam.toScreenY(podloga - L.sklepienie + 0.4), z, z * 4.2, czas, s);
-                }
-                foreach (var (kx, ky) in koszeOgnia(sim)) if (widziany(sim, kx, ky)) kosz(ctx, cam, kx, ky, z);
+                    int kk = 0;
+                    for (var x = l.x0 + L.przeslo / 2; x < l.x1; x += L.przeslo, kk++)
+                    {
+                        if (Math.Abs(x - w.coreX) < L.nawaSzer || kk % 2 != 0 || !widziany(sim, Rnd(x), l.y1)) continue;
+                        var sy = cam.toScreenY(podloga - lukLochu(sim, x));
+                        lancuch(ctx, cam.toScreenX(x - 1.2), sy, z * 3.4, z, czas, kk, true);
+                        lancuch(ctx, cam.toScreenX(x + 1.4), sy, z * 2.4, z, czas, kk + 2, false);
+                    }
+                }, true);
+                Glebia3D.wGlebi(ctx, sim, cam, Glebia.KOSZ, podloga, () =>
+                {
+                    foreach (var (kx, ky) in koszeOgnia(sim)) if (widziany(sim, kx, ky)) kosz(ctx, cam, kx, ky, z);
+                });
                 // mgła przy posadzce: dwie, trzy smugi płyną wolno
                 if (widziany(sim, w.coreX, l.y1) || widziany(sim, l.x0 + 2, l.y1))
                 {
@@ -650,7 +674,7 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Światła lochu dla mroku (Mrok): kocioł, pochodnie, kosze ognia, runy bramy.</summary>
-        public static void swiatlaLochu(Sim sim, Action<double, double, double, double> swiec, double czas)
+        public static void swiatlaLochu(Sim sim, Action<double, double, double, double, double> swiec, double czas)
         {
             var w = sim.world;
             if (w.loch.x1 < w.loch.x0) return;
@@ -659,11 +683,12 @@ namespace Trzewia.Rysunek
             var k = w.kociol;
             // (etap 8, Krąg ze zmianami: zamiast żaru kotła — latarnia przy dźwigni, słabsza)
             var (lx, ly) = LatarniaDzwigni(sim);
-            if (widziany(sim, k.x, k.y)) swiec(lx, ly, 6.5 * m(11), 0.9);
-            foreach (var (px, py) in swieceKomnaty(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) swiec(px, py, 4.2 * m(px * 7), 0.8);
-            foreach (var (px, py) in pochodnie(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) swiec(px, py, 5.6 * m(px * 31), 0.92);
-            foreach (var (px, py) in koszeOgnia(sim)) if (widziany(sim, px, py)) swiec(px + 0.5, py - 0.6, 8 * m(px * 17), 0.92);
-            if (st.otwarcie > 0.01 && widziany(sim, w.brama.x0 - 1, w.brama.y1)) swiec(w.brama.x0 + 1, w.brama.y0 - 0.5, 2.4 + 1.4 * st.otwarcie, 0.7);
+            // (20.12) ostatnia liczba — głębia źródła (Glebia): latarnia przy dźwigni, ogarki i pochodnie na tylnej ścianie, kosze
+            if (widziany(sim, k.x, k.y)) swiec(lx, ly, 6.5 * m(11), 0.9, Glebia.DZWIGNIA);
+            foreach (var (px, py) in swieceKomnaty(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) swiec(px, py, 4.2 * m(px * 7), 0.8, Glebia.GLEBIA);
+            foreach (var (px, py) in pochodnie(sim)) if (widziany(sim, Math.Floor(px), Math.Floor(py))) swiec(px, py, 5.6 * m(px * 31), 0.92, Glebia.GLEBIA);
+            foreach (var (px, py) in koszeOgnia(sim)) if (widziany(sim, px, py)) swiec(px + 0.5, py - 0.6, 8 * m(px * 17), 0.92, Glebia.KOSZ);
+            if (st.otwarcie > 0.01 && widziany(sim, w.brama.x0 - 1, w.brama.y1)) swiec(w.brama.x0 + 1, w.brama.y0 - 0.5, 2.4 + 1.4 * st.otwarcie, 0.7, 0);
         }
 
         /// <summary>

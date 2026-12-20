@@ -92,10 +92,13 @@ namespace Trzewia.Rysunek
             var spr = plamaSwiatla();
             var z = cam.zoom * k;
             var S = MROK.swiatlo;
-            void swiec(double x, double y, double r, double sila = 1)
+            void swiec(double x, double y, double r, double sila = 1) => swiecG(x, y, r, sila, 0);
+            // (20.12) światło w głębi pod ziemią (Glebia3D): plama w rzucie, mniejsza z odległością
+            void swiecG(double x, double y, double r, double sila, double d)
             {
-                var R = r * z;
-                double sx = cam.toScreenX(x) * k, sy = cam.toScreenY(y) * k;
+                var (ex, ey, es) = Glebia3D.ekran(sim, cam, x, y, d);
+                var R = r * z * es;
+                double sx = ex * k, sy = ey * k;
                 if (sx + R < 0 || sy + R < 0 || sx - R > W || sy - R > H) return;
                 g.globalAlpha = Math.Max(0, Math.Min(1, sila));
                 g.drawImage(spr, sx - R, sy - R, R * 2, R * 2);
@@ -121,14 +124,14 @@ namespace Trzewia.Rysunek
                 foreach (var o in sim.lud.obozy) swiec(o.x + 0.5, o.y + 0.5, S.oboz);
                 foreach (var s in sim.lud.spizarnie) swiec(s.x + 0.5, s.y + 0.5, S.oboz * 0.8);
                 // wiadro z jedzeniem świeci ciepło (pełne mocniej) — widać je w ciemności
-                foreach (var wd in Wiadro.wiadra(sim)) if (wd.faza != "zapowiedz") swiec(wd.x + 0.5, wd.y + 0.3, S.oboz * (wd.porcje > 0 ? 0.75 : 0.4));
+                foreach (var wd in Wiadro.wiadra(sim)) if (wd.faza != "zapowiedz") swiecG(wd.x + 0.5, wd.y + 0.3, S.oboz * (wd.porcje > 0 ? 0.75 : 0.4), 1, RysZapasy.glebiaZapasu(wd));
                 swiec(w.coreX + 0.5, w.coreY + 0.5, S.rdzen);
             }
             // Alpha, etap 3d: świece na ołtarzu i smuga światła dziennego z szybu nad nim
             if (w.salaOltarza.x1 >= 0)
             {
                 var o = w.oltarz;
-                swiec(o.x + 0.5, o.y - 0.6, (Oltarz.rytualOltarza(sim) != null ? S.rytual : S.oltarz) * (0.96 + 0.06 * Fresk.migotLampy(teraz + 3331)));
+                swiecG(o.x + 0.5, o.y - 0.6, (Oltarz.rytualOltarza(sim) != null ? S.rytual : S.oltarz) * (0.96 + 0.06 * Fresk.migotLampy(teraz + 3331)), 1, Glebia.OLTARZ);
                 // światło wpada z góry: z rozety katedry albo, bez katedry, z wylotu szybu
                 var kat = Katedra.ukladKatedry(w);
                 if (kat != null)
@@ -137,13 +140,13 @@ namespace Trzewia.Rysunek
                     for (var y = kat.rozeta.y + 1.2; y < kat.posadzka; y += 1.4) swiec(kat.cx, y, S.smugaGora * 1.15, 0.8);
                     foreach (var p in kat.plomienie) swiec(p.x, p.y, S.swieca * (0.95 + 0.07 * Fresk.migotLampy(teraz + p.x * 311)), 0.9);
                 }
-                for (var y = kat != null ? kat.posadzka : World.SURFACE_Y + 0.5; y < w.szybDol; y += 1.6) swiec(w.szybX + 0.5, y, S.smugaGora, 0.75);
+                for (var y = kat != null ? kat.posadzka : World.SURFACE_Y + 0.5; y < w.szybDol; y += 1.6) swiecG(w.szybX + 0.5, y, S.smugaGora, 0.75, Glebia.OLTARZ);
                 // …a z jego wylotu smuga rozchodzi się na ołtarz
                 var dy = o.y - w.szybDol;
                 for (double kk = 0; kk <= dy; kk += 1.6)
                 {
                     var f = kk / Math.Max(1, dy);
-                    swiec(w.szybX + 0.5 + (o.x - w.szybX) * f, w.szybDol + kk, S.smugaGora + (S.smugaDol - S.smugaGora) * f, 0.75);
+                    swiecG(w.szybX + 0.5 + (o.x - w.szybX) * f, w.szybDol + kk, S.smugaGora + (S.smugaDol - S.smugaGora) * f, 0.75, Glebia.OLTARZ);
                 }
                 // węższym szybem, którym zjeżdża wiadro, dnia wpada mniej
                 var wx = w.szybWiadraX + SWIAT.warstwy.szybWiadra.szer / 2;
@@ -155,17 +158,17 @@ namespace Trzewia.Rysunek
             // błysk Cudu trwa chwilę — świeci i w pełnej ciemności
             foreach (var e in sim.efekty) if (e.rodzaj == "cud") swiec(e.x, e.y, S.cud * (1 - e.t / e.max * 0.5));
             // 6.11: kocioł, pochodnie przy bramie, kosze ognia w lochu, runy bramy (8.12: zgaszone)
-            if (!tylko) RysLoch.swiatlaLochu(sim, swiec, teraz);
+            if (!tylko) RysLoch.swiatlaLochu(sim, swiecG, teraz);
             // pochodnie powieszone przez grabarzy na ścianach (8.12, same pochodnie: świecą jak pochodnie w rękach)
             foreach (var (px, py, moc, id) in RysKopanie.pochodnie(sim))
-                swiec(px, py, (tylko ? Ciemnosc.Pochodnia : S.robotnik) * (0.6 + 0.45 * moc)
-                    * (tylko ? 0.94 + 0.06 * Duszki.DuszkiLudu.MigotPochodni(teraz, id) : 0.94 + 0.08 * Fresk.migotLampy(teraz + id * 541)), 0.95);
+                swiecG(px, py, (tylko ? Ciemnosc.Pochodnia : S.robotnik) * (0.6 + 0.45 * moc)
+                    * (tylko ? 0.94 + 0.06 * Duszki.DuszkiLudu.MigotPochodni(teraz, id) : 0.94 + 0.08 * Fresk.migotLampy(teraz + id * 541)), 0.95, RysKopanie.glebiaPochodni(sim, id));
             // jasna sala: cała w świetle, nie tylko krąg wokół ołtarza — to tu lud odpoczywa i tu wraca
             var so = w.salaOltarza;
             if (so.x1 >= 0)
             {
                 var cy = (so.y0 + so.y1) / 2 + 1;
-                for (var x = so.x0 + 3; x <= so.x1 - 2; x += S.salaKrok) swiec(x + 0.5, cy, S.sala);
+                for (var x = so.x0 + 3; x <= so.x1 - 2; x += S.salaKrok) swiecG(x + 0.5, cy, S.sala, 1, Glebia.GLEBIA * 0.5);
             }
             // gotowe pomieszczenia: kuźnia jaśnieje ogniem, warsztat świecą, sypialnia ledwo (korytarz i szyb — nic);
             // 8.12: zgaszone — w pomieszczeniu widać tyle, ile niosą pochodnie pracujących
@@ -174,7 +177,7 @@ namespace Trzewia.Rysunek
                 if (!p.gotowe || !S.pomieszczenia.TryGetValue(p.rodzaj, out var zp) || zp == 0) continue;
                 var r = Math.Max(p.w, p.h) / 2 + zp;
                 var migotP = p.rodzaj == "kuznia" && !ustawienia.ograniczRuch ? 0.94 + 0.08 * Fresk.migotLampy(teraz + p.id * 613) : 1;
-                swiec(p.x + p.w / 2, p.y + p.h / 2, r * migotP, p.rodzaj == "sypialnia" ? 0.75 : 1);
+                swiecG(p.x + p.w / 2, p.y + p.h / 2, r * migotP, p.rodzaj == "sypialnia" ? 0.75 : 1, Glebia.GLEBIA * 0.5);
             }
 
             foreach (var c in sim.creatures)

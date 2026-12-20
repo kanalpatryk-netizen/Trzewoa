@@ -67,6 +67,8 @@ namespace Trzewia.Rysunek
                     sciezka.closePath();
                 }
                 // tylna ściana: ciemny kamień w wielkich ciosach na zakładkę; przy obrysie cień sklepienia
+                // (20.12) w głębi: przed nią posadzka, sklepienie i boki krypty (Glebia3D), pierścień klińców — na przekroju
+                Glebia3D.naTylnejScianie(ctx, cam, ctx => {
                 ctx.save();
                 ctx.clip(sciezka);
                 var sk = RW.scianaKomory;
@@ -90,12 +92,36 @@ namespace Trzewia.Rysunek
                 ctx.lineWidth = z * 1.4;
                 ctx.stroke(sciezka);
                 ctx.restore();
+                });
                 foreach (var p in petle) pierscienKlincow(ctx, sim, cam, p, wnetrze);
                 wylom(ctx, sim, cam, petle.Aggregate((a, b) => b.Count > a.Count ? b : a));
             }
 
             // (w komorze stoi pieczęć zejścia — Pomnik.cs, rysuje się nad mrokiem)
             ctx.restore();
+        }
+
+        /// <summary>
+        /// (20.12) Kafel wnętrza krypty (jak `wnetrze` w rysujRdzen: pusty, nad nim, po lewej i po prawej w zasięgu stoi
+        /// kamień skorupy). Kryptę z pieczęcią widać zawsze — także jej głębię (Glebia3D), choćby nikt tam nie zszedł.
+        /// </summary>
+        public static bool wKrypcie(World w, double x, double y)
+        {
+            var Z = RW.skorupaZasieg;
+            if (Math.Abs(x - w.coreX) > Z + 1 || Math.Abs(y - w.coreY) > Z + 1) return false;
+            if (!w.inb(x, y) || w.solid(x, y)) return false;
+            bool kamien(double xx, double yy) => w.inb(xx, yy) && w.tile.d[(int)(yy * w.w + xx)] == T.STONE;
+            bool trafia(int dx, int dy)
+            {
+                for (int k = 1; k <= Z * 2; k++)
+                {
+                    double xx = x + dx * k, yy = y + dy * k;
+                    if (!w.inb(xx, yy)) return false;
+                    if (kamien(xx, yy)) return true;
+                }
+                return false;
+            }
+            return trafia(0, -1) && trafia(-1, 0) && trafia(1, 0);
         }
 
         /// <summary>Tętno rdzenia 0..1: podwójne uderzenie „bum-bum” i pauza, wspólne dla gry i menu.</summary>

@@ -7,6 +7,7 @@
 // obok rośnie kupka mięsa — potem niesie mięso w rękach do worka i wkłada je; w workach widać mięso zamiast jabłek.
 // Małe zapasy (Tobolki): wór na plecach (grabarz ma duszka z workiem), wór otwarty przy pakowaniu, mały wór na ziemi.
 using System;
+using System.Linq;
 using Trzewia.Plotna;
 using Trzewia.Symulacja;
 using static Trzewia.Rdzen.SettingsStore;
@@ -33,11 +34,14 @@ namespace Trzewia.Rysunek
             if (zapasy && !sim.laka) rysujLine(ctx, sim, cam, teraz);
             // w jednej kolumnie może leżeć kilka trupów — każdy następny trochę obok i wyżej (na stosie)
             var wKolumnie = new System.Collections.Generic.Dictionary<double, int>();
-            foreach (var wd in Wiadro.wiadra(sim))
+            // (20.12) zapasy stoją w różnych miejscach w głębi sali (Glebia.zapasu) — od najdalszych
+            var lista = new System.Collections.Generic.List<WiadroJedzenia>();
+            foreach (var wd in Wiadro.wiadra(sim)) if (wd.zapas != null && (zapasy || wd.zapas == "tobolek")) lista.Add(wd);
+            lista.Sort((a, b) => glebiaZapasu(b).CompareTo(glebiaZapasu(a)));
+            foreach (var wd in lista)
             {
-                if (wd.zapas == null || (!zapasy && wd.zapas != "tobolek")) continue;
-                var z = cam.zoom;
-                double sx = cam.toScreenX(wd.x + 0.5), dno = cam.toScreenY(wd.y + 1);
+                var (sx, dno, sk) = Glebia3D.ekran(sim, cam, wd.x + 0.5, wd.y + 1, glebiaZapasu(wd));
+                var z = cam.zoom * sk;
                 if (sx < -80 || sx > cam.vw + 80 || dno < -60 || dno > cam.vh + 80) continue;
                 var pelno = wd.pelne > 0 ? Math.Max(0, Math.Min(1, wd.porcje / wd.pelne)) : 0;
                 if (wd.zapas == "trup")
@@ -60,9 +64,12 @@ namespace Trzewia.Rysunek
                 }
             }
             // (6.12) rzeźnia: trupy położone na ziemi, ćwiartowane
-            if (zapasy) foreach (var t in Mieso.trupyWKrypcie(sim)) trupWRzezni(ctx, sim, cam, t, teraz);
+            if (zapasy) foreach (var t in Mieso.trupyWKrypcie(sim).OrderByDescending(t => Glebia.trupa(t.id))) trupWRzezni(ctx, sim, cam, t, teraz);
             ctx.restore();
         }
+
+        /// <summary>(20.12) Gdzie w głębi stoi zapas (kubeł na linie — w szybie, przy linie).</summary>
+        public static double glebiaZapasu(WiadroJedzenia wd) => wd.zapas == null ? Glebia.LINA : Glebia.zapasu(wd.id);
 
         /// <summary>
         /// Trup w rzeźni: leży na ziemi; z postępem ćwiartowania ubywa go (trzewia na wierzchu, bez ręki, bez nogi, bez
@@ -70,8 +77,8 @@ namespace Trzewia.Rysunek
         /// </summary>
         static void trupWRzezni(IPlotno ctx, Sim sim, Camera cam, TrupWKrypcie t, double teraz)
         {
-            var z = cam.zoom;
-            double sx = cam.toScreenX(t.x + 0.5), dno = cam.toScreenY(t.y + 1);
+            var (sx, dno, sk) = Glebia3D.ekran(sim, cam, t.x + 0.5, t.y + 1, Glebia.trupa(t.id));
+            var z = cam.zoom * sk;
             if (sx < -100 || sx > cam.vw + 100 || dno < -60 || dno > cam.vh + 100) return;
             var k = Math.Max(0, Math.Min(1, t.postep));
             // (11.12) łąka: w rzeźni leży owca (wariant od Owce.WARIANT)

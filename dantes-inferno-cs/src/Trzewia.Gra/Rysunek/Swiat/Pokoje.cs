@@ -257,6 +257,22 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>Wyposażenie gotowych pomieszczeń — rzeczy, które ciemność zakrywa (przed mrokiem).</summary>
+        /// <summary>(20.12) Ściany gotowych pokoi pod ziemią — na tylnej ścianie głębi (Glebia3D woła to w przekształceniu w głąb).</summary>
+        public void rysujSciany(IPlotno ctx, Sim sim, Camera cam, double teraz)
+        {
+            ctx.save();
+            foreach (var pom in sim.pomieszczenia)
+            {
+                if (!pom.gotowe || !Pomieszczenia.czyPokoj(pom.rodzaj) || pom.naZiemi == true || !widac(cam, pom)) continue;
+                double? od = gotoweOd.TryGetValue(pom.id, out var o) ? o : (double?)null;
+                var k = od == null || !Nastroj.wolnoRuszac() ? 1 : Math.Min(1, (teraz - od.Value) / 700);
+                if (k <= 0) continue;
+                ctx.globalAlpha = k;
+                scianaPokoju(ctx, cam, pom);
+            }
+            ctx.restore();
+        }
+
         public void rysujWnetrza(IPlotno ctx, Sim sim, Camera cam, double teraz)
         {
             var z = cam.zoom;
@@ -273,38 +289,64 @@ namespace Trzewia.Rysunek
                 ctx.globalAlpha = k;
                 // (11.12, łąka) dom na ziemi — drewniany, z dachem (RysDomy); pod ziemią wykuta komora
                 if (pom.naZiemi == true) RysDomy.dom(ctx, cam, pom, teraz, ktosPracuje(sim, pom));
-                else { scianaPokoju(ctx, cam, pom); Glebia3D.obszar(ctx, sim, cam, pom.x, pom.x + pom.w - 1, pom.y, pom.y + pom.h - 1, k); }
+                // (20.12) z głębią ściana pokoju leży na tylnej ścianie (rysujSciany, z Glebia3D)
+                else if (!Glebia3D.dziala(sim)) scianaPokoju(ctx, cam, pom);
                 ctx.save();
                 ctx.translate(0, -(1 - k) * (1 - k) * z * 1.2);            // wyposażenie opada na miejsce
                 ctx.lineWidth = Math.Max(1, z * 0.06);
                 ctx.strokeStyle = TUSZ;
+                // (20.12) każdy mebel stoi w swoim miejscu w głębi izby (Glebia): pod tylną ścianą półki, palenisko i nisza,
+                // na środku stół i kowadło, posłania — jedno z tyłu, drugie z przodu
+                var podloga = pom.y + pom.h;
+                void G(double d, Action a) => Glebia3D.wGlebi(ctx, sim, cam, d, podloga, a);
                 if (pom.rodzaj == "warsztat")
                 {
                     // stół na dwóch nogach, tygiel na jego końcu, półka z gotowymi krzyżami na lewej ścianie
-                    var (x1, x2, y) = u.stol;
-                    ctx.fillStyle = DREWNO;
-                    foreach (var xn in new[] { x1 + z * 0.15, x2 - z * 0.3 }) { ctx.beginPath(); ctx.rect(xn, y, z * 0.15, u.yp - y); ctx.fill(); ctx.stroke(); }
-                    ctx.beginPath(); ctx.rect(x1, y, x2 - x1, z * 0.16); ctx.fill(); ctx.stroke();
-                    var t0 = u.tygiel;
-                    ctx.beginPath(); ctx.moveTo(t0.x - z * 0.28, t0.y); ctx.lineTo(t0.x + z * 0.28, t0.y); ctx.lineTo(t0.x + z * 0.2, y); ctx.lineTo(t0.x - z * 0.2, y); ctx.closePath();
-                    ctx.fillStyle = "rgba(58,48,44,0.98)"; ctx.fill(); ctx.stroke();
-                    polka(ctx, u.polka, z);
-                    var wyrobow = Math.Min(3, sim.stat.dewocjonalia);
-                    for (int i = 0; i < wyrobow; i++)
+                    G(Glebia.POD_SCIANA, () =>
                     {
-                        ctx.save(); ctx.translate(u.polka.x1 + z * (0.3 + i * 0.42), u.polka.y - z * 0.27);
-                        ctx.beginPath(); Urobki.krzyz(ctx, z * 0.24); ctx.fillStyle = "rgba(222,178,84,0.95)"; ctx.fill(); ctx.lineWidth = 1; ctx.stroke();
-                        ctx.restore();
-                    }
+                        polka(ctx, u.polka, z);
+                        var wyrobow = Math.Min(3, sim.stat.dewocjonalia);
+                        for (int i = 0; i < wyrobow; i++)
+                        {
+                            ctx.save(); ctx.translate(u.polka.x1 + z * (0.3 + i * 0.42), u.polka.y - z * 0.27);
+                            ctx.beginPath(); Urobki.krzyz(ctx, z * 0.24); ctx.fillStyle = "rgba(222,178,84,0.95)"; ctx.fill(); ctx.lineWidth = 1; ctx.stroke();
+                            ctx.restore();
+                        }
+                    });
+                    G(Glebia.STOL, () =>
+                    {
+                        var (x1, x2, y) = u.stol;
+                        ctx.fillStyle = DREWNO;
+                        foreach (var xn in new[] { x1 + z * 0.15, x2 - z * 0.3 }) { ctx.beginPath(); ctx.rect(xn, y, z * 0.15, u.yp - y); ctx.fill(); ctx.stroke(); }
+                        ctx.beginPath(); ctx.rect(x1, y, x2 - x1, z * 0.16); ctx.fill(); ctx.stroke();
+                        var t0 = u.tygiel;
+                        ctx.beginPath(); ctx.moveTo(t0.x - z * 0.28, t0.y); ctx.lineTo(t0.x + z * 0.28, t0.y); ctx.lineTo(t0.x + z * 0.2, y); ctx.lineTo(t0.x - z * 0.2, y); ctx.closePath();
+                        ctx.fillStyle = "rgba(58,48,44,0.98)"; ctx.fill(); ctx.stroke();
+                    });
                 }
                 else if (pom.rodzaj == "kuznia")
                 {
                     // palenisko (kamienny łuk), kowadło na pniu, wieszak z wykutymi częściami
-                    var (hx, hw, hh) = u.palenisko;
-                    ctx.fillStyle = "rgba(70,60,54,0.98)";
-                    ctx.beginPath(); ctx.moveTo(hx - hw, u.yp); ctx.lineTo(hx - hw, u.yp - hh * 0.6); ctx.quadraticCurveTo(hx, u.yp - hh * 1.3, hx + hw, u.yp - hh * 0.6); ctx.lineTo(hx + hw, u.yp); ctx.closePath(); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = "rgba(16,8,6,0.98)";
-                    ctx.beginPath(); ctx.moveTo(hx - hw * 0.62, u.yp); ctx.lineTo(hx - hw * 0.62, u.yp - hh * 0.42); ctx.quadraticCurveTo(hx, u.yp - hh * 0.85, hx + hw * 0.62, u.yp - hh * 0.42); ctx.lineTo(hx + hw * 0.62, u.yp); ctx.closePath(); ctx.fill();
+                    G(Glebia.POD_SCIANA, () =>
+                    {
+                        var (hx, hw, hh) = u.palenisko;
+                        ctx.fillStyle = "rgba(70,60,54,0.98)";
+                        ctx.beginPath(); ctx.moveTo(hx - hw, u.yp); ctx.lineTo(hx - hw, u.yp - hh * 0.6); ctx.quadraticCurveTo(hx, u.yp - hh * 1.3, hx + hw, u.yp - hh * 0.6); ctx.lineTo(hx + hw, u.yp); ctx.closePath(); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = "rgba(16,8,6,0.98)";
+                        ctx.beginPath(); ctx.moveTo(hx - hw * 0.62, u.yp); ctx.lineTo(hx - hw * 0.62, u.yp - hh * 0.42); ctx.quadraticCurveTo(hx, u.yp - hh * 0.85, hx + hw * 0.62, u.yp - hh * 0.42); ctx.lineTo(hx + hw * 0.62, u.yp); ctx.closePath(); ctx.fill();
+                        polka(ctx, u.polka, z);
+                        // na wieszaku to, czego nikt nie nosi; część, którą rycerz właśnie zdjął, jest już w jego rękach (rysujNad)
+                        var zdjeta = zakladajacy(sim, pom).Any(c => postepZakladania(c) >= ZDEJMUJE);
+                        var wieszak = Zbroja.naWieszaku(sim);
+                        for (int i = 0; i < wieszak.Count; i++)
+                        {
+                            if (i == 0 && zdjeta) continue;
+                            var (hkx, hky) = hakWieszaka(u, z, i);
+                            rysujCzesc(ctx, wieszak[i], hkx, hky, z * 0.42, "rgba(176,182,194,0.98)", TUSZ);
+                        }
+                    });
+                    G(Glebia.KOWADLO, () =>
+                    {
                     var (ax, ay) = u.kowadlo;
                     ctx.fillStyle = DREWNO;
                     ctx.beginPath(); ctx.rect(ax - z * 0.3, u.yp - z * 0.55, z * 0.6, z * 0.55); ctx.fill(); ctx.stroke();
@@ -314,30 +356,13 @@ namespace Trzewia.Rysunek
                     ctx.lineTo(ax + z * 0.45, ay + z * 0.22); ctx.quadraticCurveTo(ax + z * 0.75, ay + z * 0.12, ax + z * 0.85, ay);
                     ctx.lineTo(ax - z * 0.55, ay); ctx.lineTo(ax - z * 0.55, ay + z * 0.22); ctx.lineTo(ax - z * 0.3, ay + z * 0.22); ctx.closePath();
                     ctx.fill(); ctx.stroke();
-                    polka(ctx, u.polka, z);
-                    // na wieszaku to, czego nikt nie nosi; część, którą rycerz właśnie zdjął, jest już w jego rękach (rysujNad)
-                    var zdjeta = zakladajacy(sim, pom).Any(c => postepZakladania(c) >= ZDEJMUJE);
-                    var wieszak = Zbroja.naWieszaku(sim);
-                    for (int i = 0; i < wieszak.Count; i++)
-                    {
-                        if (i == 0 && zdjeta) continue;
-                        var (hkx, hky) = hakWieszaka(u, z, i);
-                        rysujCzesc(ctx, wieszak[i], hkx, hky, z * 0.42, "rgba(176,182,194,0.98)", TUSZ);
-                    }
+                    });
                 }
                 else
                 {
                     // dwa posłania na długość człowieka i świeca w niszy między nimi
-                    foreach (var (b1, b2, glowa) in u.poslania)
+                    G(Glebia.POD_SCIANA, () =>
                     {
-                        var d = b2 - b1;
-                        ctx.fillStyle = "rgba(150,120,70,0.98)";
-                        ctx.beginPath(); ctx.rect(b1, u.yp - z * 0.3, d, z * 0.3); ctx.fill(); ctx.stroke();
-                        ctx.fillStyle = "rgba(112,34,30,0.96)";
-                        ctx.beginPath(); ctx.rect(glowa < 0 ? b1 + d * 0.3 : b1, u.yp - z * 0.36, d * 0.7, z * 0.16); ctx.fill(); ctx.stroke();
-                        ctx.fillStyle = "rgba(206,190,156,0.98)";
-                        ctx.beginPath(); ctx.ellipse(glowa < 0 ? b1 + d * 0.14 : b2 - d * 0.14, u.yp - z * 0.36, d * 0.11, z * 0.12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    }
                     // nisza świecy: płytkie, szerokie wgłębienie w tynku, rozjaśnione od płomienia
                     var s = u.swieca;
                     var nisza = new Path2D();
@@ -351,6 +376,21 @@ namespace Trzewia.Rysunek
                     ctx.lineWidth = Math.Max(1, z * 0.04); ctx.strokeStyle = "rgba(30,20,14,0.8)"; ctx.stroke(nisza);
                     ctx.fillStyle = "rgba(214,196,160,0.98)";
                     ctx.beginPath(); ctx.rect(s.x - z * 0.05, s.y - z * 0.2, z * 0.1, z * 0.28); ctx.fill(); ctx.stroke();
+                    });
+                    var nr = 0;
+                    foreach (var (b1, b2, glowa) in u.poslania)
+                    {
+                        var dg = Glebia.POSLANIA[Math.Min(nr++, Glebia.POSLANIA.Length - 1)];
+                        G(dg, () => {
+                        var d = b2 - b1;
+                        ctx.fillStyle = "rgba(150,120,70,0.98)";
+                        ctx.beginPath(); ctx.rect(b1, u.yp - z * 0.3, d, z * 0.3); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = "rgba(112,34,30,0.96)";
+                        ctx.beginPath(); ctx.rect(glowa < 0 ? b1 + d * 0.3 : b1, u.yp - z * 0.36, d * 0.7, z * 0.16); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = "rgba(206,190,156,0.98)";
+                        ctx.beginPath(); ctx.ellipse(glowa < 0 ? b1 + d * 0.14 : b2 - d * 0.14, u.yp - z * 0.36, d * 0.11, z * 0.12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        });
+                    }
                 }
                 ctx.restore();
                 ctx.globalAlpha = 1;
@@ -373,8 +413,13 @@ namespace Trzewia.Rysunek
                 if (!pom.gotowe) { rysujPlan(ctx, sim, cam, pom, teraz, pod?.pom == pom ? pod : null); continue; }
                 var u = uklad(cam, pom);
                 var przy = pracujacy(sim, pom);
+                // (20.12) ogień, złoto i część na kowadle — w głębi, tam gdzie ich mebel (rysujWnetrza)
+                var podloga = pom.y + pom.h;
+                void G(double d, Action a) => Glebia3D.wGlebi(ctx, sim, cam, d, podloga, a);
                 if (pom.rodzaj == "kuznia")
                 {
+                    G(Glebia.POD_SCIANA, () =>
+                    {
                     // ogień paleniska: zawsze się tli, przy pracy bucha (8.12, Ciemnosc: bez pracy wygasa)
                     double hx = u.palenisko.x, hy = u.yp - z * 0.35;
                     var migot = ruch ? 0.75 + 0.25 * JsM.Sin(teraz * 0.013) * JsM.Sin(teraz * 0.0071 + 1) : 0.85;
@@ -392,6 +437,9 @@ namespace Trzewia.Rysunek
                         ctx.fillStyle = Barwa.Rgba(255, Rnd(150 + 90 * (1 - f)), 70, 0.8 * (1 - f));
                         ctx.beginPath(); ctx.ellipse(fx, u.yp - z * 0.1 - f * z * 0.5, z * 0.1, fh * 0.5 + 1, 0, 0, Math.PI * 2); ctx.fill();
                     }
+                    });
+                    G(Glebia.KOWADLO, () =>
+                    {
                     // część zbroi na kowadle — rozżarzona, stygnie z postępem
                     double ax = u.kowadlo.x, ay = u.kowadlo.y;
                     if (pom.zaplacone == true)
@@ -404,10 +452,11 @@ namespace Trzewia.Rysunek
                         }
                     }
                     foreach (var c in przy) iskryZKowadla(ctx, ax - z * 0.05, ay - z * 0.1, z, c, teraz);
+                    });
                 }
                 else if (pom.rodzaj == "warsztat")
                 {
-                    if (pom.zaplacone == true)
+                    if (pom.zaplacone == true) G(Glebia.STOL, () =>
                     {
                         // roztopione złoto w tyglu
                         var t0 = u.tygiel;
@@ -432,7 +481,7 @@ namespace Trzewia.Rysunek
                         ctx.strokeStyle = "rgba(255,236,170,0.9)"; ctx.lineWidth = Math.Max(1, z * 0.05); ctx.stroke();
                         ctx.restore();
                         foreach (var c in przy) iskryZKowadla(ctx, kx, ky, z * 0.6, c, teraz, true);
-                    }
+                    });
                 }
                 else if (pom.rodzaj == "sypialnia")
                 {
