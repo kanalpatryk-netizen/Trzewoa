@@ -19,8 +19,8 @@ w tę głębię”; decyzje użytkownika z 20.12: chodzenie w głąb ma zmienia�
 - **Rysunek:** postać ze wszystkim, co przy niej (cień, znaki, pierścień zaznaczenia, proporczyk rozkazu, niesione
   rzeczy, dymki, własna pochodnia), na swojej głębokości; rozstęp tłumu tylko w obrębie tej samej głębi.
 - **Testy:** `ChodWGlabTesty` (rozkaz z głębią, kula światła, mrok i obłęd, klik w posadzkę, lud rozchodzi się
-  i przeżywa), klik w postać w testach sterowania liczony na jej głębokości; film `FilmChoduWGlab`. Razem 238 testów,
-  wszystkie przechodzą.
+  i przeżywa), klik w postać w testach sterowania liczony na jej głębokości; film `FilmChoduWGlab`. Pełny przebieg
+  po scaleniu z początkiem gry: 247 z 247.
 
 ## TRZEWIA: początek gry — Cerber w jaskini, bez chodzenia nad otworami — 20.12
 Gałąź `claude/project-thread-sih616`. Prośba użytkownika: „teraz sam początek gry. W pierwszej animacji po rozpoczęciu,
