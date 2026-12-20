@@ -14,6 +14,8 @@ z odpowiednią animacją upuszczania ich tam”. Opis: `dantes-inferno-cs/README
 - **Rysunek:** łby w locie i w kałuży, liny do dłoni, krwawa smuga po wleczeniu, tobół, otwór w półce, spadek tobołu
   na ołtarz; łby zapalają się w tobole.
 - **Testy:** `LbyZwiazaneIZrzuconeKonczaPartie` (ziarna 3 i 8), `LbySpadajaNajwyzejPiecMetrowOdCerbera`; film `FilmLbow`.
+  Pełny przebieg po scaleniu z najnowszym `main`: 228 z 229. Test napisów końcowych nie wczytał czcionki w pełnym
+  przebiegu (jak 20.12 przy scenie wejścia); uruchomiony osobno przechodzi (6/6).
 
 ## TRZEWIA: scena wejścia na nowym tarasie w 3D — na `main` — 20.12
 Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 20.12 (prośba użytkownika: „Scal z main”). Zgłoszenie użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”.
