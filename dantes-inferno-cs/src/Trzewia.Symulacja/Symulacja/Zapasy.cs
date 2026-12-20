@@ -88,6 +88,8 @@ namespace Trzewia.Symulacja
         public double? bezLuduOd, ktoCial;
         /// <summary>(20.12, LbyNaLinach.cs) ścięte łby na posadzce tarasu i ich droga do ostatniej krypty.</summary>
         public LbyCerbera? lby;
+        /// <summary>(20.12) potępieni z tłumu (numery z rysunku), których lud zabił na rozkaz — już się nie pokażą.</summary>
+        public List<double>? zabiciPotepieni;
     }
 
     public static class Zapasy

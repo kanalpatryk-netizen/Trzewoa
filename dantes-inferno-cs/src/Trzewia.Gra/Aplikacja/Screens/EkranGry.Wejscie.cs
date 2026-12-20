@@ -660,17 +660,9 @@ namespace Trzewia.Aplikacja
         void klikNaMapie(double sx, double sy, bool dokladaj)
         {
             double fx = cam.toWorldX(sx - plate.x), fy = cam.toWorldY(sy - plate.y);
-            // postać pod palcem: sylwetka stoi na c.y + 1 i sięga ok. półtora kafla w górę
-            var tol = Math.Max(0.9, 16 / cam.zoom);
-            Creature? kto = null; var bd = double.PositiveInfinity;
-            foreach (var c in sim.creatures)
-            {
-                if (c.dead || SLud.rolaPostaci(c) == null) continue;
-                double dx = Math.Abs(c.x - fx), dy = fy - (c.y + 0.25);
-                if (dx > tol || dy < -1.2 - tol * 0.3 || dy > 0.75 + tol * 0.3) continue;
-                var d = Math.Sqrt(dx * dx + dy * dy);
-                if (d < bd) { bd = d; kto = c; }
-            }
+            // (20.12) co leży pod palcem (EkranGry.Cele.cs) — postać, Cerber, trup albo potępiony na tarasie, dźwignia…
+            var cel = celNaMapie(sx, sy);
+            var kto = cel.postac;
             if (kto != null)
             {
                 zaznacz(new List<double> { kto.id }, dokladaj, "postac");
@@ -684,6 +676,8 @@ namespace Trzewia.Aplikacja
                 ui.say($"{SLud.NAZWA_ROLI[SLud.rolaPostaci(kto)!]}: {kto.zamiar ?? "czeka"}. Dotknij mapy, dokąd ma iść.", sim.tick);
                 return;
             }
+            // (20.12) Cerber, trup, żywy potępiony, dźwignia — rozkaz na ten cel
+            if (klikWCel(cel, sx, sy)) return;
             var ids = zaznaczeniZywi().Select(c => c.id).ToList();
             // etap 3d: ołtarz pod palcem — otwiera okno rytuałów; zaznaczeni idą do niego i tam zostają
             if (RysOltarz.oltarzPod(sim, cam, sx - plate.x, sy - plate.y))

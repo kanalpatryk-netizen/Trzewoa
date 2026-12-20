@@ -4,8 +4,11 @@
 // (alfa > 16), zmniejszony po połowie, aż ostatni krok trafi w rozmiar (dłuższy bok = KURSOR.rozmiar px CSS, czyli
 // × gęstość ekranu w pikselach), czubek palca w punkcie myszy. Zwykle kursor1.png, póki przycisk myszy jest wciśnięty —
 // kursor2.png (najkrócej KURSOR.klikMinMs). Brak obrazka — zostaje zwykła strzałka.
+// (20.12) Kursor rozkazu (Trzewia.Gra/Aplikacja/KursorGry.cs): nad celem rozkazu inny kursor — z pliku
+// grafika/kursory/<rodzaj>.png, a póki go nie ma, zastępczy (strzałka z kolorowym znaczkiem, rysowana tu).
 using SDL;
 using SkiaSharp;
+using Trzewia.Aplikacja;
 using Trzewia.Rdzen;
 using static SDL.SDL3;
 using static Trzewia.Nastawy.NastawyEkran;
@@ -15,6 +18,9 @@ namespace Trzewia.Okno;
 public sealed unsafe class Kursor : IDisposable
 {
     SDL_Cursor* zwykly, klik;
+    /// <summary>Kursory rozkazów według rodzaju (KursorGry.RODZAJE) — tworzone, gdy pierwszy raz potrzebne.</summary>
+    readonly Dictionary<string, nint> rozkazy = new Dictionary<string, nint>();
+    string rodzaj = KursorGry.ZWYKLY;
     double gestosc = -1;
     bool wcisniety;
     double wcisnietyOd, puscO = -1;
@@ -35,7 +41,57 @@ public sealed unsafe class Kursor : IDisposable
         puscO = -1;
         wcisniety = k;
         var c = k ? klik : zwykly;
+        if (rodzaj != KursorGry.ZWYKLY) c = Rozkazu(rodzaj);
+        if (c == null) c = k ? klik : zwykly;
         if (c != null) SDL_SetCursor(c);
+    }
+
+    /// <summary>(20.12) Co klatkę: rodzaj kursora od ekranu gry (KursorGry.Rodzaj) — zmiana od razu podmienia kursor.</summary>
+    public void Rodzaj(string r)
+    {
+        if (r == rodzaj) return;
+        rodzaj = r;
+        var p = puscO;
+        Pokaz(wcisniety);
+        puscO = p;
+    }
+
+    SDL_Cursor* Rozkazu(string r)
+    {
+        if (rozkazy.TryGetValue(r, out var c)) return (SDL_Cursor*)c;
+        SDL_Cursor* n = null;
+        if (Zasoby.Czytaj($"grafika/kursory/{r}.png") != null)
+        {
+            var cz = KursorGry.CZUBKI.TryGetValue(r, out var q) ? q : ((double, double)?)null;
+            n = Rekawica($"grafika/kursory/{r}.png", cz?.Item1, cz?.Item2, gestosc);
+        }
+        if (n == null) n = Zastepczy(r, gestosc);
+        rozkazy[r] = (nint)n;
+        return n;
+    }
+
+    /// <summary>
+    /// Zastępczy kursor rozkazu, póki nie ma obrazka: jasna strzałka (czubek w lewym górnym rogu) i kółko w kolorze rodzaju
+    /// ze znaczkiem.
+    /// </summary>
+    static SDL_Cursor* Zastepczy(string r, double dpr)
+    {
+        try
+        {
+            var S = Math.Max(16, (int)Math.Round(32 * dpr));
+            using var b = Trzewia.Skia.KursorZastepczy.Rysuj(r, S);
+            var wynik = new SKBitmap(new SKImageInfo(S, S, SKColorType.Rgba8888, SKAlphaType.Unpremul));
+            using (var px = b.PeekPixels()) px.ReadPixels(wynik.Info, wynik.GetPixels(), wynik.RowBytes);
+            using (wynik)
+            {
+                var sf = SDL_CreateSurfaceFrom(S, S, SDL_PixelFormat.SDL_PIXELFORMAT_ABGR8888, wynik.GetPixels(), wynik.RowBytes);
+                if (sf == null) return null;
+                var c = SDL_CreateColorCursor(sf, 1, 1);
+                SDL_DestroySurface(sf);
+                return c;
+            }
+        }
+        catch (Exception e) { Dziennik.Pisz($"kursor zastępczy {r}: {e.Message}"); return null; }
     }
 
     /// <summary>Przycisk myszy w dół: palec wciska.</summary>
@@ -57,7 +113,7 @@ public sealed unsafe class Kursor : IDisposable
     /// <summary>Co klatkę: odłożone puszczenie (w TS: setTimeout).</summary>
     public void Krok() { if (puscO >= 0 && Wydajnosc.Teraz() >= puscO) Pokaz(false); }
 
-    static SDL_Cursor* Rekawica(string plik, double czubekX, double czubekY, double dpr)
+    static SDL_Cursor* Rekawica(string plik, double? czubekX, double? czubekY, double dpr)
     {
         try
         {
@@ -82,7 +138,8 @@ public sealed unsafe class Kursor : IDisposable
             // rozmiar w pikselach ekranu: CSS px × gęstość (w TS obrazek w gęstości ekranu, wyświetlany w CSS px)
             int cw = Math.Max(1, (int)Math.Floor(w * s * dpr + 0.5)), ch = Math.Max(1, (int)Math.Floor(h * s * dpr + 0.5));
             using var gotowy = Pomniejsz(o, new SKRectI(x0, y0, x1 + 1, y1 + 1), cw, ch);
-            int hx = (int)Math.Floor((czubekX - x0) * s * dpr + 0.5), hy = (int)Math.Floor((czubekY - y0) * s * dpr + 0.5);
+            // (20.12) bez podanego czubka — lewy górny róg przyciętego obrazka (kursory rozkazów)
+            int hx = (int)Math.Floor(((czubekX ?? x0) - x0) * s * dpr + 0.5), hy = (int)Math.Floor(((czubekY ?? y0) - y0) * s * dpr + 0.5);
             hx = Math.Clamp(hx, 0, cw - 1); hy = Math.Clamp(hy, 0, ch - 1);
             var sf = SDL_CreateSurfaceFrom(cw, ch, SDL_PixelFormat.SDL_PIXELFORMAT_ABGR8888, gotowy.GetPixels(), gotowy.RowBytes);
             if (sf == null) return null;
@@ -127,6 +184,8 @@ public sealed unsafe class Kursor : IDisposable
     {
         if (zwykly != null) { SDL_DestroyCursor(zwykly); zwykly = null; }
         if (klik != null) { SDL_DestroyCursor(klik); klik = null; }
+        foreach (var c in rozkazy.Values) if (c != 0) SDL_DestroyCursor((SDL_Cursor*)c);
+        rozkazy.Clear();
     }
 
     public void Dispose() => Zwolnij();

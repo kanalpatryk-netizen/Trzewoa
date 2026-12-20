@@ -218,6 +218,7 @@ public sealed unsafe class OknoGry : IOknoGry, IDisposable
     public void Zdarzenia(App app)
     {
         kursor.Ustaw(Dpr);
+        kursor.Rodzaj(Trzewia.Aplikacja.KursorGry.Rodzaj);
         kursor.Krok();
         SDL_Event e;
         while (SDL_PollEvent(&e))
