@@ -23,11 +23,15 @@ namespace Trzewia.Aplikacja
         {
             public Creature c = null!;
             public double x0, y0, f0, start, kolejka, wstaje, doLiny, zejscie, naDole, koniec;
+            /// <summary>(20.12) Głębia na tarasie w 3D: gdzie leży w błocie i gdzie staje w kolejce do liny.</summary>
+            public double g0, gKolejka;
             /// <summary>Z której strony liny idą: 1 — z prawej (w lewo), −1 — z lewej (w prawo).</summary>
             public double strona = 1;
         }
 
         const double V_IDZIE = 2.2, V_LINA = 4.2, V_SALA = 2.4;
+        /// <summary>(20.12) Środek kadru nad przednim skrajem tarasu w 3D (kafle) — posadzka i tylna ściana z jaskinią w kadrze.</summary>
+        const double KADR_TARASU = 9;
 
         /// <summary>„brak” | „plansze” (film) | „wejscie” (scena w silniku).</summary>
         public string faza = "brak";
@@ -63,7 +67,16 @@ namespace Trzewia.Aplikacja
             FilmKregu.rysujFilm(ctx, sim, w, h, t, teraz);
         }
 
-        static void ustawNaMiejscu(Aktor a) { a.c.x = a.x0; a.c.y = a.y0; a.c.face = a.f0; a.c.naLinie = null; a.c.ogluszonyDo = null; }
+        static void ustawNaMiejscu(Aktor a) { a.c.x = a.x0; a.c.y = a.y0; a.c.face = a.f0; a.c.naLinie = null; a.c.ogluszonyDo = null; a.c.gl = null; }
+
+        static double odl(double dx, double dg) => Math.Sqrt(dx * dx + dg * dg);
+
+        /// <summary>(20.12) Taras w 3D: postać stoi na posadzce w (x, g); bez niego — na płaskim gruncie kręgu.</summary>
+        static void stanNaTarasie(Sim sim, Creature c, double x, double g)
+        {
+            if (RysTaras.jest(sim)) TarasKregu.postaw(sim, c, x, g);
+            else { c.x = x; c.y = KragSwiat.gruntKregu(sim, x) - 1; c.gl = null; }
+        }
 
         /// <summary>
         /// Wejście: ustawia szóstkę i kamerę według czasu sceny (symulacja stoi). Zwraca true, gdy scena się skończyła —
@@ -84,41 +97,51 @@ namespace Trzewia.Aplikacja
                 if (t < a.wstaje)
                 {
                     c.ogluszonyDo = sim.tick + 1;   // leży w błocie
-                    c.x = a.start; c.y = KragSwiat.gruntKregu(sim, a.start) - 1;
+                    stanNaTarasie(sim, c, a.start, a.g0);
                 }
                 else if (t < a.doLiny)
                 {
                     // (oprawa, etap 7c: idą ku linie od tej strony, po której nie ma szybu ze światłem — nad jego otworem
-                    // dawniej przechodzili jak po ziemi)
+                    // dawniej przechodzili jak po ziemi); (20.12) po posadzce tarasu w 3D — z głębi ku przedniemu skrajowi
                     var droga = t - a.wstaje - 0.5 > 0 ? (t - a.wstaje - 0.5) * V_IDZIE : 0;
-                    var x = a.strona > 0 ? Math.Max(a.kolejka, a.start - droga) : Math.Min(a.kolejka, a.start + droga);
-                    c.x = x; c.y = KragSwiat.gruntKregu(sim, x) - 1; c.face = -a.strona;
+                    var s = Math.Min(1, droga / Math.Max(0.01, odl(a.kolejka - a.start, a.gKolejka - a.g0)));
+                    stanNaTarasie(sim, c, a.start + (a.kolejka - a.start) * s, a.g0 + (a.gKolejka - a.g0) * s);
+                    c.face = -a.strona;
                 }
                 else if (t < a.zejscie)
                 {
-                    c.x = a.kolejka; c.y = KragSwiat.gruntKregu(sim, a.kolejka) - 1; c.face = -a.strona;
+                    stanNaTarasie(sim, c, a.kolejka, a.gKolejka); c.face = -a.strona;
                 }
                 else if (t < a.naDole)
                 {
                     var yg = KragSwiat.gruntKregu(sim, linaX) - 1;
+                    c.gl = null;
                     c.x = linaX; c.y = yg + (t - a.zejscie) * V_LINA; c.naLinie = -1;
                     naLinie = a;
                 }
                 else if (t < a.koniec)
                 {
                     double d = a.x0 - linaX, s = Math.Min(1, (t - a.naDole) * V_SALA / Math.Max(0.01, Math.Abs(d)));
-                    c.x = linaX + d * s; c.y = a.y0; c.face = d >= 0 ? 1 : -1;
+                    c.x = linaX + d * s; c.y = a.y0; c.face = d >= 0 ? 1 : -1; c.gl = null;
                 }
-                else { c.x = a.x0; c.y = a.y0; c.face = a.f0; }
+                else { c.x = a.x0; c.y = a.y0; c.face = a.f0; c.gl = null; }
                 if (t < a.koniec) wszyscy = false;
             }
             // kamera: na tarasie za grupą, potem za tym, kto schodzi, na końcu sala
             var naTarasie = aktorzy.Where(a => t < a.zejscie).ToList();
             (double x, double y) ognisko;
             if (naLinie != null) ognisko = (naLinie.c.x, naLinie.c.y);
-            else if (naTarasie.Count > 0) ognisko = (naTarasie.Sum(a => a.c.x) / naTarasie.Count, World.SURFACE_Y - 4);
+            // (20.12) taras w 3D sięga w górę ekranu aż do tylnej ściany z jaskinią — kadr wyżej, żeby było go widać całego
+            else if (naTarasie.Count > 0) ognisko = (naTarasie.Sum(a => a.c.x) / naTarasie.Count, World.SURFACE_Y - (RysTaras.jest(sim) ? KADR_TARASU : 4));
             else ognisko = (aktorzy.Sum(a => a.c.x) / Math.Max(1, aktorzy.Count), aktorzy.Count > 0 ? aktorzy[0].y0 : cam.y);
             var zoom = naTarasie.Count > 0 && naLinie == null ? 12 : 14;
+            // (20.12) taras w 3D: kadr przesunięty ku jaskini Cerbera w tylnej ścianie, ile się da, by szóstka nie wypadła z kadru
+            if (naLinie == null && naTarasie.Count > 0 && RysTaras.jest(sim))
+            {
+                var widac = cam.vw / zoom;
+                double jx = TarasKregu.jaskiniaX(sim), gx = ognisko.x, brzeg = Math.Max(0, widac / 2 - 7);
+                ognisko.x = Math.Max(gx - brzeg, Math.Min(gx + brzeg, (gx + jx) / 2));
+            }
             var k = t < 0.05 ? 1 : 0.05;
             cam.x += (ognisko.x - cam.x) * k; cam.y += (ognisko.y - cam.y) * k; cam.zoom += (zoom - cam.zoom) * k;
             cam.clamp(sim.world.w, sim.world.h);
@@ -153,14 +176,17 @@ namespace Trzewia.Aplikacja
             {
                 var start = Math.Max(6, Math.Min(w.w - 6, linaX + strona * (20 + i * 1.4)));
                 var kolejka = linaX + strona * (1.4 + i * 0.9);
+                // (20.12) taras w 3D: leżą w błocie w różnej głębi, w kolejce stoją przy przednim skraju, nad szybem
+                var g0 = 2.2 + (i % 3) * 2.1 + (i / 3) * 0.8;
+                var gKolejka = 0.25 + (i % 2) * 0.35;
                 var wstaje = 1.2 + i * 0.45;
-                var doLiny = wstaje + 0.5 + Math.Abs(start - kolejka) / V_IDZIE;
+                var doLiny = wstaje + 0.5 + (RysTaras.jest(sim) ? odl(start - kolejka, g0 - gKolejka) : Math.Abs(start - kolejka)) / V_IDZIE;
                 var zejscie = Math.Max(doLiny + 0.3, zejscieOst + 1.5);
                 zejscieOst = zejscie;
                 var glebokosc = c.y - (KragSwiat.gruntKregu(sim, linaX) - 1);
                 var naDole = zejscie + Math.Max(0.5, glebokosc / V_LINA);
                 var koniec = naDole + Math.Abs(c.x - linaX) / V_SALA + 0.1;
-                return new Aktor { c = c, x0 = c.x, y0 = c.y, f0 = c.face, start = start, kolejka = kolejka, wstaje = wstaje, doLiny = doLiny, zejscie = zejscie, naDole = naDole, koniec = koniec, strona = strona };
+                return new Aktor { c = c, x0 = c.x, y0 = c.y, f0 = c.face, start = start, kolejka = kolejka, wstaje = wstaje, doLiny = doLiny, zejscie = zejscie, naDole = naDole, koniec = koniec, strona = strona, g0 = g0, gKolejka = gKolejka };
             }).ToList();
         }
 

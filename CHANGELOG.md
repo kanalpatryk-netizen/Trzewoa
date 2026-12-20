@@ -1,5 +1,15 @@
 # Zmiany
 
+## TRZEWIA: scena wejścia na nowym tarasie w 3D — na `main` — 20.12
+Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 20.12 (prośba użytkownika: „Scal z main”). Zgłoszenie użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”.
+Opis: `dantes-inferno-cs/README.md`, „Scena wejścia na tarasie w 3D”.
+- **Scena wejścia** (`WstepKregu.cs`). Pokazywała stary, płaski taras, a to pierwsze, co widzi gracz. Teraz szóstka wstaje
+  z błota na tarasie w 3D (w różnej głębi) i idzie po posadzce do liny. Kadr przesuwa się ku jaskini Cerbera, na ile
+  pozwala szerokość ekranu (szóstka zostaje w kadrze).
+- **`RysTaras.jest`** nie wyłącza już 3D we wstępie. Oko czujności i łby (`HudCerbera`) dalej czekają do końca sceny.
+- **Testy:** 218 z 219 przeszło w pełnym przebiegu. Jeden test napisów końcowych nie wczytał czcionki, bo równolegle
+  budowała się paczka; uruchomiony ponownie przechodzi (6/6). Scena sprawdzona na klatkach `--podglad-wstepu`.
+
 ## TRZEWIA: balans walki z Cerberem — trupy bliżej liny — na `main` — 18.12
 Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 18.12 (prośba użytkownika: „Tak, scal z main”). Prośba użytkownika: „zrób zmianę balansu i nagraj nowy gameplay” (wybór: „Trupy
 bliżej liny”). Opis: `dantes-inferno-cs/README.md`, „Łowy Cerbera” i „Pomiar botem”.

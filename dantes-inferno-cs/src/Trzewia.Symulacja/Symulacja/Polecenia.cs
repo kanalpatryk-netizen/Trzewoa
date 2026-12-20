@@ -59,6 +59,14 @@ namespace Trzewia.Symulacja
         public double? g;
         /// <summary>(17.12) rozkaz „taras” po łby Cerbera: na miejscu bierze je i niesie do ołtarza na dnie (OfiaraZGlow).</summary>
         public bool? poGlowy;
+        /// <summary>
+        /// (20.12, rozkazy kliknięciem w cel — TarasKregu.cs) „taras” na Cerbera: idzie za nim i bije go (grabarz bije Cerbera
+        /// tylko z takim rozkazem); po trupa na tarasie (numer TrupPotepionego) — bierze go i znosi do rzeźni; na żywego
+        /// potępionego z tłumu (numer z rysunku) — najpierw go zabija. Z której strony celu staje (−1/1), od kiedy bierze
+        /// trupa albo zabija.
+        /// </summary>
+        public bool? naCerbera;
+        public double? trupCel, potepiony, strona, bierzeOd, zabijaOd;
     }
 
     /// <summary>Odmowa wykonania rozkazu — dymek nad głową i kręcenie głową.</summary>

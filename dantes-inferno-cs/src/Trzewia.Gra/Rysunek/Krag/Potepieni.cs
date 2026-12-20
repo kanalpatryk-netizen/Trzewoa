@@ -191,8 +191,12 @@ namespace Trzewia.Rysunek
             foreach (var p in t.lista)
             {
                 if (tylkoTaras && !p.gora) continue;
+                // (20.12) zabity na rozkaz — już go nie ma; ten, po którego ktoś idzie, czeka w miejscu, gdzie go wskazano
+                if (p.g >= 0 && TarasKregu.zabity(sim, p.id)) continue;
+                var cel = p.g >= 0 ? TarasKregu.celZabicia(sim, p.id) : null;
+                if (cel is { } cl) { p.x = cl.x; p.g = cl.g; }
                 // błąkający się: krok w tę i z powrotem
-                if (p.typ == Typ.blaka && ruch)
+                else if (p.typ == Typ.blaka && ruch)
                 {
                     p.x += p.v * dt;
                     if (p.x < p.xa) { p.x = p.xa; p.v = Math.Abs(p.v); }
@@ -210,7 +214,7 @@ namespace Trzewia.Rysunek
                 }
                 else if (p.gora && cer.jest && Math.Abs(p.x - cer.x) < obokCerbera) continue;
                 var zajety = false;
-                foreach (var c in lud)
+                if (cel == null) foreach (var c in lud)
                     if (trzyD ? (c.gl is double cg && Math.Abs(c.x - p.x) < 0.8 && Math.Abs(cg - p.g) < 0.9) : (Math.Abs(c.x - p.x) < 0.8 && Math.Abs(c.y - p.y) < 1.5)) { zajety = true; break; }
                 if (zajety) continue;
                 // przy świeżym zabójstwie Cerbera — tu leżą szczątki, nie żywy (cień odrodzi się, gdy szczątki znikną)
@@ -251,6 +255,32 @@ namespace Trzewia.Rysunek
                 ctx.restore();
             }
             ctx.restore();
+        }
+
+        /// <summary>
+        /// (20.12, rozkazy kliknięciem w cel) Żywy potępiony z tłumu na tarasie pod punktem świata (wx, wy): numer i miejsce
+        /// (x, głębia) — albo null. Z kilku pod palcem — najbliższy środka sylwetki.
+        /// </summary>
+        public static (double id, double x, double g)? pod(Sim sim, Camera cam, double wx, double wy)
+        {
+            if (!RysTaras.jest(sim) || !KragSwiat.WIDOK_tlum) return null;
+            if (!tlumy.TryGetValue(sim, out var t)) { t = zbuduj(sim); tlumy.Add(sim, t); }
+            var h = Math.Max(16, cam.zoom * 1.9 * ustawienia.wielkoscSylwetek) / cam.zoom;
+            var cer = Krag.cerberNaPowierzchni(sim, null);
+            var obokCerbera = 2.6 * (Zapasy.Aktywne(sim) ? Zapasy.SKALA_CERBERA : 1);
+            (double id, double x, double g)? best = null; var bd = double.PositiveInfinity;
+            foreach (var p in t.lista)
+            {
+                if (!p.gora || p.g < 0 || TarasKregu.zabity(sim, p.id)) continue;
+                if (cer.jest && cer.faza != "jaskinia" && Math.Abs(p.x - cer.x) < obokCerbera * TarasKregu.skala(cer.g) && Math.Abs(p.g - cer.g) < 2.2) continue;
+                var hp = h * TarasKregu.skala(p.g);
+                var ys = RysTaras.stopa(sim, p.x, p.g);
+                double dx = Math.Abs(wx - p.x), dy = ys - wy;
+                if (dx > hp * 0.45 + 0.2 || dy < -0.35 || dy > hp * 1.05) continue;
+                var d = Math.Sqrt(dx * dx + Math.Pow(dy - hp * 0.5, 2));
+                if (d < bd) { bd = d; best = (p.id, p.x, p.g); }
+            }
+            return best;
         }
 
         /// <summary>Poza żarłoka z tłumu według jego czynności.</summary>

@@ -12,9 +12,16 @@
 //    wspina się, wychodzi na przedni skraj tarasu i idzie, dokąd kazano (poza zwykłą fizyką, w obie strony i w głąb).
 //    Każdy inny rozkaz (albo „w dół” przy linie) — wraca do liny i schodzi do krypty, potem robi, co kazano.
 // 3. WALKA (Cerber: Symulacja/CerberTarasu.cs): kto stoi na tarasie w zasięgu broni Cerbera, bije go sam (rycerz mieczem,
-//    grabarz pięścią i łopatą, mnich z księgą — z daleka); rycerz i grabarze bez innego rozkazu podchodzą do niego, mnich
-//    trzyma się z dala. Gdy Cerber jest blisko, każdy (bez udziału gracza) rzuca mu pył w pysk — co PYL_CO tików — i na
-//    chwilę go odstrasza.
+//    grabarz pięścią i łopatą, mnich z księgą — z daleka); rycerz bez innego rozkazu podchodzi do niego, mnich trzyma się
+//    z dala. Gdy Cerber jest blisko, każdy (bez udziału gracza) rzuca mu pył w pysk — co PYL_CO tików — i na chwilę go
+//    odstrasza.
+//    (20.12, decyzja użytkownika: „Trzymają się z dala”) grabarze nie umieją walczyć: sami nie ruszają na Cerbera i go nie
+//    biją, odsuwają się od cielska; bić go mogą tylko na rozkaz „na Cerbera”.
+// 4. ROZKAZY KLIKNIĘCIEM W CEL (20.12, prośba użytkownika: „zaznaczając rycerza i klikając w cerbera ma on go zaatakować”,
+//    „jeśli robotnikiem klikniemy w jakiegoś konkretnego człowieka na górze, to jest to wydanie rozkazu zjedzenia go, jeśli
+//    jest martwy, to go bierze normalnie, jeśli żywy, to pierwsze go zabija”): „taras” z celem — na Cerbera (idzie za nim
+//    i bije), po trupa (bierze go i znosi do rzeźni w krypcie, dalej jak z wyprawy) i na żywego potępionego z tłumu (zabija
+//    go, potem bierze trupa).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -273,8 +280,10 @@ namespace Trzewia.Symulacja
             if (c.ogluszonyDo is double og && sim.tick < og) { c.y = yNaTarasie(sim, c.x, g); return true; }
             // pył w pysk: bez udziału gracza, gdy Cerber blisko
             CerberTarasu.rzucPyl(sim, c);
-            // bije Cerbera, jeśli sięga
-            var bije = walka && bij(sim, c, rola);
+            // (20.12) rozkaz „na Cerbera” — póki Cerber żyje
+            var naCerbera = p?.typ == "taras" && p.naCerbera == true && CerberTarasu.zywy(sim);
+            // bije Cerbera, jeśli sięga — grabarz tylko na rozkaz (nie umie walczyć)
+            var bije = (walka || naCerbera) && (rola != "robotnik" || naCerbera) && bij(sim, c, rola);
             // dokąd iść: inny rozkaz niż „taras” (albo niesie głowy) — do liny i w dół
             var wDol = (p != null && p.typ != "taras") || c.glowyNiesie == true;
             // głodny bez rozkazu i bez walki — schodzi coś zjeść
@@ -290,8 +299,28 @@ namespace Trzewia.Symulacja
                 }
                 return true;
             }
-            // walka: rycerz i grabarze podchodzą do Cerbera (gdy doszli tam, gdzie kazano), mnich trzyma się z dala
-            if (walka && (p == null || p.na == true) && !bije && c.zamachTarasOd == null)
+            // (20.12) na Cerbera: idzie za nim — do cielska (mnich na dystans z księgą), a gdy siedzi w jaskini, pod jej wylot
+            if (naCerbera && !bije && c.zamachTarasOd == null)
+            {
+                var (tx, tg) = CerberTarasu.miejsceDoBicia(sim, c, rola) ?? (cer.x, Math.Min(cer.g, G_MAX));
+                idz(sim, c, tx, tg, v);
+                c.zamiar = "rusza na Cerbera — na twój rozkaz"; c.zamiarDo = sim.tick + 60;
+                return true;
+            }
+            if (p?.typ == "taras" && p.naCerbera == true && !naCerbera) { p.naCerbera = null; p.na = true; }
+            // (20.12) po trupa albo na żywego potępionego
+            if (p?.typ == "taras" && (p.trupCel != null || p.potepiony != null) && c.zamachTarasOd == null) return poCel(sim, c, p, v);
+            // walka: grabarz sam nie walczy — odsuwa się od cielska (decyzja użytkownika 20.12)
+            if (walka && rola == "robotnik" && (p == null || p.na == true) && c.zamachTarasOd == null
+                && CerberTarasu.odCielska(sim, c.x, g) < ODSUWA_SIE)
+            {
+                var strona = c.x >= cer.x ? 1 : -1;
+                idz(sim, c, cer.x + strona * (CerberTarasu.CIALO_X + ODSUWA_SIE + 0.5), g, v);
+                c.zamiar = "odsuwa się od Cerbera — nie umie walczyć"; c.zamiarDo = sim.tick + 60;
+                return true;
+            }
+            // walka: rycerz podchodzi do Cerbera (gdy doszedł tam, gdzie kazano), mnich trzyma się z dala
+            if (walka && rola != "robotnik" && (p == null || p.na == true) && !bije && c.zamachTarasOd == null)
             {
                 var cel = CerberTarasu.miejsceDoBicia(sim, c, rola);
                 if (cel is (double tx, double tg)) { idz(sim, c, tx, tg, v); c.zamiar = rola == "pobozny" ? "staje z księgą na dystans od Cerbera" : "rusza na Cerbera"; c.zamiarDo = sim.tick + 60; return true; }
@@ -311,6 +340,166 @@ namespace Trzewia.Symulacja
                 return true;
             }
             c.y = yNaTarasie(sim, c.x, g);
+            return true;
+        }
+
+        // ───────────────────────────── rozkazy kliknięciem w cel (20.12)
+
+        /// <summary>Grabarz bez rozkazu odsuwa się na tyle od cielska Cerbera (kafle).</summary>
+        public const double ODSUWA_SIE = 4.5;
+        /// <summary>Tyle tików zabija się potępionego (ciosy łopatą i pięścią).</summary>
+        public const double T_ZABIJA = 180;
+        /// <summary>Staje tyle obok celu (kafle) — nie na nim.</summary>
+        const double OBOK = 0.9;
+
+        /// <summary>Zaznaczeni na Cerbera: idą za nim po tarasie i biją go (każdy swoją bronią).</summary>
+        public static WynikRozkazu wydajNaCerbera(Sim sim, IReadOnlyList<double> ids)
+        {
+            var r = new WynikRozkazu();
+            if (!Zapasy.Taras(sim) || !CerberTarasu.zywy(sim)) { r.odmowy.Add("Cerber już nie żyje"); return r; }
+            var cer = CerberTarasu.stan(sim);
+            foreach (var id in ids)
+            {
+                var c = sim.creatureById(id);
+                if (c == null) continue;
+                var blad = wydaj(sim, c, cer.x, Math.Min(cer.g, G_MAX), true);
+                if (blad != null) { r.odmowy.Add(blad); continue; }
+                c.polecenie!.naCerbera = true;
+                Dziennik.zapisz(sim, "walka", $"{Dziennik.kto(sim, c)}: rozkaz — na Cerbera", cer.x, World.SURFACE_Y - 1);
+                r.przyjeli++;
+            }
+            return r;
+        }
+
+        /// <summary>Po trupa potępionego leżącego na tarasie: idzie jeden grabarz (pierwszy, który może).</summary>
+        public static WynikRozkazu wydajPoTrupa(Sim sim, IReadOnlyList<double> ids, double trupId)
+        {
+            var r = new WynikRozkazu();
+            var t = Zapasy.trup(sim, trupId);
+            if (t == null || t.porcje <= 0) { r.odmowy.Add("z tego trupa nic już nie zostało"); return r; }
+            foreach (var c in grabarze(sim, ids, r))
+            {
+                var blad = wydaj(sim, c, t.x, t.g, true);
+                if (blad != null) { r.odmowy.Add(blad); continue; }
+                c.polecenie!.trupCel = t.id;
+                Dziennik.zapisz(sim, "praca", $"{Dziennik.kto(sim, c)}: rozkaz — po trupa potępionego na tarasie", t.x, World.SURFACE_Y - 1);
+                r.przyjeli++;
+                break;
+            }
+            return r;
+        }
+
+        /// <summary>
+        /// Na żywego potępionego z tłumu (numer i miejsce z rysunku — Rysunek/Krag/Potepieni.cs): jeden grabarz idzie, zabija
+        /// go i znosi trupa jak każdego innego.
+        /// </summary>
+        public static WynikRozkazu wydajNaPotepionego(Sim sim, IReadOnlyList<double> ids, double potepiony, double x, double g)
+        {
+            var r = new WynikRozkazu();
+            if (zabity(sim, potepiony)) { r.odmowy.Add("ten już nie żyje"); return r; }
+            foreach (var c in grabarze(sim, ids, r))
+            {
+                var blad = wydaj(sim, c, x, g, true);
+                if (blad != null) { r.odmowy.Add(blad); continue; }
+                // stoi dokładnie tam, gdzie go kliknięto (wydaj trzyma rozkaz w granicach tarasu)
+                c.polecenie!.x = clamp(x, xa(sim) + OBOK, xb(sim) - OBOK); c.polecenie.g = clamp(g, 0, G_MAX);
+                c.polecenie.potepiony = potepiony;
+                Dziennik.zapisz(sim, "praca", $"{Dziennik.kto(sim, c)}: rozkaz — zabić potępionego na tarasie i znieść go na mięso", x, World.SURFACE_Y - 1);
+                r.przyjeli++;
+                break;
+            }
+            return r;
+        }
+
+        /// <summary>Grabarze spośród zaznaczonych (reszta dostaje odmowę: po ludzi z tarasu chodzą grabarze).</summary>
+        static List<Creature> grabarze(Sim sim, IReadOnlyList<double> ids, WynikRozkazu r)
+        {
+            var wynik = new List<Creature>();
+            foreach (var id in ids)
+            {
+                var c = sim.creatureById(id);
+                if (c == null || c.dead) continue;
+                if (Lud.rolaPostaci(c) != "robotnik") { r.odmowy.Add(Polecenia.odmow(sim, c, "po ludzi z tarasu chodzą grabarze")); continue; }
+                if (c.niesieTrup != null || c.glowyNiesie == true) { r.odmowy.Add(Polecenia.odmow(sim, c, "już coś niesie")); continue; }
+                wynik.Add(c);
+            }
+            return wynik;
+        }
+
+        /// <summary>Potępiony z tłumu (numer z rysunku) zabity na rozkaz.</summary>
+        public static bool zabity(Sim sim, double potepiony) => sim.lud.krag?.powierzchnia?.zabiciPotepieni?.Contains(potepiony) == true;
+
+        /// <summary>Kogo z tłumu ktoś z ludu idzie teraz zabić (numer → miejsce): rysunek trzyma go wtedy w miejscu.</summary>
+        public static (double x, double g)? celZabicia(Sim sim, double potepiony)
+        {
+            foreach (var c in sim.creatures)
+                if (!c.dead && c.polecenie is { typ: "taras" } p && p.potepiony == potepiony) return (p.x, p.g ?? 0);
+            return null;
+        }
+
+        /// <summary>Krok rozkazu z celem: do trupa (bierze go) albo do żywego potępionego (zabija go, potem bierze).</summary>
+        static bool poCel(Sim sim, Creature c, Polecenie p, double v)
+        {
+            var pw = Zapasy.powierzchnia(sim);
+            var tx = p.x; var tg = p.g ?? 0;
+            var t = p.trupCel is double tid ? Zapasy.trup(sim, tid) : null;
+            if (t != null) { tx = t.x; tg = t.g; }
+            p.strona ??= c.x >= tx ? 1 : -1;
+            var sx = clamp(tx + p.strona.Value * OBOK, xa(sim), xb(sim));
+            if (p.trupCel != null)
+            {
+                if (t == null || t.porcje <= 0)
+                {
+                    p.trupCel = null; p.na = true;
+                    c.zamiar = "trupa już nie ma — stoi na tarasie"; c.zamiarDo = sim.tick + 240;
+                    c.y = yNaTarasie(sim, c.x, c.gl ?? 0);
+                    return true;
+                }
+                // trup jeszcze w paszczach (Cerber kończy szarpać) — czeka z dala
+                if (sim.tick < t.lezyOd) { idz(sim, c, tx + p.strona.Value * 4, tg, v); c.zamiar = "czeka, aż Cerber puści trupa"; c.zamiarDo = sim.tick + 60; return true; }
+                if (p.bierzeOd == null)
+                {
+                    if (!idz(sim, c, sx, tg, v)) { c.zamiar = "idzie po tarasie po trupa potępionego"; c.zamiarDo = sim.tick + 60; return true; }
+                    p.bierzeOd = sim.tick;
+                }
+                c.face = tx >= c.x ? 1 : -1;
+                c.y = yNaTarasie(sim, c.x, c.gl ?? 0);
+                if (sim.tick - p.bierzeOd < Zapasy.BIERZE_TIKOW) { c.zamiar = "zarzuca na plecy trupa potępionego"; c.zamiarDo = sim.tick + 60; return true; }
+                pw.trupy.Remove(t);
+                c.niesieTrup = t.porcje; c.trupWariant = t.wariant;
+                // z trupem do liny i w dół; na dole planer zniesie go do rzeźni (Stworzenia.planujZniesienieTrupa)
+                c.polecenie = new Polecenie { typ = "zejdz", x = wyjscieX(sim), y = World.SURFACE_Y - 1, g = 0, od = sim.tick };
+                c.zamiar = "niesie na plecach trupa potępionego do szybu"; c.zamiarDo = sim.tick + 600;
+                return true;
+            }
+            // na żywego potępionego
+            var pid = p.potepiony!.Value;
+            if (zabity(sim, pid)) { p.potepiony = null; p.na = true; return true; }
+            if (p.zabijaOd == null)
+            {
+                if (!idz(sim, c, sx, tg, v)) { c.zamiar = "idzie po tarasie zabić potępionego — na mięso"; c.zamiarDo = sim.tick + 60; return true; }
+                p.zabijaOd = sim.tick;
+                sim.efekt(c.x, c.y - 1, "mysl", "wybacz, bracie");
+            }
+            c.face = tx >= c.x ? 1 : -1;
+            c.y = yNaTarasie(sim, c.x, c.gl ?? 0);
+            var od = sim.tick - p.zabijaOd.Value;
+            if (od < T_ZABIJA)
+            {
+                c.zamiar = "zabija potępionego łopatą"; c.zamiarDo = sim.tick + 60;
+                if ((sim.tick + c.id) % 30 == 0) sim.spark(tx, yNaTarasie(sim, tx, tg) - 0.6, "blood");
+                return true;
+            }
+            (pw.zabiciPotepieni ??= new List<double>()).Add(pid);
+            var nowy = new TrupPotepionego
+            {
+                id = ++pw.nr, k = pw.k * 1000 + pw.nr, wariant = 0, x = tx, g = tg, zwrot = -p.strona.Value, porcje = Zapasy.porcjiTrupa(0),
+                od = sim.tick, zabite = sim.tick, lezyOd = sim.tick, @do = sim.tick + Zapasy.TRUP_LEZY,
+            };
+            pw.trupy.Add(nowy);
+            p.potepiony = null; p.zabijaOd = null;
+            p.trupCel = nowy.id; p.bierzeOd = sim.tick;
+            sim.gdzie(c.x, c.y).log($"{Dziennik.kto(sim, c)} zabija potępionego na tarasie — będzie mięso.", "praca");
             return true;
         }
 

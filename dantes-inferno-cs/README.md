@@ -172,6 +172,13 @@ Cerber odskakuje i przez ok. 3 s stoi odsłonięty. Liczby Cerbera: 6000 życia,
 ataki głów ×2,3. Bić może każdy, najmocniej rycerz (siła roli i gałąź obrażeń w drzewie ulepszeń). Co trzecia część
 życia spada łeb i ląduje w lewym górnym rogu ekranu.
 
+**Scena wejścia na tarasie w 3D** (20.12, `Aplikacja/WstepKregu.cs`): po filmie wstępu szóstka wstaje z błota
+na nowym tarasie, w różnej głębi, i idzie po posadzce do liny przy przednim skraju. Kadr obejmuje też jaskinię Cerbera
+w tylnej ścianie. Wcześniej ta scena, czyli pierwsze, co widzi gracz, pokazywała jeszcze stary, płaski taras. Zgłoszenie
+użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”. Oko i łby Cerbera pojawiają się dopiero
+po scenie. W grze taras jest nad kryptą: widać go po przewinięciu kamery w górę, a kamera sama jedzie tam, gdy
+lud wychodzi na taras albo Cerber goni.
+
 **Łowy Cerbera** (18.12, balans): co 20–45 s Cerber wychodzi z jaskini i szarpie potępionego 7–26 kroków od wylotu.
 Trzy łowy na cztery są po stronie liny, między jaskinią a liną (`CerberTarasu.KU_LINIE`), a czwarty po drugiej stronie.
 Trupy leżą więc zwykle w zasięgu wypraw z krypty. Przy linie i za nią dalej prawie nikogo nie ma.
