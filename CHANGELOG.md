@@ -14,7 +14,9 @@ rzeczy takie jak ten krzyż albo jabłka […] w różnych miejscach w tej głę
   się z ziarna rzeczy, bez losowania z symulacji.
 - **Klik w dźwignię** (rozkazy kliknięciem w cel) liczy się na jej głębokości.
 - **Postacie** zostają na razie na przednim skraju; chodzenie w głąb czeka na decyzję.
-- **Testy:** 229 z 229 przechodzi w pełnym przebiegu po scaleniu z `main` (z rozkazami kliknięciem w cel).
+- **Łby na linach** (z `main`): otwór w półce nad kryptą rysuje się na przekroju, a tobół spada z rąk niosących
+  na pieczęć w głębi krypty.
+- **Testy:** 231 z 231 przechodzi w pełnym przebiegu po scaleniu z `main` (z rozkazami kliknięciem i łbami na linach).
 
 ## TRZEWIA: łby Cerbera na linach — na `main` — 20.12
 Gałąź `claude/project-thread-sih616`, scalona z `main` 20.12 (prośba użytkownika: „scal zmiany które zrobiłeś do main”).
