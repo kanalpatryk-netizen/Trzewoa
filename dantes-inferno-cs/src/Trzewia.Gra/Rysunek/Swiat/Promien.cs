@@ -117,6 +117,8 @@ namespace Trzewia.Rysunek
             var splyw = t * P.mgla.splyw;
             var oddech = ruch ? 0.96 + 0.04 * JsM.Sin(teraz * 0.00031) * JsM.Sin(teraz * 0.00017 + 1) : 1;
             var smg = P.mgla.sila;
+            // (20.12, prośba użytkownika — PODGLĄD) taras w 3D: wejście światła na przednim skraju tarasu, nie w połowie posadzki
+            var taras = RysTaras.jest(sim);
 
             for (int j = 0; j < H; j++)
             {
@@ -149,6 +151,7 @@ namespace Trzewia.Rysunek
                     jas *= 1 - gladko(yP - 0.25, yP + 0.05, y);
                 }
                 jas *= oddech;
+                if (taras) jas *= gladko(World.SURFACE_Y - 0.2, World.SURFACE_Y + 0.6, y);
                 var mieszaj = gladko(0, 1, (y - yR) / 6);       // im dalej od rozety, tym smugi bardziej rozmyte
                 var row = j * W * 4;
                 for (int i = 0; i < W; i++)
