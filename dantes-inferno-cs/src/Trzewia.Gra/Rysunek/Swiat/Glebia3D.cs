@@ -70,6 +70,20 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>
+        /// (20.12) Punkt świata (wx, wy) przy postaci — na jej głębokości pod ziemią (ChodWGlab: postać stoi w głębi), z skalą
+        /// tej głębi; poza głębią — przekrój, skala 1. Do tego, co rysuje się przy postaci (niesione rzeczy, iskry, aura).
+        /// </summary>
+        public static (double x, double y, double s) przyPostaci(Camera cam, Creature c, double wx, double wy)
+        {
+            double sx = cam.toScreenX(wx), sy = cam.toScreenY(wy);
+            var d = ChodWGlab.glebia(c);
+            if (d == 0 || !Wlaczona || !podZiemia(wy)) return (sx, sy, 1);
+            var s = skala(cam, d);
+            double X = vx(cam), Y = vy(cam);
+            return (X + (sx - X) * s, Y + (sy - Y) * s, s);
+        }
+
+        /// <summary>
         /// Odwrotność `ekran`: punkt ekranu (sx, sy) wzięty jako leżący na głębokości d → punkt świata (kafle). Do trafiania
         /// kliknięciem w rzeczy stojące w głębi (dźwignia). Nad ziemią i bez głębi — zwykłe toWorld.
         /// </summary>
@@ -83,18 +97,59 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>
+        /// (20.12, chodzenie w głąb — Symulacja/ChodWGlab.cs) Posadzka pod punktem ekranu (sx, sy): idąc promieniem od przekroju
+        /// w głąb aż trafi w skałę (od góry — posadzka, z boku — ściana; bez trafienia — tylna ściana). Wynik: kafel pustki,
+        /// na którym się staje (x, y), i głębia (d). Null — pod palcem skała przekroju (albo nad ziemią, bez głębi).
+        /// </summary>
+        public static (double x, double y, double d)? posadzkaPod(Sim sim, Camera cam, double sx, double sy)
+        {
+            if (!dziala(sim)) return null;
+            var w = sim.world;
+            var (x0, y0) = naSwiat(sim, cam, sx, sy, 0);
+            double px = Math.Floor(x0), py = Math.Floor(y0);
+            if (!podZiemia(y0) || !w.inb(px, py) || w.solid(px, py)) return null;
+            const double KROK = 0.05;
+            for (var d = KROK; d < GLEBIA; d += KROK)
+            {
+                var (x, y) = naSwiat(sim, cam, sx, sy, d);
+                double tx = Math.Floor(x), ty = Math.Floor(y);
+                if (!w.inb(tx, ty) || w.solid(tx, ty)) return (px, py, d - KROK / 2);
+                px = tx; py = ty;
+            }
+            return (px, py, GLEBIA);
+        }
+
+        /// <summary>
         /// Rysuj w głębi d to, co `rys` rysuje na przekroju (pod ziemią; wy — y świata rzeczy). `przytnij` — przyciąć do pustki
         /// z przodu (wysokie rzeczy, które w głębi mogłyby wyjść ponad strop przekroju).
         /// </summary>
         public static void wGlebi(IPlotno ctx, Sim sim, Camera cam, double d, double wy, Action rys, bool przytnij = false)
         {
-            if (d == 0 || !dziala(sim) || !podZiemia(wy)) { rys(); return; }
+            var b = wGlebiPoczatek(ctx, sim, cam, d, wy, przytnij);
+            try { rys(); }
+            finally { wGlebiKoniec(ctx, b); }
+        }
+
+        /// <summary>
+        /// Początek rysowania w głębi d (jak wGlebi, bez lambdy — np. postać ze wszystkim, co przy niej). Zwraca, co oddać
+        /// wGlebiKoniec; null — rysuje się na przekroju (nad ziemią, bez głębi, d = 0).
+        /// </summary>
+        public static double? wGlebiPoczatek(IPlotno ctx, Sim sim, Camera cam, double d, double wy, bool przytnij = false)
+        {
+            if (d == 0 || !dziala(sim) || !podZiemia(wy)) return null;
             ctx.save();
             if (przytnij && pustka != null) ctx.clip(pustka);
             przesun(ctx, cam, d);
             var b = biezaca; biezaca = d;
-            try { rys(); }
-            finally { biezaca = b; ctx.restore(); }
+            return b;
+        }
+
+        /// <summary>Koniec rysowania w głębi zaczętego wGlebiPoczatek.</summary>
+        public static void wGlebiKoniec(IPlotno ctx, double? poczatek)
+        {
+            if (poczatek is not double b) return;
+            biezaca = b;
+            ctx.restore();
         }
 
         /// <summary>Głębia, w której rysuje teraz wGlebi albo naTylnejScianie (0 — przekrój).</summary>
@@ -126,6 +181,18 @@ namespace Trzewia.Rysunek
             var s = skala(cam, biezaca);
             double X = vx(cam), Y = vy(cam);
             return (X + (sx - X) / s, Y + (sy - Y) / s, r / s);
+        }
+
+        /// <summary>
+        /// Odwrotność zPrzekroju: punkt (sx, sy) i długość r we współrzędnych głębi, w której teraz rysuje wGlebi → ekran
+        /// przekroju (np. gdzie naprawdę stoi na ekranie postać w głębi — dla tego, co rysuje się po niej, bez przekształcenia).
+        /// </summary>
+        public static (double x, double y, double r) zGlebi(Camera cam, double sx, double sy, double r)
+        {
+            if (biezaca == 0) return (sx, sy, r);
+            var s = skala(cam, biezaca);
+            double X = vx(cam), Y = vy(cam);
+            return (X + (sx - X) * s, Y + (sy - Y) * s, r * s);
         }
 
         // ---------------------------------------------------------------- pustka tej klatki

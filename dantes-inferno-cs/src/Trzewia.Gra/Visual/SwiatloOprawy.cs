@@ -186,11 +186,13 @@ namespace Trzewia.Visual
                 if (rola == null) continue;
                 // 8.12: każdy niesie pochodnię — mały, migoczący ogień (bez aury modlących się i lampek)
                 // (kopanie ziemi: pochodnia grabarza wisi na ścianie — przy nim ledwo widać, gdzie stoi)
-                if (tylko) { dodaj(c.x + 0.5, c.y + 0.1, Rysunek.Ciemnosc.PochodniaOprawy * (rola == "robotnik" ? RysKopanie.lampa(c) : 1), Rysunek.Ciemnosc.MocPochodni * Rysunek.Duszki.DuszkiLudu.MigotPochodni(teraz, c.id), RodzajSwiatla.Ogien); continue; }
+                // (20.12) pod ziemią — na głębokości postaci (ChodWGlab)
+                var gc = ChodWGlab.glebia(c);
+                if (tylko) { dodaj(c.x + 0.5, c.y + 0.1, Rysunek.Ciemnosc.PochodniaOprawy * (rola == "robotnik" ? RysKopanie.lampa(c) : 1), Rysunek.Ciemnosc.MocPochodni * Rysunek.Duszki.DuszkiLudu.MigotPochodni(teraz, c.id), RodzajSwiatla.Ogien, gc); continue; }
                 var modli = rola == "pobozny" && (c.job == Job.PRAY || c.job == Job.PIELGRZYM || c.modliPrzyObozie == true);
-                if (modli) dodaj(c.x + 0.5, c.y + 0.2, C.PromienAury, C.MocAury * (0.94 + 0.06 * Math.Sin(teraz * 0.004 + c.id)), RodzajSwiatla.Aura);
+                if (modli) dodaj(c.x + 0.5, c.y + 0.2, C.PromienAury, C.MocAury * (0.94 + 0.06 * Math.Sin(teraz * 0.004 + c.id)), RodzajSwiatla.Aura, gc);
                 else if (rola == "robotnik" && RysKopanie.lampa(c) < 1) continue;     // świeci mu pochodnia na ścianie
-                else dodaj(c.x + 0.5, c.y + 0.5, rola == "robotnik" ? S.robotnik : rola == "rycerz" ? S.rycerz : S.pobozny, 1, RodzajSwiatla.Lampa);
+                else dodaj(c.x + 0.5, c.y + 0.5, rola == "robotnik" ? S.robotnik : rola == "rycerz" ? S.rycerz : S.pobozny, 1, RodzajSwiatla.Lampa, gc);
             }
             // pochodnie powieszone przez grabarzy na ścianach
             foreach (var (px, py, moc, id) in RysKopanie.pochodnie(sim))

@@ -84,7 +84,9 @@ public class SterowanieTesty
         {
             gra.pokazMiejsce(c.x, c.y, 24);
             klatka(true);
-            double x = gra.plate.x + gra.cam.toScreenX(c.x), y = gra.plate.y + gra.cam.toScreenY(c.y + 0.25);
+            // (20.12) pod ziemią postać stoi w głębi (ChodWGlab) — klik tam, gdzie ją widać
+            var (ex, ey, _) = Glebia3D.przyPostaci(gra.cam, c, c.x, c.y + 0.25);
+            double x = gra.plate.x + ex, y = gra.plate.y + ey;
             gra.dotyk(new Wskaznik { clientX = x, clientY = y, button = 0, buttons = 1, shiftKey = shift, pointerType = "mouse" }, Faza.dol);
             gra.dotyk(new Wskaznik { clientX = x, clientY = y, button = 0, buttons = 0, shiftKey = shift, pointerType = "mouse" }, Faza.gora);
         }

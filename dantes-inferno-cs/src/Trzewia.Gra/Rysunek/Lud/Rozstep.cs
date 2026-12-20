@@ -199,13 +199,14 @@ namespace Trzewia.Rysunek.Lud
                 }
                 else { s.lo = c.x; s.hi = c.x; }
             }
-            // rzędy: postacie o podobnej wysokości stóp (łańcuchem)
+            // rzędy: postacie o podobnej wysokości stóp (łańcuchem); (20.12) pod ziemią w rzędzie stoją tylko ci, którzy są
+            // blisko siebie w głębi (ChodWGlab) — dalsi stoją obok siebie w głąb i nie muszą się rozstępować
             JS.Sort(wpisy, (a, b) => a.y - b.y);
             for (int i = 0; i < wpisy.Count;)
             {
                 int j = i + 1;
                 while (j < wpisy.Count && wpisy[j].y - wpisy[j - 1].y < RZAD) j++;
-                if (j - i > 1) rozsun(wpisy.GetRange(i, j - i));
+                if (j - i > 1) foreach (var wGlebi in wGlab(wpisy.GetRange(i, j - i))) if (wGlebi.Count > 1) rozsun(wGlebi);
                 i = j;
             }
             foreach (var e in wpisy) e.s.cel = e.q - e.c.x;
@@ -249,6 +250,20 @@ namespace Trzewia.Rysunek.Lud
                 }
                 s.px = c.x + s.dx * (1 - s.sch) + s.hx * s.sch;
             }
+        }
+
+        /// <summary>(20.12) Rząd podzielony na grupy stojące blisko siebie w głębi (łańcuchem, ChodWGlab.ODSTEP_W_GLAB).</summary>
+        static List<List<Wpis>> wGlab(List<Wpis> rzad)
+        {
+            var po = new List<Wpis>(rzad);
+            JS.Sort(po, (a, b) => ChodWGlab.glebia(a.c) - ChodWGlab.glebia(b.c));
+            var wynik = new List<List<Wpis>> { new List<Wpis> { po[0] } };
+            for (int k = 1; k < po.Count; k++)
+            {
+                if (ChodWGlab.glebia(po[k].c) - ChodWGlab.glebia(po[k - 1].c) > ChodWGlab.ODSTEP_W_GLAB) wynik.Add(new List<Wpis>());
+                wynik[wynik.Count - 1].Add(po[k]);
+            }
+            return wynik;
         }
 
         /// <summary>

@@ -311,8 +311,10 @@ namespace Trzewia.Rysunek
                 if (c.niesieMieso is double nm && nm > 0) niesioneMieso(ctx, sim, cam, c, nm, teraz);
                 if (c.tobolekStan != null || (c.tobolek ?? 0) > 0) worNaPlecach(ctx, sim, cam, c, teraz);
                 if (!zapasy || !(c.niesieTrup is double n) || n <= 0) continue;
-                var h = Figury.wysokoscPostaci(c, z);
-                double sx = cam.toScreenX(c.x), sy = cam.toScreenY(c.y + 1) - Figury.uniesienieNaTarasie(sim, c) * z;
+                // (20.12) niosący stoi w głębi (ChodWGlab) — trup na jego plecach też
+                var (sx, sy, gs) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 1);
+                var h = Figury.wysokoscPostaci(c, z) * gs;
+                sy -= Figury.uniesienieNaTarasie(sim, c) * z;
                 if (sx < -h * 2 || sx > cam.vw + h * 2 || sy < -h * 2 || sy > cam.vh + h * 2) continue;
                 var kier = c.face >= 0 ? 1 : -1;
                 var hV = wysokoscPotepionego(z) * TRUP_W_KRYPCIE;
@@ -396,8 +398,10 @@ namespace Trzewia.Rysunek
         /// <summary>Stopy postaci na ekranie (x, y) i jej wysokość; null — poza ekranem.</summary>
         static (double sx, double sy, double h)? stopy(Sim sim, Camera cam, Creature c)
         {
-            var h = Figury.wysokoscPostaci(c, cam.zoom);
-            double sx = cam.toScreenX(c.x), sy = cam.toScreenY(c.y + 1) - Figury.uniesienieNaTarasie(sim, c) * cam.zoom;
+            // (20.12) pod ziemią postać stoi w głębi (ChodWGlab) — to, co niesie, też
+            var (sx, sy, gs) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 1);
+            var h = Figury.wysokoscPostaci(c, cam.zoom) * gs;
+            sy -= Figury.uniesienieNaTarasie(sim, c) * cam.zoom;
             if (sx < -h * 2 || sx > cam.vw + h * 2 || sy < -h * 2 || sy > cam.vh + h * 2) return null;
             return (sx, sy, h);
         }

@@ -327,6 +327,8 @@ namespace Trzewia.Rysunek
         {
             var (twx, twy) = SzczytDzwigni(sim, czas);
             var (tx, ty, _) = Glebia3D.ekran(sim, cam, twx, twy, Glebia.DZWIGNIA);
+            // (20.12) ciągnący stoi w głębi (ChodWGlab) i ta lina rysuje się w jego głębi — szczyt ramienia przeliczony na nią
+            (tx, ty, _) = Glebia3D.zPrzekroju(cam, tx, ty, 0);
             var k = Ludzie.Animacje.Klatka(new Ludzie.Stroj { rola = rola, wzor = 3, zbroja = 0 }, "ciagnie", u);
             var q = Ludzie.Postac.Punkty(k.p, h);
             double hx = sx + kier * (q.dlonP.x + q.dlonL.x) / 2, hy = sy + (q.dlonP.y + q.dlonL.y) / 2;

@@ -86,9 +86,10 @@ namespace Trzewia.Rysunek
             foreach (var c in sim.creatures)
             {
                 if (c.dead || !zaznaczeni.Contains(c.id)) continue;
-                double sx = cam.toScreenX(c.x + Rozstep.przesuniecieX(c)), sy = cam.toScreenY(c.y + 1);
+                // (20.12) pod ziemią postać stoi w głębi (ChodWGlab) — pierścień leży pod nią, na jej głębokości
+                var (sx, sy, sk) = Glebia3D.ekran(sim, cam, c.x + Rozstep.przesuniecieX(c), c.y + 1, ChodWGlab.glebia(c));
                 if (sx < -40 || sy < -40 || sx > cam.vw + 40 || sy > cam.vh + 80) continue;
-                var h = Figury.wysokoscPostaci(c, cam.zoom);
+                var h = Figury.wysokoscPostaci(c, cam.zoom) * sk;
                 var puls = Nastroj.wolnoRuszac() ? 0.5 + 0.5 * JsM.Sin(czas * 0.005 + c.id) : 1;
                 double rx = Math.Max(9, h * 0.42), ry = Math.Max(3, h * 0.12);
                 ctx.shadowColor = "rgba(246,206,120,0.9)"; ctx.shadowBlur = 6 + 6 * puls;
@@ -119,9 +120,10 @@ namespace Trzewia.Rysunek
         {
             var c = sim.creatureById(id);
             if (c == null || c.dead) return;
-            double sx = cam.toScreenX(c.x + Rozstep.przesuniecieX(c)), sy = cam.toScreenY(c.y + 1);
+            // (20.12) pod ziemią — na głębokości postaci (ChodWGlab)
+            var (sx, sy, sk) = Glebia3D.ekran(sim, cam, c.x + Rozstep.przesuniecieX(c), c.y + 1, ChodWGlab.glebia(c));
             if (sx < -60 || sy < -60 || sx > cam.vw + 60 || sy > cam.vh + 120) return;
-            var h = Figury.wysokoscPostaci(c, cam.zoom);
+            var h = Figury.wysokoscPostaci(c, cam.zoom) * sk;
             var ruch = Nastroj.wolnoRuszac();
             double bob = ruch ? JsM.Sin(czas * 0.006) * Math.Max(1.5, h * 0.05) : 0;
             double ty = sy - h * 1.48 + bob, t = Math.Max(5, h * 0.13);
@@ -267,16 +269,20 @@ namespace Trzewia.Rysunek
                 if (a <= 0.02) continue;
                 var barwa = rgba(BARWA_ROLI[rola], 0.95);
                 var tx = p.typ == "droga" ? -1 : cam.toScreenX(p.x + 0.5);
+                // (20.12) „idź” z miejscem w głębi (ChodWGlab): proporczyk wbity w posadzkę na tej głębokości
+                var (gx, gy, gs) = p.typ == "idz" && p.gd is double pg ? Glebia3D.ekran(sim, cam, p.x + 0.5, p.y + 1, pg) : (tx, cam.toScreenY(p.y + 1), 1);
                 if (wybrany && p.typ != "droga")
                 {
-                    // przerywana nić od postaci do celu
+                    // przerywana nić od postaci do celu (od postaci tam, gdzie ją widać — w głębi)
+                    var (ox, oy, _) = Glebia3D.ekran(sim, cam, c.x + Rozstep.przesuniecieX(c), c.y + 0.4, ChodWGlab.glebia(c));
                     ctx.strokeStyle = "rgba(246,216,142,0.42)"; ctx.lineWidth = 1.2;
                     ctx.setLineDash(4, 5); ctx.lineDashOffset = Nastroj.wolnoRuszac() ? -czas * 0.015 : 0;
-                    ctx.beginPath(); ctx.moveTo(cam.toScreenX(c.x + Rozstep.przesuniecieX(c)), cam.toScreenY(c.y + 0.4));
-                    ctx.lineTo(tx, cam.toScreenY(p.y + (p.typ == "kop" ? 0.5 : 0.9))); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(ox, oy);
+                    if (p.typ == "idz") ctx.lineTo(gx, gy - z * gs * 0.1); else ctx.lineTo(tx, cam.toScreenY(p.y + (p.typ == "kop" ? 0.5 : 0.9)));
+                    ctx.stroke();
                     ctx.setLineDash();
                 }
-                if (p.typ == "idz") proporczyk(ctx, tx, cam.toScreenY(p.y + 1), z, barwa, a, czas, p.na == true);
+                if (p.typ == "idz") proporczyk(ctx, gx, gy, z * gs, barwa, a, czas, p.na == true);
                 else if (p.typ == "kop") { if (w.solid(p.x, p.y)) kilof(ctx, tx, cam.toScreenY(p.y + 0.5), z, a, czas); }
                 else if (p.typ == "buduj") { if (p.na != true) proporczyk(ctx, tx, cam.toScreenY(p.y + 1), z, barwa, a, czas, false); }
                 else czolo = true;

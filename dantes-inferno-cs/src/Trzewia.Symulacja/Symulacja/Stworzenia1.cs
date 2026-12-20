@@ -130,6 +130,8 @@ namespace Trzewia.Symulacja
                 return;
             }
 
+            // (20.12) głębia pod ziemią: na tarasie i nad ziemią jej nie ma; na linie i w drodze na nią — do przodu (ChodWGlab)
+            ChodWGlab.przed(sim, c);
             // Remake v2: na linie wiadra (sim/wiadro.ts)
             if (c.naLinie != null && krokNaLinie(sim, c)) return;
             // (Krąg ze zmianami, 6.12) na linie w szybie kosza i na tarasie kręgu — wyprawa po trupa (Zapasy.cs)
@@ -320,6 +322,9 @@ namespace Trzewia.Symulacja
             // przerywa zajęcie i idzie jeść teraz (Symulacja/CzasDoJedzenia.cs)
             if (CzasDoJedzenia.przerwacDlaJedzenia(sim, c)) c.jt = 0;
 
+            // (20.12) chodzenie w głąb: stojąc (albo tuż przy celu zajęcia) najpierw dochodzi w głąb — zajęcie czeka (ChodWGlab)
+            if (ChodWGlab.krok(sim, c)) { if (ludRuch(c)) rozstaw(sim, c); return; }
+
             // kopanie ziemi (prośba z 10.12): grabarz przygotowuje narzędzia, przenosi pochodnię, wynosi urobek
             if (krokKopacza(sim, c)) { if (ludRuch(c)) rozstaw(sim, c); return; }
 
@@ -374,6 +379,8 @@ namespace Trzewia.Symulacja
                 var o = lista[k];
                 if (o == c || o.dead || !ludRuch(o) || o.naLinie != null) continue;
                 if (Math.Abs(o.y - c.y) > 0.6) continue;
+                // (20.12) stoją obok siebie w głębi — nie wchodzą sobie w drogę
+                if (Math.Abs((o.gd ?? 0) - (c.gd ?? 0)) > ChodWGlab.ODSTEP_W_GLAB) continue;
                 var dx = c.x - o.x;
                 if (stoiTu)
                 {

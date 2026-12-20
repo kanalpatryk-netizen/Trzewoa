@@ -217,7 +217,12 @@ namespace Trzewia.Rysunek
             foreach (var c in sim.creatures)
             {
                 if (c.dead) continue;
-                if ((c.ogluszonyDo ?? -1) > sim.tick) gwiazdki(ctx, cam.toScreenX(c.x), cam.toScreenY(c.y + 1), Figury.wysokoscPostaci(c, z), c.face >= 0 ? 1 : -1, teraz, ruch);
+                // (20.12) pod ziemią postać stoi w głębi (ChodWGlab)
+                if ((c.ogluszonyDo ?? -1) > sim.tick)
+                {
+                    var (gx, gy, gs) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 1);
+                    gwiazdki(ctx, gx, gy, Figury.wysokoscPostaci(c, z) * gs, c.face >= 0 ? 1 : -1, teraz, ruch);
+                }
                 if (c.lot != null) smugiPedu(ctx, cam.toScreenX(c.x), cam.toScreenY(c.y + 0.4), z, c.lot.vx, c.lot.vy, sim.tick - c.lot.od);
                 if (c.lot?.stropT != null && sim.tick - c.lot.stropT.Value < 40)
                 {
@@ -404,6 +409,8 @@ namespace Trzewia.Rysunek
             {
                 if (c.dead || c.straznik == true || c.lot != null || c.wDloni == true || !Symulacja.Lud.walczacy(c) || Math.Abs(c.x - x) > zasieg) continue;
                 var h = Figury.wysokoscPostaci(c, z);
+                // (20.12) pod ziemią postać stoi w głębi (ChodWGlab) — tam też rysuje się na dłoni
+                var wGl = Glebia3D.wGlebiPoczatek(ctx, sim, cam, ChodWGlab.glebia(c), c.y + 1, przytnij: true);
                 ctx.save();
                 ctx.translate(cam.toScreenX(c.x + Rozstep.przesuniecieX(c)), cam.toScreenY(c.y + 1));
                 ctx.scale(c.face >= 0 ? 1 : -1, 1);
@@ -411,6 +418,7 @@ namespace Trzewia.Rysunek
                 Figury.rysujPostac(ctx, sim, c, h, teraz);
                 Oswietlenie.ustawSwiatlo(null);
                 ctx.restore();
+                Glebia3D.wGlebiKoniec(ctx, wGl);
             }
         }
 
