@@ -49,6 +49,7 @@ namespace Trzewia.Rysunek
             var top = cokol(ctx, bx, by, H, true, z);
             otworZejscia(ctx, bx, top, H, teraz, 1);
             gruz(ctx, bx, by, H, 1, teraz, z);
+            if (faza is "otwarty" or "ofiara" or "zapada") otworWPolce(ctx, sim, cam, teraz);
             if (faza == "wychodzi")
             {
                 var s = sim.lud.pomnik!;
@@ -62,6 +63,47 @@ namespace Trzewia.Rysunek
         /// każdy spada z rąk i ląduje), łuna z dołu rośnie z każdym łbem; w „zapada” od zejścia rozchodzą się pęknięcia,
         /// gruz sypie się w głąb, a cała komora ciemnieje — ziemia pod nimi się zapada.
         /// </summary>
+        /// <summary>
+        /// (20.12) Rozpad pieczęci przebił półkę nad ostatnią kryptą: w posadzce półki postrzępiony otwór, przez skałę pod nią
+        /// szyb do sklepienia krypty, z dołu łuna. Nad nim niosący rozhuśtują tobół z łbami i puszczają go w dół.
+        /// </summary>
+        static void otworWPolce(IPlotno ctx, Sim sim, Camera cam, double teraz)
+        {
+            var w = sim.world;
+            var xo = LbyNaLinach.xOtworu(sim);
+            var (_, oy) = OfiaraZGlow.miejsceOfiary(sim);
+            var fx = Math.Floor(xo);
+            // skała pod półką: od posadzki do pierwszej pustki (sklepienie krypty)
+            var dno = oy + 1;
+            while (dno < oy + 12 && !w.passable(fx, dno)) dno++;
+            if (dno >= oy + 12) return;
+            var z = cam.zoom;
+            double x0 = cam.toScreenX(xo - 0.62), x1 = cam.toScreenX(xo + 0.62), yG = cam.toScreenY(oy + 1), yD = cam.toScreenY(dno);
+            var sek = teraz / 1000;
+            ctx.save();
+            // szyb przez skałę: postrzępione brzegi
+            ctx.beginPath();
+            ctx.moveTo(x0, yG);
+            const int N = 7;
+            for (var i = 1; i <= N; i++) ctx.lineTo(x0 + (los(i * 5 + 1) - 0.3) * z * 0.16, yG + (yD - yG) * i / N);
+            for (var i = N; i >= 0; i--) ctx.lineTo(x1 - (los(i * 7 + 3) - 0.3) * z * 0.16, yG + (yD - yG) * i / N);
+            ctx.closePath();
+            var g = ctx.createLinearGradient(0, yG, 0, yD);
+            g.addColorStop(0, "rgb(6,4,4)"); g.addColorStop(0.7, "rgb(22,6,4)"); g.addColorStop(1, Barwa.Rgba(120 + 30 * Math.Sin(sek * 3), 30, 10, 1));
+            ctx.fillStyle = g; ctx.fill();
+            ctx.strokeStyle = "rgba(0,0,0,0.7)"; ctx.lineWidth = Math.Max(1, z * 0.06); ctx.stroke();
+            // wylot w posadzce półki (z lekka z góry) i łuna z krypty
+            ctx.fillStyle = "rgb(5,3,3)";
+            ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, yG, (x1 - x0) * 0.55, z * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.globalCompositeOperation = "lighter";
+            var gl = ctx.createRadialGradient((x0 + x1) / 2, yD, 0, (x0 + x1) / 2, yD, z * 1.4);
+            gl.addColorStop(0, Barwa.Rgba(255, 90, 30, 0.35 + 0.1 * Math.Sin(sek * 4.3))); gl.addColorStop(1, "rgba(120,20,8,0)");
+            ctx.fillStyle = gl; ctx.fillRect((x0 + x1) / 2 - z * 1.4, yD - z * 1.4, z * 2.8, z * 2.8);
+            ctx.restore();
+        }
+
+        static readonly LbyCerbera TOBOL_ZASTEPCZY = new LbyCerbera { nr = { 0, 1, 2 } };
+
         static void ofiaraNaOltarzu(IPlotno ctx, Sim sim, double bx, double by, double top, double H, string faza, double teraz)
         {
             var s = sim.lud.pomnik!;
@@ -85,34 +127,48 @@ namespace Trzewia.Rysunek
             ctx.fillStyle = g; ctx.fillRect(bx - Ro, cy - Ro, Ro * 2, Ro * 2);
             ctx.restore();
 
-            // łby na brzegu zejścia: lewy, prawy, środkowy (na górze łuku) — każdy spada z rąk w 0,6 s
-            var hGl = H * 1.25;
-            var miejsca = new[] { (bx - R * 1.05, top - H * 0.02, -1), (bx + R * 1.05, top - H * 0.02, 1), (bx, cy - R * 1.02, 1) };
-            for (var i = 0; i < 3; i++)
+            // tobół z łbami: puszczony nad otworem w półce (RysLby.puszczony) spada w kryptę i ląduje na brzegu zejścia
+            // w chwili pierwszego łba (KLADZIE[0]); łby w nim zapalają się po kolei
+            var L = Zapasy.powierzchnia(sim).lby ?? TOBOL_ZASTEPCZY;
+            var tPusc = Math.Round(LbyNaLinach.PUSZCZA * LbyNaLinach.T_RZUT);
+            var tLad = Math.Round(OfiaraZGlow.KLADZIE[0] * T);
+            var start = RysLby.puszczony ?? (bx, top - H * 1.4, H * 0.16);
+            var rT = start.r;
+            double lx = bx, ly = top - H * 0.02 - rT * 0.8;
+            if (zapada || t >= tPusc)
             {
-                var tk = Math.Round(OfiaraZGlow.KLADZIE[i] * T);
-                if (!zapada && t < tk) continue;
-                var po = zapada ? 9999 : t - tk;
-                var lad = gladko(po / 72.0);
-                var (x, y, kier) = miejsca[i];
-                // w zapadaniu łby osuwają się w głąb razem z brzegiem
-                if (zapada) { x += (bx - x) * gladko(kZ * 1.4 - 0.2) * 0.8; y += R * 1.8 * gladko(kZ * 1.3 - 0.25); }
-                var yy = y - (1 - lad) * H * 0.35;
+                double px, py, obrot;
+                if (!zapada && t < tLad)
+                {
+                    // spadek: przyspiesza (jak kamień), lekko się obraca
+                    var f = (t - tPusc) / (tLad - tPusc);
+                    px = start.x + (lx - start.x) * f; py = start.y + (ly - start.y) * f * f; obrot = 0.9 * f;
+                }
+                else
+                {
+                    var po = zapada ? 9999 : t - tLad;
+                    // uderzenie: przysiada i odbija się raz
+                    px = lx; py = ly - Math.Max(0, Math.Sin(Math.Min(1, po / 30.0) * Math.PI)) * rT * 0.35; obrot = 0.9 - 0.5 * gladko(po / 30.0);
+                    if (zapada) { py += R * 1.8 * gladko(kZ * 1.3 - 0.25); }
+                }
                 ctx.save();
                 if (zapada) ctx.globalAlpha *= 1 - gladko(kZ * 1.5 - 0.5);
-                // żar pod łbem: zapala się w chwili, gdy łeb dotknie kamienia
-                if (lad >= 1)
+                // żar pod każdym łbem: zapala się w swojej chwili (KLADZIE)
+                var wLbach = new[] { (-0.42, 0.42), (0.45, 0.45), (0.0, -0.18) };
+                for (var i = 0; i < 3; i++)
                 {
+                    var tk = Math.Round(OfiaraZGlow.KLADZIE[i] * T);
+                    if (!zapada && t < tk) continue;
+                    var po = zapada ? 9999 : t - tk;
+                    double x = px + wLbach[i].Item1 * rT, y = py + wLbach[i].Item2 * rT;
                     ctx.save(); ctx.globalCompositeOperation = "lighter";
-                    var zr = H * (0.16 + 0.04 * Math.Sin(sek * 5 + i));
+                    var zr = rT * (1.1 + 0.25 * Math.Sin(sek * 5 + i));
                     var gz = ctx.createRadialGradient(x, y, 0, x, y, zr * 1.6);
-                    gz.addColorStop(0, Barwa.Rgba(255, 120, 50, 0.55 * Math.Min(1, (po - 72) / 60.0 + 0.4))); gz.addColorStop(1, "rgba(200,40,10,0)");
+                    gz.addColorStop(0, Barwa.Rgba(255, 120, 50, 0.6 * Math.Min(1, po / 60.0 + 0.4))); gz.addColorStop(1, "rgba(200,40,10,0)");
                     ctx.fillStyle = gz; ctx.fillRect(x - zr * 1.6, y - zr * 1.6, zr * 3.2, zr * 3.2);
                     ctx.restore();
                 }
-                ctx.translate(x, yy);
-                ctx.scale(kier, 1);
-                RysCerber.rysujScietaGlowe(ctx, i, hGl, 3000, lad >= 1);
+                RysLby.tobol(ctx, L, px, py, rT, obrot, teraz);
                 ctx.restore();
             }
 

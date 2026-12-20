@@ -110,7 +110,7 @@ namespace Trzewia.Rysunek
             {
                 var kto = M.FirstOrDefault(c => !c.dead && OfiaraZGlow.czemuNie(A, c) == null) ?? M[0];
                 var nie = OfiaraZGlow.czemuNie(A, kto);
-                Q.Insert(0, new Mozliwosc { akcja = "glowy", nazwa = "Zanieś głowy do ołtarza", opis = "bierze trzy łby Cerbera, schodzi z nimi do krypty i składa je w ofierze na ołtarzu — wtedy ziemia się zapadnie", ids = new List<double> { kto.id }, ok = nie == null, powod = nie, pilne = nie == null });
+                Q.Insert(0, new Mozliwosc { akcja = "glowy", nazwa = "Zwiąż łby i zrzuć do krypty", opis = "dwaj najsilniejsi wiążą trzy łby Cerbera liną w tobół, niosą go na dół i zrzucają do ostatniej krypty — wtedy ziemia się zapadnie", ids = new List<double> { kto.id }, ok = nie == null, powod = nie, pilne = nie == null });
             }
             return Q;
         }

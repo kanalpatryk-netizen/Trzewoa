@@ -61,7 +61,7 @@ namespace Trzewia.Symulacja
         // ───────────────────────────── liczby
 
         /// <summary>Łeb ląduje najdalej tyle kafli (metrów) od środka cielska Cerbera, najbliżej tyle.</summary>
-        public const double PROMIEN = 5, PROMIEN_OD = 1.8;
+        public const double PROMIEN = 5, PROMIEN_OD = 3.0;
         /// <summary>Lot łba z karku na posadzkę (tiki) i jak wysoko nad posadzką jest kark (kafle).</summary>
         public const double T_LOT = 84, WYS_KARKU = 2.2;
         /// <summary>Po ostatnim łbie na posadzce tyle tików, zanim dwaj najsilniejsi ruszą (cielsko się wali).</summary>
@@ -674,7 +674,7 @@ namespace Trzewia.Symulacja
                     return (pierwszy ? "tobol-przod" : "tobol-tyl", double.NaN);
                 case "spuszcza": return ("spuszcza", double.NaN);
                 case "upuszcza": return ("upuszcza", clamp(t / T_RZUT, 0, 1));
-                case "stoi" when L.faza == "na_miejscu": return ("dzwiga", 0);
+                case "stoi" when L.faza == "na_miejscu": return ("dzwiga", 1);
                 default: return null;
             }
         }
