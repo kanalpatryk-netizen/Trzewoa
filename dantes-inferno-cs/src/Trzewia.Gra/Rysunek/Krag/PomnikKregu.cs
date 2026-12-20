@@ -49,13 +49,14 @@ namespace Trzewia.Rysunek
             var top = cokol(ctx, bx, by, H, true, z);
             otworZejscia(ctx, bx, top, H, teraz, 1);
             gruz(ctx, bx, by, H, 1, teraz, z);
-            if (faza is "otwarty" or "ofiara" or "zapada") otworWPolce(ctx, sim, cam, teraz);
+            // (20.12) pieczęć stoi w głębi krypty (Glebia3D), a otwór w półce to skała przekroju — rysuje się na przekroju
+            if (faza is "otwarty" or "ofiara" or "zapada") Glebia3D.naPrzekroju(ctx, cam, () => otworWPolce(ctx, sim, cam, teraz));
             if (faza == "wychodzi")
             {
                 var s = sim.lud.pomnik!;
                 rysujWstajacegoCerbera(ctx, bx, by, Duszki.DuszkiDemona.wysokoscDemona(cam.zoom), Math.Min(1, (sim.tick - s.od) / POMNIK.wyjscie), teraz);
             }
-            else if (faza == "ofiara" || faza == "zapada") ofiaraNaOltarzu(ctx, sim, bx, by, top, H, faza, teraz);
+            else if (faza == "ofiara" || faza == "zapada") ofiaraNaOltarzu(ctx, sim, cam, bx, by, top, H, faza, teraz);
         }
 
         /// <summary>
@@ -104,7 +105,7 @@ namespace Trzewia.Rysunek
 
         static readonly LbyCerbera TOBOL_ZASTEPCZY = new LbyCerbera { nr = { 0, 1, 2 } };
 
-        static void ofiaraNaOltarzu(IPlotno ctx, Sim sim, double bx, double by, double top, double H, string faza, double teraz)
+        static void ofiaraNaOltarzu(IPlotno ctx, Sim sim, Camera cam, double bx, double by, double top, double H, string faza, double teraz)
         {
             var s = sim.lud.pomnik!;
             var t = sim.tick - s.od;
@@ -132,7 +133,8 @@ namespace Trzewia.Rysunek
             var L = Zapasy.powierzchnia(sim).lby ?? TOBOL_ZASTEPCZY;
             var tPusc = Math.Round(LbyNaLinach.PUSZCZA * LbyNaLinach.T_RZUT);
             var tLad = Math.Round(OfiaraZGlow.KLADZIE[0] * T);
-            var start = RysLby.puszczony ?? (bx, top - H * 1.4, H * 0.16);
+            // (20.12) puszczony liczy się z rąk niosących na przekroju, a pieczęć stoi w głębi krypty — przelicz na tę głębię
+            (double x, double y, double r) start = RysLby.puszczony is { } pu ? Glebia3D.zPrzekroju(cam, pu.x, pu.y, pu.r) : (bx, top - H * 1.4, H * 0.16);
             var rT = start.r;
             double lx = bx, ly = top - H * 0.02 - rT * 0.8;
             if (zapada || t >= tPusc)

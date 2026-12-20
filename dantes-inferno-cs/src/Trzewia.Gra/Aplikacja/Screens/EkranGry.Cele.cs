@@ -100,7 +100,9 @@ namespace Trzewia.Aplikacja
             if (trupPod(fx, fy) is { } t) { cel.rodzaj = "trup"; cel.id = t.id; cel.x = t.x; cel.g = t.g; return cel; }
             if (Potepieni.pod(sim, cam, fx, fy) is { } pot) { cel.rodzaj = "potepiony"; cel.id = pot.id; cel.x = pot.x; cel.g = pot.g; return cel; }
             if (RysOltarz.oltarzPod(sim, cam, sx - plate.x, sy - plate.y)) { cel.rodzaj = "oltarz"; return cel; }
-            if (dzwigniaPod(fx, fy)) { cel.rodzaj = "dzwignia"; return cel; }
+            // (20.12) dźwignia stoi w głębi komnaty (Glebia.DZWIGNIA) — klik liczony na tej głębokości
+            var (dx, dy) = Glebia3D.naSwiat(sim, cam, sx - plate.x, sy - plate.y, Glebia.DZWIGNIA);
+            if (dzwigniaPod(dx, dy)) { cel.rodzaj = "dzwignia"; return cel; }
             var pom = Pomieszczenia.pomieszczenieW(sim, Math.Floor(fx), Math.Floor(fy));
             if (pom != null) { cel.rodzaj = "pomieszczenie"; cel.pom = pom; return cel; }
             if (RysTaras.jest(sim) && TarasKregu.glebiaKlikniecia(sim, fx, fy) != null) { cel.rodzaj = "taras"; return cel; }

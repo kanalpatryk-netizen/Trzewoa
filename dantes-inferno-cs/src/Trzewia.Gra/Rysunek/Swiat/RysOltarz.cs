@@ -61,7 +61,9 @@ namespace Trzewia.Rysunek
         static Uklad uklad(Sim sim, Camera cam)
         {
             var o = sim.world.oltarz;
-            return ukladZ(cam.toScreenX(o.x + 0.5), cam.toScreenY(o.y + 1), cam.zoom);
+            // (20.12) ołtarz stoi w głębi sali (Glebia.OLTARZ) — cały układ (kamień, świece, krąg rytuału, dotyk) w rzucie
+            var (cx, yp, s) = Glebia3D.ekran(sim, cam, o.x + 0.5, o.y + 1, Glebia.OLTARZ);
+            return ukladZ(cx, yp, cam.zoom * s);
         }
 
         /// <summary>Układ ołtarza stojącego środkiem w `cx` na podłodze `yp`, w skali `z` pikseli na kafel.</summary>

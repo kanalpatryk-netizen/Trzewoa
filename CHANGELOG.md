@@ -19,6 +19,24 @@ wiernych, to kilka kroków robią w powietrzu […] wymyśl na to jakiś sposób
   grabarz z wyprawy po trupa zatrzymywał się na zawsze przy krawędzi otworu światła (lud umierał z głodu ok. 9 min)
   i scena wejścia nie kończyła się, gdy gra rysowała rzadko. Oba naprawione.
 
+## TRZEWIA: głębia 3D pod ziemią — na `main` — 20.12
+Gałąź `claude/project-thread-i02rag`, scalona z `main` 20.12 (prośba użytkownika: „daj ten widok 3d na main”). Prośba
+użytkownika: „chcę, żeby każde pomieszczenie i w ogóle cała gra była w takim samym stylu 3D jak aktualnie taras, czyli
+pełne 3D oprócz postaci”, potem „dopracuj to, niech krawędzie nie będą kościste, tylko zaokrąglone i realistyczne,
+rzeczy takie jak ten krzyż albo jabłka […] w różnych miejscach w tej głębi”. Opis: `dantes-inferno-cs/README.md`,
+„Głębia pod ziemią”.
+- **Głębia pustek** (`Glebia3D.cs`). Każda pustka pod ziemią ma 6 kafli w głąb: posadzka, strop i boczne ściany
+  w perspektywie, tylna ściana z ryciny. Krawędzie skały są gładkie i zaokrąglone, z cieniem i fakturą. Nieodkryte
+  jaskinie zostają skałą jak na rycinie.
+- **Rzeczy w głębi** (`Symulacja/Glebia.cs`). Ołtarz z promieniem, zapasy, trupy, urobek, pochodnie, meble pokoi,
+  loch, komnata z dźwignią, krypta z pieczęcią i ruiny stoją w różnej głębi, a światła świecą z niej. Głębokości liczą
+  się z ziarna rzeczy, bez losowania z symulacji.
+- **Klik w dźwignię** (rozkazy kliknięciem w cel) liczy się na jej głębokości.
+- **Postacie** zostają na razie na przednim skraju; chodzenie w głąb czeka na decyzję.
+- **Łby na linach** (z `main`): otwór w półce nad kryptą rysuje się na przekroju, a tobół spada z rąk niosących
+  na pieczęć w głębi krypty.
+- **Testy:** 231 z 231 przechodzi w pełnym przebiegu po scaleniu z `main` (z rozkazami kliknięciem i łbami na linach).
+
 ## TRZEWIA: łby Cerbera na linach — na `main` — 20.12
 Gałąź `claude/project-thread-sih616`, scalona z `main` 20.12 (prośba użytkownika: „scal zmiany które zrobiłeś do main”).
 Prośba użytkownika: „głowy cerbera mają opadać w obrębie max 5 metrów od niego, gdy każda opadnie, 2 najsilniejsze

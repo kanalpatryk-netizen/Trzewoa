@@ -270,6 +270,18 @@ namespace Trzewia.Rysunek
         /// <summary>Twardość kafla (1 skała, 0 przejście) i kafel, jaki się rysuje (prawdziwy albo zapamiętany).</summary>
         float[] sol = new float[1];
         byte[] rys = new byte[1];
+
+        /// <summary>
+        /// (20.12) Kafle, jakie rysuje ostatnia odbitka (prawdziwe, zapamiętane albo lita skała), w jej oknie kafli — kopia
+        /// dla głębi (Glebia3D), żeby kontur pustki nie zdradzał jaskiń, których rycina nie pokazuje.
+        /// </summary>
+        public void kopiaRysu(ref byte[] cel, out int x0, out int y0, out int w, out int h)
+        {
+            int n = Math.Min(lw * lh, rys.Length);
+            if (cel.Length < n) cel = new byte[n];
+            Array.Copy(rys, cel, n);
+            x0 = lx0; y0 = ly0; w = lw; h = lh;
+        }
         /// <summary>Barwy materiałów (7 na kafel) i ich średnie w narożnikach kafli.</summary>
         float[] matK = new float[7], rogK = new float[7];
         /// <summary>1 = kafel leży na styku materiałów i potrzebuje miękkiego przejścia.</summary>

@@ -54,8 +54,19 @@ namespace Trzewia.Rysunek
                 var r = w.ruiny[n];
                 if (!widac(cam, r)) continue;
                 // łuki i filary w tle, potem belki, mury, gruz, a na wierzchu wózek
-                foreach (var l in r.luki) luk(ctx, cam, l.x0, l.x1, l.y, l.filary, r.dno, z);
-                foreach (var b in r.belki) belka(ctx, cam, b, z);
+                // (20.12) w głębi: łuki na tylnej ścianie, drewno za drogą, wózek środkiem chodnika, zabytek gdzieś na
+                // posadzce — a mury i gruz (lity kamień) na przekroju, przed nimi
+                Glebia3D.naTylnejScianie(ctx, cam, g => { foreach (var l in r.luki) luk(g, cam, l.x0, l.x1, l.y, l.filary, r.dno, z); });
+                foreach (var b in r.belki) Glebia3D.wGlebi(ctx, sim, cam, Glebia.belki(b[0], b[1]), r.dno, () => belka(ctx, cam, b, z));
+                if (r.wozek != null) Glebia3D.wGlebi(ctx, sim, cam, Glebia.TORY, r.dno, () => wozek(ctx, cam, r, z));
+                // zabytek na posadzce: nieodkryty — przyćmiony; zostawiony — szary, zgaszony (gaśnie w rysujNad)
+                var stan = stanZ(st, n);
+                double zx = cam.toScreenX(r.zabytek.x + 0.5), zy = cam.toScreenY(r.zabytek.y + 1);
+                Glebia3D.wGlebi(ctx, sim, cam, Glebia.zabytku(n), r.zabytek.y + 1, () =>
+                {
+                    if (stan == null) rysujZabytek(ctx, r.zabytek.typ, zx, zy - z * 0.18, z * 0.75, 0.8, 0);
+                    else if (stan == "zostawiony" && sim.tick - odZ(st, n) >= GASNIE) rysujZabytek(ctx, r.zabytek.typ, zx, zy - z * 0.18, z * 0.75, 0.75, 1);
+                });
                 foreach (var i in r.mury)
                 {
                     double mx = i % w.w, my = Math.Floor(i / w.w);
@@ -63,12 +74,6 @@ namespace Trzewia.Rysunek
                     if (w.solid(mx, my)) ciosy(ctx, cam, mx, my, z, i, !w.solid(mx, my - 1));
                 }
                 foreach (var i in r.gruz) if (w.solid(i % w.w, Math.Floor(i / w.w))) gruz(ctx, cam, i % w.w, Math.Floor(i / w.w), z, i);
-                if (r.wozek != null) wozek(ctx, cam, r, z);
-                // zabytek na posadzce: nieodkryty — przyćmiony; zostawiony — szary, zgaszony (gaśnie w rysujNad)
-                var stan = stanZ(st, n);
-                double zx = cam.toScreenX(r.zabytek.x + 0.5), zy = cam.toScreenY(r.zabytek.y + 1);
-                if (stan == null) rysujZabytek(ctx, r.zabytek.typ, zx, zy - z * 0.18, z * 0.75, 0.8, 0);
-                else if (stan == "zostawiony" && sim.tick - odZ(st, n) >= GASNIE) rysujZabytek(ctx, r.zabytek.typ, zx, zy - z * 0.18, z * 0.75, 0.75, 1);
             }
             ctx.restore();
         }
@@ -87,43 +92,48 @@ namespace Trzewia.Rysunek
                 if (!widac(cam, r)) continue;
                 var stan = stanZ(st, n);
                 double zx = cam.toScreenX(r.zabytek.x + 0.5), dol = cam.toScreenY(r.zabytek.y + 1) - z * 0.18;
-                if (stan == null)
-                {
-                    // nieodkryty: co kilka sekund krótki błysk w ciemności — żeby było widać, że coś tam leży
-                    var f = ((teraz / 1000 + n * 1.7) % 4.2) / 4.2;
-                    if (ruch && f < 0.12) blask(ctx, zx, dol - z * 0.2, z * 0.9, 0.5 * JsM.Sin((f / 0.12) * Math.PI), 0.25);
-                    continue;
-                }
                 var dt = sim.tick - odZ(st, n);
-                var bob = ruch ? JsM.Sin(teraz * 0.003 + n) * z * 0.08 : 0;
-                if (stan == "odkryty")
-                {
-                    var p = gladko(dt / WZLOT);
-                    var y = dol - p * z * 0.95 + (p >= 1 ? bob : 0);
-                    kurz(ctx, cam, r, z, dt);
-                    swiatlo(ctx, zx, y, z, p, teraz, ruch);
-                    rysujZabytek(ctx, r.zabytek.typ, zx, y, z * 0.75 * (1 + 0.15 * p), 1, 0);
-                }
-                else if (stan == "wziety")
-                {
-                    wziecie(ctx, sim, cam, r, n, zx, dol - z * 0.95, z, dt, teraz);
-                }
-                else if (stan == "zostawiony" && dt < GASNIE)
-                {
-                    // opada na posadzkę, światło gaśnie, a z gasnącego zabytku idzie szary dym
-                    var p = gladko(dt / GASNIE);
-                    var y = dol - (1 - p) * z * 0.95;
-                    swiatlo(ctx, zx, y, z, 1 - p, teraz, ruch);
-                    rysujZabytek(ctx, r.zabytek.typ, zx, y, z * 0.75 * (1.15 - 0.15 * p), 1, p);
-                    for (int k = 0; k < 7; k++)
-                    {
-                        var q = (p + k / 7.0) % 1;
-                        ctx.fillStyle = Barwa.Rgba(120, 116, 110, 0.35 * JsM.Sin(q * Math.PI) * (1 - p * 0.6));
-                        ctx.beginPath(); ctx.arc(zx + (los(k * 5 + n) - 0.5) * z * 0.8 + JsM.Sin(q * 6 + k) * z * 0.15, y - q * z * 1.8, z * (0.12 + q * 0.3), 0, Math.PI * 2); ctx.fill();
-                    }
-                }
+                if (stan == "wziety") { wziecie(ctx, sim, cam, r, n, zx, dol - z * 0.95, z, dt, teraz); continue; }
+                // (20.12) zabytek leży w głębi ruiny — tam błyska, wznosi się i gaśnie (wzięcie leci do rąk, na przekrój)
+                var nn = n;
+                Glebia3D.wGlebi(ctx, sim, cam, Glebia.zabytku(n), r.zabytek.y + 1, () => zabytekNad(ctx, cam, r, nn, stan, zx, dol, z, dt, teraz, ruch));
             }
             ctx.restore();
+        }
+
+        /// <summary>Nieodkryty zabytek błyska co kilka sekund; odkryty wznosi się w świetle; zostawiony opada i gaśnie.</summary>
+        static void zabytekNad(IPlotno ctx, Camera cam, Ruina r, int n, string? stan, double zx, double dol, double z, double dt, double teraz, bool ruch)
+        {
+            if (stan == null)
+            {
+                // nieodkryty: co kilka sekund krótki błysk w ciemności — żeby było widać, że coś tam leży
+                var f = ((teraz / 1000 + n * 1.7) % 4.2) / 4.2;
+                if (ruch && f < 0.12) blask(ctx, zx, dol - z * 0.2, z * 0.9, 0.5 * JsM.Sin((f / 0.12) * Math.PI), 0.25);
+                return;
+            }
+            var bob = ruch ? JsM.Sin(teraz * 0.003 + n) * z * 0.08 : 0;
+            if (stan == "odkryty")
+            {
+                var p = gladko(dt / WZLOT);
+                var y = dol - p * z * 0.95 + (p >= 1 ? bob : 0);
+                kurz(ctx, cam, r, z, dt);
+                swiatlo(ctx, zx, y, z, p, teraz, ruch);
+                rysujZabytek(ctx, r.zabytek.typ, zx, y, z * 0.75 * (1 + 0.15 * p), 1, 0);
+            }
+            else if (stan == "zostawiony" && dt < GASNIE)
+            {
+                // opada na posadzkę, światło gaśnie, a z gasnącego zabytku idzie szary dym
+                var p = gladko(dt / GASNIE);
+                var y = dol - (1 - p) * z * 0.95;
+                swiatlo(ctx, zx, y, z, 1 - p, teraz, ruch);
+                rysujZabytek(ctx, r.zabytek.typ, zx, y, z * 0.75 * (1.15 - 0.15 * p), 1, p);
+                for (int k = 0; k < 7; k++)
+                {
+                    var q = (p + k / 7.0) % 1;
+                    ctx.fillStyle = Barwa.Rgba(120, 116, 110, 0.35 * JsM.Sin(q * Math.PI) * (1 - p * 0.6));
+                    ctx.beginPath(); ctx.arc(zx + (los(k * 5 + n) - 0.5) * z * 0.8 + JsM.Sin(q * 6 + k) * z * 0.15, y - q * z * 1.8, z * (0.12 + q * 0.3), 0, Math.PI * 2); ctx.fill();
+                }
+            }
         }
 
         /// <summary>Wzięcie: lot do rąk odkrywcy, zabytek nad jego głową z błyskiem, potem fala światła i iskry do ludu.</summary>

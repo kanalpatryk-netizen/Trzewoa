@@ -44,6 +44,8 @@ public class PomiarEkranuGry
         Gospodarz.Dane = new DaneZFolderu(Path.Combine(Sciezka.Testy, "..", "dane"));
         Plotno.Fabryka ??= new FabrykaSkia();
         SettingsStore.ustawienia.rycinaWWatku = false;
+        // (20.12) porównanie z płaskim rysunkiem pod ziemią: TRZEWIA_GLEBIA_2D=1
+        Glebia3D.Wlaczona = Environment.GetEnvironmentVariable("TRZEWIA_GLEBIA_2D") != "1";
         Fonts.zaladujKroje();
         const int W = 1366, H = 820;
         using var p = new PlotnoSkia(W, H);
