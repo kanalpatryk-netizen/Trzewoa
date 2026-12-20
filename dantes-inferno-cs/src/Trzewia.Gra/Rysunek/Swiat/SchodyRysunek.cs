@@ -469,7 +469,7 @@ namespace Trzewia.Rysunek
         public static void rysujKamienStopnia(IPlotno ctx, Sim sim, Camera cam, Prost o, double k, double dx, double dy)
         {
             var sp0 = spirala(sim, o);
-            var sp = new Spirala { c = sp0.c + dx, R = sp0.R, rn = sp0.rn, ys = sp0.ys, ye = sp0.ye, th0 = sp0.th0 };
+            var sp = new Spirala { c = sp0.c + dx, R = sp0.R, rn = sp0.rn, ys = sp0.ys, ye = sp0.ye, th0 = sp0.th0, strona = sp0.strona };
             double h = WYS(), D = TAU / SCHODY.stopni, z = cam.zoom;
             var y = sp0.ys + k * h + dy;
             double a = sp.th0 + k * D, b = a + D;

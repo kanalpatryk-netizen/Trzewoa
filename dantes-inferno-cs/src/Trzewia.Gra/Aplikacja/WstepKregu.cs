@@ -22,14 +22,23 @@ namespace Trzewia.Aplikacja
         sealed class Aktor
         {
             public Creature c = null!;
-            public double x0, y0, f0, start, kolejka, wstaje, doLiny, zejscie, naDole, koniec;
-            /// <summary>(20.12) Głębia na tarasie w 3D: gdzie leży w błocie i gdzie staje w kolejce do liny.</summary>
-            public double g0, gKolejka;
+            public double x0, y0, f0, start, wstaje, zejscie = double.MaxValue, naDole = double.MaxValue, koniec = double.MaxValue;
+            /// <summary>(20.12) Głębia na tarasie w 3D: gdzie leży w błocie.</summary>
+            public double g0;
             /// <summary>Z której strony liny idą: 1 — z prawej (w lewo), −1 — z lewej (w prawo).</summary>
             public double strona = 1;
+            /// <summary>
+            /// (20.12) Gdzie teraz stoi na tarasie (x, głębia) i od kiedy stoi przy samej linie. Kolejka posuwa się krokiem, gdy
+            /// ktoś zejdzie (dawniej każdy stał na swoim miejscu i przeskakiwał na linę, nawet kilka kafli w bok).
+            /// </summary>
+            public double ax, ag, przyLinieOd = -1;
         }
 
         const double V_IDZIE = 2.2, V_LINA = 4.2, V_SALA = 2.4;
+        /// <summary>(20.12) Odstęp w kolejce do liny (kafle), ile stoi przy linie, zanim chwyci, co ile schodzi następny (s).</summary>
+        const double ODSTEP_KOLEJKI = 0.9, CHWYTA_PO = 0.3, ZEJSCIE_CO = 1.5, NA_LINE = 0.35;
+        /// <summary>(20.12) Krok, którym idzie czas kolejki do liny między klatkami (s).</summary>
+        const double KROK_KOLEJKI = 1.0 / 60;
         /// <summary>(20.12) Środek kadru nad przednim skrajem tarasu w 3D (kafle) — posadzka i tylna ściana z jaskinią w kadrze.</summary>
         const double KADR_TARASU = 9;
 
@@ -38,6 +47,8 @@ namespace Trzewia.Aplikacja
         double wejscieOd;
         List<Aktor> aktorzy = new List<Aktor>();
         double linaX, tikStart, koniecWejscia, filmOd = -1;
+        /// <summary>(20.12) Miejsce przy linie (z boku otworu szybu kosza), z którego się na nią wchodzi, i chwila poprzedniej klatki.</summary>
+        double przyX, przyG, ostT;
 
         public bool trwa() => faza != "brak";
         public bool plansze() => faza == "plansze";
@@ -90,8 +101,17 @@ namespace Trzewia.Aplikacja
             KragSwiat.WIDOK_tik = tikStart + Math.Floor(t * 120);
             Aktor? naLinie = null;
             var wszyscy = true;
-            foreach (var a in aktorzy)
+            // (20.12) kolejka do liny ma stan (kto gdzie stoi, kto już chwycił linę), a ta metoda biegnie z rysowaniem, które
+            // bywa rzadkie (wolny komputer, test bez rysunku) — czas od poprzedniej klatki idzie więc drobnymi krokami
+            while (ostT < t)
             {
+                var dt = Math.Min(KROK_KOLEJKI, t - ostT);
+                ostT += dt;
+                ruchKolejki(sim, ostT, dt);
+            }
+            for (var i = 0; i < aktorzy.Count; i++)
+            {
+                var a = aktorzy[i];
                 var c = a.c;
                 c.naLinie = null; c.ogluszonyDo = null;
                 if (t < a.wstaje)
@@ -99,32 +119,27 @@ namespace Trzewia.Aplikacja
                     c.ogluszonyDo = sim.tick + 1;   // leży w błocie
                     stanNaTarasie(sim, c, a.start, a.g0);
                 }
-                else if (t < a.doLiny)
-                {
-                    // (oprawa, etap 7c: idą ku linie od tej strony, po której nie ma szybu ze światłem — nad jego otworem
-                    // dawniej przechodzili jak po ziemi); (20.12) po posadzce tarasu w 3D — z głębi ku przedniemu skrajowi
-                    var droga = t - a.wstaje - 0.5 > 0 ? (t - a.wstaje - 0.5) * V_IDZIE : 0;
-                    var s = Math.Min(1, droga / Math.Max(0.01, odl(a.kolejka - a.start, a.gKolejka - a.g0)));
-                    stanNaTarasie(sim, c, a.start + (a.kolejka - a.start) * s, a.g0 + (a.gKolejka - a.g0) * s);
-                    c.face = -a.strona;
-                }
                 else if (t < a.zejscie)
                 {
-                    stanNaTarasie(sim, c, a.kolejka, a.gKolejka); c.face = -a.strona;
+                    stanNaTarasie(sim, c, a.ax, a.ag);
+                    c.face = -a.strona;
                 }
-                else if (t < a.naDole)
+                if (t >= a.zejscie && t < a.naDole)
                 {
+                    // z boku otworu na linę i w dół szybem kosza
                     var yg = KragSwiat.gruntKregu(sim, linaX) - 1;
+                    var u = Math.Min(1, (t - a.zejscie) / NA_LINE);
                     c.gl = null;
-                    c.x = linaX; c.y = yg + (t - a.zejscie) * V_LINA; c.naLinie = -1;
+                    c.x = a.ax + (linaX - a.ax) * u * u * (3 - 2 * u); c.y = yg + (t - a.zejscie) * V_LINA; c.naLinie = -1;
+                    c.face = -a.strona;
                     naLinie = a;
                 }
-                else if (t < a.koniec)
+                else if (t >= a.naDole && t < a.koniec)
                 {
                     double d = a.x0 - linaX, s = Math.Min(1, (t - a.naDole) * V_SALA / Math.Max(0.01, Math.Abs(d)));
                     c.x = linaX + d * s; c.y = a.y0; c.face = d >= 0 ? 1 : -1; c.gl = null;
                 }
-                else { c.x = a.x0; c.y = a.y0; c.face = a.f0; c.gl = null; }
+                else if (t >= a.koniec) { c.x = a.x0; c.y = a.y0; c.face = a.f0; c.gl = null; }
                 if (t < a.koniec) wszyscy = false;
             }
             // kamera: na tarasie za grupą, potem za tym, kto schodzi, na końcu sala
@@ -160,7 +175,7 @@ namespace Trzewia.Aplikacja
 
         void przygotuj(Sim sim, double teraz)
         {
-            wejscieOd = teraz; koniecWejscia = 0;
+            wejscieOd = teraz; koniecWejscia = 0; ostT = 0;
             tikStart = sim.tick;
             var w = sim.world;
             var wd = Wiadro.wiadra(sim).FirstOrDefault(q => q.szyb == true);
@@ -168,27 +183,58 @@ namespace Trzewia.Aplikacja
             // kolejność: grabarze, mnisi, rycerz na końcu (osłania)
             double waga(Creature c) => c.rola == "robotnik" ? 0 : c.rola == "pobozny" ? 1 : 2;
             var lud = sim.creatures.Where(c => !c.dead && c.race == Race.GOBLIN).OrderBy(waga).ThenBy(c => c.id).ToList();
-            double zejscieOst = 0;
             // (oprawa, etap 7c: wstają i stają w kolejce po tej stronie liny, po której NIE ma szybu ze światłem do sali —
             // w ziemi nad nim jest dziura; dawniej szli zawsze od lewej i przechodzili nad nią, jakby lewitowali)
             var strona = w.szybX + 0.5 < linaX ? 1.0 : -1.0;
+            // (20.12) na linę wchodzi się z boku jej otworu w posadzce (TarasKregu.przyLinie) — tam stoi pierwszy w kolejce
+            (przyX, przyG) = RysTaras.jest(sim) ? TarasKregu.przyLinie(sim, linaX + strona) : (linaX + strona * 0.8, 0);
             aktorzy = lud.Select((c, i) =>
             {
                 var start = Math.Max(6, Math.Min(w.w - 6, linaX + strona * (20 + i * 1.4)));
-                var kolejka = linaX + strona * (1.4 + i * 0.9);
-                // (20.12) taras w 3D: leżą w błocie w różnej głębi, w kolejce stoją przy przednim skraju, nad szybem
+                // (20.12) taras w 3D: leżą w błocie w różnej głębi
                 var g0 = 2.2 + (i % 3) * 2.1 + (i / 3) * 0.8;
-                var gKolejka = 0.25 + (i % 2) * 0.35;
                 var wstaje = 1.2 + i * 0.45;
-                var doLiny = wstaje + 0.5 + (RysTaras.jest(sim) ? odl(start - kolejka, g0 - gKolejka) : Math.Abs(start - kolejka)) / V_IDZIE;
-                var zejscie = Math.Max(doLiny + 0.3, zejscieOst + 1.5);
-                zejscieOst = zejscie;
-                var glebokosc = c.y - (KragSwiat.gruntKregu(sim, linaX) - 1);
-                var naDole = zejscie + Math.Max(0.5, glebokosc / V_LINA);
-                var koniec = naDole + Math.Abs(c.x - linaX) / V_SALA + 0.1;
-                return new Aktor { c = c, x0 = c.x, y0 = c.y, f0 = c.face, start = start, kolejka = kolejka, wstaje = wstaje, doLiny = doLiny, zejscie = zejscie, naDole = naDole, koniec = koniec, strona = strona, g0 = g0, gKolejka = gKolejka };
+                return new Aktor { c = c, x0 = c.x, y0 = c.y, f0 = c.face, start = start, wstaje = wstaje, strona = strona, g0 = g0, ax = start, ag = g0 };
             }).ToList();
         }
+
+        /// <summary>
+        /// (20.12) Krok kolejki do liny w chwili `t` sceny, o `dt` sekund. Idą ku linie od tej strony, po której nie ma szybu
+        /// ze światłem (oprawa, etap 7c: nad jego otworem dawniej przechodzili jak po ziemi), po posadzce tarasu do swojego
+        /// miejsca w kolejce — a gdy ktoś zejdzie, krok naprzód. Pierwszy staje z boku otworu szybu kosza, chwilę stoi
+        /// i chwyta linę, gdy poprzedni zszedł już kawałek (dawniej każdy stał na swoim miejscu i przeskakiwał na linę).
+        /// </summary>
+        void ruchKolejki(Sim sim, double t, double dt)
+        {
+            var zeszlo = 0; double ostZejscie = double.NegativeInfinity;
+            foreach (var a in aktorzy) if (a.zejscie <= t) { zeszlo++; ostZejscie = Math.Max(ostZejscie, a.zejscie); }
+            for (var i = 0; i < aktorzy.Count; i++)
+            {
+                var a = aktorzy[i];
+                if (t < a.wstaje) { a.ax = a.start; a.ag = a.g0; continue; }
+                if (a.zejscie <= t) continue;
+                var (kx, kg) = miejsceWKolejce(i - zeszlo, a.strona);
+                if (t - a.wstaje > 0.5)
+                {
+                    double dx = kx - a.ax, dg = kg - a.ag, d = odl(dx, dg), krok = V_IDZIE * dt;
+                    if (d <= krok) { a.ax = kx; a.ag = kg; } else { a.ax += dx / d * krok; a.ag += dg / d * krok; }
+                }
+                var przy = i == zeszlo && odl(a.ax - kx, a.ag - kg) < 0.02;
+                if (!przy) { a.przyLinieOd = -1; continue; }
+                if (a.przyLinieOd < 0) a.przyLinieOd = t;
+                if (t - a.przyLinieOd < CHWYTA_PO || t < ostZejscie + ZEJSCIE_CO) continue;
+                // chwyta linę: z boku otworu na linę i w dół szybem kosza, potem po sali na swoje miejsce
+                a.zejscie = t;
+                var glebokosc = a.y0 - (KragSwiat.gruntKregu(sim, linaX) - 1);
+                a.naDole = a.zejscie + Math.Max(0.5, glebokosc / V_LINA);
+                a.koniec = a.naDole + Math.Abs(a.x0 - linaX) / V_SALA + 0.1;
+                zeszlo++; ostZejscie = t;
+            }
+        }
+
+        /// <summary>(20.12) Miejsce `k` w kolejce do liny: 0 — z boku otworu szybu kosza, dalsze — za nim, na przemian w głębi.</summary>
+        (double x, double g) miejsceWKolejce(int k, double strona) =>
+            k <= 0 ? (przyX, przyG) : (przyX + strona * (0.3 + k * ODSTEP_KOLEJKI), 0.3 + (k % 2) * 0.4);
 
         /// <summary>Napisy sceny wejścia (pasy kinowe u góry i u dołu płyty).</summary>
         public void rysujNapisy(IPlotno ctx, double px, double py, double pw, double ph, double teraz)
@@ -201,7 +247,7 @@ namespace Trzewia.Aplikacja
             ctx.fillRect(px, py, pw, pas);
             ctx.fillRect(px, py + ph - pas, pw, pas);
             var ost = aktorzy.Count > 0 ? aktorzy.Max(a => a.koniec) : 0;
-            var zejscie0 = aktorzy.Count > 0 ? aktorzy[0].zejscie : 99;
+            var zejscie0 = aktorzy.Count > 0 ? aktorzy.Min(a => a.zejscie) : 99;
             var napis = koniecWejscia != 0 ? "Teraz ty."
                 : t < 3.5 ? "Szóstka wstaje z błota trzeciego kręgu."
                 : t < zejscie0 - 0.5 ? "Idą między tymi, którzy nigdy nie wstaną… do szybu, którym inni spuszczają im kosz resztek."
