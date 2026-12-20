@@ -30,10 +30,11 @@ namespace Trzewia.Visual
 {
     public enum RodzajSwiatla : byte { Lampa = 0, Ogien = 1, Piec = 2, Aura = 3 }
 
-    /// <summary>Źródło światła w świecie: środek (kafle), promień (kafle), siła 0..1, rodzaj (barwa i poświata).</summary>
+    /// <summary>Źródło światła w świecie: środek (kafle), promień (kafle), siła 0..1, rodzaj (barwa i poświata),
+    /// (20.12) głębia pod ziemią w kaflach (Symulacja/Glebia.cs; 0 — przekrój).</summary>
     public struct ZrodloSwiatla
     {
-        public double x, y, r, sila;
+        public double x, y, r, sila, d;
         public RodzajSwiatla rodzaj;
     }
 
@@ -102,14 +103,18 @@ namespace Trzewia.Visual
         /// <summary>(11.12) Łąka samouczka: nad ziemią jest dzień — światła (pochodnie, obóz) liczą się tylko pod nią.</summary>
         static bool tylkoPodZiemia;
 
-        static void dodaj(double x, double y, double r, double sila, RodzajSwiatla rodzaj)
+        static void dodaj(double x, double y, double r, double sila, RodzajSwiatla rodzaj, double d = 0)
         {
             if (r <= 0 || sila <= 0) return;
             if (tylkoPodZiemia && y < World.SURFACE_Y + 0.3) return;
             if (ile == zrodla.Length) Array.Resize(ref zrodla, zrodla.Length * 2);
             ref var z = ref zrodla[ile++];
-            z.x = x; z.y = y; z.r = r; z.sila = sila; z.rodzaj = rodzaj;
+            z.x = x; z.y = y; z.r = r; z.sila = sila; z.rodzaj = rodzaj; z.d = d;
         }
+
+        /// <summary>(20.12) Środek źródła na ekranie i skala promienia — w głębi bliżej punktu zbiegu i mniejsze.</summary>
+        static (double x, double y, double s) naEkranie(Sim sim, Camera cam, in ZrodloSwiatla z) =>
+            z.d == 0 ? (cam.toScreenX(z.x), cam.toScreenY(z.y), 1) : Rysunek.Glebia3D.ekran(sim, cam, z.x, z.y, z.d);
 
         /// <summary>Gładkie migotanie ognia 1 ± Migotanie (trzy sinusy 6–10 Hz); „ogranicz ruch” — bez migotania.</summary>
         static double migot(double teraz, double faza)
@@ -145,9 +150,9 @@ namespace Trzewia.Visual
             if (!tylko) dodaj(w.coreX + 0.5, w.coreY + 0.5, S.rdzen, 1, RodzajSwiatla.Lampa);
             if (w.salaOltarza.x1 >= 0)
             {
-                dodaj(w.oltarz.x + 0.5, w.oltarz.y - 0.6, S.oltarz, 1, RodzajSwiatla.Lampa);
+                dodaj(w.oltarz.x + 0.5, w.oltarz.y - 0.6, S.oltarz, 1, RodzajSwiatla.Lampa, Glebia.OLTARZ);
                 var so = w.salaOltarza; var cy = (so.y0 + so.y1) / 2 + 1;
-                for (var x = so.x0 + 3; x <= so.x1 - 2; x += S.salaKrok) dodaj(x + 0.5, cy, S.sala, 0.8, RodzajSwiatla.Lampa);
+                for (var x = so.x0 + 3; x <= so.x1 - 2; x += S.salaKrok) dodaj(x + 0.5, cy, S.sala, 0.8, RodzajSwiatla.Lampa, Glebia.GLEBIA * 0.5);
             }
             if (!tylko) foreach (var p in sim.pomieszczenia)
             {
@@ -190,8 +195,9 @@ namespace Trzewia.Visual
             // pochodnie powieszone przez grabarzy na ścianach
             foreach (var (px, py, moc, id) in RysKopanie.pochodnie(sim))
             {
-                if (tylko) dodaj(px, py, Rysunek.Ciemnosc.PochodniaOprawy * (0.6 + 0.45 * moc), Rysunek.Ciemnosc.MocPochodni * Rysunek.Duszki.DuszkiLudu.MigotPochodni(teraz, id), RodzajSwiatla.Ogien);
-                else dodaj(px, py, S.robotnik * (0.6 + 0.45 * moc) * C.PromienOgnia, 0.95 * migot(teraz, id * 0.53), RodzajSwiatla.Ogien);
+                var gp = RysKopanie.glebiaPochodni(sim, id);
+                if (tylko) dodaj(px, py, Rysunek.Ciemnosc.PochodniaOprawy * (0.6 + 0.45 * moc), Rysunek.Ciemnosc.MocPochodni * Rysunek.Duszki.DuszkiLudu.MigotPochodni(teraz, id), RodzajSwiatla.Ogien, gp);
+                else dodaj(px, py, S.robotnik * (0.6 + 0.45 * moc) * C.PromienOgnia, 0.95 * migot(teraz, id * 0.53), RodzajSwiatla.Ogien, gp);
             }
 
             // piec: komora pomnika (bossa) — żarzy się tym mocniej, im bliżej wyjścia bossa
@@ -207,7 +213,7 @@ namespace Trzewia.Visual
                     _ => C.PiecKona,
                 };
                 var m = Pomnik.miejscePomnika(sim);
-                dodaj(m.x, m.y - 1.5, C.PromienPieca, Math.Min(1, moc) * migot(teraz, 4.2), RodzajSwiatla.Piec);
+                dodaj(m.x, m.y - 1.5, C.PromienPieca, Math.Min(1, moc) * migot(teraz, 4.2), RodzajSwiatla.Piec, Glebia.PIECZEC);
             }
             znacz(0);
         }
@@ -393,8 +399,9 @@ namespace Trzewia.Visual
             for (int i = 0; i < ile; i++)
             {
                 ref readonly var s = ref zrodla[i];
-                var R = s.r * C.PromienMapy * z;
-                double sx = cam.toScreenX(s.x) * k, sy = cam.toScreenY(s.y) * k;
+                var (ex, ey, es) = naEkranie(sim, cam, s);
+                var R = s.r * C.PromienMapy * z * es;
+                double sx = ex * k, sy = ey * k;
                 if (sx + R < 0 || sy + R < 0 || sx - R > W || sy - R > H) continue;
                 g.globalAlpha = Math.Min(1, s.sila * C.MocMapy);
                 g.drawImage(plamka(s.rodzaj), sx - R, sy - R, R * 2, R * 2);
@@ -414,8 +421,9 @@ namespace Trzewia.Visual
             for (int i = 0; i < ile; i++)
             {
                 ref readonly var s = ref zrodla[i];
-                var R = s.r * C.PromienBlasku * z;
-                double sx = cam.toScreenX(s.x) * k, sy = cam.toScreenY(s.y) * k;
+                var (ex, ey, es) = naEkranie(sim, cam, s);
+                var R = s.r * C.PromienBlasku * z * es;
+                double sx = ex * k, sy = ey * k;
                 if (sx + R < 0 || sy + R < 0 || sx - R > W || sy - R > H) continue;
                 b.globalAlpha = Math.Min(1, s.sila);
                 b.drawImage(plamkaBlasku(s.rodzaj), sx - R, sy - R, R * 2, R * 2);
@@ -436,8 +444,8 @@ namespace Trzewia.Visual
             {
                 ref readonly var s = ref zrodla[i];
                 if (s.rodzaj == RodzajSwiatla.Lampa) continue;
-                var R = s.r * C.PromienPoswiaty * cam.zoom;
-                double sx = cam.toScreenX(s.x), sy = cam.toScreenY(s.y);
+                var (sx, sy, es) = naEkranie(sim, cam, s);
+                var R = s.r * C.PromienPoswiaty * cam.zoom * es;
                 if (sx + R < 0 || sy + R < 0 || sx - R > vw || sy - R > vh) continue;
                 ctx.globalAlpha = Math.Min(1, s.sila * C.MocPoswiaty);
                 ctx.drawImage(plamka(s.rodzaj), sx - R, sy - R, R * 2, R * 2);

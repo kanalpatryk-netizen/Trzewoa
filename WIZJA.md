@@ -43,7 +43,8 @@ coś poszło nie tak.
    lochu.
 3. **Pieczęć.** Mnisi modlą się w krypcie, rycerz trzyma wartę, pieczęć pęka w trzech stanach. Pod nią jest ołtarz
    na dnie (dawny posąg).
-4. **Cerber.** Mieszka w jaskini w tylnej ścianie tarasu. Taras to jedyne miejsce w grze w trzech wymiarach: jest
+4. **Cerber.** Mieszka w jaskini w tylnej ścianie tarasu. Taras to jedyne miejsce w grze, po którym chodzi się w trzech wymiarach (pod ziemią
+   głębię ma tylko rysunek: rzeczy stoją w różnej głębi, postacie na przednim skraju): jest
    długi i głęboki, chodzi się po nim w każdą stronę. Kto podejdzie do jaskini za blisko, temu otwiera się oko
    czujności. Gdy oko się otworzy (czerwone), Cerber wybiega i goni. Każda postać, gdy Cerber jest blisko, sama sypie
    mu pyłem w pysk (raz na ok. 20 s, odstrasza go na chwilę). Cała walka toczy się na tarasie: 6000 życia, pancerz 50,

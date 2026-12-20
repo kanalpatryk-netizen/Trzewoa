@@ -4,6 +4,7 @@
 // i krawędzi postaci. Grabarz, którego pochodnia tkwi w uchwycie na ścianie, nie niesie własnego światła — świeci mu ona.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Trzewia.Plotna;
 using Trzewia.Symulacja;
 
@@ -31,6 +32,18 @@ namespace Trzewia.Rysunek
                 var (gx, gy) = glowica(p);
                 yield return (gx, gy - 0.1, moc(sim, p), p.id);
             }
+        }
+
+        /// <summary>
+        /// (20.12) Gdzie w głębi wisi pochodnia: na bocznej ścianie — blisko przodu (Glebia.POCHODNIA), na skale za plecami —
+        /// na tylnej ścianie.
+        /// </summary>
+        public static double glebiaPochodni(PochodniaScienna p) => p.strona == 0 ? Glebia.GLEBIA - 0.15 : Glebia.POCHODNIA;
+        public static double glebiaPochodni(Sim sim, double id)
+        {
+            var st = sim.lud.kopanie;
+            if (st != null) foreach (var p in st.pochodnie) if (p.id == id) return glebiaPochodni(p);
+            return Glebia.POCHODNIA;
         }
 
         /// <summary>Moc pochodni (0.15..1): zostawiona dopala się i słabnie.</summary>
@@ -61,15 +74,17 @@ namespace Trzewia.Rysunek
             }
             if (st != null)
             {
-                foreach (var k in st.kupki)
+                // (20.12) kupki leżą w różnych miejscach w głębi (Glebia.kupki) — od najdalszych
+                foreach (var k in st.kupki.OrderByDescending(k => Glebia.kupki(k.x, k.y)))
                 {
                     if (!widac(cam, k.x, k.y, 1, 1) || !RysLoch.widziany(sim, k.x, k.y)) continue;
-                    kupa(ctx, cam, k.x + 0.5, k.y + 1, KopanieZiemi.ile(k), k.kamien, k.x * 131 + k.y * 71 + k.od, 1);
+                    Glebia3D.wGlebi(ctx, sim, cam, Glebia.kupki(k.x, k.y), k.y + 1,
+                        () => kupa(ctx, cam, k.x + 0.5, k.y + 1, KopanieZiemi.ile(k), k.kamien, k.x * 131 + k.y * 71 + k.od, 1));
                 }
                 foreach (var p in st.pochodnie)
                 {
                     if (!widac(cam, p.x - 1, p.y - 1, 3, 3) || !RysLoch.widziany(sim, p.x, p.y) || wDloni(sim, p)) continue;
-                    pochodniaWUchwycie(ctx, cam, p, moc(sim, p));
+                    Glebia3D.wGlebi(ctx, sim, cam, glebiaPochodni(p), p.py, () => pochodniaWUchwycie(ctx, cam, p, moc(sim, p)));
                 }
                 // ziemia sypie się z przechylonego kosza do dołu
                 foreach (var c in sim.creatures)
@@ -93,7 +108,8 @@ namespace Trzewia.Rysunek
                 // płomień nad głowicą (światło stoi 0.1 kafla nad nią): drga jak pochodnie postaci, chwieje się w przeciągu
                 var m = Duszki.DuszkiLudu.MigotPochodni(teraz, id);
                 var chwiej = Nastroj.wolnoRuszac() ? 0.5 * Math.Sin(teraz / 1000 * 2.3 + id * 1.3) + 0.25 * Math.Sin(teraz / 1000 * 5.1 + id) : 0;
-                plomien(ctx, cam.toScreenX(x), cam.toScreenY(y + 0.1), z, moc, m, chwiej * 0.4);
+                var (fx, fy, fs) = Glebia3D.ekran(sim, cam, x, y + 0.1, glebiaPochodni(sim, id));
+                plomien(ctx, fx, fy, z * fs, moc, m, chwiej * 0.4);
             }
             ctx.restore();
         }

@@ -87,6 +87,8 @@ namespace Trzewia.Rysunek
             ctx.save();
             ctx.lineJoin = "round"; ctx.lineCap = "round";
             // krew spływa po murach spod sklepienia: zacieki, gęstsze przy dole, i zaschnięte smugi
+            // (20.12) mury to tylna ściana lochu — krew i sadza leżą na niej, w głębi
+            Glebia3D.naTylnejScianie(ctx, cam, ctx => {
             for (var x = xa; x <= xb; x++)
             {
                 if (!RysLoch.widziany(sim, x, l.y1)) continue;
@@ -124,6 +126,7 @@ namespace Trzewia.Rysunek
                 g.addColorStop(0, "rgba(6,4,3,0.55)"); g.addColorStop(1, "rgba(6,4,3,0)");
                 ctx.fillStyle = g; ctx.fillRect(sx - R, sy - R * 1.5, R * 2, R * 2);
             }
+            });
             var h = Math.Max(16, z * 1.9 * ustawienia.wielkoscSylwetek);
             // (Krąg, ZmianyKregu — użytkownik 22.11: „zostają tylko czaszki w lochu”): bez wisielców (z łańcuchami, kałużami
             // i kapiącą krwią), bez kości na posadzce i bez smug po wleczonych ciałach; kopce czaszek zostają
@@ -177,7 +180,8 @@ namespace Trzewia.Rysunek
             {
                 if (Math.Abs(x - w.coreX) < L.nawaSzer - 1 || x < xa - 3 || x > xb + 3 || !RysLoch.widziany(sim, Math.Min(l.x1, x), l.y1)) continue;
                 var s = Math.Max(1.5, z * 0.17);
-                kopiecCzaszek(ctx, cam.toScreenX(x + 1.4), yP, s, 6 + Math.Floor(los(x) * 5), x * 31);
+                // (20.12) kopce pod murem — w głębi lochu, każdy trochę inaczej
+                Glebia3D.wGlebi(ctx, sim, cam, Glebia.rzecz(x * 31 + 7, 3.4, 5.3), podloga, () => kopiecCzaszek(ctx, cam.toScreenX(x + 1.4), yP, s, 6 + Math.Floor(los(x) * 5), x * 31));
                 if (!tylkoCzaszki) kosciNaPosadzce(ctx, cam.toScreenX(x - 3), yP, s * 0.8, x * 17);
             }
             // krwawe smugi na posadzce — tu wleczono ciała

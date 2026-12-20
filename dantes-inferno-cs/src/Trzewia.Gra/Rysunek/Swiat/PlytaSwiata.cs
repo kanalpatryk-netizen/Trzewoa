@@ -88,6 +88,18 @@ namespace Trzewia.Rysunek
             }
             // łąka: las, drzewa i trawa z kwiatami na linii gruntu
             else RysLaka.grunt(ctx, sim, cam, teraz);
+            // (20.12) głębia pod ziemią, jak na tarasie: gładki kontur pustki, ściany w głąb i tylna ściana — rycina (z tynkiem,
+            // barwą kręgu i ścianami pokoi) jeszcze raz, zbiegła ku punktowi zbiegu (Glebia3D.cs)
+            Glebia3D.rysuj(ctx, sim, cam, teraz, g =>
+            {
+                g.save();
+                g.filter = Visual.VisualConfig.Swiatla.FiltrTla;
+                eng.rysuj(g, cam, ustawienia.jasnosc, 0);
+                g.restore();
+                if (eng.fresk) Fresk.tynkSwiata(g, cam);
+                if (!laka) RysKrag.barwaKregu(g, 0, 0, cam.vw, cam.vh);
+                pokoje.rysujSciany(g, sim, cam, teraz);
+            }, eng.kafelRyciny);
             t = L.znacz(Czesc.rycina, t);
             eng.poswiata(ctx, cam, true);
             t = L.znacz(Czesc.poswiata, t);
@@ -137,7 +149,8 @@ namespace Trzewia.Rysunek
             if (!laka)
             {
                 // promień ze szczeliny w brzegu kręgu pada na ołtarz
-                Promien.rysujPromien(ctx, sim, cam, teraz);
+                // (20.12) pada na ołtarz w głębi sali — cały promień w tej samej głębi
+                Glebia3D.wGlebi(ctx, sim, cam, Glebia.OLTARZ, sim.world.oltarz.y + 1, () => Promien.rysujPromien(ctx, sim, cam, teraz));
                 Konwoj.rysujKonwojNad(ctx, sim, cam, teraz, grunt);
                 // wieczny deszcz, w ulewie grad, brudny śnieg i błyskawice; skalny brzeg kręgu ze szczeliną światła (po niebie,
                 // żeby chmury go nie zakryły); Cerber krąży po tarasie kręgu
@@ -145,8 +158,8 @@ namespace Trzewia.Rysunek
                 RysKrag.rysujBrzegKregu(ctx, sim, cam);
                 RysKrag.rysujBrzegKreguNad(ctx, sim, cam, teraz);
                 KragSwiat.rysujCerberaNaKregu(ctx, sim, cam, teraz);
-                // pieczęć zejścia w krypcie — nad mrokiem (żarzy się sama i trzeba ją widzieć z krypty)
-                RysPomnik.rysujPomnik(ctx, sim, cam, teraz);
+                // pieczęć zejścia w krypcie — nad mrokiem (żarzy się sama i trzeba ją widzieć z krypty); (20.12) w głębi krypty
+                Glebia3D.wGlebi(ctx, sim, cam, Glebia.PIECZEC, Pomnik.miejscePomnika(sim).y + 1, () => RysPomnik.rysujPomnik(ctx, sim, cam, teraz));
             }
             // etap 3b: rozbity kafel rudy błyska (złoto) albo sypie iskry (żelazo) — to światło, więc nad mrokiem
             urobki.zbierz(sim, teraz);
@@ -199,7 +212,7 @@ namespace Trzewia.Rysunek
             // oprawa (etap 4): trup bossa — symulacja go już nie rysuje (martwy), ale nie znika bez śladu, tylko się rozsypuje
             Visual.Cutscena.RysujTrupa(ctx, sim, cam, teraz);
             // etap 5: błyski pomnika, rozpad i konanie demona (fala światła, popiół)
-            RysPomnik.rysujNadPomnikiem(ctx, sim, cam, teraz);
+            Glebia3D.wGlebi(ctx, sim, cam, Glebia.PIECZEC, Pomnik.miejscePomnika(sim).y + 1, () => RysPomnik.rysujNadPomnikiem(ctx, sim, cam, teraz));
             RysDlon.rysujDlon(ctx, sim, cam, teraz);
             RysDlonDemona.rysujDlonDemona(ctx, sim, cam, teraz);
             RysAniol.rysujAniola(ctx, sim, cam, teraz);

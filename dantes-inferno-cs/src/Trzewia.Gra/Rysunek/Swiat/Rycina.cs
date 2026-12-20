@@ -79,7 +79,9 @@ namespace Trzewia.Rysunek
         /// Zapas obrazu na każdym brzegu (px logiczne): przy przesuwaniu kamery obraz sprzed klatki–dwóch dalej przykrywa
         /// płytę. Wielokrotność 2 — rycina w pół rozdzielczości trafia w tę samą siatkę pikseli świata.
         /// </summary>
-        const double ZAPAS = 32;
+        // (20.12) 96 zamiast 32: tylna ściana głębi (Glebia3D) pokazuje rycinę zbiegłą ku punktowi zbiegu — przy brzegach
+        // płyty sięga kilka kafli poza nią
+        const double ZAPAS = 96;
         static KameraRyciny ZZapasem(Camera c) => new KameraRyciny(c.x, c.y, c.zoom, c.vw + ZAPAS * 2, c.vh + ZAPAS * 2);
 
         public double scale => lokalna.scale;
@@ -193,6 +195,19 @@ namespace Trzewia.Rysunek
             kam = cam;
             dxO = e.dx; dyO = e.dy; awO = e.aw; ahO = e.ah; skalaO = e.scale; wersjaO = e.wersja;
             jest = true;
+            e.kopiaRysu(ref rysKopia, out rysX0, out rysY0, out rysW, out rysH);
+        }
+
+        byte[] rysKopia = new byte[1];
+        int rysX0, rysY0, rysW, rysH;
+
+        /// <summary>(20.12) Kafel, jaki rysuje obraz na płycie (prawdziwy, zapamiętany albo lita skała); -1 — poza jego oknem.</summary>
+        public int kafelRyciny(int tx, int ty)
+        {
+            if (!jest) return -1;
+            int kx = tx - rysX0, ky = ty - rysY0;
+            if (kx < 0 || ky < 0 || kx >= rysW || ky >= rysH || ky * rysW + kx >= rysKopia.Length) return -1;
+            return rysKopia[ky * rysW + kx];
         }
 
         /// <summary>Przesunięcie i rozmiar obrazu, który jest na płycie (Engraver w tle liczy już następny).</summary>
