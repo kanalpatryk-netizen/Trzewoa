@@ -92,8 +92,40 @@ namespace Trzewia.Rysunek
             ctx.save();
             if (przytnij && pustka != null) ctx.clip(pustka);
             przesun(ctx, cam, d);
-            rys();
-            ctx.restore();
+            var b = biezaca; biezaca = d;
+            try { rys(); }
+            finally { biezaca = b; ctx.restore(); }
+        }
+
+        /// <summary>Głębia, w której rysuje teraz wGlebi albo naTylnejScianie (0 — przekrój).</summary>
+        static double biezaca;
+
+        /// <summary>
+        /// Wewnątrz wGlebi: narysuj coś jednak na przekroju (np. otwór w półce nad kryptą, przez który spada tobół z łbami —
+        /// skała przekroju, a pieczęć pod nim stoi w głębi).
+        /// </summary>
+        public static void naPrzekroju(IPlotno ctx, Camera cam, Action rys)
+        {
+            if (biezaca == 0) { rys(); return; }
+            var d = biezaca; var s = skala(cam, d);
+            double X = vx(cam), Y = vy(cam);
+            ctx.save();
+            ctx.translate(X, Y); ctx.scale(1 / s, 1 / s); ctx.translate(-X, -Y);
+            biezaca = 0;
+            try { rys(); }
+            finally { biezaca = d; ctx.restore(); }
+        }
+
+        /// <summary>
+        /// Wewnątrz wGlebi: punkt ekranu przekroju (sx, sy) i długość r we współrzędnych tej głębi — narysowany tam, trafi
+        /// dokładnie w to samo miejsce ekranu (np. tobół puszczony z rąk niosących, który spada na pieczęć w głębi).
+        /// </summary>
+        public static (double x, double y, double r) zPrzekroju(Camera cam, double sx, double sy, double r)
+        {
+            if (biezaca == 0) return (sx, sy, r);
+            var s = skala(cam, biezaca);
+            double X = vx(cam), Y = vy(cam);
+            return (X + (sx - X) / s, Y + (sy - Y) / s, r / s);
         }
 
         // ---------------------------------------------------------------- pustka tej klatki
@@ -111,8 +143,9 @@ namespace Trzewia.Rysunek
             ctx.clip(pustka);
             przesun(ctx, cam, GLEBIA);
             ctx.clip(pustka);
-            rysunek(ctx);
-            ctx.restore();
+            var b = biezaca; biezaca = GLEBIA;
+            try { rysunek(ctx); }
+            finally { biezaca = b; ctx.restore(); }
         }
 
         // ---------------------------------------------------------------- barwy
