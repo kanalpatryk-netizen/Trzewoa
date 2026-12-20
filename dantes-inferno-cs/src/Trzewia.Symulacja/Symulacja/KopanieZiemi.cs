@@ -71,6 +71,11 @@ namespace Trzewia.Symulacja
         public double od;
         /// <summary>Zostawiona (za daleko, właściciel zginął): od kiedy się dopala.</summary>
         public double? porzuconaOd;
+        /// <summary>
+        /// (20.12, światło i mrok) Na jakiej głębokości wisi: na bocznej ścianie — tam, gdzie stał grabarz, na skale za
+        /// plecami — na tylnej ścianie. Null (zapis sprzed głębi) — jak dawniej rysunek: blisko przodu albo pod tylną ścianą.
+        /// </summary>
+        public double? d;
     }
 
     public static class KopanieZiemi
@@ -317,8 +322,9 @@ namespace Trzewia.Symulacja
             return null;
         }
 
-        /// <summary>Czy światło pochodni sięga głowy postaci.</summary>
-        public static bool oswietla(PochodniaScienna p, Creature c) => JS.Hypot(c.x - p.px, c.y - 0.7 - p.py) <= ZASIEG_POCHODNI;
+        /// <summary>Czy światło pochodni sięga głowy postaci. (20.12, światło i mrok: sięga kulą — liczy się też odległość w głąb.)</summary>
+        public static bool oswietla(PochodniaScienna p, Creature c)
+            => JS.Hypot(JS.Hypot(c.x - p.px, c.y - 0.7 - p.py), p.d is double d ? (c.gd ?? 0) - d : 0) <= ZASIEG_POCHODNI;
 
         /// <summary>Urobek z kucia (Stworzenia.digTile): `ile` — o tyle przybyło postępu kafla.</summary>
         public static void urobekKucia(Sim sim, Creature c, double t, double x, double y, double ile)
@@ -799,10 +805,12 @@ namespace Trzewia.Symulacja
             return kier;
         }
 
-        /// <summary>Wiesza swoją pochodnię na ścianie przy sobie: na ścianie za plecami albo z boku, na wysokości głowy.</summary>
-        static void powiesPochodnie(Sim sim, Creature c)
+        /// <summary>
+        /// Gdzie zawiśnie pochodnia grabarza, który stoi tu i patrzy jak teraz: strona (0 — skała za plecami, w głębi: tylna
+        /// ściana; ±1 — boczna ściana) i miejsce płomienia (kafle).
+        /// </summary>
+        internal static (double strona, double px, double py) miejscePochodni(World w, Creature c)
         {
-            var w = sim.world;
             double sx = Math.Floor(c.x), sy = Math.Floor(c.y);
             // przodek jest za jego plecami: na początku wieszania odwrócił się od niego (fazaKopacza) — pochodnia wisi
             // na ścianie przed nim, nie na skale, którą zaraz rozkuje
@@ -816,8 +824,19 @@ namespace Trzewia.Symulacja
             }
             // nisko nad głową strop — pochodnia schodzi niżej
             if (w.solid(sx, sy - 1)) py = sy + 0.12;
+            return (strona, px, py);
+        }
+
+        /// <summary>Wiesza swoją pochodnię na ścianie przy sobie: na ścianie za plecami albo z boku, na wysokości głowy.</summary>
+        static void powiesPochodnie(Sim sim, Creature c)
+        {
+            double sx = Math.Floor(c.x), sy = Math.Floor(c.y);
+            var kier = c.face >= 0 ? -1 : 1;
+            var (strona, px, py) = miejscePochodni(sim.world, c);
             var st = KopanieZiemi.stan(sim);
             var p = new PochodniaScienna { id = ++st.nr, x = sx, y = sy, px = px, py = py, strona = strona, kto = c.id, od = sim.tick };
+            // (20.12, światło i mrok) w głębi: na bocznej ścianie tam, gdzie stoi, na skale za plecami — na tylnej ścianie
+            if (ChodWGlab.Aktywne(sim)) p.d = ChodWGlab.glebiaPochodni(c, strona);
             st.pochodnie.Add(p);
             c.pochodnia = p.id;
             c.face = kier;

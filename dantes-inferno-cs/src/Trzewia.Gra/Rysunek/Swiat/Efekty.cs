@@ -38,6 +38,8 @@ namespace Trzewia.Rysunek
                 var p = e.t / e.max;
                 if (p > 1) continue;
                 double sx = (e.x - left) * z, sy = (e.y - top) * z;
+                // (20.12) przy postaci stojącej w głębi pod ziemią (ChodWGlab) — na jej głębokości
+                if (e.d is double ed && sim != null) (sx, sy, _) = Glebia3D.ekran(sim, cam, e.x, e.y, ed);
                 // objawienie sięga daleko — nie gaśnie, gdy jego środek wyjdzie za ekran
                 var zapas = e.rodzaj == "objawienie" ? z * 12 : 120;
                 if (sx < -zapas || sy < -zapas || sx > cam.vw + zapas || sy > cam.vh + zapas) continue;

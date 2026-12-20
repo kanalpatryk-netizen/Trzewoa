@@ -3,7 +3,7 @@
 Ta strona mówi, czym gra jest i czym nie jest. Każdy nowy pomysł — nasz, testerów albo prośba do Claude'a — przechodzi
 przez „Sito” niżej. Jeśli gra i ta strona zaczną się rozjeżdżać, poprawiamy jedno albo drugie świadomie, nie po cichu.
 
-Stan: 17.12.2026. Najnowsza wersja: [`dantes-inferno-cs/`](dantes-inferno-cs/) (C#, Windows i Linux).
+Stan: 20.12.2026. Najnowsza wersja: [`dantes-inferno-cs/`](dantes-inferno-cs/) (C#, Windows i Linux).
 
 ## Decyzje
 - Gra nazywa się **TRZEWIA** (nie „Dante's Inferno”), na motywach Boskiej komedii.
@@ -22,7 +22,7 @@ Szóstkę potępionych: **3 grabarzy** (kopią, noszą, chodzą po trupy), **2 m
 pieczęć) i **1 rycerza** (walczy, trzyma wartę). Nikt się nie rodzi i nikt nie dochodzi. Śmierć zostaje na całą
 partię, chyba że ołtarz wskrzesi.
 
-Gracz wydaje rozkazy drużynie (zaznacz, wskaż). Klik w postać daje bezpośrednie sterowanie nią — na chwile, gdy
+Gracz wydaje rozkazy drużynie (zaznacz, wskaż — także miejsce w głębi korytarza). Klik w postać daje bezpośrednie sterowanie nią — na chwile, gdy
 trzeba czegoś dokładnie: walka, wyprawa na taras, dźwignia. Reszta szóstki żyje sama: je, śpi, modli się, trzyma wartę.
 
 ## Co gracz robi przez 80% czasu
@@ -43,9 +43,8 @@ coś poszło nie tak.
    lochu.
 3. **Pieczęć.** Mnisi modlą się w krypcie, rycerz trzyma wartę, pieczęć pęka w trzech stanach. Pod nią jest ołtarz
    na dnie (dawny posąg).
-4. **Cerber.** Mieszka w jaskini w tylnej ścianie tarasu. Taras to jedyne miejsce w grze, po którym chodzi się w trzech wymiarach (pod ziemią
-   głębię ma tylko rysunek: rzeczy stoją w różnej głębi, postacie na przednim skraju): jest
-   długi i głęboki, chodzi się po nim w każdą stronę. Kto podejdzie do jaskini za blisko, temu otwiera się oko
+4. **Cerber.** Mieszka w jaskini w tylnej ścianie tarasu. Po tarasie, tak jak po każdej wykutej pustce pod ziemią, chodzi
+   się w trzech wymiarach: jest długi i głęboki, chodzi się po nim w każdą stronę. Kto podejdzie do jaskini za blisko, temu otwiera się oko
    czujności. Gdy oko się otworzy (czerwone), Cerber wybiega i goni. Każda postać, gdy Cerber jest blisko, sama sypie
    mu pyłem w pysk (raz na ok. 20 s, odstrasza go na chwilę). Cała walka toczy się na tarasie: 6000 życia, pancerz 50,
    atak ×2,3. Walczyć może każdy, najlepiej rycerz. Ścięte łby trafiają kolejno do lewego górnego rogu ekranu.
@@ -65,7 +64,9 @@ Cel na pierwszą partię człowieka: 30–45 minut (do sprawdzenia w testach; bo
 1. **Głód.** Jedzenie jest skończone i każdy kęs coś kosztuje: mniejszą rację, wyprawę pod nos Cerbera albo kawałek
    duszy, gdy je się trupa.
 2. **Kopanie w ciemności.** Każdy metr pod ziemią trzeba wykuć, wynieść i oświetlić. Światło jest tylko na tarasie,
-   w sali startowej i tam, gdzie zatkniesz pochodnię.
+   w sali startowej i tam, gdzie zatkniesz pochodnię (do tego ogień kuźni i świeca warsztatu przy pracy oraz żar
+   pieczęci). Pochodnia świeci kulą z tej głębokości, na której wisi. Kto stoi w mroku, ten kuje, ćwiartuje i modli się
+   wolniej, a obłęd rośnie mu dwa razy szybciej; własna pochodnia w ręku tylko oświetla drogę.
 3. **Szóstka, która się rozpada.** Sześć osób na całą partię. Ciało słabnie od głodu, ran i ciężaru, dusza od obłędu.
    Strata boli, bo nie ma zastępstwa.
 

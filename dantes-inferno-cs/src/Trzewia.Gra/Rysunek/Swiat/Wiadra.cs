@@ -261,8 +261,9 @@ namespace Trzewia.Rysunek
             if (wisi && kto != null)
             {
                 // dolny kawałek zwisa z jego dłoni do wiadra (albo do dna), a pod dłonią rośnie supeł
-                var h = Figury.wysokoscPostaci(kto, z);
-                double dx = cam.toScreenX(kto.x), dy = cam.toScreenY(kto.y + 1) - h * 0.85;
+                var (dx, dy, ds) = Glebia3D.przyPostaci(cam, kto, kto.x, kto.y + 1);
+                var h = Figury.wysokoscPostaci(kto, z) * ds;
+                dy -= h * 0.85;
                 var cel = kablak ?? (sx + z * 0.7, dno - z * 0.08);
                 linaLuk(ctx, dx, dy, cel.x, cel.y, gr * 0.9, z * 0.45);
                 if (kto.naprawia!.faza == "skleja")

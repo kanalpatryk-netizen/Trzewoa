@@ -689,8 +689,10 @@ namespace Trzewia.Rysunek
             // iskry modlitwy: od dłoni klęczącego łukiem do krzyża
             if (c != null && cam != null && !c.dead)
             {
-                var hh = Figury.wysokoscPostaci(c, z);
-                double px = cam.toScreenX(c.x), py = cam.toScreenY(c.y + 1) - hh * 0.55;
+                // (20.12) klęczący stoi w głębi (ChodWGlab) — iskry lecą od jego dłoni tam, gdzie go widać
+                var (px, py, ps) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 1);
+                var hh = Figury.wysokoscPostaci(c, z) * ps;
+                py -= hh * 0.55;
                 for (int i = 0; i < 9; i++)
                 {
                     var f = ruch ? (teraz * 0.0005 + i / 9.0) % 1 : i / 9.0;
@@ -780,8 +782,10 @@ namespace Trzewia.Rysunek
         static void kroplezReki(IPlotno ctx, Uklad u, Camera cam, Creature c, double teraz, bool ruch)
         {
             var z = u.z;
-            var hh = Figury.wysokoscPostaci(c, z);
-            double px = cam.toScreenX(c.x) + (u.cx > cam.toScreenX(c.x) ? 1 : -1) * hh * 0.18, py = cam.toScreenY(c.y + 1) - hh * 0.5;
+            // (20.12) klęczący stoi w głębi (ChodWGlab)
+            var (px, py, ps) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 1);
+            var hh = Figury.wysokoscPostaci(c, z) * ps;
+            px += (u.cx > px ? 1 : -1) * hh * 0.18; py -= hh * 0.5;
             var m = u.misa;
             ctx.save();
             // struga: cienka, ciemna nić krwi z ręki łukiem do misy, a po niej krople
@@ -844,8 +848,10 @@ namespace Trzewia.Rysunek
         static void aura(IPlotno ctx, Camera cam, Creature c, double z, double teraz, double moc, bool ruch)
         {
             if (moc <= 0.01) return;
-            var hh = Figury.wysokoscPostaci(c, z);
-            double x = cam.toScreenX(c.x), y = cam.toScreenY(c.y + 1) - hh * 0.5;
+            // (20.12) rycerz stoi w głębi (ChodWGlab)
+            var (x, y, ps) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 1);
+            var hh = Figury.wysokoscPostaci(c, z) * ps;
+            y -= hh * 0.5;
             var puls = ruch ? 0.85 + 0.15 * JsM.Sin(teraz * 0.009) : 1;
             ctx.save();
             ctx.globalCompositeOperation = "lighter";

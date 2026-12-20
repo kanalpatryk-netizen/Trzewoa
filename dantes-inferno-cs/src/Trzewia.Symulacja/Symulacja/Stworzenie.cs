@@ -213,6 +213,17 @@ namespace Trzewia.Symulacja
         /// </summary>
         public double? gl;
         /// <summary>
+        /// (20.12, Symulacja/ChodWGlab.cs) głębia pod ziemią: gdzie w głębi wykutej pustki stoi postać (0 — przedni skraj,
+        /// przekrój; Glebia.GLEBIA — tylna ściana; null — 0), dokąd w głąb idzie (null — zostaje, gdzie jest) i x z końca
+        /// poprzedniego kroku (czy szła w bok — wtedy w głąb idzie po drodze, a stojąc, najpierw dochodzi w głąb).
+        /// </summary>
+        public double? gd, gdCel, gdX;
+        /// <summary>(20.12) Tik, w którym ostatnio szła w głąb — rysunek pokazuje wtedy chód. Nie idzie do zapisu.</summary>
+        [BezZapisu] public double? gdRuchT;
+        /// <summary>(20.12, ChodWGlab — światło i mrok) Tik, dla którego policzono `wMroku`, i wynik. Nie idą do zapisu.</summary>
+        [BezZapisu] public double? mrokT;
+        [BezZapisu] public bool mrok;
+        /// <summary>
         /// (17.12) wyjście na taras na rozkaz gracza: „w_gore” (po linie w szybie kosza), „chodzi” (po tarasie, poza zwykłą
         /// fizyką), „w_dol” (po linie do krypty); null — nie.
         /// </summary>
@@ -347,6 +358,8 @@ namespace Trzewia.Symulacja
         public string rodzaj = "";
         public double t, max;
         public string? tekst;
+        /// <summary>(20.12, ChodWGlab) Głębia pod ziemią, gdy znak stoi przy postaci w głębi (null — przekrój).</summary>
+        public double? d;
     }
 
     public static partial class Stworzenia

@@ -492,8 +492,10 @@ namespace Trzewia.Rysunek
                     {
                         if (c.dead || c.czynnosc != "spi" || c.polecenie?.pom != pom.id) continue;
                         // nad głową leżącego (tułów leży ok. dwóch kafli w stronę, w którą patrzy)
-                        var glowa = cam.toScreenX(c.x) - Figury.wysokoscPostaci(c, z) * 1.3 * (c.face >= 0 ? 1 : -1);
-                        zzz(ctx, glowa, cam.toScreenY(c.y + 0.5), z, teraz + c.id * 400, ruch);
+                        // (20.12) śpiący leży na posłaniu w głębi (ChodWGlab)
+                        var (gx, gy, gs) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 0.5);
+                        var glowa = gx - Figury.wysokoscPostaci(c, z) * gs * 1.3 * (c.face >= 0 ? 1 : -1);
+                        zzz(ctx, glowa, gy, z * gs, teraz + c.id * 400, ruch);
                     }
                 }
                 // czego brakuje do pracy
@@ -621,7 +623,8 @@ namespace Trzewia.Rysunek
                 {
                     var c = e.kto is double kid ? sim.creatureById(kid) : null;
                     if (c == null || t > 1.4) continue;
-                    double x = cam.toScreenX(c.x), y = cam.toScreenY(c.y) - z * 0.6;
+                    var (x, y, _) = Glebia3D.przyPostaci(cam, c, c.x, c.y);
+                    y -= z * 0.6;
                     var p = t / 1.4;
                     // czerwona aureola rośnie i rozpływa się, a na jej miejscu na chwilę jaśnieje
                     ctx.strokeStyle = CZERWIEN(0.9 * (1 - p)); ctx.lineWidth = Math.Max(1.5, z * 0.08);
@@ -708,9 +711,11 @@ namespace Trzewia.Rysunek
         /// <summary>Gdzie na rycerzu siada część (piksele ekranu): głowa, barki, pierś, kolana, przedramię z tarczą.</summary>
         static (double x, double y) naCiele(Camera cam, Creature c, string cz)
         {
-            var h = Figury.wysokoscPostaci(c, cam.zoom); var kier = c.face >= 0 ? 1 : -1;
+            // (20.12) rycerz stoi przed wieszakiem w głębi (ChodWGlab)
+            var (sx, sy, gs) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 1);
+            var h = Figury.wysokoscPostaci(c, cam.zoom) * gs; var kier = c.face >= 0 ? 1 : -1;
             var wys = cz switch { "helm" => 0.92, "naramienniki" => 0.78, "napiersnik" => 0.64, "nakolanniki" => 0.2, "tarcza" => 0.5, _ => double.NaN };
-            return (cam.toScreenX(c.x) + kier * h * (cz == "tarcza" ? 0.12 : cz == "nakolanniki" ? 0.1 : 0.05), cam.toScreenY(c.y + 1) - h * wys);
+            return (sx + kier * h * (cz == "tarcza" ? 0.12 : cz == "nakolanniki" ? 0.1 : 0.05), sy - h * wys);
         }
 
         static double gladko(double t) { var x = Math.Max(0, Math.Min(1, t)); return x * x * (3 - 2 * x); }

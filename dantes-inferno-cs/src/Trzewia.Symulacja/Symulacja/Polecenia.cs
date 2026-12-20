@@ -57,6 +57,11 @@ namespace Trzewia.Symulacja
         public bool? dokladnie;
         /// <summary>(17.12, TarasKregu.cs) „taras”: wyjdź po linie na taras i idź tam — x i głębia na tarasie (g).</summary>
         public double? g;
+        /// <summary>
+        /// (20.12, ChodWGlab.cs) „idź” i „kop” pod ziemią: na jakiej głębokości stanąć (kliknięta posadzka w głębi, przodek
+        /// kuty z tej głębi); null — tam, gdzie postać sama staje.
+        /// </summary>
+        public double? gd;
         /// <summary>(17.12) rozkaz „taras” po łby Cerbera: na miejscu bierze je i niesie do ołtarza na dnie (OfiaraZGlow).</summary>
         public bool? poGlowy;
         /// <summary>
@@ -280,8 +285,12 @@ namespace Trzewia.Symulacja
             return best;
         }
 
-        /// <summary>Rozkaz dla grupy: każdy dostaje własne miejsce obok wskazanego (co dwa kafle w bok, po podłodze).</summary>
-        public static WynikRozkazu wydajGrupie(Sim sim, IReadOnlyList<double> ids, double x, double y)
+        /// <summary>
+        /// Rozkaz dla grupy: „idź tam” (robotnikowi skała to „kop tam”); każdy dostaje własne miejsce obok wskazanego (co dwa
+        /// kafle w bok, po podłodze). (20.12, ChodWGlab) `gd` — kliknięta głębia pod ziemią: pierwszy staje dokładnie tam,
+        /// reszta obok niego w głębi, na przemian z przodu i z tyłu (null — gdzie sami staną).
+        /// </summary>
+        public static WynikRozkazu wydajGrupie(Sim sim, IReadOnlyList<double> ids, double x, double y, double? gd = null)
         {
             var w = sim.world;
             var lud = ids.Select(id => sim.creatureById(id)).Where(c => c != null && !c.dead && rolaPostaci(c) != null).Select(c => c!).ToList();
@@ -299,6 +308,8 @@ namespace Trzewia.Symulacja
                 var (mx, my) = i < miejsca.Count ? miejsca[i] : baza;
                 var powod = wydajPolecenie(sim, lud[i], "idz", mx, my);
                 if (powod != null) wynik.odmowy.Add(powod); else wynik.przyjeli++;
+                if (powod == null && gd is double g && lud[i].polecenie is { } p && (p.typ == "idz" || p.typ == "kop") && ChodWGlab.Aktywne(sim))
+                    p.gd = ChodWGlab.wPosadzce(g + (i == 0 ? 0 : (i % 2 != 0 ? 1 : -1) * Math.Ceiling(i / 2.0) * 0.9));
             }
             return wynik;
         }

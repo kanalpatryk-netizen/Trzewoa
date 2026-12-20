@@ -1,5 +1,27 @@
 # Zmiany
 
+## TRZEWIA: chodzenie w głąb, światło i mrok — na `main` — 20.12
+Gałąź `claude/project-thread-i02rag` (od `main` 272e8fa), scalona z `main` 20.12 po początku gry (prośba użytkownika:
+„Scal wszystko co jeszcze scalone nie jest na main”). Prośba użytkownika: „postacie ma się dać wysłać gdziekolwiek
+w tę głębię”; decyzje użytkownika z 20.12: chodzenie w głąb ma zmieniać też rozgrywkę („Też rozgrywka”), a zmianą jest
+„Światło i mrok”. Wzmacnia filar 2 z `WIZJA.md` (kopanie w ciemności). Opis: `dantes-inferno-cs/README.md`,
+„Głębia pod ziemią”.
+- **Chodzenie w głąb** (`Symulacja/ChodWGlab.cs`, `Creature.gd`). Lud chodzi po całej głębi pustek: idzie tam, gdzie
+  stoi rzecz, której używa, grabarze kują przodek każdy ze swojego pasa, w walce staje się na głębokości przeciwnika,
+  bez zajęcia lud przechodzi gdzie indziej, najchętniej w światło. Lina, schody i kubeł wiszą przy przednim skraju.
+  Droga w głąb kosztuje trochę czasu.
+- **Rozkaz w głąb.** Klik w posadzkę w głębi (`Glebia3D.posadzkaPod`) wysyła zaznaczonych na to miejsce i tę głębokość
+  (`Polecenie.gd`); grupa staje obok siebie w głąb. Klik w postać trafia tam, gdzie ją widać.
+- **Światło i mrok.** Pochodnia grabarza wisi na swojej głębokości (na skale za plecami — pod tylną ścianą, dokąd grabarz
+  idzie) i świeci kulą 10 kafli; do tego sala startowa, kuźnia i warsztat przy pracy, pieczęć. W mroku kucie,
+  ćwiartowanie i modlitwa idą o 30% wolniej, a obłęd rośnie dwa razy szybciej; przy głowie ciemny sierp, na karcie
+  „w mroku”, co jakiś czas „ciemno… ciemno…”.
+- **Rysunek:** postać ze wszystkim, co przy niej (cień, znaki, pierścień zaznaczenia, proporczyk rozkazu, niesione
+  rzeczy, dymki, własna pochodnia), na swojej głębokości; rozstęp tłumu tylko w obrębie tej samej głębi.
+- **Testy:** `ChodWGlabTesty` (rozkaz z głębią, kula światła, mrok i obłęd, klik w posadzkę, lud rozchodzi się
+  i przeżywa), klik w postać w testach sterowania liczony na jej głębokości; film `FilmChoduWGlab`. Pełny przebieg
+  po scaleniu z początkiem gry: 247 z 247.
+
 ## TRZEWIA: początek gry — Cerber w jaskini, bez chodzenia nad otworami — 20.12
 Gałąź `claude/project-thread-sih616`. Prośba użytkownika: „teraz sam początek gry. W pierwszej animacji po rozpoczęciu,
 czyli tam, gdzie czekamy, aż przejmiemy kontrolę nad grą, po pierwsze Cerber ma wtedy być w jaskini i nie ma wychodzić

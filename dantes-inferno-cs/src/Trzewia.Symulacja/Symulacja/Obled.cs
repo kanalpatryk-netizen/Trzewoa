@@ -179,7 +179,8 @@ namespace Trzewia.Symulacja
             {
                 var c = sim.creatures[i];
                 if (c.dead || c.straznik == true || Lud.rolaPostaci(c) == null) continue;
-                if (!sim.laka || PodZiemia(sim, c)) Dodaj(sim, c, naTik);
+                // (20.12, światło i mrok) w mroku pod ziemią obłęd rośnie szybciej (ChodWGlab.MROK_OBLED; śpiący go nie czuje)
+                if (!sim.laka || PodZiemia(sim, c)) { Dodaj(sim, c, naTik * ChodWGlab.mnoznikObledu(sim, c)); ChodWGlab.mamrocze(sim, c); }
                 var st = Stopien(c);
                 if (st < 2) { c.obledNapadDo = null; continue; }
                 if (c.obledNastepny == null) c.obledNastepny = sim.tick + Odstep(c, sim.tick, st);

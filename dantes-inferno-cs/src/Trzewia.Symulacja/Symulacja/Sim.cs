@@ -485,7 +485,10 @@ namespace Trzewia.Symulacja
             var G = GORA;
             var max = rodzaj == "cud" || rodzaj == "skaza" ? G.efektCud : rodzaj == "mysl" ? G.efektMysl
                 : rodzaj == "objawienie" ? G.efektObjawienie : rodzaj == "szept" ? G.efektSzept : rodzaj == "smierc" ? G.efektSmierc : G.efektInny;
-            efekty.Add(new Efekt { x = x, y = y, rodzaj = rodzaj, t = 0, max = max, tekst = tekst });
+            // (20.12, ChodWGlab) znak przy postaci stojącej w głębi pod ziemią (myśl, kopnięcie, śmierć) — na jej głębokości
+            double? d = null;
+            foreach (var c in creatures) if (c.gd is double g && c.x == x && y <= c.y + 1e-9 && y >= c.y - 1.5) { d = g; break; }
+            efekty.Add(new Efekt { x = x, y = y, rodzaj = rodzaj, t = 0, max = max, tekst = tekst, d = d });
             if (efekty.Count > G.efektowMax) efekty.RemoveAt(0);
         }
 

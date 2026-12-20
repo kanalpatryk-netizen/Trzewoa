@@ -711,7 +711,11 @@ namespace Trzewia.Aplikacja
                 dirty = true;
                 return;
             }
-            var wr = pom != null ? Polecenia.wydajNaPomieszczenie(sim, ids, pom) : Polecenia.wydajGrupie(sim, ids, Math.Floor(fx), Math.Floor(fy));
+            // (20.12) pod ziemią: posadzka w głębi pod palcem (Glebia3D.posadzkaPod) — idą tam, na tę głębokość (ChodWGlab)
+            var pod = pom == null && ChodWGlab.Aktywne(sim) ? Glebia3D.posadzkaPod(sim, cam, sx - plate.x, sy - plate.y) : null;
+            var wr = pom != null ? Polecenia.wydajNaPomieszczenie(sim, ids, pom)
+                : pod is { } p ? Polecenia.wydajGrupie(sim, ids, p.x, p.y, p.d)
+                : Polecenia.wydajGrupie(sim, ids, Math.Floor(fx), Math.Floor(fy));
             falaRozkazu = new FalaRozkazu { x = fx, y = fy, t = Wydajnosc.Teraz(), ok = wr.przyjeli > 0 };
             if (wr.przyjeli == 0) app.gesty.odmowa();
             else

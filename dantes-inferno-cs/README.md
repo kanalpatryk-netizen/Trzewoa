@@ -30,7 +30,9 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 - **Głębia pod ziemią** (od 20.12): każda wykuta pustka, sala, pokój, loch i krypta ma głębię jak taras: posadzkę,
   strop i boczne ściany w perspektywie, a tylną ścianę w głębi. Krawędzie skały są gładkie i zaokrąglone, z cieniem
   i fakturą. Rzeczy stoją w różnych miejscach w głębi (ołtarz z krzyżem, zapasy, meble, pochodnie, dźwignia, pieczęć),
-  a postacie na razie zostają na przednim skraju. Szczegóły niżej, w „Głębia pod ziemią”.
+  a postacie chodzą po całej głębi i da się je wysłać w każde miejsce posadzki. Pochodnia świeci kulą z tej
+  głębokości, na której wisi: kto stoi w mroku, pracuje wolniej i szybciej traci rozum. Szczegóły niżej,
+  w „Głębia pod ziemią”.
 - **Taras w trzech wymiarach, walka z Cerberem i ofiara z łbów** (od 17.12): taras jest długi i głęboki, postacie
   chodzą po nim w każdą stronę. Cerber mieszka w jaskini w tylnej ścianie i co jakiś czas wychyla z niej łeb. Kto
   podejdzie za blisko, temu otwiera się oko czujności. Gdy oko zrobi się czerwone, Cerber wybiega i atakuje. Postać
@@ -179,12 +181,33 @@ ognia, chorągwie, krew na murach i kopce czaszek; w komnacie nisze, złamane fi
 środku posadzki krypty; w ruinach łuki, drewno, wózek i zabytek. Światła (mrok i oprawa) świecą z tej samej głębi,
 a klik w ołtarz i dźwignię trafia tam, gdzie je widać (`Glebia3D.naSwiat`).
 
-**Postacie** stoją na razie na przednim skraju (głębokość 0) — chodzenie w głąb czeka na decyzję użytkownika.
+**Chodzenie w głąb** (`Symulacja/ChodWGlab.cs`, prośba użytkownika: „postacie ma się dać wysłać gdziekolwiek w tę
+głębię”; decyzje: „Też rozgrywka”, „Światło i mrok”). Postać ma głębokość (`Creature.gd`, od przedniego skraju do
+tylnej ściany) i chodzi po niej tą samą szybkością co w bok. Klik w posadzkę w głębi (`Glebia3D.posadzkaPod`: promień
+spod palca w głąb, aż trafi w skałę) wysyła zaznaczonych na to miejsce i tę głębokość, a grupę rozstawia obok siebie
+w głąb. Sama postać idzie tam, gdzie stoi rzecz, której używa (kowadło, stół, posłanie, ołtarz, pieczęć, dźwignia,
+zapasy, trup w rzeźni), grabarze kują przodek każdy ze swojego pasa w głębi, w walce staje się na głębokości
+przeciwnika, a bez zajęcia lud co jakiś czas przechodzi gdzie indziej, najchętniej w światło. Lina, schody i kubeł na
+linie wiszą na przednim skraju, więc kto na nie wchodzi, najpierw dochodzi do przodu. Idąc w bok, w głąb idzie się po
+drodze; stojąc albo tuż przy rzeczy, najpierw dochodzi się w głąb, więc droga w głąb kosztuje trochę czasu.
+Rysunek: postać ze wszystkim, co przy niej (cień, znaki, pierścień, dymki, własna pochodnia), rysuje się na swojej
+głębokości (mniejsza i wyżej, dalsze pod bliższymi), przycięta do pustki z przodu; rozstęp tłumu rozsuwa tylko tych,
+którzy stoją blisko siebie w głębi. Klik w postać trafia tam, gdzie ją widać.
+
+**Światło i mrok.** Pod ziemią nie ma światła (8.12: tylko taras i sala startowa) poza tym, co powiesili i rozpalili
+ludzie: pochodnia grabarza na ścianie świeci kulą o promieniu 10 kafli z tej głębokości, na której wisi (na bocznej
+ścianie — tam, gdzie stał grabarz, na skale za plecami — pod tylną ścianą, dokąd grabarz po to idzie), a zostawiona
+przygasa; do tego ogień kuźni i świeca warsztatu przy pracy oraz żar pieczęci. Kto stoi w mroku, kuje, ćwiartuje
+i modli się o 30% wolniej, a obłęd rośnie mu dwa razy szybciej (śpiący mroku nie czuje). Ma wtedy przy głowie ciemny
+sierp, na karcie stan „w mroku”, a co jakiś czas mamrocze „ciemno… ciemno…”. Własna pochodnia w ręku tylko oświetla
+drogę. W partii bota (ziarno 3, 12,5 min) w mroku stoi ok. 40% czasu grabarz, ćwierć mnich i 15% rycerz.
 
 **Podgląd i film:** `TRZEWIA_PODGLAD=1 dotnet test --filter PodgladGlebi` (zrzuty `testy/wyniki/glebia-*.png`;
 `TRZEWIA_GLEBIA_2D=1` dokłada płaskie do porównania, `TRZEWIA_POMIAR_GLEBI=1` mierzy czas klatki z głębią i bez),
-`TRZEWIA_FILM=1 dotnet test --filter FilmGlebi` (klatki filmu, sceny `TRZEWIA_SCENY=A..F`). Koszt przy rysowaniu bez
-karty graficznej: +10–30% czasu klatki.
+`TRZEWIA_FILM=1 dotnet test --filter FilmGlebi` (klatki filmu, sceny `TRZEWIA_SCENY=A..F`) i `--filter FilmChoduWGlab`
+(chodzenie w głąb, klik w posadzkę, pochodnia, mrok: sceny `G..J`). Bilans mroku:
+`TRZEWIA_POMIAR_GLEBI=1 dotnet test --filter ChodWGlabTesty.Porownanie` (partia bota z głębią i bez, kto ile w mroku).
+Koszt przy rysowaniu bez karty graficznej: +10–30% czasu klatki.
 
 ### Taras, Cerber i ofiara z łbów (17.12)
 
@@ -193,8 +216,8 @@ taras „w 3D” z jaskinią Cerbera pośrodku tylnej ściany, oko czujności, p
 1,6 raza większa ochrona, 2,3 raza większy atak), łby w lewym górnym rogu, ofiara na ołtarzu (ok. 20 s)
 i zapadnięcie ziemi.
 
-**Taras** (`Symulacja/TarasKregu.cs`, rysunek `Rysunek/Krag/Taras3D.cs`): jedyne miejsce w grze, po którym chodzi się
-w trzech wymiarach (pod ziemią głębię ma na razie tylko rysunek — „Głębia pod ziemią”).
+**Taras** (`Symulacja/TarasKregu.cs`, rysunek `Rysunek/Krag/Taras3D.cs`): chodzi się po nim w trzech wymiarach
+(od 20.12 pod ziemią też — „Głębia pod ziemią”).
 Ma 16 kroków głębokości: tylna krawędź jest wyżej i mniejsza, przednia — niżej i większa. Postać ma tu położenie
 x i głębokość. Klik na tarasie wysyła tam zaznaczonych, a strzałki albo WASD przy sterowaniu postacią prowadzą ją
 w każdą stronę. Jaskinia jest w tylnej ścianie, trochę na lewo od środka; lina do kopalni jest po prawej, daleko od

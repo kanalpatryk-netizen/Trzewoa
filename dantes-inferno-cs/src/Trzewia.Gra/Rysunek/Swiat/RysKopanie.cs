@@ -35,10 +35,10 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>
-        /// (20.12) Gdzie w głębi wisi pochodnia: na bocznej ścianie — blisko przodu (Glebia.POCHODNIA), na skale za plecami —
-        /// na tylnej ścianie.
+        /// (20.12) Gdzie w głębi wisi pochodnia: na bocznej ścianie — tam, gdzie stał grabarz, na skale za plecami — na tylnej
+        /// ścianie (ChodWGlab.glebia).
         /// </summary>
-        public static double glebiaPochodni(PochodniaScienna p) => p.strona == 0 ? Glebia.GLEBIA - 0.15 : Glebia.POCHODNIA;
+        public static double glebiaPochodni(PochodniaScienna p) => ChodWGlab.glebia(p);
         public static double glebiaPochodni(Sim sim, double id)
         {
             var st = sim.lud.kopanie;

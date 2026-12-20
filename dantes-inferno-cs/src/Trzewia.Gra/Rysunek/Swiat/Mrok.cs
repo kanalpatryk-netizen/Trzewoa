@@ -189,8 +189,8 @@ namespace Trzewia.Rysunek
                 var pr = tylko ? Ciemnosc.Pochodnia : r == "robotnik" ? S.robotnik : r == "rycerz" ? S.rycerz
                     : (c.job == Job.PRAY || c.job == Job.PIELGRZYM || c.modliPrzyObozie == true) ? S.pobozny_modli : S.pobozny;
                 var migot = tylko ? 0.94 + 0.06 * Duszki.DuszkiLudu.MigotPochodni(teraz, c.id) : 0.92 + 0.1 * Fresk.migotLampy(teraz + c.id * 977);
-                // grabarz, którego pochodnia wisi na ścianie, sam nie świeci
-                swiec(c.x + 0.5, c.y + (tylko ? 0.2 : 0.5), pr * migot * (r == "robotnik" ? RysKopanie.lampa(c) : 1));
+                // grabarz, którego pochodnia wisi na ścianie, sam nie świeci; (20.12) pod ziemią — na głębokości postaci
+                swiecG(c.x + 0.5, c.y + (tylko ? 0.2 : 0.5), pr * migot * (r == "robotnik" ? RysKopanie.lampa(c) : 1), 1, ChodWGlab.glebia(c));
             }
             g.globalAlpha = 1;
             g.globalCompositeOperation = "source-over";

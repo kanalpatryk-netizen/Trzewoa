@@ -142,9 +142,11 @@ namespace Trzewia.Rysunek
             if (dt > DO_RAK + NAD_GLOWA + FALA) return;
             var zab = sim.lud.zabytki;
             var kto = sim.creatureById(zab != null && zab.kto.TryGetValue(n, out var k0) ? k0 : -1);
-            var kx = kto != null && !kto.dead ? cam.toScreenX(kto.x) : zx;
-            var h = kto != null ? Figury.wysokoscPostaci(kto, z) : z * 2;
-            var ky = kto != null && !kto.dead ? cam.toScreenY(kto.y + 1) - h * 1.15 : zy;
+            // (20.12) pod ziemią biorący stoi w głębi (ChodWGlab)
+            var (gx, gy, gs) = kto != null && !kto.dead ? Glebia3D.przyPostaci(cam, kto, kto.x, kto.y + 1) : (zx, zy, 1);
+            var kx = gx;
+            var h = kto != null ? Figury.wysokoscPostaci(kto, z) * gs : z * 2;
+            var ky = kto != null && !kto.dead ? gy - h * 1.15 : zy;
             if (dt < DO_RAK)
             {
                 // leci łukiem do rąk
@@ -173,7 +175,8 @@ namespace Trzewia.Rysunek
                 foreach (var c in sim.creatures)
                 {
                     if (c.dead || string.IsNullOrEmpty(c.rola) || c.straznik == true) continue;
-                    double tx = cam.toScreenX(c.x), ty = cam.toScreenY(c.y + 1) - Figury.wysokoscPostaci(c, z) * 1.1;
+                    var (tx, ty, ts) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 1);
+                    ty -= Figury.wysokoscPostaci(c, z) * ts * 1.1;
                     var q = gladko(p * 1.3);
                     if (q >= 1) continue;
                     double x = kx + (tx - kx) * q, y = ky + (ty - ky) * q - JsM.Sin(q * Math.PI) * z * 1.5;

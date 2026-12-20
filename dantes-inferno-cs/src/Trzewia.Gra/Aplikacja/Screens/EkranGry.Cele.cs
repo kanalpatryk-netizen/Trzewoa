@@ -28,17 +28,21 @@ namespace Trzewia.Aplikacja
             public double id, x, g;
         }
 
-        /// <summary>Postać ludu pod punktem świata (sylwetka stoi na c.y + 1 i sięga ok. półtora kafla w górę).</summary>
-        Creature? postacPod(double fx, double fy)
+        /// <summary>
+        /// Postać ludu pod punktem płyty (sylwetka stoi na c.y + 1 i sięga ok. półtora kafla w górę). (20.12) Postać w głębi
+        /// pod ziemią (ChodWGlab) — punkt liczony na jej głębokości; z dwóch prawie tak samo blisko — ta bliższa przekroju.
+        /// </summary>
+        Creature? postacPod(double sx, double sy)
         {
             var tol = Math.Max(0.9, 16 / cam.zoom);
             Creature? kto = null; var bd = double.PositiveInfinity;
             foreach (var c in sim.creatures)
             {
                 if (c.dead || SLud.rolaPostaci(c) == null) continue;
+                var (fx, fy) = Glebia3D.naSwiat(sim, cam, sx, sy, ChodWGlab.glebia(c));
                 double dx = Math.Abs(c.x - fx), dy = fy - (c.y + 0.25);
                 if (dx > tol || dy < -1.2 - tol * 0.3 || dy > 0.75 + tol * 0.3) continue;
-                var d = Math.Sqrt(dx * dx + dy * dy);
+                var d = Math.Sqrt(dx * dx + dy * dy) + ChodWGlab.glebia(c) * 0.08;
                 if (d < bd) { bd = d; kto = c; }
             }
             return kto;
@@ -95,7 +99,7 @@ namespace Trzewia.Aplikacja
         {
             double fx = cam.toWorldX(sx - plate.x), fy = cam.toWorldY(sy - plate.y);
             var cel = new CelMapy();
-            if (postacPod(fx, fy) is { } kto) { cel.rodzaj = "postac"; cel.postac = kto; return cel; }
+            if (postacPod(sx - plate.x, sy - plate.y) is { } kto) { cel.rodzaj = "postac"; cel.postac = kto; return cel; }
             if (cerberPod(fx, fy)) { cel.rodzaj = "cerber"; return cel; }
             if (trupPod(fx, fy) is { } t) { cel.rodzaj = "trup"; cel.id = t.id; cel.x = t.x; cel.g = t.g; return cel; }
             if (Potepieni.pod(sim, cam, fx, fy) is { } pot) { cel.rodzaj = "potepiony"; cel.id = pot.id; cel.x = pot.x; cel.g = pot.g; return cel; }

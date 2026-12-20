@@ -330,7 +330,8 @@ namespace Trzewia.Rysunek
             }
             // dalsze (wyżej na ekranie) pierwsze — niższe zachodzą na nie, jak na rycinie z głębią; stojący z tyłu (rozstęp) też;
             // z tyłu schodów kręconych — przed wszystkimi (słup i stopnie, które je zasłaniają, nie mogą przykryć tych z przodu)
-            double kolejnosc(Creature c) => c.y - wTle(c) * 0.3 - (zTyluSchodow(c) ? 1e4 : 0);
+            // (20.12) pod ziemią dalej w głębi (ChodWGlab) — wcześniej: bliższa przekroju zachodzi na dalszą
+            double kolejnosc(Creature c) => c.y - wTle(c) * 0.3 - (zTyluSchodow(c) ? 1e4 : 0) - ChodWGlab.glebia(c);
             JS.Sort(doRysowania, (a, b) => kolejnosc(a.c) - kolejnosc(b.c));
             // oprawa (etap 2): postacie przy bossie — czy boss już stoi na płycie w tej kolejności
             var czytelnosc = Visual.Czytelnosc.WKlatce;
@@ -367,6 +368,9 @@ namespace Trzewia.Rysunek
                 var zw = n > 1 ? 0 : zwrotNaRysunku(c);
                 var kier = zw != 0 ? zw : (c.face >= 0 ? 1 : -1);
                 var tlo = n > 1 ? 0 : wTle(c);
+                // (20.12) pod ziemią postać stoi w głębi (ChodWGlab): ona i wszystko przy niej (cień, aura, znaki, pierścień)
+                // w przekształceniu tej głębi, przycięte do pustki z przodu (w niskim korytarzu dalszą zasłania strop przekroju)
+                var wGl = Glebia3D.wGlebiPoczatek(ctx, sim, cam, ChodWGlab.glebia(c), c.y + 1, przytnij: true);
 
                 // cień kontaktowy — tylko na ziemi: miękka plama, najciemniejsza tuż pod stopami
                 var naZiemi = (c.vy <= 0.3 && sim.world.solid(Math.Floor(c.x + dx), Math.Floor(c.y) + 1)) || podloga > 0 || (c.gl != null && c.taras != "w_gore" && c.taras != "w_dol");
@@ -406,9 +410,11 @@ namespace Trzewia.Rysunek
                 string cz;
                 // oprawa (etap 2): postać nachodzi na bossa — rysowana przed nim (stoi za nim): zapis, po bossie wróci jako
                 // sylwetka w pergaminie; rysowana po nim (stoi przed nim): jasny obrys (Visual.Czytelnosc)
-                if (czytelnosc && n == 1 && c.boss == null && Symulacja.Lud.rolaPostaci(c) != null
-                    && Visual.Czytelnosc.NaBossie(sx - h * 0.45, sy - h, sx + h * 0.45, sy))
-                    Visual.Czytelnosc.TrybDuszka = bossJuz ? 2 : 1;
+                if (czytelnosc && n == 1 && c.boss == null && Symulacja.Lud.rolaPostaci(c) != null)
+                {
+                    var (ex, ey, eh) = Glebia3D.zGlebi(cam, sx, sy, h);
+                    if (Visual.Czytelnosc.NaBossie(ex - eh * 0.45, ey - eh, ex + eh * 0.45, ey)) Visual.Czytelnosc.TrybDuszka = bossJuz ? 2 : 1;
+                }
                 // cudze światło z otoczenia kładzie ciepłą krawędź po swojej stronie sylwetki (render/lud/oswietlenie.ts)
                 Lud.Oswietlenie.ustawSwiatlo(Symulacja.Lud.rolaPostaci(c) != null ? Lud.Oswietlenie.swiatloDla(sim, c, h / z) : null);
                 if (tlo > 0.02 && c.lot == null) cz = postacWTle(ctx, sim, c, h, czas, kier, sx, sy, 0.42 * tlo, szerokoscNaRysunku(c));
@@ -429,7 +435,11 @@ namespace Trzewia.Rysunek
                 }
                 Lud.Oswietlenie.ustawSwiatlo(null);
                 // łby Cerbera na linach: gdzie stoi niosący (dłonie do lin i tobołu — RysLby)
-                if (n == 1 && c.glowyNiesie == true) RysLby.zapamietaj(c, sx, sy, h, zwrotKucia(sim, c, kier) * szerokoscNaRysunku(c));
+                if (n == 1 && c.glowyNiesie == true)
+                {
+                    var (lx, ly, lh) = Glebia3D.zGlebi(cam, sx, sy, h);
+                    RysLby.zapamietaj(c, lx, ly, lh, zwrotKucia(sim, c, kier) * szerokoscNaRysunku(c));
+                }
                 // etap 8 (Krąg ze zmianami): ciągnący dźwignię — lina od pierścienia na szczycie ramienia do jego dłoni
                 // (dłonie z pozy tej samej klatki „ciagnie”, którą pokazał arkusz)
                 if (cz == "ciagnie" && n == 1 && Symulacja.Lud.rolaPostaci(c) is { } rolaLiny)
@@ -520,6 +530,7 @@ namespace Trzewia.Rysunek
                     ctx.arc(sx + kier * h * (0.3 + t * 0.2), sy - h * (0.5 + t * 0.4), h * (0.04 + t * 0.06), 0, Math.PI * 2);
                     ctx.fill();
                 }
+                Glebia3D.wGlebiKoniec(ctx, wGl);
             }
             RysTaras.scenaKoniec(ctx, sim, cam, czas);
             RysLby.scenaKoniec(ctx, sim, cam, czas);
@@ -542,6 +553,8 @@ namespace Trzewia.Rysunek
             if (n.StartsWith("obłąkany", StringComparison.Ordinal)) return "obled2";
             if (n.StartsWith("w pełnym obłędzie", StringComparison.Ordinal)) return "obled3";
             if (n.StartsWith("w hełmie", StringComparison.Ordinal) || n.StartsWith("patrzy", StringComparison.Ordinal) || n.StartsWith("spod niego", StringComparison.Ordinal)) return null;
+            // (20.12, światło i mrok) w mroku pod ziemią: ciemny sierp
+            if (n == "w mroku") return "mrok";
             return st.dobry ? "gora" : "dol";
         }
 
@@ -593,6 +606,19 @@ namespace Trzewia.Rysunek
                 ctx.strokeStyle = "rgba(20,12,8,0.9)"; ctx.lineWidth = S * 0.42; ctx.stroke();
                 ctx.strokeStyle = zn == "obled1" ? "rgba(178,168,190,0.98)" : zn == "obled2" ? "rgba(150,92,206,0.98)" : "rgba(196,40,60,0.98)";
                 ctx.lineWidth = S * 0.2; ctx.stroke();
+            }
+            else if (zn == "mrok")
+            {
+                // (20.12) sierp księżyca: ciemny, z bladym obrysem — postać stoi w mroku (ChodWGlab)
+                double R = S * 0.85, a0 = Math.PI * 0.35, cx = R * 0.5;
+                double ex = R * Math.Cos(a0), ey = R * Math.Sin(a0);
+                var r = Math.Sqrt((ex - cx) * (ex - cx) + ey * ey);
+                var b = Math.Atan2(ey, ex - cx);
+                ctx.arc(0, 0, R, a0, Math.PI * 2 - a0, false);
+                ctx.arc(cx, 0, r, -b, b, true);
+                ctx.closePath();
+                ctx.fillStyle = "rgba(40,44,72,0.98)"; ctx.fill();
+                ctx.strokeStyle = "rgba(196,204,232,0.95)"; ctx.lineWidth = Math.Max(1, S * 0.2); ctx.stroke();
             }
             else if (zn == "plomien")
             {

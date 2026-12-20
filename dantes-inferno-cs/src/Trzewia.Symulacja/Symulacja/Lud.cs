@@ -242,6 +242,8 @@ namespace Trzewia.Symulacja
             // etap 3f: zbroja z kuźni (tylko rycerz ją nosi)
             if (r == "rycerz" && c.zbroja != null && c.zbroja.Count > 0) v *= mnoznikZbroi(c, co);
             // (17.12) drzewo ulepszeń — wspólne dla całej szóstki (DrzewoUlepszen.cs; bez kupionych węzłów dokładnie 1)
+            // (20.12, światło i mrok — ChodWGlab) w mroku pod ziemią kopie się, ćwiartuje i modli wolniej
+            if (co == "kopanie" || co == "modlitwa") v *= ChodWGlab.mnoznikPracy(sim, c);
             if (co == "sila") v *= DrzewoUlepszen.obrazenia(sim);
             else if (co == "szybkosc") v *= DrzewoUlepszen.chod(sim);
             // 6.11: błogosławieństwo pobożnego, który modli się za innych
@@ -370,6 +372,15 @@ namespace Trzewia.Symulacja
                         ? new StanPostaci { nazwa = $"obłąkany ({proc})", skutek = $"{kara}; co chwilę napad — staje, krzyczy, nie słucha", dobry = false, kiedy = "nie mija — " + Obled.BEZ_LECZENIA }
                         : new StanPostaci { nazwa = $"w pełnym obłędzie ({proc})", skutek = $"{kara}; częste napady — rani się i może się zabić", dobry = false, kiedy = "nie mija — " + Obled.BEZ_LECZENIA });
             }
+            // (20.12, światło i mrok — ChodWGlab) pod ziemią z dala od światła (śpiący mroku nie czuje)
+            if (c.czynnosc != "spi" && ChodWGlab.wMroku(sim, c))
+                @out.Add(new StanPostaci
+                {
+                    nazwa = "w mroku",
+                    skutek = $"−{JS.S(JS.Round((1 - ChodWGlab.MROK_PRACA) * 100))}% kucia, ćwiartowania i modlitwy; obłęd rośnie {JS.S(ChodWGlab.MROK_OBLED)} razy szybciej",
+                    dobry = false,
+                    kiedy = "póki nie stanie w świetle pochodni na ścianie, ognia kuźni, świecy warsztatu albo pieczęci",
+                });
             // (7.12) racje (Racje.cs) — inne niż zwykłe
             if (Racje.Aktywne(sim) && rolaPostaci(c) != null && Racje.racja(sim) != 1)
             {

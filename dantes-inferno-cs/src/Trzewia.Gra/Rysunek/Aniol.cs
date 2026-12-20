@@ -189,7 +189,8 @@ namespace Trzewia.Rysunek
                 else if (s.dar == "ludzie" && s.nowy != null)
                 {
                     var c = sim.creatureById(s.nowy.Value);
-                    if (c != null) blysk(ctx, cam.toScreenX(c.x), cam.toScreenY(c.y + 0.2), z, (t - D.dar * 0.55) / (D.dar * 0.4));
+                    // (20.12) pod ziemią nowy stoi w głębi (ChodWGlab)
+                    if (c != null) { var (bx, by, _) = Glebia3D.przyPostaci(cam, c, c.x, c.y + 0.2); blysk(ctx, bx, by, z, (t - D.dar * 0.55) / (D.dar * 0.4)); }
                 }
                 else if (s.dar == "krew")
                 {
