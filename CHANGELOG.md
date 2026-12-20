@@ -17,7 +17,8 @@ wiernych, to kilka kroków robią w powietrzu […] wymyśl na to jakiś sposób
   w powietrzu).
 - **Testy:** `OtworyTarasuTesty` (6 nowych), podgląd `PodgladPoczatku`. Pierwszy pełny przebieg złapał dwa błędy:
   grabarz z wyprawy po trupa zatrzymywał się na zawsze przy krawędzi otworu światła (lud umierał z głodu ok. 9 min)
-  i scena wejścia nie kończyła się, gdy gra rysowała rzadko. Oba naprawione.
+  i scena wejścia nie kończyła się, gdy gra rysowała rzadko. Oba naprawione. Pełny przebieg po scaleniu z najnowszym
+  `main` (głębia 3D pod ziemią): 240 z 240.
 
 ## TRZEWIA: głębia 3D pod ziemią — na `main` — 20.12
 Gałąź `claude/project-thread-i02rag`, scalona z `main` 20.12 (prośba użytkownika: „daj ten widok 3d na main”). Prośba
