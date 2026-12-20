@@ -1,5 +1,21 @@
 # Zmiany
 
+## TRZEWIA: głębia 3D pod ziemią — na `main` — 20.12
+Gałąź `claude/project-thread-i02rag`, scalona z `main` 20.12 (prośba użytkownika: „daj ten widok 3d na main”). Prośba
+użytkownika: „chcę, żeby każde pomieszczenie i w ogóle cała gra była w takim samym stylu 3D jak aktualnie taras, czyli
+pełne 3D oprócz postaci”, potem „dopracuj to, niech krawędzie nie będą kościste, tylko zaokrąglone i realistyczne,
+rzeczy takie jak ten krzyż albo jabłka […] w różnych miejscach w tej głębi”. Opis: `dantes-inferno-cs/README.md`,
+„Głębia pod ziemią”.
+- **Głębia pustek** (`Glebia3D.cs`). Każda pustka pod ziemią ma 6 kafli w głąb: posadzka, strop i boczne ściany
+  w perspektywie, tylna ściana z ryciny. Krawędzie skały są gładkie i zaokrąglone, z cieniem i fakturą. Nieodkryte
+  jaskinie zostają skałą jak na rycinie.
+- **Rzeczy w głębi** (`Symulacja/Glebia.cs`). Ołtarz z promieniem, zapasy, trupy, urobek, pochodnie, meble pokoi,
+  loch, komnata z dźwignią, krypta z pieczęcią i ruiny stoją w różnej głębi, a światła świecą z niej. Głębokości liczą
+  się z ziarna rzeczy, bez losowania z symulacji.
+- **Klik w dźwignię** (rozkazy kliknięciem w cel) liczy się na jej głębokości.
+- **Postacie** zostają na razie na przednim skraju; chodzenie w głąb czeka na decyzję.
+- **Testy:** 229 z 229 przechodzi w pełnym przebiegu po scaleniu z `main` (z rozkazami kliknięciem w cel).
+
 ## TRZEWIA: scena wejścia na nowym tarasie w 3D — na `main` — 20.12
 Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 20.12 (prośba użytkownika: „Scal z main”). Zgłoszenie użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”.
 Opis: `dantes-inferno-cs/README.md`, „Scena wejścia na tarasie w 3D”.

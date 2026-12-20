@@ -70,6 +70,19 @@ namespace Trzewia.Rysunek
         }
 
         /// <summary>
+        /// Odwrotność `ekran`: punkt ekranu (sx, sy) wzięty jako leżący na głębokości d → punkt świata (kafle). Do trafiania
+        /// kliknięciem w rzeczy stojące w głębi (dźwignia). Nad ziemią i bez głębi — zwykłe toWorld.
+        /// </summary>
+        public static (double x, double y) naSwiat(Sim sim, Camera cam, double sx, double sy, double d)
+        {
+            double wx = cam.toWorldX(sx), wy = cam.toWorldY(sy);
+            if (d == 0 || !dziala(sim) || !podZiemia(wy)) return (wx, wy);
+            var s = skala(cam, d);
+            double X = vx(cam), Y = vy(cam);
+            return (cam.toWorldX(X + (sx - X) / s), cam.toWorldY(Y + (sy - Y) / s));
+        }
+
+        /// <summary>
         /// Rysuj w głębi d to, co `rys` rysuje na przekroju (pod ziemią; wy — y świata rzeczy). `przytnij` — przyciąć do pustki
         /// z przodu (wysokie rzeczy, które w głębi mogłyby wyjść ponad strop przekroju).
         /// </summary>

@@ -27,6 +27,10 @@ Nową paczkę rozpakuj do pustego folderu (nie na starą) — gra sprawdza przy 
 
 Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyzje: [`docs/plan-oprawy-cerber.md`](docs/plan-oprawy-cerber.md)):
 
+- **Głębia pod ziemią** (od 20.12): każda wykuta pustka, sala, pokój, loch i krypta ma głębię jak taras: posadzkę,
+  strop i boczne ściany w perspektywie, a tylną ścianę w głębi. Krawędzie skały są gładkie i zaokrąglone, z cieniem
+  i fakturą. Rzeczy stoją w różnych miejscach w głębi (ołtarz z krzyżem, zapasy, meble, pochodnie, dźwignia, pieczęć),
+  a postacie na razie zostają na przednim skraju. Szczegóły niżej, w „Głębia pod ziemią”.
 - **Taras w trzech wymiarach, walka z Cerberem i ofiara z łbów** (od 17.12): taras jest długi i głęboki, postacie
   chodzą po nim w każdą stronę. Cerber mieszka w jaskini w tylnej ścianie i co jakiś czas wychyla z niej łeb. Kto
   podejdzie za blisko, temu otwiera się oko czujności. Gdy oko zrobi się czerwone, Cerber wybiega i atakuje. Postać
@@ -151,6 +155,36 @@ Nową oprawę (światło, czytelność, „uderzenie”, przerywniki, rycina, no
 (na starcie: `--oprawa wl|wyl`). Zasady Dante's Inferno jak w wersji TS — symulacja bit w bit, bez zmian z etapów 6–8 —
 przywracają razem przełączniki `--krag-zmiany wyl` i `--walka stara`.
 
+### Głębia pod ziemią (20.12)
+
+Prośba użytkownika: „chcę, żeby każde pomieszczenie i w ogóle cała gra była w takim samym stylu 3D jak aktualnie
+taras, czyli pełne 3D oprócz postaci”, a po pierwszym filmie: „niech krawędzie nie będą kościste, tylko zaokrąglone
+i realistyczne, rzeczy takie jak ten krzyż albo jabłka nie mają być przy samej przedniej krawędzi, tylko w różnych
+miejscach w tej głębi”.
+
+**Rysunek** (`Rysunek/Swiat/Glebia3D.cs`, wołany z `PlytaSwiata`): każda pustka pod ziemią ma 6 kafli w głąb. Kontur
+pustki to gładka krzywa z wygładzonego pola narożników kafli (bez schodków), a od niego w głąb, ku punktowi zbiegu
+nad ekranem (z góry, jak na tarasie), biegną posadzka, strop i boczne ściany: cieniowane światłem z lewej góry,
+ciemniejsze w głębi, z fakturą (płyty w salach, pokojach, lochu i krypcie, kamyki na ubitej ziemi, słoje skały na
+ścianach) i cieniem w kątach. Tylna ściana to rycina (z tynkiem i ścianami pokoi) przesunięta w głąb i przycięta do
+pustki. Głębia rysuje się tak, jak rycina: nieodkryte jaskinie zostają skałą (migawka ryciny, `Rycina.kafelRyciny`);
+kryptę z pieczęcią widać zawsze, jak dawniej.
+
+**Rzeczy w głębi** (`Symulacja/Glebia.cs` — wspólne głębokości, liczone z ziarna rzeczy, bez losowania z symulacji,
+więc partia idzie bit w bit tak samo): ołtarz z krzyżem i promień, który na niego pada; kosze, wory i trupy w krypcie,
+każdy gdzie indziej; kupki urobku; pochodnie na ścianach (na tylnej albo przy przodzie); meble pokoi (półki
+i palenisko pod tylną ścianą, kowadło i stół na środku, dwa posłania w różnej głębi); w lochu filary, łańcuchy, kosze
+ognia, chorągwie, krew na murach i kopce czaszek; w komnacie nisze, złamane filary i dźwignia z liną; pieczęć na
+środku posadzki krypty; w ruinach łuki, drewno, wózek i zabytek. Światła (mrok i oprawa) świecą z tej samej głębi,
+a klik w ołtarz i dźwignię trafia tam, gdzie je widać (`Glebia3D.naSwiat`).
+
+**Postacie** stoją na razie na przednim skraju (głębokość 0) — chodzenie w głąb czeka na decyzję użytkownika.
+
+**Podgląd i film:** `TRZEWIA_PODGLAD=1 dotnet test --filter PodgladGlebi` (zrzuty `testy/wyniki/glebia-*.png`;
+`TRZEWIA_GLEBIA_2D=1` dokłada płaskie do porównania, `TRZEWIA_POMIAR_GLEBI=1` mierzy czas klatki z głębią i bez),
+`TRZEWIA_FILM=1 dotnet test --filter FilmGlebi` (klatki filmu, sceny `TRZEWIA_SCENY=A..F`). Koszt przy rysowaniu bez
+karty graficznej: +10–30% czasu klatki.
+
 ### Taras, Cerber i ofiara z łbów (17.12)
 
 Prośba użytkownika (w skrócie): usuń ekwipunek i dodaj jedno drzewo ulepszeń, nowe okno postaci według rysunku,
@@ -158,7 +192,8 @@ taras „w 3D” z jaskinią Cerbera pośrodku tylnej ściany, oko czujności, p
 1,6 raza większa ochrona, 2,3 raza większy atak), łby w lewym górnym rogu, ofiara na ołtarzu (ok. 20 s)
 i zapadnięcie ziemi.
 
-**Taras** (`Symulacja/TarasKregu.cs`, rysunek `Rysunek/Krag/Taras3D.cs`): jedyne miejsce w grze w trzech wymiarach.
+**Taras** (`Symulacja/TarasKregu.cs`, rysunek `Rysunek/Krag/Taras3D.cs`): jedyne miejsce w grze, po którym chodzi się
+w trzech wymiarach (pod ziemią głębię ma na razie tylko rysunek — „Głębia pod ziemią”).
 Ma 16 kroków głębokości: tylna krawędź jest wyżej i mniejsza, przednia — niżej i większa. Postać ma tu położenie
 x i głębokość. Klik na tarasie wysyła tam zaznaczonych, a strzałki albo WASD przy sterowaniu postacią prowadzą ją
 w każdą stronę. Jaskinia jest w tylnej ścianie, trochę na lewo od środka; lina do kopalni jest po prawej, daleko od
