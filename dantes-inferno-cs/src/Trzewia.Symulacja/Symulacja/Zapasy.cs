@@ -86,6 +86,8 @@ namespace Trzewia.Symulacja
         public double? zamachOd, zamachGlowa, zamachCel;
         public double przerwaDo, odstraszonyDo, odX, odG, polowanieDo;
         public double? bezLuduOd, ktoCial;
+        /// <summary>(20.12, LbyNaLinach.cs) ścięte łby na posadzce tarasu i ich droga do ostatniej krypty.</summary>
+        public LbyCerbera? lby;
         /// <summary>(20.12) potępieni z tłumu (numery z rysunku), których lud zabił na rozkaz — już się nie pokażą.</summary>
         public List<double>? zabiciPotepieni;
     }
@@ -319,7 +321,7 @@ namespace Trzewia.Symulacja
             var p = powierzchnia(sim);
             if (sim.tick % 60 == 0) p.trupy.RemoveAll(t => sim.tick >= t.@do || (t.porcje <= 0 && t.wariant != 2));
             // (17.12) Cerber w jaskini, na łowach i w walce — CerberTarasu.cs (na łące tarasu nie ma)
-            if (Taras(sim)) CerberTarasu.tik(sim, p);
+            if (Taras(sim)) { CerberTarasu.tik(sim, p); LbyNaLinach.tik(sim); }
         }
 
         // ───────────────────────────── przewidywanie Cerbera (plan wyprawy)

@@ -346,6 +346,14 @@ namespace Trzewia.Rysunek.Ludzie
                 case "wiesza": k = Wiesza(s, u); break;
                 case "laduje": k = Laduje(s, u); break;
                 case "wysypuje": k = Wysypuje(s, u); break;
+                case "wiaze": k = Wiaze(s, u); break;
+                case "wlecze": k = Wlecze(s, u); break;
+                case "dzwiga": k = Dzwiga(s, u); break;
+                case "tobol-przod": k = Tobol(s, u, "przod"); break;
+                case "tobol-tyl": k = Tobol(s, u, "tyl"); break;
+                case "tobol-sam": k = Tobol(s, u, "sam"); break;
+                case "spuszcza": k = Spuszcza(s, u); break;
+                case "upuszcza": k = Upuszcza(s, u); break;
                 default: k = Rycerz(s, n, u); break;
             }
             if (niesie) Niesie(ref k, n);

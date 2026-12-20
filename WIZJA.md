@@ -49,8 +49,10 @@ coś poszło nie tak.
    czujności. Gdy oko się otworzy (czerwone), Cerber wybiega i goni. Każda postać, gdy Cerber jest blisko, sama sypie
    mu pyłem w pysk (raz na ok. 20 s, odstrasza go na chwilę). Cała walka toczy się na tarasie: 6000 życia, pancerz 50,
    atak ×2,3. Walczyć może każdy, najlepiej rycerz. Ścięte łby trafiają kolejno do lewego górnego rogu ekranu.
-5. **Ofiara.** Trzy łby trzeba zabrać z tarasu i zanieść na ołtarz na dnie (gdy pieczęć jest już skruszona).
-   Przerywnik ok. 20 s: łby trafiają na ołtarz jeden po drugim, potem ziemia pod szóstką się zapada.
+5. **Ofiara.** Łby spadają najwyżej 5 m od Cerbera. Gdy leżą wszystkie, dwaj najsilniejsi sami obwiązują każdy liną,
+   wloką na stos, wiążą w tobół, niosą go do szybu, spuszczają, na dole niosą na półkę nad ostatnią kryptą
+   i (gdy pieczęć jest już skruszona) rozhuśtują go i zrzucają przez otwór w półce. Przerywnik ok. 20 s: łby w tobole
+   zapalają się jeden po drugim, potem ziemia pod szóstką się zapada.
 
 Cel na pierwszą partię człowieka: 30–45 minut (do sprawdzenia w testach; boty kończą w ok. 15–20).
 

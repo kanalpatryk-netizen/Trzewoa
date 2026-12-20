@@ -16,6 +16,21 @@ rzeczy takie jak ten krzyż albo jabłka […] w różnych miejscach w tej głę
 - **Postacie** zostają na razie na przednim skraju; chodzenie w głąb czeka na decyzję.
 - **Testy:** 229 z 229 przechodzi w pełnym przebiegu po scaleniu z `main` (z rozkazami kliknięciem w cel).
 
+## TRZEWIA: łby Cerbera na linach — na `main` — 20.12
+Gałąź `claude/project-thread-sih616`, scalona z `main` 20.12 (prośba użytkownika: „scal zmiany które zrobiłeś do main”).
+Prośba użytkownika: „głowy cerbera mają opadać w obrębie max 5 metrów od niego, gdy każda opadnie, 2 najsilniejsze
+postacie związują je wszystkie linami (ma być tego pełna animacja) i muszą je wrzucić do ostatniej krypty
+z odpowiednią animacją upuszczania ich tam”. Opis: `dantes-inferno-cs/README.md`, „Łby na linach”.
+- **Łby spadają** z karku po łuku i lądują 3–5 m od cielska Cerbera.
+- **Dwaj najsilniejsi** sami obwiązują każdy łeb liną, wloką go na stos, wiążą trzy w tobół, niosą go między sobą
+  do szybu liny, spuszczają na dno, niosą na półkę nad ostatnią kryptą i zrzucają przez otwór w półce. Kto zginie,
+  tego zastępuje następny. Głód niosących nie rośnie ponad 35%, dopóki nie skończą.
+- **Animacje** (nowe klatki w arkuszach ludzi, 49 → 54 MB): wiąże, wlecze, dźwiga, niesie tobół z przodu, z tyłu
+  i sam na plecach, spuszcza po linie, rozhuśtuje i puszcza.
+- **Rysunek:** łby w locie i w kałuży, liny do dłoni, krwawa smuga po wleczeniu, tobół, otwór w półce, spadek tobołu
+  na ołtarz; łby zapalają się w tobole.
+- **Testy:** `LbyZwiazaneIZrzuconeKonczaPartie` (ziarna 3 i 8), `LbySpadajaNajwyzejPiecMetrowOdCerbera`; film `FilmLbow`.
+
 ## TRZEWIA: scena wejścia na nowym tarasie w 3D — na `main` — 20.12
 Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 20.12 (prośba użytkownika: „Scal z main”). Zgłoszenie użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”.
 Opis: `dantes-inferno-cs/README.md`, „Scena wejścia na tarasie w 3D”.

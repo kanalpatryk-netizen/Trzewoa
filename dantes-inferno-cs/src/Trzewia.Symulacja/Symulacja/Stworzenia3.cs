@@ -70,6 +70,9 @@ namespace Trzewia.Symulacja
             DrogaF droga = (cel, limit) => szukajDrogi(sim, c, (_i, x, y) => cel(x, y), limit);
             PodrozF podroz = d => K.noszenieTikow + d.Count * K.tikowNaKafel;
 
+            // (20.12) niosący łby Cerbera do ostatniej krypty: rozkaz przed głodem, dostawą i każdą inną robotą (LbyNaLinach)
+            if (c.glowyNiesie == true && c.polecenie != null && planPolecenia(sim, c, rola, naDroge, zamiar, droga, podroz)) return;
+            if (c.glowyNiesie == true && c.polecenie == null) { zamiar("stoi z łbami Cerbera", Job.STOI, 30); return; }
             // etap 3d: odprawia rytuał przy ołtarzu — klęczy przy nim, aż skończy
             var rytual = odprawia(sim, c);
             if (rytual != null) { klecz(sim, c, rytual, naDroge, zamiar, droga, podroz); return; }

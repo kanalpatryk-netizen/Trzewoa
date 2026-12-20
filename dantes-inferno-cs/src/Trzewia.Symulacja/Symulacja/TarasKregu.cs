@@ -278,6 +278,8 @@ namespace Trzewia.Symulacja
             var rola = Lud.rolaPostaci(c);
             // ogłuszony (wycie wilczego łba), przewrócony — stoi
             if (c.ogluszonyDo is double og && sim.tick < og) { c.y = yNaTarasie(sim, c.x, g); return true; }
+            // (20.12) łby Cerbera: dwaj najsilniejsi zbierają je, wiążą, niosą i spuszczają w szyb (LbyNaLinach)
+            if (c.glowyNiesie == true && LbyNaLinach.krokNaTarasie(sim, c, sx, v)) return true;
             // pył w pysk: bez udziału gracza, gdy Cerber blisko
             CerberTarasu.rzucPyl(sim, c);
             // (20.12) rozkaz „na Cerbera” — póki Cerber żyje
@@ -294,7 +296,7 @@ namespace Trzewia.Symulacja
                 if (idz(sim, c, sx, 0, v))
                 {
                     c.taras = "w_dol";
-                    c.zamiar = c.glowyNiesie == true ? "schodzi po linie z głowami Cerbera — do ołtarza na dnie" : "schodzi po linie do krypty";
+                    c.zamiar = "schodzi po linie do krypty";
                     c.zamiarDo = sim.tick + 600;
                 }
                 return true;
@@ -332,11 +334,8 @@ namespace Trzewia.Symulacja
                 {
                     p.na = true;
                     c.zamiar = "stoi na tarasie, gdzie kazałeś"; c.zamiarDo = sim.tick + 240;
-                    // po łby Cerbera: bierze je przy cielsku i rusza do ołtarza (w tym tiku już niesie — za chwilę zejdzie)
-                    if (p.poGlowy == true && OfiaraZGlow.przyLbach(sim, c) && OfiaraZGlow.wez(sim, c) == null)
-                        c.zamiar = "podnosi z błota trzy łby Cerbera";
                 }
-                else { c.zamiar = p.poGlowy == true ? "idzie po tarasie po łby Cerbera" : "idzie po tarasie, gdzie kazałeś"; c.zamiarDo = sim.tick + 60; }
+                else { c.zamiar = "idzie po tarasie, gdzie kazałeś"; c.zamiarDo = sim.tick + 60; }
                 return true;
             }
             c.y = yNaTarasie(sim, c.x, g);
