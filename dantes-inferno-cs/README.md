@@ -30,9 +30,10 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
 - **Taras w trzech wymiarach, walka z Cerberem i ofiara z łbów** (od 17.12): taras jest długi i głęboki, postacie
   chodzą po nim w każdą stronę. Cerber mieszka w jaskini w tylnej ścianie i co jakiś czas wychyla z niej łeb. Kto
   podejdzie za blisko, temu otwiera się oko czujności. Gdy oko zrobi się czerwone, Cerber wybiega i atakuje. Postać
-  sama sypie mu pyłem w pysk, a cała walka toczy się na tarasie. Ścięte łby trafiają do lewego górnego rogu. Trzy łby
-  niesie się na ołtarz na dnie: przerywnik ok. 20 s, potem ziemia się zapada, a po napisach jest karta „Krąg Czwarty —
-  wkrótce”. Szczegóły niżej, w „Taras, Cerber i ofiara z łbów”.
+  sama sypie mu pyłem w pysk, a cała walka toczy się na tarasie. Ścięte łby trafiają do lewego górnego rogu i spadają
+  na posadzkę najwyżej 5 m od Cerbera. Dwaj najsilniejsi sami wiążą je liną w tobół i zrzucają do ostatniej krypty
+  (od 20.12): przerywnik ok. 20 s, potem ziemia się zapada, a po napisach jest karta „Krąg Czwarty — wkrótce”.
+  Szczegóły niżej, w „Taras, Cerber i ofiara z łbów”.
 - **Drzewo ulepszeń zamiast ekwipunku** (od 17.12): ekwipunek zniknął. Jest jedno drzewo ulepszeń dla całej szóstki
   (medalion przy księdze albo klawisz **U**), w trzech gałęziach po 8 węzłów: obrażenia za krew, chód za jedzenie,
   kopanie za żelazo. Okno postaci jest według rysunku: witraż roli w kolorze postaci, przed nim oddychające popiersie,
@@ -186,11 +187,23 @@ Trupy leżą więc zwykle w zasięgu wypraw z krypty. Przy linie i za nią dalej
 **Wyprawy po trupy** (`Symulacja/Zapasy.cs`): grabarz idzie skrajem tarasu, przy przedniej krawędzi, i skręca w głąb
 dopiero przy trupie. Przed wyjściem liczy, jak bardzo otworzy mu się oko po drodze; jeśli za bardzo, nie idzie.
 
+**Łby na linach** (20.12, prośba użytkownika: „głowy Cerbera mają opadać w obrębie max 5 metrów od niego, gdy każda
+opadnie, 2 najsilniejsze postacie związują je wszystkie linami […] i muszą je wrzucić do ostatniej krypty”;
+`Symulacja/LbyNaLinach.cs`, rysunek `Rysunek/Krag/RysLby.cs`, pozy `Rysunek/Ludzie/AnimacjeLbow.cs`). Ścięty łeb leci
+z karku i ląduje 3–5 m od cielska. Gdy leżą wszystkie trzy, dwaj najsilniejsi (poziom siły, rycerz pierwszy) sami
+obwiązują każdy łeb liną, wloką go po błocie na stos (krwawa smuga), oplatają stos w tobół, dźwigają go i niosą
+między sobą na linach do szybu liny, spuszczają tobół na dno, schodzą, niosą go na półkę nad ostatnią kryptą, a gdy
+pieczęć jest skruszona — rozhuśtują go i puszczają przez otwór w półce. Kto zginie, tego zastępuje następny
+najsilniejszy; głód niosących nie rośnie ponad 35%, dopóki nie skończą. Nowe animacje w arkuszach ludzi: „wiaze”,
+„wlecze”, „dzwiga”, „tobol-przod”, „tobol-tyl”, „tobol-sam”, „spuszcza”, „upuszcza” (`PiekarniaLudzi.DODATKOWE`).
+Test `LbyZwiazaneIZrzuconeKonczaPartie` (ziarna 3 i 8) przechodzi całą drogę; film: test `FilmLbow`
+(`TRZEWIA_FILM_LBY=katalog`, kadry: `TRZEWIA_KADRY_LBY=1`).
+
 **Ofiara** (`Symulacja/OfiaraZGlow.cs`, przerywnik `Visual/Cutscena.cs`, rysunek `Rysunek/Krag/PomnikKregu.cs`):
-gdy łby są trzy, a mnisi skruszyli pieczęć, ktoś musi wejść na taras po łby i znieść je na półkę nad ołtarzem na dnie.
-Wtedy gra pokazuje przerywnik (ok. 20 s): kamera na ołtarzu, pasy kinowe, łby trafiają na brzeg zejścia jeden po
-drugim, łuna rośnie z każdym, potem 4,5 s zapadania (pęknięcia, gruz, wstrząs) i ekran gaśnie. Wygrana to
-„uwolnienie”. Po napisach końcowych jest karta „Krąg Czwarty — wkrótce” (`EkranNapisow.cs`).
+tobół z łbami spada z półki na ołtarz w ostatniej krypcie. Gra pokazuje przerywnik (ok. 20 s): kamera na ołtarzu,
+pasy kinowe, łby w tobole zapalają się jeden po drugim, łuna rośnie z każdym, potem 4,5 s zapadania (pęknięcia, gruz,
+wstrząs) i ekran gaśnie. Wygrana to „uwolnienie”. Po napisach końcowych jest karta „Krąg Czwarty — wkrótce”
+(`EkranNapisow.cs`).
 
 **Drzewo ulepszeń** (`Symulacja/DrzewoUlepszen.cs`, okno `Rysunek/Interfejs/OknoUlepszen.cs`): jedno dla całej szóstki.
 Trzy gałęzie po 8 węzłów, kupowanych po kolei:
@@ -210,8 +223,8 @@ Bez kupionych węzłów wszystko liczy się jak dawniej.
 Przed 18.12 Cerber szarpał potępionych po obu stronach jaskini po równo. Trupy na lewo od jaskini były dla wypraw
 z liny za daleko albo za blisko wylotu. Bot wygrywał 2 partie z 6, walka trwała 22–29 min, a przegrane były z głodu.
 
-Test `LbyNaOltarzKonczaPartie` sprawdza drogę od trzech łbów do końca gry: niesienie, ofiara przez 2400 tików
-(20 s) i zapadanie przez 540 tików.
+Test `LbyZwiazaneIZrzuconeKonczaPartie` sprawdza drogę od trzech łbów do końca gry: wiązanie, niesienie, zrzut,
+ofiara przez 2400 tików (20 s) i zapadanie przez 540 tików.
 
 ### Samouczek na łące (12.12)
 

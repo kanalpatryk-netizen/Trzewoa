@@ -69,6 +69,15 @@ static class PiekarniaLudzi
         new("wiesza", 12, 600, 0, "stoi", "robotnik", postep: true, petla: false),
         new("laduje", 10, 500, 0, "", "robotnik", postep: true),
         new("wysypuje", 12, 500, 0, "", "robotnik", postep: true, petla: false),
+        // łby Cerbera na linach (LbyNaLinach): wiąże, wlecze, dźwiga, niesie tobół, spuszcza go w szyb, zrzuca do krypty
+        new("wiaze", 12, 1400, 0.21, "stoi"),
+        new("wlecze", 0, 0, 0, "stoi", jakRuch: "idzie"),
+        new("dzwiga", 10, 1800, 0, "stoi", postep: true, petla: false),
+        new("tobol-przod", 0, 0, 0, "stoi", jakRuch: "idzie"),
+        new("tobol-tyl", 0, 0, 0, "stoi", jakRuch: "idzie"),
+        new("tobol-sam", 0, 0, 0, "stoi", jakRuch: "idzie"),
+        new("spuszcza", 10, 1300, 0.53, "stoi"),
+        new("upuszcza", 24, 7000, 0, "stoi", postep: true, petla: false),
     };
 
     /// <summary>Faza albo postęp, w którym gra pokazuje klatkę `i` (pętle i przebiegi „w środkach” — środek przedziału).</summary>

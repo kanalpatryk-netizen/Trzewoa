@@ -337,12 +337,14 @@ namespace Trzewia.Rysunek
             var bossJuz = false;
             // (17.12) Cerber na tarasie staje w tej samej kolejce głębi co lud
             RysTaras.scenaPoczatek(sim);
+            RysLby.scenaPoczatek(sim, cam, czas);
             Lud.Oswietlenie.NaMapie = true;      // 8.12: pochodnie na mapie migoczą (portrety — nie)
 
             foreach (var wpis in doRysowania)
             {
                 var c = wpis.c; var n = wpis.n;
                 RysTaras.rysujDo(ctx, sim, cam, czas, kolejnosc(c));
+                RysLby.rysujDo(ctx, kolejnosc(c));
                 // minimalny rozmiar w pikselach: sylwetka musi być widoczna przy każdym zoomie
                 var h = wysokoscPostaci(c, z);
                 var dx = n > 1 ? 0 : przesuniecieX(c);
@@ -426,6 +428,8 @@ namespace Trzewia.Rysunek
                     ctx.restore();
                 }
                 Lud.Oswietlenie.ustawSwiatlo(null);
+                // łby Cerbera na linach: gdzie stoi niosący (dłonie do lin i tobołu — RysLby)
+                if (n == 1 && c.glowyNiesie == true) RysLby.zapamietaj(c, sx, sy, h, zwrotKucia(sim, c, kier) * szerokoscNaRysunku(c));
                 // etap 8 (Krąg ze zmianami): ciągnący dźwignię — lina od pierścienia na szczycie ramienia do jego dłoni
                 // (dłonie z pozy tej samej klatki „ciagnie”, którą pokazał arkusz)
                 if (cz == "ciagnie" && n == 1 && Symulacja.Lud.rolaPostaci(c) is { } rolaLiny)
@@ -518,6 +522,7 @@ namespace Trzewia.Rysunek
                 }
             }
             RysTaras.scenaKoniec(ctx, sim, cam, czas);
+            RysLby.scenaKoniec(ctx, sim, cam, czas);
             Lud.Oswietlenie.NaMapie = false;
         }
 

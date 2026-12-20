@@ -128,6 +128,12 @@ namespace Trzewia.Rysunek.Duszki
                 var kk = klatkaKopania(d, sim, c, czas);
                 if (kk >= 0) return kk;
             }
+            // łby Cerbera na linach: wiąże, wlecze, dźwiga, niesie tobół, spuszcza go, zrzuca do krypty (LbyNaLinach)
+            if (c.glowyNiesie == true && LbyNaLinach.animacja(sim, c, ZegarGry.tikZUlamkiem(sim, czas)) is { } la)
+            {
+                var kl = klatkaLbow(d, la.nazwa, la.postep, czas, id, faza);
+                if (kl >= 0) return kl;
+            }
             // pochodnia grabarza tkwi na ścianie: przy postaci jej nie ma, na plecach kosz na urobek (warianty „-kosz”)
             bool koszem = rola == "robotnik" && c.pochodnia != null && c.kopFaza != "zdejmuje";
             // animacja o tej nazwie; robotnik z workiem bierze wariant „-niesie”, gdy taki jest
@@ -244,6 +250,23 @@ namespace Trzewia.Rysunek.Duszki
         }
 
         static double frac(double x) => x - Math.Floor(x);
+
+        /// <summary>
+        /// Klatka ruchu przy łbach Cerbera: chód z liną albo tobołem idzie fazą kroku, wiązanie i spuszczanie — pętlą na
+        /// zegarze, dźwiganie i zrzut — postępem. „stoi” — spoczynek. −1 — arkusz bez tej animacji (stary).
+        /// </summary>
+        static int klatkaLbow(Duszek d, string nazwa, double postep, double czas, double id, double faza)
+        {
+            if (nazwa == "stoi") return -1;
+            var a = d.Animacja(nazwa);
+            if (a == null) return -1;
+            switch (nazwa)
+            {
+                case "wlecze": case "tobol-przod": case "tobol-tyl": case "tobol-sam": return a.Klatka(faza);
+                case "wiaze": case "spuszcza": return a.KlatkaZegara(czas, id);
+                default: return a.Klatka(double.IsNaN(postep) ? 0 : postep);
+            }
+        }
 
         /// <summary>
         /// Klatka grabarza w fazie kopania ziemi (KopanieZiemi): szykuje narzędzia, wiesza albo wyjmuje pochodnię (ta sama
