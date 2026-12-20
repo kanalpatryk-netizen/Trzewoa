@@ -20,8 +20,9 @@
 //    WalkaWzor.P_CERBER = 50 (użytkownik: „daj Cerberowi pancerz 50”).
 // 4. PYŁ (TarasKregu.chodzi → rzucPyl): Cerber bliżej niż PYL_ZASIEG — postać rzuca mu pył w pysk (raz na PYL_CO tików), on
 //    cofa się od niej przez PYL_ODSTRASZA tików („odstraszony”) i nie atakuje.
-// 5. ŁBY: przy 4000, 2000 i 0 życia spada łeb (pitbull, wilk, doberman) — trafia do lewego górnego rogu ekranu. Bez
-//    trzeciego Cerber kona („kona”) i leży martwy („martwy”). Głowy trzeba zanieść do ołtarza na dnie (Pomnik.cs).
+// 5. ŁBY: przy 4000, 2000 i 0 życia spada łeb (pitbull, wilk, doberman) — trafia do lewego górnego rogu ekranu i leży
+//    na tarasie najwyżej 5 m od cielska (LbyNaLinach). Bez trzeciego Cerber kona („kona”) i leży martwy („martwy”).
+//    Łby wiążą i zrzucają do ostatniej krypty dwaj najsilniejsi (LbyNaLinach, OfiaraZGlow).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -137,7 +138,7 @@ namespace Trzewia.Symulacja
                     if (sim.tick - p.od >= T_KONA)
                     {
                         p.faza = "martwy"; p.od = sim.tick;
-                        sim.gdzie(p.x, TarasKregu.yNaTarasie(sim, p.x, p.g)).log("Cerber leży martwy w błocie tarasu. Trzy łby trzeba zanieść do ołtarza na dnie trzewi.", "koniec", "cerber-martwy");
+                        sim.gdzie(p.x, TarasKregu.yNaTarasie(sim, p.x, p.g)).log("Cerber leży martwy w błocie tarasu. Trzy łby trzeba związać i zrzucić do ostatniej krypty.", "koniec", "cerber-martwy");
                     }
                     return;
                 case "jaskinia":
@@ -452,6 +453,8 @@ namespace Trzewia.Symulacja
                 p.sciete.Add(nr);
                 (p.scieteTik ??= new List<double>()).Add(sim.tick);
                 var (hx, hg) = glowa(p);
+                // (20.12) łeb spada na posadzkę tarasu najwyżej 5 m od cielska (LbyNaLinach)
+                LbyNaLinach.spadl(sim, nr, hx, hg, p.x, p.g, p.zwrot);
                 for (var i = 0; i < 10; i++) sim.spark(hx + sim.rng.range(-0.8, 0.8), TarasKregu.yNaTarasie(sim, hx, hg) - sim.rng.range(0.4, 2), "hit");
                 var imie = nr == GlowyCerbera.PITBULL ? "łeb pitbulla" : nr == GlowyCerbera.WILK ? "wilczy łeb" : "łeb dobermana";
                 var ktoTnie = Lud.rolaPostaci(kto) == "rycerz" ? "Rycerz" : Lud.rolaPostaci(kto) == "robotnik" ? "Grabarz" : "Mnich";

@@ -56,35 +56,87 @@ public class WalkaNaTarasieTesty
             string.Join("; ", Dziennik.DZIENNIK.wpisy.Where(w => w.kat == "zgon" && walkaOd >= 0 && w.tick >= walkaOd).Select(w => $"{w.tick / 7200:F1}m {w.tekst.Replace(" (Potępieni)", "")}")), pieczecMin);
     }
 
-    /// <summary>Trzy łby ścięte: bot niesie je na dno, ofiara trwa ok. 20 s, ziemia się zapada — wygrana.</summary>
+    /// <summary>Cerber leży martwy na tarasie w (x, g), trzy łby ścięte jak w walce (spadają z karku na posadzkę).</summary>
+    public static void ScieteLby(Sim sim, double x, double g)
+    {
+        var p = Zapasy.powierzchnia(sim);
+        p.x = x; p.g = g; p.xPoprz = x; p.gPoprz = g; p.zwrot = 1;
+        p.sciete = new List<double>(); p.scieteTik = new List<double>();
+        foreach (var nr in CerberTarasu.KOLEJNOSC)
+        {
+            p.sciete.Add(nr); p.scieteTik.Add(sim.tick);
+            var (hx, hg) = CerberTarasu.glowa(p);
+            LbyNaLinach.spadl(sim, nr, hx, hg, p.x, p.g, p.zwrot);
+        }
+        p.hp = 0; p.faza = "martwy"; p.od = sim.tick;
+    }
+
+    /// <summary>
+    /// (20.12) Łby spadają najwyżej 5 m od Cerbera; dwaj najsilniejsi zbierają je, wiążą linami, niosą do szybu, spuszczają,
+    /// niosą na półkę nad ostatnią kryptą i zrzucają — ofiara ok. 20 s, ziemia się zapada, wygrana.
+    /// </summary>
     [Theory]
     [InlineData(3)]
     [InlineData(8)]
-    public void LbyNaOltarzKonczaPartie(double ziarno)
+    public void LbyZwiazaneIZrzuconeKonczaPartie(double ziarno)
     {
         var sim = new Sim(ziarno);
-        void krok() => KrokBota(sim);
+        Dziennik.DZIENNIK.wlaczony = true; Dziennik.DZIENNIK.wpisy.Clear();
         Assert.True(DoPieczeci(sim, 45), $"pieczęć cała po {sim.tick / 7200:F1} min ({sim.ending})");
         var od = sim.tick;
+        var silni = sim.creatures.Where(c => !c.dead && c.race == Race.GOBLIN && c.straznik != true && Lud.rolaPostaci(c) != null)
+            .OrderByDescending(c => Sila.Poziom(c)).ThenByDescending(c => Lud.rolaPostaci(c) == "rycerz" ? 1 : 0).ThenByDescending(c => c.hp).ThenBy(c => c.id)
+            .Take(2).Select(c => c.id).ToList();
+        ScieteLby(sim, TarasKregu.jaskiniaX(sim) + 9, 6);
+        var L = Zapasy.powierzchnia(sim).lby!;
+        Assert.Equal(3, L.nr.Count);
         var p = Zapasy.powierzchnia(sim);
-        p.sciete = new List<double>(CerberTarasu.KOLEJNOSC.Select(n => (double)n));
-        p.scieteTik = new List<double> { sim.tick, sim.tick, sim.tick };
-        p.hp = 0; p.faza = "martwy"; p.od = sim.tick;
+        for (var i = 0; i < 3; i++) Assert.InRange(TarasKregu.odl(L.x[i], L.g[i], p.x, p.g), 0, LbyNaLinach.PROMIEN);
         Assert.True(OfiaraZGlow.glowyZebrane(sim));
+        var fazy = new List<string>();
         double? ofiaraOd = null, zapadaOd = null;
-        var limit = sim.tick + 6 * 7200;
+        var limit = sim.tick + 12 * 7200;
         while (sim.ending == null && sim.tick < limit)
         {
-            krok();
+            KrokBota(sim);
+            if (fazy.Count == 0 || fazy[^1] != L.faza) { fazy.Add(L.faza); wyj.WriteLine($"{(sim.tick - od) / 120,6:F0} s: {L.faza} ({string.Join(", ", L.kto.Select(n => $"{n.id}:{n.co}"))})"); }
+            if (Environment.GetEnvironmentVariable("TRZEWIA_DEBUG_LBY") == "2" && L.faza == "niosa_dol" && (sim.tick - L.od) < 2400 && (sim.tick - L.od) % 30 == 0)
+                { var c = sim.creatureById(L.kto[0].id)!; wyj.WriteLine($"   A {(sim.tick - L.od)} x={c.x:F2} y={c.y:F2} jx={c.jx} jy={c.jy} droga={c.droga?.Count} drogaI={c.drogaI} job={c.job} przystan={c.przystanDo} pol={c.polecenie?.typ}:{c.polecenie?.prob} zamiar={c.zamiar}"); }
+            if (Environment.GetEnvironmentVariable("TRZEWIA_DEBUG_LBY") == "1" && (sim.tick - od) % 600 == 0)
+                foreach (var n in L.kto) { var c = sim.creatureById(n.id)!; wyj.WriteLine($"   {(sim.tick - od) / 120,5:F0}s {c.id} {Lud.rolaPostaci(c)} {n.co} x={c.x:F1} y={c.y:F1} gl={c.gl} taras={c.taras} pol={c.polecenie?.typ}:{c.polecenie?.x},{c.polecenie?.y} job={c.job} hp={c.hp:F0} glod={c.hunger:F2} zamiar={c.zamiar} wx={L.wx:F1} wy={L.wy:F1}"); }
+            // dwaj najsilniejsi (kto jest odcięty od liny, tego zastępuje następny)
+            if (fazy.Count == 2 && L.faza == "zbieraja") { Assert.Equal(2, L.kto.Count); Assert.Contains(L.kto[0].id, silni.Concat(L.pominiety)); }
             var f = sim.lud.pomnik?.faza;
             if (f == "ofiara") ofiaraOd ??= sim.tick;
             if (f == "zapada") zapadaOd ??= sim.tick;
         }
-        wyj.WriteLine($"ziarno {ziarno}: koniec {sim.ending} · ofiara po {(ofiaraOd - od) / 120:F0} s · trwała {(zapadaOd - ofiaraOd) / 120:F1} s · zapadanie {(sim.tick - zapadaOd) / 120:F1} s");
+        foreach (var w in Dziennik.DZIENNIK.wpisy.Where(w => w.tick >= od && (w.kat == "zgon" || w.kat == "rytual"))) wyj.WriteLine($"   dziennik {(w.tick - od) / 120:F0}s {w.kat}: {w.tekst}");
+        wyj.WriteLine($"ziarno {ziarno}: koniec {sim.ending} · ofiara po {(ofiaraOd - od) / 120:F0} s · trwała {(zapadaOd - ofiaraOd) / 120:F1} s");
+        foreach (var f in new[] { "zbieraja", "wiaza", "dzwigaja", "niosa", "spuszcza", "schodza", "niosa_dol", "na_miejscu", "wrzucone" })
+            Assert.Contains(f, fazy);
         Assert.StartsWith("uwolnienie", sim.ending);
-        Assert.NotNull(ofiaraOd);
         Assert.Equal(OfiaraZGlow.T_OFIARY, zapadaOd!.Value - ofiaraOd!.Value);
-        Assert.InRange(sim.tick - zapadaOd.Value, OfiaraZGlow.T_ZAPADA, OfiaraZGlow.T_ZAPADA + 2);
+    }
+
+    /// <summary>(20.12) Każdy ścięty łeb ląduje najwyżej 5 m od środka cielska — gdziekolwiek Cerber stoi na tarasie.</summary>
+    [Fact]
+    public void LbySpadajaNajwyzejPiecMetrowOdCerbera()
+    {
+        var sim = new Sim(5);
+        var p = Zapasy.powierzchnia(sim);
+        foreach (var x in new[] { TarasKregu.xa(sim) + 1, TarasKregu.jaskiniaX(sim), TarasKregu.xb(sim) - 1 })
+            foreach (var g in new[] { 0.3, 5.0, TarasKregu.G_MAX })
+                for (var zw = -1; zw <= 1; zw += 2)
+                {
+                    p.lby = null;
+                    foreach (var nr in CerberTarasu.KOLEJNOSC) LbyNaLinach.spadl(sim, nr, x + zw * CerberTarasu.GLOWA_DX, g, x, g, zw);
+                    var L = p.lby!;
+                    for (var i = 0; i < 3; i++)
+                    {
+                        Assert.InRange(TarasKregu.odl(L.x[i], L.g[i], x, g), 0, LbyNaLinach.PROMIEN);
+                        Assert.InRange(L.g[i], 0, TarasKregu.G_MAX);
+                    }
+                }
     }
 
     /// <summary>

@@ -683,7 +683,7 @@ namespace Trzewia.Symulacja
         /// <summary>
         /// (17.12) Taras: po rozbiciu pieczęci rycerz i grabarze (zdrowi i syci) wychodzą po linie na taras pod jaskinię —
         /// oko Cerbera się otwiera, bestia wypada i walczą (bicie i pył w pysk idą same). Ranny albo głodny schodzi do
-        /// krypty. Gdy trzy łby spadną — rycerz (albo ktokolwiek) niesie je do ołtarza na ofiarę.
+        /// krypty. Gdy trzy łby spadną — dwaj najsilniejsi sami wiążą je i zrzucają do ostatniej krypty.
         /// </summary>
         /// <summary>
         /// Odwołuje rozkaz (Polecenia.odwolajPolecenie) — ale nie temu, kto niesie łby Cerbera do ołtarza: jego „idź” na dno
@@ -698,19 +698,8 @@ namespace Trzewia.Symulacja
         static void walkaNaTarasie(Sim sim)
         {
             var faza = stanPomnika(sim).faza;
-            if (OfiaraZGlow.glowyZebrane(sim))
-            {
-                if (faza == "otwarty" && OfiaraZGlow.niosacy(sim) == null)
-                {
-                    // po łby idzie ten, kto już jest na tarasie, a z krypty — najbliższy liny; kto nie dojdzie — następny
-                    if (zywi(sim).Any(c => c.polecenie?.poGlowy == true)) return;
-                    var (lx, ly) = Zapasy.stopaLiny(sim);
-                    foreach (var kto in zywi(sim).Where(c => OfiaraZGlow.czemuNie(sim, c) == null)
-                                 .OrderBy(c => c.taras != null ? 0 : 1).ThenBy(c => Math.Abs(c.y - ly) + Math.Abs(c.x - lx) * 0.5))
-                        if (OfiaraZGlow.zanies(sim, kto) == null) { mysl(sim, $"{imie(kto)} idzie po trzy łby Cerbera — do ołtarza"); break; }
-                }
-                return;
-            }
+            // (20.12) trzy łby ścięte: dwaj najsilniejsi sami wiążą je i niosą do ostatniej krypty (LbyNaLinach)
+            if (OfiaraZGlow.glowyZebrane(sim)) return;
             if (faza != "otwarty" || !CerberTarasu.zywy(sim)) return;
             // krew idzie w obrażenia (gałąź drzewa ulepszeń) — na trzy łby trzeba mocnej ręki
             while (DrzewoUlepszen.kup(sim, "obrazenia") == null) mysl(sim, $"drzewo ulepszeń: obrażenia {JS.S(DrzewoUlepszen.poziom(sim, "obrazenia"))}");
