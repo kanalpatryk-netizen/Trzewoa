@@ -105,11 +105,12 @@ public class ZapasyTesty
     }
 
     /// <summary>
-    /// (17.12) Grabarz stoi na tarasie tuż przed jaskinią: oko otwiera się do końca, Cerber wybiega, grabarz raz sypie mu
-    /// pyłem w pysk (odstrasza go na chwilę), ale nie ucieka — Cerber go dopada i połyka.
+    /// (17.12) Grabarz stoi na tarasie tuż przed jaskinią: oko otwiera się do końca, Cerber wybiega, grabarz sypie mu
+    /// pyłem w pysk (odstrasza go na chwilę). (20.12, decyzja użytkownika „Trzymają się z dala”) grabarz nie umie walczyć:
+    /// nie bije Cerbera, tylko odsuwa się od cielska — pożarty albo nie, Cerbera nie tknął.
     /// </summary>
     [Fact]
-    public void CerberWybiegaIPozeraTegoKtoPodejdzieDoJaskini()
+    public void CerberWybiegaNaTegoKtoPodejdzieDoJaskini()
     {
         var sim = new Sim(3);
         for (int i = 0; i < 1200; i++) sim.step();
@@ -124,10 +125,11 @@ public class ZapasyTesty
         c.polecenie = new Polecenie { typ = "taras", x = c.x, y = World.SURFACE_Y - 1, g = c.gl, od = sim.tick, na = true };
         var zywychPrzed = sim.creatures.Count(x => !x.dead && Lud.rolaPostaci(x) != null);
         double? okoPelne = null, goniOd = null;
-        var odstraszony = false;
+        var odstraszony = false; var odsuwalSie = false;
         for (int i = 0; i < 4800 && !c.dead; i++)
         {
             sim.step();
+            if (c.zamiar?.StartsWith("odsuwa się od Cerbera") == true) odsuwalSie = true;
             if (okoPelne == null && p.czujnosc >= 1) okoPelne = sim.tick;
             if (goniOd == null && p.faza == "goni") goniOd = sim.tick;
             if (p.faza == "odstraszony") odstraszony = true;
@@ -135,9 +137,10 @@ public class ZapasyTesty
         wyj.WriteLine($"oko pełne po {(okoPelne - 1200) / 120:F1} s, pościg od {(goniOd - 1200) / 120:F1} s, pył {odstraszony}, pożarty {c.dead} w tiku {sim.tick}");
         Assert.NotNull(goniOd);
         Assert.True(odstraszony, "grabarz nie sypnął Cerberowi pyłem w pysk");
-        Assert.True(c.dead, "Cerber nie dopadł grabarza stojącego przed jaskinią");
-        Assert.Equal(1, p.zjedzonych);
-        Assert.Equal(zywychPrzed - 1, sim.creatures.Count(x => !x.dead && Lud.rolaPostaci(x) != null));
+        Assert.True(odsuwalSie, "grabarz nie odsunął się od Cerbera");
+        Assert.NotEqual(c.id, p.ktoCial);
+        Assert.Equal(c.dead ? 1 : 0, p.zjedzonych);
+        Assert.Equal(zywychPrzed - (c.dead ? 1 : 0), sim.creatures.Count(x => !x.dead && Lud.rolaPostaci(x) != null));
     }
 
     [Fact]

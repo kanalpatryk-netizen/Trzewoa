@@ -86,6 +86,8 @@ namespace Trzewia.Symulacja
         public double? zamachOd, zamachGlowa, zamachCel;
         public double przerwaDo, odstraszonyDo, odX, odG, polowanieDo;
         public double? bezLuduOd, ktoCial;
+        /// <summary>(20.12) potępieni z tłumu (numery z rysunku), których lud zabił na rozkaz — już się nie pokażą.</summary>
+        public List<double>? zabiciPotepieni;
     }
 
     public static class Zapasy
