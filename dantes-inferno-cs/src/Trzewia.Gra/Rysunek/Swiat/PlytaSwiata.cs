@@ -91,6 +91,8 @@ namespace Trzewia.Rysunek
             t = L.znacz(Czesc.rycina, t);
             eng.poswiata(ctx, cam, true);
             t = L.znacz(Czesc.poswiata, t);
+            // (20.12, próba) głębia pomieszczeń pod ziemią — jak na tarasie (Glebia3D.cs)
+            Glebia3D.rysuj(ctx, sim, cam, teraz);
             if (!laka) RysRdzen.rysujRdzen(ctx, sim, cam, teraz);
             // kruszec w skale: bryłki żelaza i żyłki złota (pod rysami kucia i pod mrokiem)
             Zyly.rysujZyly(ctx, sim, cam, teraz);
