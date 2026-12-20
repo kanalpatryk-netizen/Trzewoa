@@ -138,6 +138,10 @@ namespace Trzewia.Rysunek
 
             if (widacKozla)
             {
+                // (20.12, podgląd) taras w 3D: kozioł stoi nad otworem w głębi posadzki
+                var wGlebi = RysWejscie.wGlebi(sim);
+                ctx.save();
+                if (wGlebi) RysWejscie.naWejscie(ctx, sim, cam, b.x);
                 // lina: od bloczka do dłoni pomocnika (i zwój u jego stóp) albo uwiązana do nogi kozła
                 var knaga = (x: b.x + rk * 0.62, y: ziemia - 1.35);
                 var gr = Math.Max(1, z * 0.08);
@@ -160,6 +164,10 @@ namespace Trzewia.Rysunek
                     for (int i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(X(knaga.x), Y(knaga.y + 0.08 + i * 0.09), z * 0.12, z * 0.05, 0, 0, Math.PI * 2); ctx.stroke(); }
                     lina(knaga.x, knaga.y + 0.3, knaga.x + 0.15, knaga.y + 0.85, 0.1);
                 }
+                ctx.restore();
+                if (wGlebi) RysWejscie.linaWOtwor(ctx, sim, cam, b.x, by + 0.22);
+                ctx.save();
+                if (wGlebi) RysWejscie.naWejscie(ctx, sim, cam, b.x);
                 koziol(ctx, X, Y, z, b.x, by, rk, ziemia, bx);
                 // worek po linie: gdy wiadro jeszcze stoi na dnie, dostawa zjeżdża do niego na haku
                 var wd = Wiadro.wiadra(sim).FirstOrDefault(q => q.szyb == true && q.faza == "stoi");
@@ -173,6 +181,7 @@ namespace Trzewia.Rysunek
                         worek(ctx, X(b.x), Y(y), z, ruch ? JsM.Sin(teraz * 0.004) * 0.08 : 0);
                     }
                 }
+                ctx.restore();
             }
             if (s != null && widacWozu) woz(ctx, cam, teraz, s, grunt, pomoc, reka, ruch);
             ctx.restore();

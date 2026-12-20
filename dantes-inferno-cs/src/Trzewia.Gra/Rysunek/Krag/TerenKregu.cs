@@ -42,7 +42,11 @@ namespace Trzewia.Rysunek
             var b = Pieklo.blyskawica(teraz, u);
             ctx.save();
             ctx.lineJoin = "round"; ctx.lineCap = "round";
+            // (20.12, podgląd) taras w 3D: kładka leży przy otworach w głębi posadzki
+            ctx.save();
+            if (RysWejscie.wGlebi(sim)) RysWejscie.naWejscie(ctx, sim, cam, (sim.world.szybX + sim.world.szybWiadraX) / 2.0);
             kladka(ctx, sim, cam, L, b.a);
+            ctx.restore();
             foreach (var o in od)
             {
                 if (cam.toScreenX(o.x1 + 2) < 0 || cam.toScreenX(o.x0 - 2) > cam.vw) continue;

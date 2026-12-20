@@ -61,6 +61,8 @@ namespace Trzewia.Rysunek
             var b = Konwoj.bloczekWiadra(sim.world);
             ctx.save();
             ctx.lineCap = "round";
+            // (20.12, podgląd) taras w 3D: lina nad ziemią schodzi z kozła w głębi (RysWejscie) — tu tylko pod ziemią
+            if (RysWejscie.wGlebi(sim)) { var yg = cam.toScreenY(World.SURFACE_Y); ctx.beginPath(); ctx.rect(0, yg, cam.vw, cam.vh - yg); ctx.clip(); }
             // etap 4: przecięta lina — kikut ze strzępami, dolny kawałek, cięcie
             if (lp != null) rysujPrzecieta(ctx, sim, cam, teraz, lp);
             foreach (var wd in lista)

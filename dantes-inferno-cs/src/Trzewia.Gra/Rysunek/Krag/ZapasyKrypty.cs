@@ -167,6 +167,8 @@ namespace Trzewia.Rysunek
             var (lx, ly) = Zapasy.stopaLiny(sim);
             double sx = cam.toScreenX(b?.x ?? lx + 0.5), gora = cam.toScreenY(b?.y ?? World.SURFACE_Y - 1), dno = cam.toScreenY(ly + 1);
             if (sx < -40 || sx > cam.vw + 40 || dno < -40 || gora > cam.vh + 40) return;
+            // (20.12, podgląd) taras w 3D: nad ziemią lina schodzi z kozła w głębi tarasu (RysWejscie) — tu tylko szyb pod ziemią
+            if (RysWejscie.wGlebi(sim)) gora = Math.Max(gora, cam.toScreenY(World.SURFACE_Y));
             // ktoś na linie — napięta i prosta; wolna — kołysze się lekko
             var ktos = false;
             foreach (var c in sim.creatures) if (!c.dead && (c.poTrupa == "w_gore" || c.poTrupa == "w_dol")) { ktos = true; break; }
