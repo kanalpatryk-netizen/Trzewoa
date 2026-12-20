@@ -106,6 +106,9 @@ namespace Trzewia.Symulacja
             // przycięte do tarasu — wciąż najwyżej PROMIEN od cielska
             var d = TarasKregu.odl(x, g, cx, cg);
             if (d > PROMIEN) { x = cx + (x - cx) * PROMIEN / d * 0.98; g = clamp(cg + (g - cg) * PROMIEN / d * 0.98, 0.35, TarasKregu.G_MAX - 0.4); }
+            // (20.12) nad otworem szybu posadzki nie ma — łeb toczy się za jego krawędź
+            foreach (var o in TarasKregu.otwory(sim))
+                if (x > o.x0 - 0.4 && x < o.x1 + 0.4 && g < o.g1 + 0.4) g = o.g1 + 0.45;
             L.nr.Add(nr); L.x0.Add(hx); L.g0.Add(hg); L.x.Add(x); L.g.Add(g); L.tik.Add(sim.tick); L.stan.Add(0);
         }
 
@@ -376,7 +379,8 @@ namespace Trzewia.Symulacja
                     var i = L.kto.IndexOf(n);
                     var moze = i == 0 || sim.tick - L.od > 110 + i * 30;
                     if (!moze) { c.y = TarasKregu.yNaTarasie(sim, c.x, g); break; }
-                    if (TarasKregu.idz(sim, c, sx, 0, v))
+                    var (lx, lg) = TarasKregu.przyLinie(sim, c.x);
+                    if (TarasKregu.idz(sim, c, lx, lg, v))
                     {
                         c.taras = "w_dol";
                         c.zamiar = "schodzi po linie za tobołem z łbami Cerbera"; c.zamiarDo = sim.tick + 600;
@@ -384,9 +388,12 @@ namespace Trzewia.Symulacja
                     break;
                 }
                 default:
-                    // tobół już na dole — schodzi
-                    if (TarasKregu.idz(sim, c, sx, 0, v)) c.taras = "w_dol";
+                {
+                    // tobół już na dole — schodzi (na linę z boku jej otworu)
+                    var (lx, lg) = TarasKregu.przyLinie(sim, c.x);
+                    if (TarasKregu.idz(sim, c, lx, lg, v)) c.taras = "w_dol";
                     break;
+                }
             }
             return true;
         }

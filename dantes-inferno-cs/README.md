@@ -178,7 +178,27 @@ na nowym tarasie, w różnej głębi, i idzie po posadzce do liny przy przednim 
 w tylnej ścianie. Wcześniej ta scena, czyli pierwsze, co widzi gracz, pokazywała jeszcze stary, płaski taras. Zgłoszenie
 użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”. Oko i łby Cerbera pojawiają się dopiero
 po scenie. W grze taras jest nad kryptą: widać go po przewinięciu kamery w górę, a kamera sama jedzie tam, gdy
-lud wychodzi na taras albo Cerber goni.
+lud wychodzi na taras albo Cerber goni. (20.12, prośba użytkownika: „Cerber ma wtedy być w jaskini i nie ma wychodzić
+do momentu przejęcia kontroli przez nas”) Przez całą scenę Cerber siedzi w jaskini — widać tylko oczy w ciemności;
+pierwszy raz wychodzi 7,5 s po przejęciu sterowania. Wcześniej tłum potępionych i szczątki we wstępie liczyły się
+jeszcze z dawnym wzorem obchodu Cerbera po kręgu: tłum rozstępował się przed niewidzialnym psem, a przy skraju leżały
+szczątki jego ofiar. Szóstka staje w kolejce obok otworu liny i schodzi po kolei, gdy poprzedni zjedzie kawałek.
+
+**Otwory w posadzce** (20.12, `Symulacja/TarasKregu.cs`: `otwory`, `omijaj`, `glebiaSkraju`, `przyLinie`; rysunek
+`Rysunek/Krag/OtworyTarasu.cs`). Zgłoszenie użytkownika: „postacie przechodzą nad dziurami (ta od światła i ta od liny),
+jakby tam było podłoże, w efekcie czego lewitują”. Przy przednim skraju tarasu widać teraz wyloty dwóch szybów, w ramie
+z belek: szyb światła do sali (3 kroki wszerz, 1,4 w głąb) i szyb kosza z liną (1 × 0,55). Lud obchodzi je w głębi,
+za nimi, a droga skrajem (wyprawy po trupy) biegnie przy otworach za nimi. Cel nad otworem przesuwa się na jego krawędź.
+Na linę wchodzi się i z niej wychodzi z boku jej otworu, od strony, w którą się idzie. Trupy, spadające łby, tłum
+potępionych i deski kładki przy skraju nie leżą nad otworami. W 8 minutach gry botem na dwóch światach nikt (ani lud,
+ani Cerber, ani trup) nie stanął nad otworem. Testy: `OtworyTarasuTesty`; podgląd: `PodgladPoczatku`
+(`TRZEWIA_PODGLAD=1`, kadry w `testy/wyniki/poczatek-*.png`, `obejscie-*.png`, z `TRZEWIA_SEKWENCJA=1` też `sekw-*.png`).
+
+**Drabina drogi wiernych** (20.12, `BudowaSchodow.pozycjaDrabiny`, `BUDOWA_SCHODOW.drabinaKat` w `Nastawy/Loch.cs`). Zgłoszenie
+użytkownika: „to samo dzieje się w kopalni, gdy chcą się dostać do drabiny drogi wiernych, to kilka kroków robią
+w powietrzu”. Drabina w niezabudowanej części szybu stała przy ścianie po drugiej stronie niż wejście, więc postać
+schodząca z krawędzi sali sunęła ok. 3 kroki nad pustką. Teraz stoi przy ścianie od strony wejścia (`Spirala.strona`),
+tuż przy krawędzi posadzki: z sali schodzi się prosto na nią (rysunek przesuwa postać o 0,3 kroku zamiast 3,3).
 
 **Łowy Cerbera** (18.12, balans): co 20–45 s Cerber wychodzi z jaskini i szarpie potępionego 7–26 kroków od wylotu.
 Trzy łowy na cztery są po stronie liny, między jaskinią a liną (`CerberTarasu.KU_LINIE`), a czwarty po drugiej stronie.

@@ -95,17 +95,21 @@ namespace Trzewia.Symulacja
         public static double mnoznikTerenu(Sim sim, double x, double g, bool cerber = false) => g < PAS_TERENU ? TerenTarasu.mnoznik(sim, x, cerber) : 1;
 
         /// <summary>
-        /// Krok po tarasie w stronę (tx, tg) z szybkością v (kafle na tik) — y idzie za głębią. True — doszedł.
+        /// Krok po tarasie w stronę (tx, tg) z szybkością v (kafle na tik) — y idzie za głębią. True — doszedł. (20.12) Otworów
+        /// szybów w posadzce nie przechodzi się na wprost: cel nad otworem przesuwa się na jego krawędź (pozaOtworem), a droga
+        /// przez otwór prowadzi dookoła, za nim (omijaj).
         /// </summary>
         public static bool idz(Sim sim, Creature c, double tx, double tg, double v)
         {
             tx = clamp(tx, xa(sim), xb(sim)); tg = clamp(tg, 0, G_MAX);
             var g = c.gl ?? 0;
+            (tx, tg) = pozaOtworem(sim, tx, tg, c.x, g);
+            var (wx, wg) = omijaj(sim, c.x, g, tx, tg);
             v *= mnoznikTerenu(sim, c.x, g);
-            double dx = tx - c.x, dg = tg - g, d = JS.Hypot(dx, dg);
+            double dx = wx - c.x, dg = wg - g, d = JS.Hypot(dx, dg);
             if (Math.Abs(dx) > 0.02) c.face = dx > 0 ? 1 : -1;
             bool doszedl;
-            if (d <= v) { c.x = tx; g = tg; doszedl = true; }
+            if (d <= v) { c.x = wx; g = wg; doszedl = wx == tx && wg == tg; }
             else { c.x += dx / d * v; g += dg / d * v; doszedl = false; }
             c.gl = g;
             c.y = yNaTarasie(sim, c.x, g);
@@ -116,6 +120,145 @@ namespace Trzewia.Symulacja
         public static void postaw(Sim sim, Creature c, double x, double g)
         {
             c.x = x; c.gl = g; c.y = yNaTarasie(sim, x, g);
+        }
+
+        // ───────────────────────────── otwory w posadzce (20.12)
+        // Użytkownik: „postacie przechodzą nad dziurami (ta od światła i ta od liny), jakby tam było podłoże, w efekcie czego
+        // lewitują”. Przy przednim skraju tarasu zieją wyloty dwóch szybów: ze światłem do sali i kosza z liną do krypty
+        // (Rysunek/Krag/OtworyTarasu.cs). Lud obchodzi je za nimi, w głębi; na linę wchodzi z boku jej otworu (przyLinie).
+
+        /// <summary>Wylot szybu w posadzce: od x0 do x1, od przedniego skraju w głąb do g1; `lina` — szyb kosza z liną.</summary>
+        public readonly struct Otwor
+        {
+            public readonly double x0, x1, g1;
+            public readonly bool lina;
+            public Otwor(double x0, double x1, double g1, bool lina) { this.x0 = x0; this.x1 = x1; this.g1 = g1; this.lina = lina; }
+        }
+
+        /// <summary>Jak daleko w głąb posadzki sięga wylot szybu ze światłem i wylot szybu kosza (kafle od przedniego skraju).</summary>
+        public const double G_OTWORU_SWIATLA = 1.4, G_OTWORU_LINY = 0.55;
+        /// <summary>Stopy nie bliżej krawędzi otworu niż tyle (kafle) — pół stopy z zapasem.</summary>
+        public const double PRZY_OTWORZE = 0.25;
+        /// <summary>O tyle dalej od krawędzi (z zapasem) idzie się, obchodząc otwór.</summary>
+        const double ZAPAS_OTWORU = 0.06;
+
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Otwor[]> otworySwiata = new();
+
+        /// <summary>Otwory w posadzce tarasu (stałe dla świata): szyb ze światłem do sali (jeśli jest sala) i szyb kosza.</summary>
+        public static Otwor[] otwory(Sim sim) => otworySwiata.GetValue(sim.world, w =>
+        {
+            var S = Nastawy.NastawySwiat.SWIAT.warstwy;
+            var lista = new List<Otwor>();
+            if (w.salaOltarza.x1 >= 0)
+            {
+                double pol = (int)S.szyb >> 1;
+                lista.Add(new Otwor(w.szybX - pol, w.szybX + pol + 1, G_OTWORU_SWIATLA, false));
+            }
+            lista.Add(new Otwor(w.szybWiadraX, w.szybWiadraX + S.szybWiadra.szer, G_OTWORU_LINY, true));
+            return lista.ToArray();
+        });
+
+        /// <summary>Czy stopy w (x, g) stoją nad otworem — bliżej jego krawędzi niż `m`.</summary>
+        public static bool nadOtworem(Sim sim, double x, double g, double m = PRZY_OTWORZE)
+        {
+            foreach (var o in otwory(sim)) if (x > o.x0 - m && x < o.x1 + m && g < o.g1 + m) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Miejsce, z którego wchodzi się na linę (i na które się z niej wychodzi): przy krawędzi otworu szybu kosza, przy
+        /// przednim skraju, od strony `odX`.
+        /// </summary>
+        public static (double x, double g) przyLinie(Sim sim, double odX)
+        {
+            var sx = wyjscieX(sim);
+            foreach (var o in otwory(sim))
+                if (o.lina) return (odX >= sx ? o.x1 + PRZY_OTWORZE + ZAPAS_OTWORU : o.x0 - PRZY_OTWORZE - ZAPAS_OTWORU, 0.12);
+            return (sx, 0);
+        }
+
+        /// <summary>
+        /// Głębia drogi wzdłuż przedniego skraju (`skraj` — zwykle Zapasy.KORYTARZ) w miejscu x: przy otworze szybu droga
+        /// biegnie za nim, a obok schodzi ku skrajowi pod kątem 45° — droga skrajem nigdy nie prowadzi nad otworem.
+        /// </summary>
+        public static double glebiaSkraju(Sim sim, double x, double skraj)
+        {
+            var g = skraj;
+            foreach (var o in otwory(sim))
+            {
+                double X0 = o.x0 - PRZY_OTWORZE - ZAPAS_OTWORU, X1 = o.x1 + PRZY_OTWORZE + ZAPAS_OTWORU, G = o.g1 + PRZY_OTWORZE + ZAPAS_OTWORU;
+                var obok = x < X0 ? X0 - x : x > X1 ? x - X1 : 0;
+                g = Math.Max(g, G - obok);
+            }
+            return g;
+        }
+
+        /// <summary>Cel nad otworem — najbliższe miejsce przy jego krawędzi (z boku albo za nim; przy remisie bliżej idącego).</summary>
+        static (double x, double g) pozaOtworem(Sim sim, double tx, double tg, double px, double pg)
+        {
+            foreach (var o in otwory(sim))
+            {
+                double X0 = o.x0 - PRZY_OTWORZE, X1 = o.x1 + PRZY_OTWORZE, G1 = o.g1 + PRZY_OTWORZE, e = ZAPAS_OTWORU;
+                if (!(tx > X0 && tx < X1 && tg < G1)) continue;
+                return najlepszyBrzeg(tx, tg, X0 - e, X1 + e, G1 + e, (q) => odl(q.x, q.g, tx, tg) + 0.001 * odl(q.x, q.g, px, pg));
+            }
+            return (tx, tg);
+        }
+
+        /// <summary>Z trzech miejsc przy krawędzi (z lewej, z prawej — na wysokości g, i za otworem) to, które ocena ma najniższe.</summary>
+        static (double x, double g) najlepszyBrzeg(double x, double g, double xL, double xP, double gZa, Func<(double x, double g), double> ocena)
+        {
+            (double x, double g) a = (xL, g), b = (xP, g), z = (x, gZa);
+            double oa = ocena(a), ob = ocena(b), oz = ocena(z);
+            return oa <= ob && oa <= oz ? a : ob <= oz ? b : z;
+        }
+
+        /// <summary>
+        /// Następny punkt drogi z (px, pg) do (tx, tg) z ominięciem otworów: cel, jeśli odcinek do niego nie przecina żadnego;
+        /// inaczej narożnik za otworem (otwory zaczynają się przy przednim skraju, więc obchodzi się je w głębi) — najpierw po
+        /// swojej stronie, zza otworu po stronie celu. Kto stoi nad otworem, schodzi z niego najkrótszą drogą ku celowi.
+        /// </summary>
+        static (double x, double g) omijaj(Sim sim, double px, double pg, double tx, double tg)
+        {
+            var otw = otwory(sim);
+            foreach (var o in otw)
+            {
+                double X0 = o.x0 - PRZY_OTWORZE, X1 = o.x1 + PRZY_OTWORZE, G1 = o.g1 + PRZY_OTWORZE, e = ZAPAS_OTWORU;
+                if (px > X0 && px < X1 && pg < G1)
+                    return najlepszyBrzeg(px, pg, X0 - e, X1 + e, G1 + e, (q) => odl(px, pg, q.x, q.g) + odl(q.x, q.g, tx, tg));
+            }
+            // cel przybliża się do narożników, póki odcinek do niego przecina któryś otwór (najwyżej kilka razy)
+            for (var proba = 0; proba < 4; proba++)
+            {
+                var zmiana = false;
+                foreach (var o in otw)
+                {
+                    double X0 = o.x0 - PRZY_OTWORZE, X1 = o.x1 + PRZY_OTWORZE, G1 = o.g1 + PRZY_OTWORZE, e = ZAPAS_OTWORU;
+                    if (!przecina(px, pg, tx, tg, X0, X1, G1)) continue;
+                    double nx;
+                    if (pg < G1) nx = px <= X0 ? X0 - e : X1 + e;
+                    else nx = tx <= X0 ? X0 - e : tx >= X1 ? X1 + e : px <= (X0 + X1) / 2 ? X0 - e : X1 + e;
+                    tx = nx; tg = G1 + e; zmiana = true;
+                    break;
+                }
+                if (!zmiana) break;
+            }
+            return (tx, tg);
+        }
+
+        /// <summary>Czy odcinek (px, pg)–(tx, tg) wchodzi w prostokąt X0 &lt; x &lt; X1, g &lt; G1 (Liang–Barsky).</summary>
+        static bool przecina(double px, double pg, double tx, double tg, double X0, double X1, double G1)
+        {
+            double t0 = 0, t1 = 1, dx = tx - px, dg = tg - pg;
+            bool tnij(double p, double q)
+            {
+                if (p == 0) return q > 0;
+                var r = q / p;
+                if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+                else { if (r < t0) return false; if (r < t1) t1 = r; }
+                return true;
+            }
+            return tnij(-dx, px - X0) && tnij(dx, X1 - px) && tnij(dg, G1 - pg) && t1 - t0 > 1e-6;
         }
 
         // ───────────────────────────── rozkaz „taras”
@@ -234,14 +377,18 @@ namespace Trzewia.Symulacja
                 case "w_gore":
                 {
                     c.gl = null;
-                    c.x += Math.Max(-0.06, Math.Min(0.06, sx - c.x));
+                    // (20.12) pod samym wylotem przechyla się ku krawędzi otworu, na którą wyjdzie
+                    var celX = c.y < World.SURFACE_Y - 0.3 ? przyLinie(sim, c.polecenie?.x ?? sx).x : sx;
+                    c.x += Math.Max(-0.06, Math.Min(0.06, celX - c.x));
                     c.wspina = sim.tick;
                     // rozkaz cofnięty albo inny — schodzi z powrotem
                     if (c.polecenie?.typ != "taras" && c.glowyNiesie != true) { c.taras = "w_dol"; return true; }
                     c.y -= v * STWORZENIA.wspinanie;
                     if (c.y <= World.SURFACE_Y - 1)
                     {
-                        postaw(sim, c, sx, 0);
+                        // (20.12) wychodzi z szybu na krawędź otworu — od strony, w którą idzie
+                        var (ex, eg) = przyLinie(sim, c.polecenie?.x ?? sx);
+                        postaw(sim, c, ex, eg);
                         c.taras = "chodzi";
                         c.zamiar = "wyszedł na taras kręgu"; c.zamiarDo = sim.tick + 240;
                     }
@@ -293,7 +440,8 @@ namespace Trzewia.Symulacja
             if (wDol)
             {
                 if (bije && c.glowyNiesie != true && p?.typ != "idz" && p?.typ != "zejdz") return true;
-                if (idz(sim, c, sx, 0, v))
+                var (lx, lg) = przyLinie(sim, c.x);
+                if (idz(sim, c, lx, lg, v))
                 {
                     c.taras = "w_dol";
                     c.zamiar = "schodzi po linie do krypty";

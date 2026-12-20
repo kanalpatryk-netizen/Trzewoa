@@ -85,6 +85,8 @@ namespace Trzewia.Rysunek
                 RysKrag.rysujGruntKregu(ctx, sim, cam, teraz);
                 // (6.12) teren tarasu: grzęzawiska, rumowiska, pokoty ciał, kładka przy szybach
                 RysTeren.rysujTeren(ctx, sim, cam, teraz);
+                // (20.12) wyloty szybów w posadzce tarasu w 3D (szyb ze światłem, szyb kosza z liną)
+                OtworyTarasu.rysuj(ctx, sim, cam, teraz);
             }
             // łąka: las, drzewa i trawa z kwiatami na linii gruntu
             else RysLaka.grunt(ctx, sim, cam, teraz);

@@ -1,5 +1,24 @@
 # Zmiany
 
+## TRZEWIA: początek gry — Cerber w jaskini, bez chodzenia nad otworami — 20.12
+Gałąź `claude/project-thread-sih616`. Prośba użytkownika: „teraz sam początek gry. W pierwszej animacji po rozpoczęciu,
+czyli tam, gdzie czekamy, aż przejmiemy kontrolę nad grą, po pierwsze Cerber ma wtedy być w jaskini i nie ma wychodzić
+do momentu przejęcia kontroli przez nas, a po drugie postacie przechodzą nad dziurami (ta od światła i ta od liny),
+jakby tam było podłoże, w efekcie czego lewitują. To samo dzieje się w kopalni: gdy chcą się dostać do drabiny drogi
+wiernych, to kilka kroków robią w powietrzu […] wymyśl na to jakiś sposób”. Opis: `dantes-inferno-cs/README.md`,
+„Scena wejścia na tarasie w 3D”, „Otwory w posadzce”, „Drabina drogi wiernych”.
+- **Cerber w scenie wejścia** siedzi w jaskini (widać oczy w ciemności), pierwszy raz wychodzi 7,5 s po przejęciu
+  sterowania. Tłum i szczątki we wstępie nie liczą się już z dawnym wzorem obchodu Cerbera (niewidzialny pies
+  rozpędzał tłum i zostawiał szczątki przy skraju).
+- **Otwory w posadzce tarasu:** wyloty szybu światła i szybu liny są narysowane w ramie z belek. Lud obchodzi je
+  za nimi (także droga skrajem po trupy), na linę wchodzi z boku otworu. Trupy, łby, tłum i deski kładki nie leżą nad nimi.
+- **Scena wejścia:** szóstka staje w kolejce obok otworu liny i schodzi po kolei (dawniej każdy przeskakiwał na linę).
+- **Drabina drogi wiernych** stoi po stronie wejścia do szybu: z sali schodzi się prosto na nią (dawniej ok. 3 kroki
+  w powietrzu).
+- **Testy:** `OtworyTarasuTesty` (6 nowych), podgląd `PodgladPoczatku`. Pierwszy pełny przebieg złapał dwa błędy:
+  grabarz z wyprawy po trupa zatrzymywał się na zawsze przy krawędzi otworu światła (lud umierał z głodu ok. 9 min)
+  i scena wejścia nie kończyła się, gdy gra rysowała rzadko. Oba naprawione.
+
 ## TRZEWIA: łby Cerbera na linach — na `main` — 20.12
 Gałąź `claude/project-thread-sih616`, scalona z `main` 20.12 (prośba użytkownika: „scal zmiany które zrobiłeś do main”).
 Prośba użytkownika: „głowy cerbera mają opadać w obrębie max 5 metrów od niego, gdy każda opadnie, 2 najsilniejsze

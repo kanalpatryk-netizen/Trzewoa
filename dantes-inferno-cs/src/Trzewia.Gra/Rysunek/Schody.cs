@@ -81,7 +81,7 @@ namespace Trzewia.Rysunek
                 double yLad = dolDrabiny(sim, n), yTop = wysokoscSzczytu(sim, n);
                 f = Math.Max(0, Math.Min(1, (stopy - yLad) / Math.Max(0.4, yTop - yLad)));
             }
-            if (f <= 0) return new NaSchodach { tryb = "drabina", dx = drDx, dy = drDy, tlo = drTlo, stopien = st, kat = BUDOWA_SCHODOW.drabinaKat, odcinek = o, sp = sp, n = n, kTop = kTop };
+            if (f <= 0) return new NaSchodach { tryb = "drabina", dx = drDx, dy = drDy, tlo = drTlo, stopien = st, kat = katDrabiny(sp), odcinek = o, sp = sp, n = n, kTop = kTop };
             var s2 = Math.Max(st, kTop);
             var yStopien = sp.ys + stopyNaStopniu(s2) * h;
             var th = katSpirali(sp, sp.ys + s2 * h);
@@ -95,7 +95,7 @@ namespace Trzewia.Rysunek
             {
                 tryb = g < 0.5 ? "drabina" : "schody",
                 dx = drDx + (schDx - drDx) * g, dy = drDy + (schDy - drDy) * g, tlo = drTlo + (schTlo - drTlo) * g,
-                stopien = s2, kat = g < 0.5 ? BUDOWA_SCHODOW.drabinaKat : th, odcinek = o, sp = sp, n = n, kTop = kTop,
+                stopien = s2, kat = g < 0.5 ? katDrabiny(sp) : th, odcinek = o, sp = sp, n = n, kTop = kTop,
             };
         }
     }
