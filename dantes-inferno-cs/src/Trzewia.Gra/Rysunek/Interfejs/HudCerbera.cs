@@ -26,7 +26,8 @@ namespace Trzewia.Rysunek
 
         public static void rysuj(IPlotno ctx, Sim sim, Camera cam, Plate plate, double teraz)
         {
-            if (!RysTaras.jest(sim)) return;
+            // (20.12) w scenie wejścia taras jest już w 3D, ale oko i łby jeszcze nie — sterowanie przyjdzie po scenie
+            if (!RysTaras.jest(sim) || KragSwiat.WIDOK_tik != null) return;
             var c = Krag.cerberNaPowierzchni(sim);
             rysujGlowy(ctx, sim, cam, plate, c, teraz);
             rysujOko(ctx, sim, plate, c, teraz);

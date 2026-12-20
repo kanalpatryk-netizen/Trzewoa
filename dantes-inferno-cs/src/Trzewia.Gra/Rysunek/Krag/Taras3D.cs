@@ -23,8 +23,11 @@ namespace Trzewia.Rysunek
         /// <summary>Wysokość tylnej ściany nad tylną krawędzią posadzki (kafle) i wylotu jaskini.</summary>
         const double SCIANA = 7.5, JASKINIA_WYS = 7;
 
-        /// <summary>Taras rysuje się w trzech wymiarach (gra, nie wstęp kręgu ani łąka).</summary>
-        public static bool jest(Sim sim) => Zapasy.Taras(sim) && KragSwiat.WIDOK_tik == null;
+        /// <summary>
+        /// Taras rysuje się w trzech wymiarach (nie na łące). (20.12) Także w scenie wejścia (WstepKregu): dawniej wstęp
+        /// pokazywał jeszcze stary, płaski taras — a to pierwsze, co gracz widzi („przecież nie ma tarasu nowego”).
+        /// </summary>
+        public static bool jest(Sim sim) => Zapasy.Taras(sim);
 
         static double clamp(double v, double a, double b) => v < a ? a : v > b ? b : v;
         static double grz(Sim sim, double x) => Grzbiet.wysokoscGrzbietu(sim.world, clamp(Math.Floor(x), 0, sim.world.w - 1));
