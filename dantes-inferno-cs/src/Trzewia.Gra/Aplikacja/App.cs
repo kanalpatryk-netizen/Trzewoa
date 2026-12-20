@@ -194,6 +194,8 @@ public sealed class App : IKontekst
             // muzyka planuje akordy, dzwony i niepokój co 250 ms (w TS — setInterval)
             muzyka.krok();
             e.krok(dt, teraz);
+            // (20.12) kursor rozkazu ustawia tylko ekran gry — na innych ekranach zwykła rękawica
+            KursorGry.Rodzaj = KursorGry.ZWYKLY;
             e.rysuj(ctx, w, h, teraz);
             Wydajnosc.licznik.klatka(teraz, Wydajnosc.Teraz() - t0);
             if (ustawienia.licznikWydajnosci) rysujLicznik();

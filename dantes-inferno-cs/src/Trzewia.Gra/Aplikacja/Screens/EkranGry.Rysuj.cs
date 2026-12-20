@@ -72,6 +72,8 @@ namespace Trzewia.Aplikacja
 
         public override void rysuj(IPlotno ctx, double w, double h, double teraz)
         {
+            // (20.12) kursor rozkazu: co zrobi klik pod myszą (EkranGry.Cele.cs)
+            KursorGry.Rodzaj = kursorRozkazu();
             // Krąg Trzeci: film zamiast gry; potem scena wejścia (kamera i szóstka w rękach sceny)
             if (wstep.plansze()) { wstep.rysujPlansze(ctx, sim, w, h, teraz); return; }
             // oprawa (etap 7b): przerywnik ścięcia głowy — film na całym ekranie, gra stoi
