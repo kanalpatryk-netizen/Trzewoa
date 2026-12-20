@@ -32,7 +32,9 @@ public class PodgladGlebi
         Directory.CreateDirectory(katalog);
         var w = sim.world;
         var s = w.salaStart;
-        var miejsca = new List<(string, double, double, double)> { ("sala", s.x, s.y - 2, 18), ("sala-szeroko", s.x, s.y + 6, 10) };
+        Rdzen.SettingsStore.ustawienia.jasnosc = 1.8;
+        var miejsca = new List<(string, double, double, double)> { ("sala", s.x, s.y - 2, 18) };
+        foreach (var pom in sim.pomieszczenia.Where(q => q.gotowe && Pomieszczenia.czyPokoj(q.rodzaj)).Take(3)) miejsca.Add(($"pokoj-{pom.rodzaj}", pom.x + pom.w / 2, pom.y + pom.h / 2, 22));
         if (w.loch.x1 > w.loch.x0) miejsca.Add(("loch", (w.loch.x0 + w.loch.x1) / 2, (w.loch.y0 + w.loch.y1) / 2, 14));
         if (w.komnata.x1 > w.komnata.x0) miejsca.Add(("komnata", (w.komnata.x0 + w.komnata.x1) / 2, (w.komnata.y0 + w.komnata.y1) / 2, 14));
         foreach (var (n, x, y, zoom) in miejsca)

@@ -107,6 +107,8 @@ namespace Trzewia.Rysunek
             // etap 3e: ruiny — mury, łuki, belki, zabytek na posadzce (światło zabytku — nad mrokiem)
             ruiny.rysuj(ctx, sim, cam);
             RysLoch.rysujLoch(ctx, sim, cam, teraz);
+            // (20.12, próba) loch i komnata z kotłem mają własne mury — głębia na nich, półprzejrzysta (wyposażenie prześwituje)
+            if (!laka) { var sw = sim.world; Glebia3D.obszar(ctx, sim, cam, sw.loch.x0 - 2, sw.loch.x1 + 2, sw.loch.y0 - 2, sw.loch.y1 + 2, 0.6); Glebia3D.obszar(ctx, sim, cam, sw.komnata.x0 - 2, sw.komnata.x1 + 2, sw.komnata.y0 - 2, sw.komnata.y1 + 2, 0.6); }
             // kopanie ziemi: kupki urobku, dół na urobek, pochodnie na ścianach (płomienie — nad mrokiem)
             RysKopanie.rysujPod(ctx, sim, cam, teraz);
             // krew na murach, wisielcy na łańcuchach, kopce czaszek

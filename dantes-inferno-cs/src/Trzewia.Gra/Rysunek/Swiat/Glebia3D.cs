@@ -28,14 +28,25 @@ namespace Trzewia.Rysunek
             new[] { "rgb(86,62,48)", "rgb(76,55,43)", "rgb(66,48,38)", "rgb(57,42,34)", "rgb(48,36,30)" },      // ściany boczne
         };
 
-        public static void rysuj(IPlotno ctx, Sim sim, Camera cam, double teraz)
+        /// <summary>Cała pustka w widoku (z mgłą na tylnej ścianie).</summary>
+        public static void rysuj(IPlotno ctx, Sim sim, Camera cam, double teraz) =>
+            rysujObszar(ctx, sim, cam, 0, sim.world.w - 1, 0, sim.world.h - 1, true, 1);
+
+        /// <summary>
+        /// Głębia jeszcze raz w prostokącie kafli — po tylnej ścianie gotowego pokoju albo lochu, które zakrywają pustkę
+        /// (przed wyposażeniem). `krycie` &lt; 1 — gdy wyposażenie rysuje się razem ze ścianą i ma prześwitywać.
+        /// </summary>
+        public static void obszar(IPlotno ctx, Sim sim, Camera cam, double x0, double x1, double y0, double y1, double krycie = 1) =>
+            rysujObszar(ctx, sim, cam, x0, x1, y0, y1, false, krycie);
+
+        static void rysujObszar(IPlotno ctx, Sim sim, Camera cam, double bx0, double bx1, double by0, double by1, bool mgla, double krycie)
         {
             if (!Wlaczona || sim.laka) return;
             var w = sim.world;
             double z = cam.zoom;
             if (z < 3) return;
-            int x0 = Math.Max(0, (int)Math.Floor(cam.toWorldX(-z))), x1 = Math.Min((int)w.w - 1, (int)Math.Ceiling(cam.toWorldX(cam.vw + z)));
-            int y0 = Math.Max((int)World.SURFACE_Y + 1, (int)Math.Floor(cam.toWorldY(-z))), y1 = Math.Min((int)w.h - 1, (int)Math.Ceiling(cam.toWorldY(cam.vh + z)));
+            int x0 = Math.Max((int)Math.Max(0, bx0), (int)Math.Floor(cam.toWorldX(-z))), x1 = Math.Min((int)Math.Min(w.w - 1, bx1), (int)Math.Ceiling(cam.toWorldX(cam.vw + z)));
+            int y0 = Math.Max((int)Math.Max(World.SURFACE_Y + 1, by0), (int)Math.Floor(cam.toWorldY(-z))), y1 = Math.Min((int)Math.Min(w.h - 1, by1), (int)Math.Ceiling(cam.toWorldY(cam.vh + z)));
             if (y0 > y1 || x0 > x1) return;
             // punkt zbiegu: środek widoku, trochę nad nim — patrzymy lekko z góry, jak na taras
             double vx = cam.vw / 2, vy = cam.vh * 0.32;
@@ -51,13 +62,13 @@ namespace Trzewia.Rysunek
             bool pusto(int x, int y) => y > World.SURFACE_Y && w.passable(x, y);
 
             ctx.save();
+            ctx.globalAlpha = krycie;
             // mgła głębi na tylnej ścianie pustki
             ctx.beginPath();
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++)
                     if (pusto(x, y)) ctx.rect(cam.toScreenX(x) - 0.5, cam.toScreenY(y) - 0.5, z + 1, z + 1);
-            ctx.fillStyle = "rgba(14,9,9,0.38)";
-            ctx.fill();
+            if (mgla) { ctx.fillStyle = "rgba(14,9,9,0.38)"; ctx.fill(); }
             // wszystko dalej tylko w pustce: ściana sięgająca głębiej niż korytarz chowa się za skałą
             ctx.clip();
 

@@ -273,7 +273,7 @@ namespace Trzewia.Rysunek
                 ctx.globalAlpha = k;
                 // (11.12, łąka) dom na ziemi — drewniany, z dachem (RysDomy); pod ziemią wykuta komora
                 if (pom.naZiemi == true) RysDomy.dom(ctx, cam, pom, teraz, ktosPracuje(sim, pom));
-                else scianaPokoju(ctx, cam, pom);
+                else { scianaPokoju(ctx, cam, pom); Glebia3D.obszar(ctx, sim, cam, pom.x, pom.x + pom.w - 1, pom.y, pom.y + pom.h - 1, k); }
                 ctx.save();
                 ctx.translate(0, -(1 - k) * (1 - k) * z * 1.2);            // wyposażenie opada na miejsce
                 ctx.lineWidth = Math.Max(1, z * 0.06);
