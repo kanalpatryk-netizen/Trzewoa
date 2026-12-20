@@ -248,9 +248,13 @@ namespace Trzewia.Symulacja
             var wariant = Krag.wariantZabicia(sim, p.k);
             var w = sim.world;
             var x = Math.Max(2, Math.Min(w.w - 3, p.x + p.zwrot * (GLOWA_DX + 1.4)));
+            // (20.12) trup nie leży nad otworem szybu w posadzce — za jego krawędzią
+            var g = p.g;
+            foreach (var o in TarasKregu.otwory(sim))
+                if (x > o.x0 - 0.6 && x < o.x1 + 0.6 && g < o.g1 + 0.5) g = o.g1 + 0.55;
             p.trupy.Add(new TrupPotepionego
             {
-                id = ++p.nr, k = p.k, wariant = wariant, x = x, g = p.g, zwrot = p.zwrot, porcje = Zapasy.porcjiTrupa(wariant),
+                id = ++p.nr, k = p.k, wariant = wariant, x = x, g = g, zwrot = p.zwrot, porcje = Zapasy.porcjiTrupa(wariant),
                 od = sim.tick, zabite = sim.tick + Zapasy.T_SZARPIE * 0.45, lezyOd = sim.tick + Zapasy.T_SZARPIE, @do = sim.tick + Zapasy.TRUP_LEZY,
             });
         }

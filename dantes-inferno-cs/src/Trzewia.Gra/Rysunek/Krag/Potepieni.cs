@@ -68,6 +68,9 @@ namespace Trzewia.Rysunek
                 if (Math.Abs(x - jx) < TarasKregu.SZER_JASKINI * 0.6 && g > G - 2.6) g = G - 2.6 - los(ziarno * 41) * 1.5;
                 if (Math.Abs(x - lina) < 3 && g < 3) return;
                 var typ = typLosowy(los(ziarno * 29 + 1), true);
+                // (20.12) nad otworami szybów (światło, lina) nikt nie leży ani nie przechodzi (błąkający się chodzi ±2 kafle)
+                foreach (var o in TarasKregu.otwory(sim))
+                    if (x > o.x0 - (typ == Typ.blaka ? 2.6 : 1.4) && x < o.x1 + (typ == Typ.blaka ? 2.6 : 1.4) && g < o.g1 + 0.9) return;
                 var p = nowy(t, typ, x, SURFACE_Y - 1, true, x - 2, x + 2, ziarno); p.g = g;
                 t.lista.Add(p);
                 if (typ == Typ.szarpie)
@@ -176,10 +179,10 @@ namespace Trzewia.Rysunek
             ostatniCzas = czas;
             var ruch = Nastroj.wolnoRuszac();
             var tik = KragSwiat.WIDOK_tik ?? sim.tick;
-            // (6.12) przy zapasach Cerber na tarasie ma stan (null — tik gry: stan z symulacji), a jest większy
+            // (6.12) przy zapasach Cerber na tarasie ma stan (także we wstępie — 20.12: siedzi wtedy w jaskini), a jest większy
             var cer = Krag.cerberNaPowierzchni(sim, KragSwiat.WIDOK_tik);
             var zabicia = Krag.zabiciaCerbera(sim, KragSwiat.WIDOK_tik);
-            var obokCerbera = 2.6 * (Zapasy.Aktywne(sim) && KragSwiat.WIDOK_tik == null ? Zapasy.SKALA_CERBERA : 1);
+            var obokCerbera = 2.6 * (Zapasy.Aktywne(sim) ? Zapasy.SKALA_CERBERA : 1);
             zabicia.RemoveAll(q => !(tik < q.@do));
             lud.Clear();
             foreach (var c in sim.creatures) if (!c.dead && c.race == Race.GOBLIN) lud.Add(c);

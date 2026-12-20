@@ -832,7 +832,7 @@ namespace Trzewia.Rysunek
             var c = Krag.cerberNaPowierzchni(sim, WIDOK_tik);
             if (!c.jest) return;
             // (6.12, użytkownik: „za mały”) przy zapasach Cerber na tarasie jest SKALA_CERBERA razy większy, a ofiara leży dalej
-            var zapasy = Zapasy.Aktywne(sim) && WIDOK_tik == null;
+            var zapasy = Zapasy.Aktywne(sim);
             var skala = zapasy ? Zapasy.SKALA_CERBERA : 1;
             double z = cam.zoom, h = z * 4.4 * skala;
             double sx = cam.toScreenX(c.x), sy = cam.toScreenY(gruntKregu(sim, c.x)) + z * 0.1;

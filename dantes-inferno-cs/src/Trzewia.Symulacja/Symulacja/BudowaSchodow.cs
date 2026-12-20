@@ -11,8 +11,11 @@ using JS = Trzewia.Js.Js;
 
 namespace Trzewia.Symulacja
 {
-    /// <summary>Spirala jednego odcinka szybu: środek, promień (do ściany) i słupa, pierwszy rząd stopni, posadzka pod nimi, faza.</summary>
-    public sealed class Spirala { public double c, R, rn, ys, ye, th0; }
+    /// <summary>
+    /// Spirala jednego odcinka szybu: środek, promień (do ściany) i słupa, pierwszy rząd stopni, posadzka pod nimi, faza;
+    /// `strona` — z której strony wchodzi się do odcinka u jego szczytu (1 — z prawej, −1 — z lewej).
+    /// </summary>
+    public sealed class Spirala { public double c, R, rn, ys, ye, th0, strona = 1; }
 
     public sealed class BudowaOdcinka
     {
@@ -46,7 +49,24 @@ namespace Trzewia.Symulacja
             ys = Math.Max(o.y0, sim.world.salaOltarza.y1 + 1), ye = o.y1 + 1,
             // na szczycie spirala zaczyna się z prawej — od strony, z której się na nią wchodzi
             th0 = Math.PI / 2,
+            strona = stronaWejscia(sim, o),
         };
+
+        /// <summary>
+        /// (20.12) Z której strony wchodzi się do odcinka u jego szczytu: do pierwszego — z sali, do następnych — z komnaty od
+        /// strony poprzedniego szybu (1 — z prawej, −1 — z lewej).
+        /// </summary>
+        public static double stronaWejscia(Sim sim, Prost o)
+        {
+            var w = sim.world;
+            var n = w.odcinkiDrogi.FindIndex(q => q.x0 == o.x0 && q.y0 == o.y0);
+            var c = (o.x0 + o.x1 + 1) / 2;
+            double skad;
+            if (n > 0) { var p = w.odcinkiDrogi[n - 1]; skad = (p.x0 + p.x1 + 1) / 2; }
+            else if (w.salaOltarza.x1 >= 0) skad = (w.salaOltarza.x0 + w.salaOltarza.x1 + 1) / 2;
+            else return 1;
+            return skad >= c ? 1 : -1;
+        }
 
         /// <summary>Wysokość stopnia (kafle).</summary>
         public static double wysokoscStopnia() => SCHODY.obrot / SCHODY.stopni;
@@ -54,12 +74,20 @@ namespace Trzewia.Symulacja
         /// <summary>Kąt na spirali na danej wysokości (0 — tył szybu, π/2 — prawa ściana, π — przód).</summary>
         public static double katSpirali(Spirala sp, double y) => sp.th0 + ((y - sp.ys) / SCHODY.obrot) * Math.PI * 2;
 
-        /// <summary>Drabina w niezabudowanej części szybu: oparta o tylną ścianę — gdzie w poziomie i jak głęboko.</summary>
+        /// <summary>
+        /// Drabina w niezabudowanej części szybu: oparta o ścianę szybu — gdzie w poziomie i jak głęboko. (20.12, użytkownik:
+        /// „gdy chcą się dostać do drabiny drogi wiernych, to kilka kroków robią w powietrzu”) stoi po stronie, z której się
+        /// wchodzi (Spirala.strona), tuż przy krawędzi posadzki — z sali schodzi się prosto na nią, bez kroków nad szybem.
+        /// </summary>
         public static (double x, double glebia) pozycjaDrabiny(Spirala sp)
         {
             var r = sp.R - 0.32;
-            return (sp.c + r * JS.Sin(BUDOWA_SCHODOW.drabinaKat), r * JS.Cos(BUDOWA_SCHODOW.drabinaKat));
+            var kat = katDrabiny(sp);
+            return (sp.c + r * JS.Sin(kat), r * JS.Cos(kat));
         }
+
+        /// <summary>Kąt drabiny na ścianie szybu (0 — tył, dodatni — w prawo): ku stronie wejścia.</summary>
+        public static double katDrabiny(Spirala sp) => sp.strona * BUDOWA_SCHODOW.drabinaKat;
 
         /// <summary>Dolny koniec drabiny (kafle, wysokość).</summary>
         public static double dolDrabiny(Sim sim, int n)

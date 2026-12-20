@@ -1,5 +1,25 @@
 # Zmiany
 
+## TRZEWIA: początek gry — Cerber w jaskini, bez chodzenia nad otworami — 20.12
+Gałąź `claude/project-thread-sih616`. Prośba użytkownika: „teraz sam początek gry. W pierwszej animacji po rozpoczęciu,
+czyli tam, gdzie czekamy, aż przejmiemy kontrolę nad grą, po pierwsze Cerber ma wtedy być w jaskini i nie ma wychodzić
+do momentu przejęcia kontroli przez nas, a po drugie postacie przechodzą nad dziurami (ta od światła i ta od liny),
+jakby tam było podłoże, w efekcie czego lewitują. To samo dzieje się w kopalni: gdy chcą się dostać do drabiny drogi
+wiernych, to kilka kroków robią w powietrzu […] wymyśl na to jakiś sposób”. Opis: `dantes-inferno-cs/README.md`,
+„Scena wejścia na tarasie w 3D”, „Otwory w posadzce”, „Drabina drogi wiernych”.
+- **Cerber w scenie wejścia** siedzi w jaskini (widać oczy w ciemności), pierwszy raz wychodzi 7,5 s po przejęciu
+  sterowania. Tłum i szczątki we wstępie nie liczą się już z dawnym wzorem obchodu Cerbera (niewidzialny pies
+  rozpędzał tłum i zostawiał szczątki przy skraju).
+- **Otwory w posadzce tarasu:** wyloty szybu światła i szybu liny są narysowane w ramie z belek. Lud obchodzi je
+  za nimi (także droga skrajem po trupy), na linę wchodzi z boku otworu. Trupy, łby, tłum i deski kładki nie leżą nad nimi.
+- **Scena wejścia:** szóstka staje w kolejce obok otworu liny i schodzi po kolei (dawniej każdy przeskakiwał na linę).
+- **Drabina drogi wiernych** stoi po stronie wejścia do szybu: z sali schodzi się prosto na nią (dawniej ok. 3 kroki
+  w powietrzu).
+- **Testy:** `OtworyTarasuTesty` (6 nowych), podgląd `PodgladPoczatku`. Pierwszy pełny przebieg złapał dwa błędy:
+  grabarz z wyprawy po trupa zatrzymywał się na zawsze przy krawędzi otworu światła (lud umierał z głodu ok. 9 min)
+  i scena wejścia nie kończyła się, gdy gra rysowała rzadko. Oba naprawione. Pełny przebieg po scaleniu z najnowszym
+  `main` (głębia 3D pod ziemią): 240 z 240.
+
 ## TRZEWIA: głębia 3D pod ziemią — na `main` — 20.12
 Gałąź `claude/project-thread-i02rag`, scalona z `main` 20.12 (prośba użytkownika: „daj ten widok 3d na main”). Prośba
 użytkownika: „chcę, żeby każde pomieszczenie i w ogóle cała gra była w takim samym stylu 3D jak aktualnie taras, czyli
@@ -32,6 +52,8 @@ z odpowiednią animacją upuszczania ich tam”. Opis: `dantes-inferno-cs/README
 - **Rysunek:** łby w locie i w kałuży, liny do dłoni, krwawa smuga po wleczeniu, tobół, otwór w półce, spadek tobołu
   na ołtarz; łby zapalają się w tobole.
 - **Testy:** `LbyZwiazaneIZrzuconeKonczaPartie` (ziarna 3 i 8), `LbySpadajaNajwyzejPiecMetrowOdCerbera`; film `FilmLbow`.
+  Pełny przebieg po scaleniu z najnowszym `main`: 228 z 229. Test napisów końcowych nie wczytał czcionki w pełnym
+  przebiegu (jak 20.12 przy scenie wejścia); uruchomiony osobno przechodzi (6/6).
 
 ## TRZEWIA: scena wejścia na nowym tarasie w 3D — na `main` — 20.12
 Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 20.12 (prośba użytkownika: „Scal z main”). Zgłoszenie użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”.

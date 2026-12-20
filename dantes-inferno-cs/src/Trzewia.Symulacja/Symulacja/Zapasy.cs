@@ -413,9 +413,9 @@ namespace Trzewia.Symulacja
                 var t1 = na + BIERZE_TIKOW + tWroc;
                 if (sim.tick + t1 >= t.@do) continue;
                 // (17.12) drogą skrajem: w bok przy przednim skraju, w głąb po skosie przy trupie (etapSkrajem)
-                (double x, double g) lud(double s) => s < t0 + tTam ? naDrodzeSkrajem(wyjscie, 0, t.x, t.g, Math.Max(0, s - t0) / tTam)
+                (double x, double g) lud(double s) => s < t0 + tTam ? naDrodzeSkrajem(sim, wyjscie, 0, t.x, t.g, Math.Max(0, s - t0) / tTam)
                     : s < na + BIERZE_TIKOW ? (t.x, t.g)
-                    : naDrodzeSkrajem(t.x, t.g, wyjscie, 0, (s - na - BIERZE_TIKOW) / tWroc);
+                    : naDrodzeSkrajem(sim, t.x, t.g, wyjscie, 0, (s - na - BIERZE_TIKOW) / tWroc);
                 if (!bezpiecznie(sim, p, t0, t1, na, na + BIERZE_TIKOW, lud, prog)) continue;
                 if (t1 < bt) { bt = t1; best = t; }
             }
@@ -502,30 +502,36 @@ namespace Trzewia.Symulacja
         /// </summary>
         public const double KORYTARZ = 0.8;
 
-        /// <summary>Następny punkt drogi skrajem z (x0, g0) do (x1, g1): zejście do skraju, skraj albo prosto do celu.</summary>
-        static (double x, double g) etapSkrajem(double x0, double g0, double x1, double g1)
+        /// <summary>
+        /// Następny punkt drogi skrajem z (x0, g0) do (x1, g1): zejście do skraju, skraj albo prosto do celu. (20.12) Przy
+        /// otworze szybu w posadzce skraj biegnie za nim (TarasKregu.glebiaSkraju) — dawniej droga skrajem prowadziła nad
+        /// otworem światła, a zawracanie ku skrajowi zza otworu trzymało grabarza w miejscu przy jego krawędzi.
+        /// </summary>
+        static (double x, double g) etapSkrajem(Sim sim, double x0, double g0, double x1, double g1)
         {
-            double s = Math.Sign(x1 - x0), wGlab0 = Math.Max(0, g0 - KORYTARZ), wGlab1 = Math.Max(0, g1 - KORYTARZ);
+            double s = Math.Sign(x1 - x0);
+            double wGlab0 = Math.Max(0, g0 - TarasKregu.glebiaSkraju(sim, x0, KORYTARZ)), wGlab1 = Math.Max(0, g1 - TarasKregu.glebiaSkraju(sim, x1, KORYTARZ));
             if (Math.Abs(x1 - x0) <= wGlab0 + wGlab1 + 0.05) return (x1, g1);
-            return wGlab0 > 0.05 ? (x0 + s * wGlab0, KORYTARZ) : (x1 - s * wGlab1, KORYTARZ);
+            var ex = wGlab0 > 0.05 ? x0 + s * wGlab0 : x1 - s * wGlab1;
+            return (ex, TarasKregu.glebiaSkraju(sim, ex, KORYTARZ));
         }
 
         /// <summary>Krok wyprawy drogą skrajem (etapSkrajem) — true: doszedł do (x, g).</summary>
         static bool skrajem(Sim sim, Creature c, double x, double g, double v)
         {
-            var (ex, eg) = etapSkrajem(c.x, c.gl ?? 0, x, g);
+            var (ex, eg) = etapSkrajem(sim, c.x, c.gl ?? 0, x, g);
             var doszedl = poTarasie(sim, c, ex, eg, v);
             return doszedl && Math.Abs(ex - x) < 1e-6 && Math.Abs(eg - g) < 1e-6;
         }
 
         /// <summary>Punkt na drodze skrajem z (x0, g0) do (x1, g1) po przejściu ułamka q jej długości (do przewidywań oka).</summary>
-        static (double x, double g) naDrodzeSkrajem(double x0, double g0, double x1, double g1, double q)
+        static (double x, double g) naDrodzeSkrajem(Sim sim, double x0, double g0, double x1, double g1, double q)
         {
             var pkt = new List<(double x, double g)> { (x0, g0) };
             for (var i = 0; i < 3; i++)
             {
                 var (ox, og) = pkt[pkt.Count - 1];
-                var e = etapSkrajem(ox, og, x1, g1);
+                var e = etapSkrajem(sim, ox, og, x1, g1);
                 pkt.Add(e);
                 if (Math.Abs(e.x - x1) < 1e-6 && Math.Abs(e.g - g1) < 1e-6) break;
             }
@@ -638,9 +644,11 @@ namespace Trzewia.Symulacja
                 case "w_gore":
                 {
                     c.gl = null;
-                    c.x += Math.Max(-0.06, Math.Min(0.06, sx - c.x));
-                    c.wspina = sim.tick;
                     var cel = trup(sim, c.trupCel);
+                    // (20.12) pod samym wylotem przechyla się ku krawędzi otworu, na którą wyjdzie (od strony trupa)
+                    var celX = c.y < World.SURFACE_Y - 0.3 && cel != null ? TarasKregu.przyLinie(sim, cel.x).x : sx;
+                    c.x += Math.Max(-0.06, Math.Min(0.06, celX - c.x));
+                    c.wspina = sim.tick;
                     // pod wylotem: Cerber blisko albo czujny — wisi na linie i czeka; za długo albo trupa już nie ma — schodzi
                     if (cel == null || od > CZEKA_W_SZYBIE + 1200) { c.trupCel = null; faza(sim, c, "w_dol"); return true; }
                     if (c.y <= World.SURFACE_Y + 1.2 && Krag.cerberNaTarasie(sim) && (CerberTarasu.walczy(sim) || p.czujnosc > 0.35
@@ -652,7 +660,9 @@ namespace Trzewia.Symulacja
                     c.y -= v * STWORZENIA.wspinanie;
                     if (c.y <= World.SURFACE_Y - 1)
                     {
-                        TarasKregu.postaw(sim, c, sx, 0);
+                        // (20.12) wychodzi z szybu na krawędź otworu — od strony trupa
+                        var (ex, eg) = TarasKregu.przyLinie(sim, cel.x);
+                        TarasKregu.postaw(sim, c, ex, eg);
                         faza(sim, c, "idzie");
                         c.zamiar = "wyszedł na taras kręgu — idzie po trupa potępionego"; c.zamiarDo = sim.tick + 600;
                     }
@@ -713,7 +723,9 @@ namespace Trzewia.Symulacja
                         c.zamiar = "przypadł do błota — czeka, aż Cerber przejdzie"; c.zamiarDo = sim.tick + 120;
                         return true;
                     }
-                    if (skrajem(sim, c, sx, 0, vTaras))
+                    // (20.12) na linę wchodzi z boku jej otworu (otworów w posadzce się nie przechodzi)
+                    var (lx2, lg2) = TarasKregu.przyLinie(sim, c.x);
+                    if (skrajem(sim, c, lx2, lg2, vTaras))
                     {
                         faza(sim, c, "w_dol");
                         c.zamiar = zTrupem ? "schodzi po linie z trupem potępionego na plecach" : "schodzi po linie do krypty"; c.zamiarDo = sim.tick + 600;

@@ -594,10 +594,18 @@ namespace Trzewia.Rysunek
             var y0 = cam.toScreenY(SURFACE_Y) - z * 0.02;
             // deski: kilka nierównych, porzuconych, przegniłych
             double x = xa; var i = 0;
+            // (20.12) na tarasie w 3D nad wylotami szybów desek nie ma — tam zieją otwory (OtworyTarasu)
+            var trzyD = RysTaras.jest(sim);
             while (x < xb)
             {
                 var dl = 1.4 + los(i * 7 + 3) * 1.6;
                 var x2 = Math.Min(xb, x + dl);
+                if (trzyD)
+                {
+                    var nad = false;
+                    foreach (var o in TarasKregu.otwory(sim)) if (x2 > o.x0 - 0.15 && x < o.x1 + 0.15) { nad = true; break; }
+                    if (nad) { x = x2 + 0.08 + los(i * 13) * 0.25; i++; continue; }
+                }
                 var gr = z * (0.12 + los(i * 5) * 0.05);
                 var tilt = (los(i * 11) - 0.5) * z * 0.12;
                 double sxa = cam.toScreenX(x + 0.05), sxb = cam.toScreenX(x2 - 0.05);

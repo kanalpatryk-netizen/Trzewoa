@@ -211,8 +211,10 @@ namespace Trzewia.Symulacja
         public static List<ZabicieCerbera> zabiciaCerbera(Sim sim, double? tik = null, double ile = 14)
         {
             var t = tik ?? sim.tick;
-            // (Krąg ze zmianami, 6.12) trupy leżą na tarasie, póki ich nie zabiorą — także gdy Cerber zszedł w trzewia
-            if (Zapasy.Aktywne(sim) && tik == null) return Zapasy.zabiciaNaTarasie(sim);
+            // (Krąg ze zmianami, 6.12) trupy leżą na tarasie, póki ich nie zabiorą — także gdy Cerber zszedł w trzewia.
+            // (20.12, użytkownik: „Cerber ma wtedy być w jaskini i nie ma wychodzić do momentu przejęcia kontroli”) także
+            // we wstępie (tik sceny): Cerber siedzi w jaskini, więc nikogo nie zabił — żadnych szczątków ze wzoru obchodu
+            if (Zapasy.Aktywne(sim)) return Zapasy.zabiciaNaTarasie(sim);
             var wynik = new List<ZabicieCerbera>();
             var faza = sim.lud.pomnik?.faza;
             if (faza != null && faza != "stoi" && faza != "rozpada") return wynik;
@@ -248,8 +250,10 @@ namespace Trzewia.Symulacja
         /// </summary>
         public static CerberNaKregu cerberNaPowierzchni(Sim sim, double? tik = null)
         {
-            // (Krąg ze zmianami, 6.12) w grze Cerber na tarasie ma stan (Zapasy.cs); wzór z tiku — tylko we wstępie
-            if (Zapasy.Aktywne(sim) && tik == null) return Zapasy.cerberNaTarasie(sim);
+            // (Krąg ze zmianami, 6.12) w grze Cerber na tarasie ma stan (Zapasy.cs). (20.12) We wstępie też: symulacja stoi,
+            // więc Cerber czeka w jaskini, aż gracz przejmie sterowanie (dawniej scena brała wzór obchodu z tiku sceny —
+            // niewidzialny Cerber rozpędzał tłum i zostawiał szczątki); wzór z tiku — tylko bez zapasów
+            if (Zapasy.Aktywne(sim)) return Zapasy.cerberNaTarasie(sim);
             var t = tik ?? sim.tick;
             var ODC = odcinek(sim);
             double k = Math.Floor(t / ODC), u = (t % ODC) / ODC;

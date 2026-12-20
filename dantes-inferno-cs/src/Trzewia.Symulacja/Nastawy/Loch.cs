@@ -131,7 +131,7 @@ namespace Trzewia.Nastawy
             kubelTikow = 420,
             zmiana = 1800,
             bezczynnyPo = 3600,
-            drabinaKat = -0.5,
+            drabinaKat = 1.15,
             szczebel = 0.42,
             rusztowanie = 5,
             pomost = 2.2,
@@ -313,7 +313,10 @@ namespace Trzewia.Nastawy
         /// <summary>Wolny robotnik idzie pomóc przy schodach dopiero po tylu tikach bez zajęcia (i gdy przy obozie zostaje inny wolny).</summary>
         // w TS: 30 * 120
         public double bezczynnyPo;
-        /// <summary>Rysunek: drabina — kąt na ścianie szybu (0 — tył, ujemny — w lewo) i odstęp szczebli (kafle).</summary>
+        /// <summary>
+        /// Rysunek: drabina — kąt na ścianie szybu (0 — tył, dodatni — ku stronie, z której się wchodzi; 20.12: dawniej −0,5,
+        /// po drugiej stronie szybu niż wejście) i odstęp szczebli (kafle).
+        /// </summary>
         public double drabinaKat;
         public double szczebel;
         /// <summary>Rysunek: rusztowanie — wysokość nad czołem budowy, odstęp pomostów, co ile kafli się je przestawia (kafle).</summary>
