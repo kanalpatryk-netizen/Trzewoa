@@ -213,7 +213,29 @@ namespace Trzewia.Js
             return r >> (PB - P);
         }
 
+        // (20.12, wydajność) Wolna ścieżka wynik zapamiętuje (osobno w każdym wątku — rycina liczy się równolegle): trafia się
+        // nie tylko „raz na 2^40”, ale przy każdym argumencie, który jest dokładnie wielokrotnością π/2 w double (Math.PI / 2,
+        // Math.PI — pajęczyny w lochu, dźwignia), a takie argumenty powtarzają się co klatkę. Wynik ten sam co do bitu.
+        [ThreadStatic] static System.Collections.Generic.Dictionary<double, double>? pamiecSin, pamiecCos;
+        const int PAMIEC_WOLNYCH = 4096;
+
         static double SinWolno(double x)
+        {
+            var pam = pamiecSin ??= new System.Collections.Generic.Dictionary<double, double>();
+            if (pam.TryGetValue(x, out var znany)) return znany;
+            if (pam.Count >= PAMIEC_WOLNYCH) pam.Clear();
+            return pam[x] = SinWolnoLicz(x);
+        }
+
+        static double CosWolno(double x)
+        {
+            var pam = pamiecCos ??= new System.Collections.Generic.Dictionary<double, double>();
+            if (pam.TryGetValue(x, out var znany)) return znany;
+            if (pam.Count >= PAMIEC_WOLNYCH) pam.Clear();
+            return pam[x] = CosWolnoLicz(x);
+        }
+
+        static double SinWolnoLicz(double x)
         {
             var r = RedukcjaStala(x, out var q);
             SinCosStale(r, out var s, out var c);
@@ -221,7 +243,7 @@ namespace Trzewia.Js
             return ZeStalego(v, P);
         }
 
-        static double CosWolno(double x)
+        static double CosWolnoLicz(double x)
         {
             var r = RedukcjaStala(x, out var q);
             SinCosStale(r, out var s, out var c);

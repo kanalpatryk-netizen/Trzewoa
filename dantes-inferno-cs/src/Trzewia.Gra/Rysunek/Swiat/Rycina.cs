@@ -128,7 +128,8 @@ namespace Trzewia.Rysunek
             var w = sim.world; var tick = sim.tick;
             kamWLocie = c;
             t0WLocie = System.Diagnostics.Stopwatch.GetTimestamp();
-            wLocie = System.Threading.Tasks.Task.Run(() => e.rebuild(w, tick, c, teraz));
+            // (20.12, wydajność) wymnożenie alfy źródeł światła też w tle — dawniej w wątku gry przy każdej odbitce
+            wLocie = System.Threading.Tasks.Task.Run(() => { e.rebuild(w, tick, c, teraz); WymnozEmisje(); });
             return true;
         }
 
@@ -169,6 +170,7 @@ namespace Trzewia.Rysunek
             e.kucie = Odlamki.Zdjecie(sim.world);
             e.rowne = Grzbiet.rowneW(sim.world);
             e.rebuild(sim.world, sim.tick, cam, teraz);
+            WymnozEmisje();
             Obrazy(cam);
             msOdbitki = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         }
@@ -180,22 +182,30 @@ namespace Trzewia.Rysunek
             (obraz as IDisposable)?.Dispose();
             (emis as IDisposable)?.Dispose();
             obraz = Plotno.Fabryka.ObrazZPikseli(e.aw, e.ah, e.dane);
-            // ImageData w TS ma alfę prostą — płótno wymnaża ją przy putImageData; tu obraz chce wymnożonej
-            var n = e.edane.Length;
-            if (emisPm.Length != n) emisPm = new byte[n];
-            var src = e.edane;
-            for (int i = 0; i < n; i += 4)
-            {
-                int a = src[i + 3];
-                if (a == 0) { emisPm[i] = 0; emisPm[i + 1] = 0; emisPm[i + 2] = 0; emisPm[i + 3] = 0; continue; }
-                emisPm[i] = (byte)((src[i] * a + 127) / 255); emisPm[i + 1] = (byte)((src[i + 1] * a + 127) / 255);
-                emisPm[i + 2] = (byte)((src[i + 2] * a + 127) / 255); emisPm[i + 3] = (byte)a;
-            }
             emis = Plotno.Fabryka.ObrazZPikseli(e.aw, e.ah, emisPm);
             kam = cam;
             dxO = e.dx; dyO = e.dy; awO = e.aw; ahO = e.ah; skalaO = e.scale; wersjaO = e.wersja;
             jest = true;
             e.kopiaRysu(ref rysKopia, out rysX0, out rysY0, out rysW, out rysH);
+        }
+
+        /// <summary>
+        /// Źródła światła z odbitki z wymnożoną alfą: ImageData w TS ma alfę prostą — płótno wymnaża ją przy putImageData;
+        /// tu obraz chce wymnożonej. Po odbitce, w tym samym wątku co ona.
+        /// </summary>
+        void WymnozEmisje()
+        {
+            var src = lokalna.edane;
+            var n = src.Length;
+            if (emisPm.Length != n) emisPm = new byte[n];
+            var dst = emisPm;
+            for (int i = 0; i < n; i += 4)
+            {
+                int a = src[i + 3];
+                if (a == 0) { dst[i] = 0; dst[i + 1] = 0; dst[i + 2] = 0; dst[i + 3] = 0; continue; }
+                dst[i] = (byte)((src[i] * a + 127) / 255); dst[i + 1] = (byte)((src[i + 1] * a + 127) / 255);
+                dst[i + 2] = (byte)((src[i + 2] * a + 127) / 255); dst[i + 3] = (byte)a;
+            }
         }
 
         byte[] rysKopia = new byte[1];

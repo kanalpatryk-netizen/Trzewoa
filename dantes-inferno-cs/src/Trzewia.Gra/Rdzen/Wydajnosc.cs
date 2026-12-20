@@ -57,7 +57,16 @@ public sealed class Wydajnosc
     static readonly double MsNaTakt = 1000.0 / Stopwatch.Frequency;
 
     /// <summary>Czas w ms z zegara wysokiej rozdzielczości (jak performance.now()).</summary>
-    public static double Teraz() => Zegar != null ? Zegar() : Stopwatch.GetTimestamp() * MsNaTakt;
+    public static double Teraz() => Zegar != null ? Zegar() : START_MS + (Stopwatch.GetTimestamp() - start) * MsNaTakt;
+
+    /// <summary>
+    /// (20.12, wydajność) Zegar liczy od startu gry (jak performance.now() w przeglądarce), nie od włączenia komputera.
+    /// Rysunek liczy sinusy z czasu (JsMath), a argumenty od 2^28 idą tam wolną ścieżką na wielkich liczbach — po kilku
+    /// dniach bez restartu komputera (uśpienie i szybkie uruchamianie Windows nie zerują licznika) każdy taki sinus
+    /// kosztował dziesiątki mikrosekund. Początek 10⁶ ms: wartości „dawno temu” (0, −1e9) dalej są dawno temu.
+    /// </summary>
+    const double START_MS = 1e6;
+    static readonly long start = Stopwatch.GetTimestamp();
 
     /// <summary>Zegar zastępczy dla narzędzi bez okna (film pełnej gry): wtedy „teraz” to zegar sceny, a nie komputera —
     /// nagranie wychodzi takie samo przy każdym uruchomieniu, co do klatki. W grze null.</summary>

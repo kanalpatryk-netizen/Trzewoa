@@ -158,7 +158,7 @@ namespace Trzewia.Rysunek
                     // ciało: dłonie (skute) na końcu łańcucha — biodro ok. 0,65 wzrostu niżej
                     ctx.translate(0, dlLancucha + h * 0.66);
                     if (los(ziarno * 3) < 0.5) ctx.scale(-1, 1);
-                    Ludzik.rysujLudzika(ctx, h, pozaWisielca(t, ziarno));
+                    Ludzik.rysujLudzikaDuszkiem(ctx, h, pozaWisielca(t, ziarno));
                     ctx.restore();
                     // kapie krew w kałużę pod nim
                     var stopy = sufit + dlLancucha + h * 0.66 + h * 0.48;

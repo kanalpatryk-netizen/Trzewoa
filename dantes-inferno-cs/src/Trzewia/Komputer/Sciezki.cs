@@ -157,7 +157,8 @@ public static class Uruchomienie
           --zrzut plik.png przed zamknięciem zapisz obraz ostatniej klatki
           --pomiar         przed zamknięciem wypisz wynik licznika F3
           --ekran nazwa    bez filmu intro, po ładowaniu od razu ten ekran: gra (nowa partia), samouczek, ustawienia,
-                           osiagniecia, bestiariusz (atlas), menu; „proba” — ekran próbny bez ładowania
+                           osiagniecia, bestiariusz (atlas), menu; „proba” — ekran próbny bez ładowania; „wczytaj” — gra
+                           z najnowszego zapisu
           --wypisz-nastawy zapisz wszystkie liczby gry do dane/nastawy/*.json (punkt wyjścia do zmian) i zakończ
           --zwinieta-ksiega  w walce z bossem księga zwinięta do paska (próba z planu oprawy, domyślnie wyłączona)
           --przed S          zrzuty walki: zacznij S sekund przed pęknięciem pieczęci (domyślnie 3)

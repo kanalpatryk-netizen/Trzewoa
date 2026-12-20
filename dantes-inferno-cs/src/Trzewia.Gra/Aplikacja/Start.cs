@@ -89,7 +89,9 @@ namespace Trzewia.Aplikacja
             var bot = Obserwowany.BOT.wlaczony;
             app.zarejestruj(new EkranLadowania(app, etapy, () =>
             {
-                if (cel != null && !bot) app.idz(cel, cel == "gra" ? "nowa" : null);
+                // „wczytaj” — gra z najnowszego zapisu (pomiary wydajności w środku partii)
+                if (cel == "wczytaj" && !bot) app.idz("gra", "wczytaj");
+                else if (cel != null && !bot) app.idz(cel, cel == "gra" ? "nowa" : null);
                 else app.idz(bot ? "gra" : "menu", bot ? "bot" : null);
             }, bot ? null : zaslona));
         }
