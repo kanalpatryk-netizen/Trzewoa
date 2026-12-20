@@ -1,7 +1,7 @@
 # Zmiany
 
-## TRZEWIA: scena wejścia na nowym tarasie w 3D — 20.12
-Gałąź `claude/upbeat-brown-stygoh`. Zgłoszenie użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”.
+## TRZEWIA: scena wejścia na nowym tarasie w 3D — na `main` — 20.12
+Gałąź `claude/upbeat-brown-stygoh`, scalona z `main` 20.12 (prośba użytkownika: „Scal z main”). Zgłoszenie użytkownika: „przecież w wersji, którą mi wysłałeś, nie ma tarasu nowego”.
 Opis: `dantes-inferno-cs/README.md`, „Scena wejścia na tarasie w 3D”.
 - **Scena wejścia** (`WstepKregu.cs`). Pokazywała stary, płaski taras, a to pierwsze, co widzi gracz. Teraz szóstka wstaje
   z błota na tarasie w 3D (w różnej głębi) i idzie po posadzce do liny. Kadr przesuwa się ku jaskini Cerbera, na ile
