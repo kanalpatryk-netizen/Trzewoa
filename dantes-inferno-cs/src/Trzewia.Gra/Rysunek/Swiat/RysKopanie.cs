@@ -24,6 +24,13 @@ namespace Trzewia.Rysunek
         /// <summary>Pochodnie na ścianach z ich mocą (0..1): zostawiona dopala się i słabnie. Tylko widziane kafle.</summary>
         public static IEnumerable<(double x, double y, double moc, double id)> pochodnie(Sim sim)
         {
+            // (21.12) pochodnie na słupach zbudowanych schodów — palą się zawsze (id ujemne)
+            foreach (var (x, y, strona, id) in BudowaSchodow.pochodnieSchodow(sim))
+            {
+                if (!RysLoch.widziany(sim, Math.Floor(x), Math.Floor(y))) continue;
+                var (gx, gy) = glowicaNaSlupie(x, y, strona);
+                yield return (gx, gy - 0.1, 1, id);
+            }
             var st = sim.lud.kopanie;
             if (st == null) yield break;
             foreach (var p in st.pochodnie)
@@ -41,14 +48,14 @@ namespace Trzewia.Rysunek
         public static double glebiaPochodni(PochodniaScienna p) => ChodWGlab.glebia(p);
         public static double glebiaPochodni(Sim sim, double id)
         {
+            if (id < 0) return Glebia.LINA;      // pochodnia na słupie schodów — przy przekroju, jak schody
             var st = sim.lud.kopanie;
             if (st != null) foreach (var p in st.pochodnie) if (p.id == id) return glebiaPochodni(p);
             return Glebia.POCHODNIA;
         }
 
-        /// <summary>Moc pochodni (0.15..1): zostawiona dopala się i słabnie.</summary>
-        static double moc(Sim sim, PochodniaScienna p) =>
-            p.porzuconaOd == null ? 1 : Math.Max(0.15, 1 - (sim.tick - p.porzuconaOd.Value) / KopanieZiemi.PALI_SIE);
+        /// <summary>Moc pochodni (0.15..1): pod koniec palenia (3 minuty od zapalenia) słabnie, potem gaśnie.</summary>
+        static double moc(Sim sim, PochodniaScienna p) => Math.Max(0.15, KopanieZiemi.moc(sim, p));
 
         /// <summary>Światło grabarza (mnożnik promienia): jego pochodnia tkwi na ścianie — sam nie świeci, tylko ledwo widać, gdzie stoi.</summary>
         public static double lampa(Creature c) => c.pochodnia != null && c.kopFaza != "zdejmuje" ? 0.3 : 1;
@@ -99,9 +106,15 @@ namespace Trzewia.Rysunek
         /// <summary>Płomienie pochodni na ścianach — nad mrokiem.</summary>
         public static void rysujNad(IPlotno ctx, Sim sim, Camera cam, double teraz)
         {
-            if (sim.lud.kopanie == null) return;
             var z = cam.zoom;
             ctx.save();
+            ctx.lineJoin = "round"; ctx.lineCap = "round";
+            // (21.12) uchwyty i drzewca pochodni na słupach schodów (w ich świetle — rysowane nad mrokiem, płomień niżej)
+            foreach (var (x, y, strona, _) in BudowaSchodow.pochodnieSchodow(sim))
+            {
+                if (!widac(cam, x - 1, y - 1, 2, 2) || !RysLoch.widziany(sim, Math.Floor(x), Math.Floor(y))) continue;
+                pochodniaNaSlupie(ctx, cam, x, y, strona);
+            }
             foreach (var (x, y, moc, id) in pochodnie(sim))
             {
                 if (!widac(cam, x - 1, y - 1, 2, 2)) continue;
@@ -169,6 +182,52 @@ namespace Trzewia.Rysunek
             }
             ctx.stroke();
             ctx.lineWidth = Math.Max(0.9, z * 0.035);
+            ctx.beginPath(); ctx.ellipse(rx, ry, z * 0.055, z * 0.025, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        /// <summary>Głowica pochodni na słupie schodów: drzewce wychyla się od słupa w bok i ku górze.</summary>
+        static (double x, double y) glowicaNaSlupie(double x, double y, double strona)
+        {
+            var kat = strona * 0.36;
+            return (x + 0.1 * strona + Math.Sin(kat) * 0.3, y + 0.04 - Math.Cos(kat) * 0.3);
+        }
+
+        /// <summary>
+        /// Pochodnia na słupie schodów (21.12): żelazna obręcz opasuje bęben słupa, z niej ramię w bok, w pierścieniu ramienia
+        /// drzewce ze smolną głowicą. Płomień — z pochodnie(), jak na ścianach.
+        /// </summary>
+        static void pochodniaNaSlupie(IPlotno ctx, Camera cam, double x, double y, double strona)
+        {
+            var z = cam.zoom;
+            double sx = cam.toScreenX(x), sy = cam.toScreenY(y + 0.04);
+            double rx = cam.toScreenX(x + 0.1 * strona), ry = sy;
+            var (gx, gy) = glowicaNaSlupie(x, y, strona);
+            double x1 = cam.toScreenX(gx), y1 = cam.toScreenY(gy);
+            double ux = x1 - rx, uy = y1 - ry, dl = Math.Sqrt(ux * ux + uy * uy);
+            double ex = ux / dl, ey = uy / dl;
+            double x0 = rx - ex * z * 0.16, y0 = ry - ey * z * 0.16;
+            // obręcz na słupie (widać jej przednią połowę) i ramię
+            ctx.strokeStyle = "rgb(34,30,28)"; ctx.lineWidth = Math.Max(1.2, z * 0.05);
+            double ox = cam.toScreenX(x - strona * (2 * Nastawy.NastawyLoch.SCHODY.slup + 0.08));
+            ctx.beginPath(); ctx.moveTo(ox, sy + z * 0.03); ctx.quadraticCurveTo((ox + sx) / 2, sy + z * 0.09, sx, sy); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(sx, sy); ctx.lineTo(rx, ry);
+            ctx.moveTo(sx, sy + z * 0.12); ctx.lineTo(sx + (rx - sx) * 0.6, ry + z * 0.02);
+            ctx.stroke();
+            // drzewce
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(1.4, z * 0.055);
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            ctx.strokeStyle = Barwa.Rgba(118, 82, 48); ctx.lineWidth = Math.Max(0.7, z * 0.03);
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+            // głowica
+            var dg = z * 0.08;
+            double hx = x1 - ex * dg, hy = y1 - ey * dg;
+            ctx.strokeStyle = TUSZ; ctx.lineWidth = Math.Max(2.2, z * 0.085);
+            ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x1, y1); ctx.stroke();
+            ctx.strokeStyle = Barwa.Rgba(62, 40, 26); ctx.lineWidth = Math.Max(1.4, z * 0.06);
+            ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x1, y1); ctx.stroke();
+            // pierścień ramienia
+            ctx.strokeStyle = "rgb(34,30,28)"; ctx.lineWidth = Math.Max(0.9, z * 0.035);
             ctx.beginPath(); ctx.ellipse(rx, ry, z * 0.055, z * 0.025, 0, 0, Math.PI * 2); ctx.stroke();
         }
 

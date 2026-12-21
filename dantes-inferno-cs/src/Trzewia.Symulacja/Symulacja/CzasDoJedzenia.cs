@@ -109,7 +109,7 @@ namespace Trzewia.Symulacja
             {
                 double py = Math.Floor(prev / w.w), ny = Math.Floor(nast / w.w);
                 var schody = w.schody[prev] == 1 || w.schody[nast] == 1;
-                var mn = w.water[prev] > K.wodaSpowalniaOd ? K.wodaSpowalnia : 1;
+                var mn = (w.water[prev] > K.wodaSpowalniaOd ? K.wodaSpowalnia : 1) * (schody ? SCHODY.szybciej : 1);
                 if (ny < py) t += 1 / (v * mn * (schody ? SCHODY.wGore : K.wspinanie));
                 else if (ny > py) t += 1 / (v * mn * (schody ? SCHODY.wDol : K.schodzenie));
                 else t += 1 / (v * mn);
@@ -120,7 +120,7 @@ namespace Trzewia.Symulacja
         }
 
         /// <summary>Najwolniejszy kafel (wspinaczka po schodach) — do szacunku, gdy drogi nie znaleziono.</summary>
-        static double tikowNaKafelNajwolniej(Sim sim, Creature c) => 1 / (szybkosc(sim, c) * Math.Min(SCHODY.wGore, K.wspinanie));
+        static double tikowNaKafelNajwolniej(Sim sim, Creature c) => 1 / (szybkosc(sim, c) * Math.Min(SCHODY.wGore * SCHODY.szybciej, K.wspinanie));
 
         /// <summary>Miejsca z jedzeniem: wiadra stojące z porcjami i kosz przy kracie, a także wiadra, które już zjeżdżają.</summary>
         public static List<(double x, double y)> miejscaJedzenia(Sim sim)

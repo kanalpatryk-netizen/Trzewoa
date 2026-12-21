@@ -115,6 +115,7 @@ namespace Trzewia.Nastawy
             pierscienCo = 3,
             wGore = 0.5,
             wDol = 0.55,
+            szybciej = 1.3,
             okruchyMs = 950,
             swiezyMs = 7000,
         };
@@ -286,6 +287,11 @@ namespace Trzewia.Nastawy
         /// </summary>
         public double wGore;
         public double wDol;
+        /// <summary>
+        /// (21.12, prośba Patryka: „szybkość poruszania się na schodach ma być szybsza (x1.3)”) Na zbudowanych schodach postać
+        /// idzie tyle razy szybciej — w górę, w dół i w bok (mnoży się z wGore / wDol).
+        /// </summary>
+        public double szybciej;
         /// <summary>Świeżo wykuty kafel: ile ms sypią się okruchy i pył, ile ms kamień jest jaśniejszy (świeży).</summary>
         public double okruchyMs;
         public double swiezyMs;

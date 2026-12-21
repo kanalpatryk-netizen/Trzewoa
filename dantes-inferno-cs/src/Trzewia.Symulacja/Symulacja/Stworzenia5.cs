@@ -32,9 +32,11 @@ namespace Trzewia.Symulacja
             var speed = d.speed * mnoznik(sim, c, "szybkosc")
                 * (w.water[w.idx(cx, cy)] > K.wodaSpowalniaOd ? K.wodaSpowalnia : 1)
                 * (w.tile[w.idx(cx, cy)] == T.WEB && c.race != Race.SPINNER ? K.siecSpowalnia : 1);
-            double doSrodka(double v) => Math.Max(-speed, Math.Min(speed, nx + 0.5 - v));
-            // 6.11: po schodach kręconych drogi wiernych idzie się po spirali — w pionie wolniej niż szybem
+            // 6.11: po schodach kręconych drogi wiernych idzie się po spirali — w pionie wolniej niż szybem;
+            // 21.12: a na schodach w ogóle żwawiej (SCHODY.szybciej)
             var naSchodach = w.schody[w.idx(cx, cy)] == 1 || w.schody[cel] == 1;
+            if (naSchodach) speed *= SCHODY.szybciej;
+            double doSrodka(double v) => Math.Max(-speed, Math.Min(speed, nx + 0.5 - v));
             if (ny < cy)
             {
                 // Remake v2: lud wchodzi w górę tylko z podłogi, na stopień — z wiszenia już nie

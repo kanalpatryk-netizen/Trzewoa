@@ -114,8 +114,8 @@ public class ChodWGlabTesty
         Assert.True(ChodWGlab.jasno(sim, x, y, 1));       // 9,5 kafla w bok, ta sama głębia
         Assert.False(ChodWGlab.jasno(sim, x, y, 5.2));    // 9,5 w bok i 4,2 w głąb — poza kulą (10 kafli)
         Assert.True(ChodWGlab.jasno(sim, x + 4, y, 5.2)); // bliżej w bok — znów w świetle
-        // zostawiona przygasa (kula się kurczy)
-        st.pochodnie[^1].porzuconaOd = sim.tick - KopanieZiemi.PALI_SIE;
+        // (21.12) dogasająca pod koniec 3 minut od zapalenia przygasa (kula się kurczy)
+        st.pochodnie[^1].od = sim.tick - KopanieZiemi.PALI_SIE + 1;
         Assert.False(ChodWGlab.jasno(sim, x, y, 1));
     }
 

@@ -53,7 +53,7 @@ namespace Trzewia.Symulacja
         public const double MROK_PRACA = 0.7, MROK_OBLED = 2;
         /// <summary>Zasięg światła (kafle, kulą): pochodnia na ścianie (tyle, ile według grabarza sięga jej światło), żar pieczęci.</summary>
         public const double SWIATLO_POCHODNI = KopanieZiemi.ZASIEG_POCHODNI, SWIATLO_PIECZECI = 7;
-        /// <summary>Zostawiona pochodnia, dopalając się, przygasa najwyżej do tej części zasięgu.</summary>
+        /// <summary>Pochodnia dogasająca (KopanieZiemi.moc) świeci jeszcze co najmniej taką częścią zasięgu, póki nie zgaśnie.</summary>
         const double PRZYGASA_DO = 0.35;
 
         /// <summary>
@@ -372,9 +372,12 @@ namespace Trzewia.Symulacja
             if (st != null)
                 foreach (var p in st.pochodnie)
                 {
-                    var moc = p.porzuconaOd is double po ? Math.Max(PRZYGASA_DO, 1 - (sim.tick - po) / KopanieZiemi.PALI_SIE) : 1;
+                    var moc = Math.Max(PRZYGASA_DO, KopanieZiemi.moc(sim, p));
                     yield return new Swiatlo(p.px, p.py, glebia(p), SWIATLO_POCHODNI * moc);
                 }
+            // (21.12) pochodnie na słupach zbudowanych schodów — palą się zawsze, na schodach jest jasno
+            foreach (var (x, y, _, _) in BudowaSchodow.pochodnieSchodow(sim))
+                yield return new Swiatlo(x, y - 0.3, Glebia.LINA, SWIATLO_POCHODNI);
             // pieczęć zejścia żarzy się sama — w komorze rdzenia
             var pm = Pomnik.miejscePomnika(sim);
             yield return new Swiatlo(pm.x, pm.y - 0.5, Glebia.PIECZEC, SWIATLO_PIECZECI);
