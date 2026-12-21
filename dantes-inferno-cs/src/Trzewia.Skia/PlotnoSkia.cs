@@ -25,6 +25,18 @@ namespace Trzewia.Skia
         int szer, wys;
         /// <summary>Płótno zmienione od ostatniej migawki (drawImage tego płótna bierze wtedy nową).</summary>
         bool zmienione = true;
+
+        /// <summary>
+        /// Przed rysunkiem na tym płótnie: (20.12, wydajność) stara migawka puszczona od razu, nie dopiero przy następnej —
+        /// póki ktoś trzyma migawkę, Skia przy pierwszym rysunku kopiuje całe płótno (copy-on-write), a bufory rysowane co
+        /// klatkę (mapa światła, mrok, poświata) płaciły tak za pełną kopię w każdej klatce.
+        /// </summary>
+        void Zmien()
+        {
+            if (zmienione) return;
+            zmienione = true;
+            migawka?.Dispose(); migawka = null;
+        }
         SKImage? migawka;
 
         struct Stan
@@ -376,7 +388,7 @@ namespace Trzewia.Skia
         /// </summary>
         bool Przed(SKPaint p, SKRect? granice = null)
         {
-            zmienione = true;
+            Zmien();
             bool cien = Cien;
             p.ColorFilter = null;
             if (!s.bezGranic && s.filtr == null && !cien)
@@ -496,7 +508,7 @@ namespace Trzewia.Skia
         public void clearRect(double x, double y, double w, double h)
         {
             if (!S4(x, y, w, h) || w == 0 || h == 0) return;
-            zmienione = true;
+            Zmien();
             c.DrawRect(Prostokat(x, y, w, h), czyszczenie);
         }
 
@@ -780,6 +792,12 @@ namespace Trzewia.Skia
         {
             if (PamiecKoloru.TryGetValue(napis, out var f)) return f;
             SKColorFilter? wynik = null;
+            // (20.12, wydajność) kolejne funkcje barwne mnożą się w jedną macierz: każdy filtr koloru to osobne przejście
+            // po pikselach (rycina świata z „brightness saturate contrast” — trzy przejścia — kosztowała w rysunku
+            // procesorem 60 ms na klatkę zamiast 15). Wynik ten sam, bo łączymy tylko wtedy, gdy wcześniejsza macierz nie
+            // wyprowadza barwy poza [0, 1] — CSS (i Skia) przycina wynik każdej funkcji osobno.
+            float[]? macierz = null;
+            bool wZakresie = true;
             int i = 0;
             var t = napis.Trim();
             while (i < t.Length)
@@ -787,50 +805,80 @@ namespace Trzewia.Skia
                 while (i < t.Length && t[i] == ' ') i++;
                 if (i >= t.Length) break;
                 int nawias = t.IndexOf('(', i), koniec = t.IndexOf(')', i);
-                if (nawias < 0 || koniec < nawias) { wynik = null; break; }
+                if (nawias < 0 || koniec < nawias) { wynik = null; macierz = null; break; }
                 var nazwa = t.Substring(i, nawias - i).Trim();
                 var arg = t.Substring(nawias + 1, koniec - nawias - 1).Trim();
                 i = koniec + 1;
                 bool proc = arg.EndsWith("%", StringComparison.Ordinal);
                 if (!double.TryParse(arg.Replace("px", "").TrimEnd('%'), System.Globalization.NumberStyles.Float,
-                        System.Globalization.CultureInfo.InvariantCulture, out var v)) { wynik = null; break; }
+                        System.Globalization.CultureInfo.InvariantCulture, out var v)) { wynik = null; macierz = null; break; }
                 if (proc) v /= 100;
-                var cf = Barwny(nazwa, v);
-                if (cf == null) { wynik = null; break; }
-                wynik = wynik == null ? cf : SKColorFilter.CreateCompose(cf, wynik);
+                var m = MacierzBarwna(nazwa, v, out var zakres);
+                if (m == null) { wynik = null; macierz = null; break; }
+                if (macierz != null && wZakresie) macierz = Zloz(m, macierz);
+                else
+                {
+                    if (macierz != null) { var cf0 = Macierz5(macierz); wynik = wynik == null ? cf0 : SKColorFilter.CreateCompose(cf0, wynik); }
+                    macierz = m;
+                }
+                wZakresie = zakres;
             }
+            if (macierz != null) { var cf = Macierz5(macierz); wynik = wynik == null ? cf : SKColorFilter.CreateCompose(cf, wynik); }
             PamiecKoloru[napis] = wynik;
             return wynik;
         }
 
-        /// <summary>Funkcja barwna filtra CSS jako macierz koloru; null — to nie jest funkcja barwna (blur) albo nieznana.</summary>
-        static SKColorFilter? Barwny(string nazwa, double v)
+        /// <summary>Macierz 4×5 „b po a” (najpierw a, potem b) — jak SKColorFilter.CreateCompose(b, a) bez przycięcia pomiędzy.</summary>
+        static float[] Zloz(float[] b, float[] a)
+        {
+            var w = new float[20];
+            for (int r = 0; r < 4; r++)
+            {
+                for (int c = 0; c < 5; c++)
+                {
+                    double s = c == 4 ? b[r * 5 + 4] : 0;
+                    for (int k = 0; k < 4; k++) s += (double)b[r * 5 + k] * a[k * 5 + c];
+                    w[r * 5 + c] = (float)s;
+                }
+            }
+            return w;
+        }
+
+        /// <summary>
+        /// Funkcja barwna filtra CSS jako macierz 4×5; null — to nie jest funkcja barwna (blur) albo nieznana. `wZakresie` —
+        /// barwy z [0, 1] zostają w [0, 1] (wtedy następną funkcję można wmnożyć bez przycięcia pomiędzy).
+        /// </summary>
+        static float[]? MacierzBarwna(string nazwa, double v, out bool wZakresie)
         {
             float k = (float)v;
+            wZakresie = v >= 0 && v <= 1;
             switch (nazwa)
             {
-                case "brightness": return Macierz5(k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, 1, 0);
+                case "brightness": return new float[] { k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, 1, 0 };
                 case "contrast":
                     {
                         float p = (float)(0.5 - 0.5 * v);
-                        return Macierz5(k, 0, 0, 0, p, 0, k, 0, 0, p, 0, 0, k, 0, p, 0, 0, 0, 1, 0);
+                        return new float[] { k, 0, 0, 0, p, 0, k, 0, 0, p, 0, 0, k, 0, p, 0, 0, 0, 1, 0 };
                     }
                 case "grayscale":
                     {
+                        wZakresie = true;
                         float a = (float)(1 - Math.Min(1, v));
-                        return Macierz5(
+                        return new float[] {
                             0.2126f + 0.7874f * a, 0.7152f - 0.7152f * a, 0.0722f - 0.0722f * a, 0, 0,
                             0.2126f - 0.2126f * a, 0.7152f + 0.2848f * a, 0.0722f - 0.0722f * a, 0, 0,
                             0.2126f - 0.2126f * a, 0.7152f - 0.7152f * a, 0.0722f + 0.9278f * a, 0, 0,
-                            0, 0, 0, 1, 0);
+                            0, 0, 0, 1, 0 };
                     }
                 case "saturate":
-                    return Macierz5(
+                    return new float[] {
                         0.213f + 0.787f * k, 0.715f - 0.715f * k, 0.072f - 0.072f * k, 0, 0,
                         0.213f - 0.213f * k, 0.715f + 0.285f * k, 0.072f - 0.072f * k, 0, 0,
                         0.213f - 0.213f * k, 0.715f - 0.715f * k, 0.072f + 0.928f * k, 0, 0,
-                        0, 0, 0, 1, 0);
-                case "opacity": return Macierz5(1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, (float)Math.Clamp(v, 0, 1), 0);
+                        0, 0, 0, 1, 0 };
+                case "opacity":
+                    wZakresie = true;
+                    return new float[] { 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, (float)Math.Clamp(v, 0, 1), 0 };
                 default: return null;
             }
         }

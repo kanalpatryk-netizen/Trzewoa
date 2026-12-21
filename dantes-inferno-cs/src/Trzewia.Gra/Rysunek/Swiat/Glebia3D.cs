@@ -411,13 +411,12 @@ namespace Trzewia.Rysunek
                 ctx.restore();
             }
             // cień w kącie przy styku z bocznymi ścianami
+            // (20.12, wydajność) odcinki konturu złożone w łamane: setki osobnych kresek z okrągłymi końcami to setki
+            // konturów do obrysowania w każdym z pięciu obrysów konturu — łamana to jeden
+            var wszystkie = lancuchy(false);
+            var widoczne = lancuchy(true);
             ctx.beginPath();
-            foreach (var o in odcinki)
-            {
-                var (a2x, a2y) = rzut(cam, o.ax, o.ay, GLEBIA);
-                var (b2x, b2y) = rzut(cam, o.bx, o.by, GLEBIA);
-                ctx.moveTo(a2x, a2y); ctx.lineTo(b2x, b2y);
-            }
+            foreach (var l in wszystkie) lamana(ctx, cam, l, GLEBIA);
             ctx.strokeStyle = "rgba(8,5,4,0.34)"; ctx.lineWidth = Math.Max(2, z * 0.9 * sD); ctx.stroke();
             ctx.strokeStyle = "rgba(8,5,4,0.3)"; ctx.lineWidth = Math.Max(1, z * 0.35 * sD); ctx.stroke();
 
@@ -440,23 +439,21 @@ namespace Trzewia.Rysunek
                 gr.addColorStop(0, Barwa.Rgba(r, g, b, 1));
                 gr.addColorStop(0.55, Barwa.Rgba(r * 0.72, g * 0.7, b * 0.7, 1));
                 gr.addColorStop(1, Barwa.Rgba(r * 0.46, g * 0.44, b * 0.44, 1));
+                // szew między sąsiednimi ścianami (bez prześwitów): czworokąt wydłużony o 0,4 px na obu końcach odcinka
+                // zamiast obrysu tą samą barwą — (20.12, wydajność) jeden rysunek na ścianę zamiast dwóch
+                double ux = o.bx - o.ax, uy = o.by - o.ay, ul = Math.Sqrt(ux * ux + uy * uy);
+                ux = ul > 1e-9 ? ux / ul * 0.4 : 0; uy = ul > 1e-9 ? uy / ul * 0.4 : 0;
+                double u2x = b2x - a2x, u2y = b2y - a2y, u2l = Math.Sqrt(u2x * u2x + u2y * u2y);
+                u2x = u2l > 1e-9 ? u2x / u2l * 0.4 : 0; u2y = u2l > 1e-9 ? u2y / u2l * 0.4 : 0;
                 ctx.beginPath();
-                ctx.moveTo(o.ax, o.ay); ctx.lineTo(o.bx, o.by); ctx.lineTo(b2x, b2y); ctx.lineTo(a2x, a2y); ctx.closePath();
+                ctx.moveTo(o.ax - ux, o.ay - uy); ctx.lineTo(o.bx + ux, o.by + uy); ctx.lineTo(b2x + u2x, b2y + u2y); ctx.lineTo(a2x - u2x, a2y - u2y); ctx.closePath();
                 ctx.fillStyle = gr; ctx.fill();
-                // szew między sąsiednimi ścianami — ta sama barwa, cienko (bez prześwitów)
-                ctx.strokeStyle = gr; ctx.lineWidth = 0.8; ctx.stroke();
                 rysujFakture(ctx, cam, o, pos, z);
             }
 
             // ---- styk ścian z tylną ścianą (ciemny kant)
             ctx.beginPath();
-            foreach (var o in odcinki)
-            {
-                if (!o.widac) continue;
-                var (a2x, a2y) = rzut(cam, o.ax, o.ay, GLEBIA);
-                var (b2x, b2y) = rzut(cam, o.bx, o.by, GLEBIA);
-                ctx.moveTo(a2x, a2y); ctx.lineTo(b2x, b2y);
-            }
+            foreach (var l in widoczne) lamana(ctx, cam, l, GLEBIA);
             ctx.strokeStyle = "rgba(10,6,5,0.55)"; ctx.lineWidth = Math.Max(1, z * 0.05); ctx.stroke();
             ctx.restore();
 
@@ -465,10 +462,60 @@ namespace Trzewia.Rysunek
             ctx.beginPath(); ctx.rect(-z, yGruntu, cam.vw + 2 * z, cam.vh - yGruntu + z); ctx.clip();
             ctx.lineCap = "round";
             ctx.beginPath();
-            foreach (var o in odcinki) { ctx.moveTo(o.ax, o.ay); ctx.lineTo(o.bx, o.by); }
+            foreach (var l in wszystkie) lamana(ctx, cam, l, 0);
             ctx.strokeStyle = "rgba(20,12,9,0.85)"; ctx.lineWidth = Math.Max(1.2, z * 0.11); ctx.stroke();
             ctx.strokeStyle = "rgba(196,138,92,0.3)"; ctx.lineWidth = Math.Max(1, z * 0.045); ctx.stroke();
             ctx.restore();
+        }
+
+        static readonly Dictionary<(long, long), int> konce = new Dictionary<(long, long), int>();
+        static readonly List<int> nastepny = new List<int>();
+
+        static (long, long) Klucz(double x, double y) => ((long)Math.Round(x * 64), (long)Math.Round(y * 64));
+
+        /// <summary>
+        /// Odcinki konturu (wszystkie albo tylko widoczne) złożone w łamane — punkty przekroju po kolei. Kontur z marching
+        /// squares jest zamknięty, więc odcinki łączą się końcami (koniec jednego to początek następnego, w tym samym
+        /// kierunku obejścia); gdzie łańcuch się urywa (brzeg widoku, odcinek pominięty), zaczyna się nowa łamana.
+        /// </summary>
+        static List<List<(double x, double y)>> lancuchy(bool tylkoWidoczne)
+        {
+            var wynik = new List<List<(double x, double y)>>();
+            int n = odcinki.Count;
+            konce.Clear(); nastepny.Clear();
+            var poprzedni = new bool[n];
+            for (int i = 0; i < n; i++)
+            {
+                nastepny.Add(-1);
+                if (tylkoWidoczne && !odcinki[i].widac) continue;
+                konce[Klucz(odcinki[i].ax, odcinki[i].ay)] = i;
+            }
+            for (int i = 0; i < n; i++)
+            {
+                if (tylkoWidoczne && !odcinki[i].widac) continue;
+                if (konce.TryGetValue(Klucz(odcinki[i].bx, odcinki[i].by), out var j) && j != i && !poprzedni[j]) { nastepny[i] = j; poprzedni[j] = true; }
+            }
+            var uzyty = new bool[n];
+            void Idz(int start)
+            {
+                var l = new List<(double x, double y)> { (odcinki[start].ax, odcinki[start].ay) };
+                for (int i = start; i >= 0 && !uzyty[i]; i = nastepny[i]) { uzyty[i] = true; l.Add((odcinki[i].bx, odcinki[i].by)); }
+                wynik.Add(l);
+            }
+            // najpierw łańcuchy otwarte (od odcinka bez poprzednika), potem zamknięte pętle
+            for (int i = 0; i < n; i++) if (!uzyty[i] && !poprzedni[i] && (!tylkoWidoczne || odcinki[i].widac)) Idz(i);
+            for (int i = 0; i < n; i++) if (!uzyty[i] && (!tylkoWidoczne || odcinki[i].widac)) Idz(i);
+            return wynik;
+        }
+
+        /// <summary>Łamana (punkty przekroju) na głębokości d dopisana do bieżącej ścieżki.</summary>
+        static void lamana(IPlotno ctx, Camera cam, List<(double x, double y)> l, double d)
+        {
+            for (int k = 0; k < l.Count; k++)
+            {
+                var (x, y) = d == 0 ? l[k] : rzut(cam, l[k].x, l[k].y, d);
+                if (k == 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
         }
 
         static double NX(int tx, int k) => k == 1 || k == 2 ? tx + 1 : tx;

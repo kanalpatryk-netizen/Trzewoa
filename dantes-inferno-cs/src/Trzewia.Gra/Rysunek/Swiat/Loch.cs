@@ -201,6 +201,7 @@ namespace Trzewia.Rysunek
             var w = sim.world; var z = cam.zoom;
             var v = wKadrze(cam, r, mur);
             if (v == null) return;
+            if (co == 1 && tloZPamieci(ctx, sim, cam, r, jas, stare)) return;
             for (var y = v.y0; y <= v.y1; y++) for (var x = v.x0; x <= v.x1; x++)
                 {
                     if (!w.inb(x, y) || !widziany(sim, x, y)) continue;
@@ -209,6 +210,54 @@ namespace Trzewia.Rysunek
                     if (w.passable(x, y)) { if (wSrodku && (co & 1) != 0) tlo(ctx, cam, x, y, z, jas, stare); }
                     else if ((co & 2) != 0 && w.tile.d[i] == T.STONE && !w.wBramie(x, y)) cios(ctx, cam, x, y, z, jas);
                 }
+        }
+
+        /// <summary>Gotowa tylna ściana jednego wnętrza: obraz, jego klucz (wnętrze, skala, stan kafli) i skala pikseli.</summary>
+        sealed class TloWnetrza { public IPlotno? obraz; public double x0, y0, x1, y1, jas, z, px; public bool stare; public ulong stan; }
+
+        static readonly List<TloWnetrza> tla = new List<TloWnetrza>();
+
+        /// <summary>
+        /// (20.12, wydajność) Tylna ściana wnętrza (same `tlo` na pustych, widzianych kaflach) z gotowego obrazu: rysuje się
+        /// go raz na skalę i stan kafli, a potem tylko przykleja w głębi (Glebia3D.naTylnejScianie). Kafel po kaflu (trzy
+        /// prostokąty na kafel, setki kafli lochu, komnaty i przedproża) kosztowało kilkanaście ms procesora na klatkę.
+        /// Fałsz — rysuj po staremu (za duży obraz).
+        /// </summary>
+        static bool tloZPamieci(IPlotno ctx, Sim sim, Camera cam, Prost r, double jas, bool stare)
+        {
+            var w = sim.world; var z = cam.zoom;
+            var m = ctx.getTransform();
+            var px = Math.Sqrt(Math.Abs(m.a * m.d - m.b * m.c));
+            if (!(px > 0.05) || double.IsNaN(px)) return false;
+            // stan kafli wnętrza: puste i widziane (FNV) — zmienia się, gdy lud coś odkryje albo wykuje
+            ulong stan = 14695981039346656037UL;
+            for (var y = r.y0; y <= r.y1; y++)
+                for (var x = r.x0; x <= r.x1; x++)
+                {
+                    ulong k = !w.inb(x, y) ? 3UL : (w.passable(x, y) ? 1UL : 0UL) | (widziany(sim, x, y) ? 2UL : 0UL);
+                    stan = (stan ^ k) * 1099511628211UL;
+                }
+            TloWnetrza? t = null;
+            foreach (var q in tla) if (q.x0 == r.x0 && q.y0 == r.y0 && q.x1 == r.x1 && q.y1 == r.y1 && q.stare == stare && q.jas == jas) { t = q; break; }
+            if (t == null) { t = new TloWnetrza { x0 = r.x0, y0 = r.y0, x1 = r.x1, y1 = r.y1, jas = jas, stare = stare }; tla.Add(t); }
+            if (t.obraz == null || t.z != z || t.px != px || t.stan != stan)
+            {
+                // obraz o pół kafla szerszy z każdej strony (prostokąty tła wystają o 0,6 px), w pikselach płótna
+                double szer = (r.x1 - r.x0 + 2) * z * px, wys = (r.y1 - r.y0 + 2) * z * px;
+                if (szer > 4096 || wys > 4096 || szer < 1 || wys < 1) { (t.obraz as IDisposable)?.Dispose(); t.obraz = null; return false; }
+                (t.obraz as IDisposable)?.Dispose();
+                var c = Plotno.Nowe((int)Math.Ceiling(szer), (int)Math.Ceiling(wys));
+                c.scale(px, px);
+                // kamera, w której lewy górny róg obrazu to (x0 − ½, y0 − ½) świata
+                var k = new Camera(0, 0) { zoom = z, x = r.x0 - 0.5, y = r.y0 - 0.5 };
+                for (var y = r.y0; y <= r.y1; y++)
+                    for (var x = r.x0; x <= r.x1; x++)
+                        if (w.inb(x, y) && widziany(sim, x, y) && w.passable(x, y)) tlo(c, k, x, y, z, jas, stare);
+                t.obraz = c; t.z = z; t.px = px; t.stan = stan;
+            }
+            var o = t.obraz!;
+            ctx.drawImage(o, cam.toScreenX(r.x0 - 0.5), cam.toScreenY(r.y0 - 0.5), o.width / px, o.height / px);
+            return true;
         }
 
         // ── etap 8 (Krąg ze zmianami): duża dźwignia zamiast kotła ───────────────────────────────────────────────────

@@ -212,6 +212,85 @@ namespace Trzewia.Rysunek
             return new PunktyLudzika { glowa = glowaS, kark = kark, dlonL = dlonL, dlonP = dlonP, stopaL = stopaL, stopaP = stopaP, kolL = kolL, kolP = kolP, pas = ((biodro.x + kark.x) / 2, (biodro.y + kark.y) / 2) };
         }
 
+        // ---------------------------------------------------------------- duszki tłumu
+
+        /// <summary>Gotowy obrazek żarłoka w jednej pozie i wielkości: płótno i położenie biodra na nim (piksele płótna).</summary>
+        sealed class Duszek { public IPlotno obraz = null!; public double bx, by, hL, skala; }
+
+        static readonly Dictionary<(long poza, int wielkosc), Duszek> duszki = new Dictionary<(long, int), Duszek>();
+        /// <summary>Tyle duszków najwyżej (potem wszystkie od nowa) — kilkanaście MB w najgorszym razie.</summary>
+        const int DUSZKOW = 3000;
+        /// <summary>Krok kąta stawów w duszku (rad) i krok wielkości (mnożnik) — przy ~30 px wzrostu ok. pół piksela.</summary>
+        const double KROK_KATA = 0.09, KROK_WIELKOSCI = 1.12;
+
+        static long Kat(double k) => (long)Math.Round(k / KROK_KATA) & 0xFF;
+        static long Ulamek(double u) => (long)Math.Round(Math.Max(0, Math.Min(1, u)) * 5) & 0xF;
+
+        /// <summary>
+        /// (20.12, wydajność) Żarłok z tłumu tarasu jako gotowy obrazek: pozę zaokrągla się do kroku kąta, wzrost do kroku
+        /// wielkości, a obrazek rysuje się raz (tak samo jak rysujLudzika) i potem tylko przykleja. Setki potępionych w błocie
+        /// rysowane od zera (każdy to kilkadziesiąt ścieżek) zjadały ok. 30 ms procesora na klatkę — tu ułamek milisekundy.
+        /// Tak samo ciała w zwałach i grzęzawiskach tarasu i wisielcy w lochu. Tylko pozy bez ran (z ranami — po staremu);
+        /// biodro w (0, 0), wzrost `h`, jak rysujLudzika.
+        /// </summary>
+        public static void rysujLudzikaDuszkiem(IPlotno ctx, double h, PozaLudzika p)
+        {
+            if (!Nowy || h <= 0 || p.bezRekiL || p.bezRekiP || p.bezNogiL || p.bezNogiP || p.bezGlowy || p.trzewia || p.polowa != null)
+            { rysujLudzika(ctx, h, p); return; }
+            // skala płótna w pikselach (płyta bywa skalowana do ekranu) — duszek ma ostrość prawdziwych pikseli
+            var m = ctx.getTransform();
+            var px = Math.Sqrt(Math.Abs(m.a * m.d - m.b * m.c));
+            if (!(px > 0.05) || double.IsNaN(px)) { rysujLudzika(ctx, h, p); return; }
+            var hPx = h * px;
+            if (hPx < 3 || hPx > 400) { rysujLudzika(ctx, h, p); return; }
+            var wielkosc = (int)Math.Round(Math.Log(hPx) / Math.Log(KROK_WIELKOSCI));
+            // poza zaokrąglona: z niej też liczy się rysunek, więc ten sam klucz to zawsze ten sam obrazek
+            var q = p;
+            double Zaokr(double k) => Math.Round(k / KROK_KATA) * KROK_KATA;
+            double ZaokrU(double u) => Math.Round(Math.Max(0, Math.Min(1, u)) * 5) / 5;
+            q.tulow = Zaokr(p.tulow); q.glowa = Zaokr(p.glowa);
+            q.ramieL = Zaokr(p.ramieL); q.lokiecL = Zaokr(p.lokiecL); q.ramieP = Zaokr(p.ramieP); q.lokiecP = Zaokr(p.lokiecP);
+            q.udoL = Zaokr(p.udoL); q.kolanoL = Zaokr(p.kolanoL); q.udoP = Zaokr(p.udoP); q.kolanoP = Zaokr(p.kolanoP);
+            q.usta = ZaokrU(p.usta); q.brzuch = ZaokrU(p.brzuch); q.bloto = ZaokrU(p.bloto); q.krew = ZaokrU(p.krew);
+            long klucz = Kat(q.tulow) | Kat(q.glowa) << 8 | Kat(q.ramieL) << 16 | Kat(q.lokiecL) << 24 | Kat(q.ramieP) << 32
+                | Kat(q.lokiecP) << 40 | Kat(q.udoL) << 48 | Kat(q.kolanoL) << 56;
+            long klucz2 = Kat(q.udoP) | Kat(q.kolanoP) << 8 | Ulamek(q.usta) << 16 | Ulamek(q.brzuch) << 20 | Ulamek(q.bloto) << 24 | Ulamek(q.krew) << 28;
+            var k = (klucz * 1000003L) ^ klucz2;
+            if (!duszki.TryGetValue((k, wielkosc), out var d))
+            {
+                if (duszki.Count >= DUSZKOW) WyczyscDuszki();
+                d = ZrobDuszka(q, Math.Pow(KROK_WIELKOSCI, wielkosc), px);
+                duszki[(k, wielkosc)] = d;
+            }
+            // duszek ma wzrost d.hL (w jednostkach płótna przy skali px); tu — h
+            var f = h / d.hL;
+            var sk = f / d.skala;
+            ctx.drawImage(d.obraz, -d.bx * sk, -d.by * sk, d.obraz.width * sk, d.obraz.height * sk);
+        }
+
+        /// <summary>Ile duszków narysowano od startu (pomiar wydajności).</summary>
+        public static int DuszkowZrobionych;
+
+        static Duszek ZrobDuszka(in PozaLudzika q, double hPx, double px)
+        {
+            DuszkowZrobionych++;
+            // pole: od biodra ~1,15 wzrostu w każdą stronę w poziomie, 1,25 w górę i 0,75 w dół (leżący, klęczący, ręce w górze)
+            int w = (int)Math.Ceiling(hPx * 2.3) + 4, hh = (int)Math.Ceiling(hPx * 2.0) + 4;
+            double bx = Math.Round(hPx * 1.15) + 2, by = Math.Round(hPx * 1.25) + 2;
+            var c = Plotno.Nowe(w, hh);
+            c.imageSmoothingEnabled = true;
+            c.translate(bx, by);
+            c.scale(px, px);
+            rysujLudzika(c, hPx / px, q);
+            return new Duszek { obraz = c, bx = bx, by = by, hL = hPx / px, skala = px };
+        }
+
+        static void WyczyscDuszki()
+        {
+            foreach (var d in duszki.Values) (d.obraz as IDisposable)?.Dispose();
+            duszki.Clear();
+        }
+
         /// <summary>Oderwana głowa (szczątki): kikut szyi w (0, 0), `kat` — obrót.</summary>
         public static void rysujOderwanaGlowe(IPlotno ctx, double h, double kat)
         {

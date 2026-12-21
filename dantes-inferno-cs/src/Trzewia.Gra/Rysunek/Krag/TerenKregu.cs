@@ -235,7 +235,7 @@ namespace Trzewia.Rysunek
                 ctx.save();
                 ctx.translate(cam.toScreenX(px), y + h * zan);
                 ctx.scale(los(o.ziarno + i * 19) < 0.5 ? 1 : -1, 1);
-                Ludzik.rysujLudzika(ctx, h, poza);
+                Ludzik.rysujLudzikaDuszkiem(ctx, h, poza);
                 ctx.restore();
             }
             ctx.restore();
@@ -567,7 +567,7 @@ namespace Trzewia.Rysunek
                     ctx.rotate((los(zi * 13) - 0.5) * 0.35);
                     ctx.scale(los(zi * 11) < 0.5 ? 1 : -1, 1);
                     if (warstwa == 0) ctx.globalAlpha = 0.8;
-                    Ludzik.rysujLudzika(ctx, h, poza);
+                    Ludzik.rysujLudzikaDuszkiem(ctx, h, poza);
                     ctx.restore();
                 }
             }

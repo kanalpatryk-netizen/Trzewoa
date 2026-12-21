@@ -239,7 +239,7 @@ namespace Trzewia.Rysunek
                 // (oprawa, etap 7c: biodro tak wysoko, by stopy i kolana stały na ziemi — nie wisiały nad nią)
                 ctx.translate(sx, sy - hp * (lezy ? 0.08 : Ludzik.punkty(1, poza).Dno));
                 ctx.scale(p.face, 1);
-                Ludzik.rysujLudzika(ctx, hp, poza);
+                Ludzik.rysujLudzikaDuszkiem(ctx, hp, poza);
                 ctx.restore();
                 // błoto oblepia stopy (na tarasie — kałuża)
                 ctx.fillStyle = p.gora ? "rgba(44,42,30,0.85)" : "rgba(40,36,28,0.6)";
