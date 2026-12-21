@@ -434,7 +434,7 @@ namespace Trzewia.Aplikacja
                     },
                     grabarzeNaPlan("kuznia", "Zaznacz grabarzy (A) i dotknij planu — wykują izbę.", p => p.naZiemi != true),
                 },
-                koniec = T("Kuźnia przerabia żelazo na zbroję dla rycerza, warsztat — złoto na wiarę. Żelazo i złoto grabarze wybierają z żył: rdzawej i złotej skały. Gotowa izba pojawi się w oknie grabarza jako „Pracuj w kuźni”."),
+                koniec = T("Kuźnia przerabia srebro na zbroję dla rycerza, warsztat — złoto na wiarę. Srebro i złoto grabarze wybierają z żył: rdzawej i złotej skały. Gotowa izba pojawi się w oknie grabarza jako „Pracuj w kuźni”."),
             },
 
             // 12 ------------------------------------------------------------------------------------- drzewo ulepszeń
@@ -456,7 +456,7 @@ namespace Trzewia.Aplikacja
                     },
                     new Krok
                     {
-                        tekst = T("Trzy gałęzie: obrażenia płaci się krwią, chód — jedzeniem z worów, kopanie — żelazem. Dotknij pierwszego węzła kopania."),
+                        tekst = T("Trzy gałęzie: obrażenia płaci się krwią, chód — jedzeniem z worów, kopanie — srebrem. Dotknij pierwszego węzła kopania."),
                         wskaz = s => s.gra.poleUlepszen("kup", "kopanie") is { } p ? Wskazanie.Pole(new Obszar(p.x, p.y, p.w, p.h), "kup") : null,
                         gotowe = (s, _) => DrzewoUlepszen.poziom(s.gra.sim, "kopanie") >= 1,
                     },

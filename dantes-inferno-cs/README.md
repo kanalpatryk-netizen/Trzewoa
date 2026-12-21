@@ -42,7 +42,7 @@ Względem Dante's Inferno beta 1.0 w przeglądarce (szczegóły, pomiary i decyz
   Szczegóły niżej, w „Taras, Cerber i ofiara z łbów”.
 - **Drzewo ulepszeń zamiast ekwipunku** (od 17.12): ekwipunek zniknął. Jest jedno drzewo ulepszeń dla całej szóstki
   (medalion przy księdze albo klawisz **U**), w trzech gałęziach po 8 węzłów: obrażenia za krew, chód za jedzenie,
-  kopanie za żelazo. Okno postaci jest według rysunku: witraż roli w kolorze postaci, przed nim oddychające popiersie,
+  kopanie za srebro. Okno postaci jest według rysunku: witraż roli w kolorze postaci, przed nim oddychające popiersie,
   a w 6 polach jej umiejętności.
 - **Nowy samouczek na łące** (od 12.12): stary samouczek w kręgu Dantego zniknął. Nauka toczy się teraz na łące, z dala
   od piekła i kopalni: obóz pielgrzymów z kapliczką, zagroda z owcami, las po bokach, a pod trawą ziemia i skała.
@@ -287,7 +287,7 @@ wstrząs) i ekran gaśnie. Wygrana to „uwolnienie”. Po napisach końcowych j
 Trzy gałęzie po 8 węzłów, kupowanych po kolei:
 - obrażenia za krew, +12% na węzeł;
 - chód za jedzenie, +5% na węzeł;
-- kopanie za żelazo, +10% na węzeł.
+- kopanie za srebro, +10% na węzeł.
 
 Bez kupionych węzłów wszystko liczy się jak dawniej.
 
@@ -314,7 +314,7 @@ teksturę. Samouczek ma uczyć wszystkiego co jest do tej pory dostępne w grze 
 
 **Świat** (`World.generujLake`, flaga `Sim.laka`, zawsze to samo ziarno): równa łąka, a na niej obóz pielgrzymów —
 namioty, ognisko, worki z jabłkami, kapliczka przydrożna (ołtarz łąki), rzeźnia i zagroda owiec z ciężką bramą na
-łańcuchach, którą podnosi dźwignia. Po bokach pagórki z lasem. Pod trawą darń i ziemia, niżej skała z żyłami żelaza
+łańcuchach, którą podnosi dźwignia. Po bokach pagórki z lasem. Pod trawą darń i ziemia, niżej skała z żyłami srebra
 i złota, a pod obozem stara grota z kamieniem. Nad ziemią jest dzień (niebo, słońce, chmury, dalekie wzgórza), mrok
 zaczyna się pod darnią. Zmiany kręgu (taras, potępieni, Cerber) na łące nie działają — co tik liczy się `Laka.tik`.
 Krąg Dantego liczy bit w bit to samo co przedtem (odcisk partii botów jest identyczny).
@@ -351,7 +351,7 @@ Krąg Dantego liczy bit w bit to samo co przedtem (odcisk partii botów jest ide
 8. Szyb w głąb — schody w ziemię, pochodnia na ścianie.
 9. Korytarz — od dna szybu w bok.
 10. Ciemność — obłęd pod ziemią, druga strona księgi.
-11. Izba w skale — kuźnia wykuta pod ziemią; warsztat, żyły żelaza i złota.
+11. Izba w skale — kuźnia wykuta pod ziemią; warsztat, żyły srebra i złota.
 12. Ekwipunek — okno ekwipunku rycerza (kwadracik w jego oknie albo I), przeszywanica ze skrzyni zamiast
     kolczugi, statystyki, „Ulepsz” przy mieczu (kolejka kuźni).
 13. Dom na łące — ta sama sypialnia na trawie, stawiana z drewna.

@@ -168,7 +168,7 @@ namespace Trzewia.Aplikacja
             {
                 $"{czas(s.tick)} · tik {JS.S(s.tick)} · {(DEV.pauza ? "pauza dewelopera" : t)} · {JS.S(tikowNaSek)} tik/s · {JS.S(fps)} kl/s · krok {JS.ToFixed(DEV.msKroku, 2)} ms",
                 $"lud {JS.S(r.pobozny + r.robotnik + r.rycerz)}: mnisi {JS.S(r.pobozny)} · grabarze {JS.S(r.robotnik)} · rycerze {JS.S(r.rycerz)} · jedzenie {JS.S(Wiadro.porcjiWWiadrach(s))} porcji · wiadro za {JS.S(Math.Ceiling(Wiadro.doNastepnego(s) / 120))} s",
-                $"wiara {JS.S(Math.Floor(s.wiara))} · krew {JS.S(Math.Floor(s.krew))} · żelazo {JS.S(s.zelazo)} · złoto {JS.S(s.zloto)} · oddanie {JS.S(round((wierni?.devotion ?? 0) * 100))}% · sen {JS.S(round(s.sen * 100))}% · pęknięć {JS.S(s.rytual.pekniecia)}{(s.rytual.otwarta ? " · rdzeń otwarty" : "")}",
+                $"wiara {JS.S(Math.Floor(s.wiara))} · krew {JS.S(Math.Floor(s.krew))} · srebro {JS.S(s.zelazo)} · złoto {JS.S(s.zloto)} · oddanie {JS.S(round((wierni?.devotion ?? 0) * 100))}% · sen {JS.S(round(s.sen * 100))}% · pęknięć {JS.S(s.rytual.pekniecia)}{(s.rytual.otwarta ? " · rdzeń otwarty" : "")}",
                 Dlon.opisDloni(s),
             };
             stanSwiata = string.Join("\n", linie);
@@ -804,7 +804,7 @@ namespace Trzewia.Aplikacja
                 przycisk(ctx, "+100 wiary", () => sim().wiara += 100),
                 przycisk(ctx, "+100 krwi", () => sim().krew += 100),
                 // Alpha: kruszce do prób kuźni i warsztatu (żelazo to szara sztabka na liczniku)
-                przycisk(ctx, "+10 żelaza", () => sim().zelazo += 10, "na zbroję w kuźni"),
+                przycisk(ctx, "+10 srebra", () => sim().zelazo += 10, "na zbroję w kuźni"),
                 przycisk(ctx, "+10 złota", () => sim().zloto += 10, "na krzyże w warsztacie"),
                 przycisk(ctx, "+ wiadro", () => Wiadro.wiadroTeraz(sim()), "pełne wiadro zjeżdża od razu, przy najgłodniejszych"),
                 przycisk(ctx, "sen → 0", () => sim().sen = 0, "powieka podnosi się"),

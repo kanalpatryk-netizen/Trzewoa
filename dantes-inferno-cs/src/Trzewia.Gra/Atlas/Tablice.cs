@@ -293,8 +293,8 @@ namespace Trzewia.Atlas
             new Tablica
             {
                 id = "kruszce", grupa = "zasoby", nazwa = "Kruszce", lacina = "Ferrum et aurum",
-                opis = $"Żelazo i złoto — dwie liczby w księdze, obok wiary, krwi i jedzenia. Nikt ich nie nosi: gdy grabarz rozbije kafel rudy, okruch sam leci do księgi i dodaje {S(KRUSZCE.zelazoZaKafel)} żelaza albo {S(KRUSZCE.zlotoZaKafel)} złota. Żelazo leży w kępach rdzawej rudy w płytkiej warstwie, tuż pod salą; złoto — w żółtych grudkach pod dnami jaskiń w warstwie środkowej, głębiej i twardsze. Wskaż zaznaczonemu grabarzowi rudę, a wykuje całą kępę — kafel po kaflu, najdalej {S(POLECENIA.zylaZasieg)} kafli od wskazanego. W dół schodzi stopniami, a podłogi pod złotą kreską drogi wiernych nie rusza.",
-                kiedy = "Kop, póki jest czas: z żelaza kuźnia wykuje zbroję dla rycerza, a ze złota warsztat zrobi krzyże i różańce, które zamienią się w wiarę. Po złoto trzeba zejść głęboko — a jedzenie jest tylko w sali, więc pilnuj, żeby grabarz miał którędy wrócić (schodami, po linie albo drogą wiernych).",
+                opis = $"Srebro i złoto — dwie liczby w księdze, obok wiary, krwi i jedzenia. Nikt ich nie nosi: gdy grabarz rozbije kafel rudy, okruch sam leci do księgi i dodaje {S(KRUSZCE.zelazoZaKafel)} srebra albo {S(KRUSZCE.zlotoZaKafel)} złota. Srebro leży w kępach rdzawej rudy w płytkiej warstwie, tuż pod salą; złoto — w żółtych grudkach pod dnami jaskiń w warstwie środkowej, głębiej i twardsze. Wskaż zaznaczonemu grabarzowi rudę, a wykuje całą kępę — kafel po kaflu, najdalej {S(POLECENIA.zylaZasieg)} kafli od wskazanego. W dół schodzi stopniami, a podłogi pod złotą kreską drogi wiernych nie rusza.",
+                kiedy = "Kop, póki jest czas: ze srebra kuźnia wykuje zbroję dla rycerza, a ze złota warsztat zrobi krzyże i różańce, które zamienią się w wiarę. Po złoto trzeba zejść głęboko — a jedzenie jest tylko w sali, więc pilnuj, żeby grabarz miał którędy wrócić (schodami, po linie albo drogą wiernych).",
                 rycina = kruszce,
             },
             new Tablica
@@ -307,7 +307,7 @@ namespace Trzewia.Atlas
             new Tablica
             {
                 id = "kuznia", grupa = "zasoby", nazwa = "Kuźnia", lacina = "Fabrica armorum",
-                opis = $"Grabarz przy kowadle wykuwa z żelaza kolejne części zbroi rycerza: {string.Join(", ", POMIESZCZENIA.kuznia.czesci.Select(c => $"{c.nazwa} ({S(c.zelazo)} żelaza)"))}. Palenisko bucha, młot dzwoni, iskry lecą w takt uderzeń, a gotowa część błyska nad kowadłem i trafia na wieszak. Bez żelaza grabarz czeka, a nad kuźnią widać, czego brakuje.",
+                opis = $"Grabarz przy kowadle wykuwa ze srebra kolejne części zbroi rycerza: {string.Join(", ", POMIESZCZENIA.kuznia.czesci.Select(c => $"{c.nazwa} ({S(c.zelazo)} srebra)"))}. Palenisko bucha, młot dzwoni, iskry lecą w takt uderzeń, a gotowa część błyska nad kowadłem i trafia na wieszak. Bez srebra grabarz czeka, a nad kuźnią widać, czego brakuje.",
                 kiedy = "Kuj zbroję przed walką z Cerberem. Gotowe części czekają na wieszaku, aż rycerz przyjdzie je założyć. Ile zostało do końca ulepszenia, widać w oknie ekwipunku.",
                 rycina = kuzniaRycina,
             },
@@ -316,8 +316,8 @@ namespace Trzewia.Atlas
             new Tablica
             {
                 id = "warstwy", grupa = "krag", nazwa = "Warstwy kręgu", lacina = "Strata circuli",
-                opis = "Pod tarasem trzeciego kręgu, gdzie w błocie leżą żarłocy, a Cerber obchodzi swoich, ciągnie się skała. Z tarasu prowadzą w dół dwa szyby: szerszy — pod rozetą katedry, z której pada światło na ołtarz — i węższy, w którym wisi lina; oba do sali z ołtarzem. Nad salą leży czapa skały nie do ruszenia, a cały krąg otacza gruba rama, której nikt nie przekuje. Niżej trzy warstwy: płytka — miękka skała i kępy rdzawego żelaza; środkowa — zwykła skała, małe jaskinie ze złotem pod dnem i ruiny; głęboka — twarda skała, kuje się najwolniej. Na samym dole loch, a w nim krypta z pieczęcią zejścia do kręgu czwartego.",
-                kiedy = "Każda warstwa w dół to dłuższa droga z powrotem do zapasów. Żelazo leży tuż pod salą, po złoto trzeba zejść do środkowej, a droga wiernych prowadzi przez wszystkie trzy — z zakrętem przez starą komnatę z dźwignią — aż do stalowej bramy lochu.",
+                opis = "Pod tarasem trzeciego kręgu, gdzie w błocie leżą żarłocy, a Cerber obchodzi swoich, ciągnie się skała. Z tarasu prowadzą w dół dwa szyby: szerszy — pod rozetą katedry, z której pada światło na ołtarz — i węższy, w którym wisi lina; oba do sali z ołtarzem. Nad salą leży czapa skały nie do ruszenia, a cały krąg otacza gruba rama, której nikt nie przekuje. Niżej trzy warstwy: płytka — miękka skała i kępy rdzawego srebra; środkowa — zwykła skała, małe jaskinie ze złotem pod dnem i ruiny; głęboka — twarda skała, kuje się najwolniej. Na samym dole loch, a w nim krypta z pieczęcią zejścia do kręgu czwartego.",
+                kiedy = "Każda warstwa w dół to dłuższa droga z powrotem do zapasów. Srebro leży tuż pod salą, po złoto trzeba zejść do środkowej, a droga wiernych prowadzi przez wszystkie trzy — z zakrętem przez starą komnatę z dźwignią — aż do stalowej bramy lochu.",
                 rycina = warstwyRycina,
             },
             new Tablica

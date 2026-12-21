@@ -275,7 +275,7 @@ namespace Trzewia.Symulacja
                 if (droga(sim, c, (sx, sy) => Math.Abs(sx - x) <= 1 && Math.Abs(sy - y) <= 1 && stoi(sim, sx, sy), 9000) == null) continue;
                 if (wydajPolecenie(sim, c, "idz", x, y) == null)
                 {
-                    mysl(sim, $"{imie(c)}: kop żyłę {(ruda == "zelazo" ? "żelaza — na zbroję rycerza" : "złota — na krzyże w warsztacie")}");
+                    mysl(sim, $"{imie(c)}: kop żyłę {(ruda == "zelazo" ? "srebra — na zbroję rycerza" : "złota — na krzyże w warsztacie")}");
                     return true;
                 }
             }

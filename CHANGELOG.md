@@ -11,6 +11,9 @@ aktualny wygląd księgi na tą”. Sam wygląd, bez nowego systemu.
 - Prawa karta: „zasoby” i nazwy małą literą, ikony z obrazka (złoty krzyż, kropla krwi, jabłko, srebrne i złote monety,
   zielona pięść oddania) — te same ikony w lotach zasobów, oknie ulepszeń i atlasie. Udziec i mięso zostały z kreski.
 - Przewracana kartka i zagięty róg w tym samym stylu (beż, czarny obrys). Księga atlasu została z pergaminu.
+- **Żelazo to teraz srebro** (decyzja użytkownika, jak na obrazku: „Srebro w całej grze”): wszystkie napisy gry, atlas,
+  samouczek, podpowiedzi i `WIZJA.md`. W kodzie zasób dalej nazywa się `zelazo` (zapisy gry bez zmian). Przymiotniki
+  przedmiotów („żelazny uchwyt”, „Żelazne ramię”) zostały.
 
 ## TRZEWIA: chodzenie w głąb, światło i mrok — na `main` — 20.12
 Gałąź `claude/project-thread-i02rag` (od `main` 272e8fa), scalona z `main` 20.12 po początku gry (prośba użytkownika:

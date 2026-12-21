@@ -31,14 +31,14 @@ trzeba czegoś dokładnie: walka, wyprawa na taras, dźwignia. Reszta szóstki �
 - Pilnuje jedzenia: racje, zapasy w sali, a gdy się skończą — wyprawy na taras po trupy, pod nosem Cerbera.
 - Posyła mnichów do modlitwy i patrzy, kto zaczyna wariować.
 - Wydaje zasoby w jednym, wspólnym dla całej szóstki drzewie ulepszeń na dole ekranu: obrażenia (płaci się krwią),
-  szybkość chodu (jedzeniem), szybkość kopania (żelazem). Ekwipunku nie ma — to był błąd.
+  szybkość chodu (jedzeniem), szybkość kopania (srebrem). Ekwipunku nie ma — to był błąd.
 
 Rytuały, wydarzenia, drzewo ulepszeń i reszta to przyprawy. Jeśli zaczynają zajmować więcej uwagi niż kopanie i głód,
 coś poszło nie tak.
 
 ## Przebieg partii
 1. **Zejście.** Szóstka schodzi do sali z ołtarzem. Jedzenie jest, światła prawie nie ma. Pierwsze korytarze,
-   pomieszczenia, żelazo.
+   pomieszczenia, srebro.
 2. **Głód.** Zapasy się kończą: mniejsze racje, trupy z tarasu, rosnący obłęd. Grabarze kopią drogę wiernych do bramy
    lochu.
 3. **Pieczęć.** Mnisi modlą się w krypcie, rycerz trzyma wartę, pieczęć pęka w trzech stanach. Pod nią jest ołtarz
@@ -93,7 +93,7 @@ Balans: bot sprawdza, czy da się wygrać. Czy gra jest dobra, sprawdzają ludzi
 ## Do sprawdzenia: czy to służy filarom?
 Te rzeczy zostały z wcześniejszych wersji, kiedy gracz był górą, a nie prowadził szóstkę. Nie usuwamy ich teraz —
 testy pokażą, czy coś wnoszą. Każda na końcu zostaje, bo służy filarowi, albo wylatuje.
-- Trzy osobne miary wiary: **wiara, krew i oddanie** (razem z jedzeniem, żelazem i złotem to sześć liczb w księdze).
+- Trzy osobne miary wiary: **wiara, krew i oddanie** (razem z jedzeniem, srebrem i złotem to sześć liczb w księdze).
 - **Karty wydarzeń**, które zatrzymują czas.
 - **Dłoń anielska** i **dłoń z otchłani** (także jej pomoc Cerberowi w walce).
 - **Zabytki** w ruinach („weź / zostaw”).

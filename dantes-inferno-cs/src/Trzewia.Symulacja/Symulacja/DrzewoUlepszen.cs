@@ -145,7 +145,7 @@ namespace Trzewia.Symulacja
         public static string nazwaZasobu(string zasob, bool dopelniacz = false) => zasob switch
         {
             "krew" => dopelniacz ? "krwi" : "krew",
-            "zelazo" => dopelniacz ? "żelaza" : "żelazo",
+            "zelazo" => dopelniacz ? "srebra" : "srebro",
             _ => dopelniacz ? "jedzenia" : "jedzenie",
         };
 

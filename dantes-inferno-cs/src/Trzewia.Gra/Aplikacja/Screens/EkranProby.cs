@@ -290,7 +290,7 @@ public sealed class EkranProby : Ekran
         ctx.fillStyle = "rgba(176,160,132,0.95)";
         var sek = Math.Floor(sim.tick / TEMPO.tikowNaSekunde);
         ctx.fillText($"czas gry {Math.Floor(sek / 60):00}:{sek % 60:00} ({sim.tick} tików, ×{tempo}) · krok symulacji {msKroku * 1000:F0} µs · " +
-                     $"żywych {zywych} · krew {sim.krew:F0} · wiara {sim.wiara:F0} · żelazo {sim.zelazo} · złoto {sim.zloto} · " +
+                     $"żywych {zywych} · krew {sim.krew:F0} · wiara {sim.wiara:F0} · srebro {sim.zelazo} · złoto {sim.zloto} · " +
                      $"pęknięć {sim.rytual.pekniecia} · sen {sim.sen:F2}", plX, dy + 54);
         ctx.fillText($"kamera {cam.x:F1}, {cam.y:F1}, przybliżenie {cam.zoom:F2} · mysz {myszX:F0}, {myszY:F0} · " +
                      $"klawisz „{ostatniKlawisz}” → {ostatniaAkcja}", plX, dy + 76);

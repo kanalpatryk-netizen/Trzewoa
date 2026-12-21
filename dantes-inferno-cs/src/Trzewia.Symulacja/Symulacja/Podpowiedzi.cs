@@ -198,8 +198,8 @@ namespace Trzewia.Symulacja
                 {
                     kandydaci.Add(new Podpowiedz
                     {
-                        tekst = "Pod salą leży rdzawa ruda. Zaznacz grabarza i wskaż ją — wykuje całą kępę, a żelazo samo spłynie do licznika.",
-                        cel = new CelPodpowiedzi { x = best.Value.x, y = best.Value.y, r = 3, tekst = "żelazo" },
+                        tekst = "Pod salą leży rdzawa ruda. Zaznacz grabarza i wskaż ją — wykuje całą kępę, a srebro samo spłynie do licznika.",
+                        cel = new CelPodpowiedzi { x = best.Value.x, y = best.Value.y, r = 3, tekst = "srebro" },
                         waga = 40,
                     });
                 }
