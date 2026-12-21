@@ -158,6 +158,35 @@ namespace Trzewia.Symulacja
             return k >= liczbaStopni(sp) ? sp.ye : sp.ys + k * wysokoscStopnia();
         }
 
+        /// <summary>
+        /// (21.12, prośba Patryka: „schody mają mieć na filarach pochodnie, przez co zawsze jest tam jasno”) Pochodnie na
+        /// słupie schodów: co pół obrotu spirali, na przemian z prawej i z lewej strony słupa — zawsze po tej stronie, po której
+        /// akurat nie ma stopni (w połowie wysokości między dwoma przejściami). Wiszą tylko przy zbudowanych stopniach i palą się
+        /// bez przerwy (nie gasną jak pochodnie grabarzy). Zwraca uchwyt (x, y — pierścień na słupie), stronę słupa (1 — prawa,
+        /// −1 — lewa) i numer (ujemny, żeby nie mylił się z pochodniami grabarzy). Liczone ze stanu budowy — nic nie idzie do zapisu.
+        /// </summary>
+        public static IEnumerable<(double x, double y, double strona, double id)> pochodnieSchodow(Sim sim)
+        {
+            var w = sim.world;
+            var s = sim.lud.schody;
+            if (s == null) yield break;
+            for (int n = 0; n < w.odcinkiDrogi.Count && n < s.odcinki.Count; n++)
+            {
+                if (s.odcinki[n].stopni <= 0) continue;
+                var sp = spirala(sim, w.odcinkiDrogi[n]);
+                var szczyt = wysokoscSzczytu(sim, n);
+                for (int j = 0; ; j++)
+                {
+                    var y = sp.ys + SCHODY.obrot * 0.5 * (j + 1);
+                    if (y > sp.ye - 0.6) break;
+                    if (y < szczyt + 0.4) continue;
+                    // na wysokości ys + (j+1)·obrot/2 stopnie są po lewej (j parzyste) albo po prawej (j nieparzyste)
+                    var strona = j % 2 == 0 ? 1.0 : -1.0;
+                    yield return (sp.c + strona * (sp.rn + 0.04), y, strona, -(1 + n * 1000 + j));
+                }
+            }
+        }
+
         /// <summary>Etap odcinka (z ostatniego tiku budowy).</summary>
         public static string etapOdcinka(Sim sim, double n) => JS.At(stanSchodow(sim).odcinki, n)?.etap ?? "kopanie";
 

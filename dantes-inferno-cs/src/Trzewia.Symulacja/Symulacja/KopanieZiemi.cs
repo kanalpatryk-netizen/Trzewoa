@@ -112,8 +112,13 @@ namespace Trzewia.Symulacja
         public const double ZASIEG_POCHODNI = 10;
         /// <summary>Po pochodnię wraca najwyżej z tak daleka (kafle w linii prostej); dalej — zapala nową.</summary>
         public const double PO_POCHODNIE_MAKS = 40;
-        /// <summary>Zostawiona pochodnia dopala się tyle tików (3 minuty).</summary>
+        /// <summary>
+        /// Pochodnia na ścianie pali się tyle tików (3 minuty) od zapalenia i gaśnie sama — także ta, przy której grabarz
+        /// wciąż kuje (21.12, prośba Patryka: „zwykłe pochodnie mają się same gasić po 3 minutach”); wtedy zapala nową.
+        /// Pod koniec (PRZYGASA — ostatnia część czasu) płomień słabnie.
+        /// </summary>
         public const double PALI_SIE = 7200 * 3;
+        public const double PRZYGASA = 0.25;
         /// <summary>Po tylu tikach bez kucia grabarz odkłada narzędzia (następnym razem znów je przygotuje).</summary>
         public const double ODKLADA_NARZEDZIA = 120 * 20;
         /// <summary>Faza chodzenia (po pochodnię, z koszem, z powrotem) trwa najwyżej tyle — dłużej: nie dojdzie.</summary>
@@ -322,6 +327,10 @@ namespace Trzewia.Symulacja
             return null;
         }
 
+        /// <summary>Moc pochodni na ścianie (0..1): pełna, a w ostatniej części czasu palenia (PRZYGASA) słabnie do zera.</summary>
+        public static double moc(Sim sim, PochodniaScienna p) =>
+            Math.Max(0, Math.Min(1, (1 - (sim.tick - p.od) / PALI_SIE) / PRZYGASA));
+
         /// <summary>Czy światło pochodni sięga głowy postaci. (20.12, światło i mrok: sięga kulą — liczy się też odległość w głąb.)</summary>
         public static bool oswietla(PochodniaScienna p, Creature c)
             => JS.Hypot(JS.Hypot(c.x - p.px, c.y - 0.7 - p.py), p.d is double d ? (c.gd ?? 0) - d : 0) <= ZASIEG_POCHODNI;
@@ -417,7 +426,8 @@ namespace Trzewia.Symulacja
                         c.pochodnia = null;
                     }
                 }
-                st.pochodnie.RemoveAll(p => p.porzuconaOd != null && sim.tick - p.porzuconaOd >= PALI_SIE);
+                // każda pochodnia na ścianie gaśnie sama po PALI_SIE od zapalenia (jej grabarz, jeśli wciąż kuje, zapala nową)
+                st.pochodnie.RemoveAll(p => sim.tick - p.od >= PALI_SIE);
                 foreach (var k in st.kupki.ToList())
                 {
                     if (ile(k) <= 1e-6 || !w.inb(k.x, k.y) || !w.passable(k.x, k.y)) { st.kupki.Remove(k); continue; }
