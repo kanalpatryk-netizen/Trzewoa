@@ -32,7 +32,14 @@ namespace Trzewia.Rysunek
     }
 
     /// <summary>Miejsce na zasób w księdze: ikona (środek x, linia pisma y), rozmiar ikony, pismo i szerokość wiersza.</summary>
-    public struct MiejsceZasobu { public double x, y, s, pismo, szer; }
+    public struct MiejsceZasobu
+    {
+        public double x, y, s, pismo, szer;
+        /// <summary>(21.12) Nazwa i liczba z lewej strony ikony, dosunięte do niej (prawa kolumna zasobów).</summary>
+        public bool tekstZLewej;
+        /// <summary>Ikona z tekstem obok — do dymków i podświetleń.</summary>
+        public Obszar obszar => tekstZLewej ? new Obszar(x - s / 2 - Math.Max(6, s * 0.3) - szer, y - s / 2, szer + Math.Max(6, s * 0.3) + s, s) : new Obszar(x - s / 2, y - s / 2, s + Math.Max(6, s * 0.3) + szer, s);
+    }
 
     /// <summary>Rozkład kart księgi: lewa — „Twój lud” (trzy medaliony), prawa — „Zasoby”.</summary>
     public sealed class UkladKsiegi
@@ -101,37 +108,45 @@ namespace Trzewia.Rysunek
             };
         }
 
+        /// <summary>Cała księga na ekranie — z oprawą (21.12: tu leży obrazek księgi, KsiegaObraz).</summary>
+        public static Obszar obszarKsiegi(UkladDolu u) => new Obszar(u.ksiega.x - u.oprawa, u.ksiega.y - u.oprawa, u.ksiega.w + u.oprawa * 2, u.ksiega.h + u.oprawa * 2);
+
         /// <summary>
-        /// Rozkład kart księgi. 2.12 (prosty wygląd — Ksiega.cs): lewa karta — trzy ramki ról pod nagłówkiem (pod każdą
-        /// nazwa), prawa — zasoby w trzech wierszach i dwóch kolumnach: ikona (x, y — środek, s — rozmiar), obok nazwa
-        /// i liczba (pismo — rozmiar liczby, szer — miejsce na tekst obok ikony).
+        /// Rozkład kart księgi. 21.12 (księga z obrazka użytkownika — KsiegaObraz): treść leży na kartach obrazka. Lewa
+        /// karta — nagłówek i trzy godła ról po skosie, jak na obrazku: grabarze nisko z lewej, mnisi w środku, rycerze
+        /// wysoko z prawej, pod każdym nazwa. Prawa — zasoby w trzech wierszach i dwóch kolumnach: w lewej ikona, obok
+        /// nazwa i liczba; w prawej odwrotnie — nazwa i liczba dosunięte do ikony przy brzegu karty (x, y — środek ikony,
+        /// s — rozmiar, pismo — rozmiar liczby, szer — miejsce na tekst obok ikony).
         /// </summary>
         public static UkladKsiegi ukladKsiegi(UkladDolu u)
         {
-            var k = u.ksiega; var pol = k.w / 2;
-            double grzbiet = Math.Max(12, k.w * 0.025), brzeg = Math.Max(14, k.w * 0.035), gora = Math.Max(8, k.h * 0.06), dol = Math.Max(8, k.h * 0.06);
-            var lewa = new Obszar(k.x + brzeg, k.y + gora, pol - brzeg - grzbiet, k.h - gora - dol);
-            var prawa = new Obszar(k.x + pol + grzbiet, k.y + gora, pol - brzeg - grzbiet, k.h - gora - dol);
-            var naglowek = Math.Max(13, Math.Min(20, k.h * 0.11));
-            // lewa karta: ramki ról w rzędzie pod nagłówkiem, pod każdą nazwa
-            double gornaRamek = lewa.y + naglowek * 1.85, kolumna = lewa.w / 3;
-            double wysRamki = Math.Max(30, lewa.y + lewa.h - gornaRamek - naglowek * 1.3);
-            double ry = wysRamki / 2, rx = Math.Min(kolumna * 0.4, ry * 0.8);
-            var role = new[] { "robotnik", "pobozny", "rycerz" };
-            var medaliony = role.Select((rola, i) => (rola, lewa.x + kolumna * (i + 0.5), gornaRamek + ry, rx, ry)).ToArray();
-            // prawa karta: wiara, krew, jedzenie po lewej (większe), żelazo, złoto, oddanie po prawej
-            double y0 = prawa.y + naglowek * 1.5, wiersz = (prawa.y + prawa.h - y0) / 3;
-            double szerL = prawa.w * 0.53, szerP = prawa.w - szerL;
-            double sL = Math.Max(18, Math.Min(34, wiersz * 0.62)), sP = sL * 0.9;
-            double pL = Math.Max(14, Math.Min(24, wiersz * 0.44)), pP = pL * 0.92;
+            var r = obszarKsiegi(u);
+            var lewa = KsiegaObraz.Tresc(r, true);
+            var prawa = KsiegaObraz.Tresc(r, false);
+            var naglowek = Math.Max(13, Math.Min(22, lewa.h * 0.14));
+            // lewa karta: godła po skosie (wysokość godła z proporcji obrazka: 192 × 253)
+            double podpis = Math.Max(12, naglowek * 0.72) * 1.15;
+            double wysG = Math.Max(30, Math.Min(lewa.h - podpis - 2, Math.Min(lewa.h * 0.52, lewa.w * 0.3 * 253 / 192)));
+            double ry = wysG / 2, rx = ry * 192 / 253, calosc = wysG + podpis;
+            double yNisko = lewa.y + lewa.h - calosc + ry, yWysoko = lewa.y + ry;
+            var medaliony = new (string rola, double x, double y, double rx, double ry)[]
+            {
+                ("robotnik", lewa.x + lewa.w * 0.17, yNisko, rx, ry),
+                ("pobozny", lewa.x + lewa.w * 0.5, (yNisko + yWysoko) / 2, rx, ry),
+                ("rycerz", lewa.x + lewa.w * 0.84, yWysoko, rx, ry),
+            };
+            // prawa karta: wiara, krew, jedzenie w lewej kolumnie, żelazo, złoto, oddanie w prawej
+            double y0 = prawa.y + naglowek * 1.45, wiersz = (prawa.y + prawa.h - y0) / 3;
+            double s = Math.Max(18, Math.Min(40, wiersz * 0.8));
+            double pismo = Math.Max(14, Math.Min(24, wiersz * 0.42));
             double yW(int i) => y0 + wiersz * (i + 0.5);
-            double odstep(double s) => Math.Max(6, s * 0.3);
-            MiejsceZasobu duzy(int i) => new MiejsceZasobu { x = prawa.x + 4 + sL / 2, y = yW(i), s = sL, pismo = pL, szer = szerL - 4 - sL - odstep(sL) - 10 };
-            MiejsceZasobu maly(int i) => new MiejsceZasobu { x = prawa.x + szerL + sP / 2, y = yW(i), s = sP, pismo = pP, szer = szerP - sP - odstep(sP) - 4 };
+            double odstep = Math.Max(6, s * 0.3), polowa = prawa.w / 2;
+            MiejsceZasobu lewy(int i) => new MiejsceZasobu { x = prawa.x + s / 2, y = yW(i), s = s, pismo = pismo, szer = polowa - s - odstep - 6 };
+            MiejsceZasobu prawy(int i) => new MiejsceZasobu { x = prawa.x + prawa.w - s / 2, y = yW(i), s = s, pismo = pismo, szer = polowa - s - odstep - 6, tekstZLewej = true };
             var zasoby = new Dictionary<string, MiejsceZasobu>
             {
-                ["wiara"] = duzy(0), ["krew"] = duzy(1), ["jedzenie"] = duzy(2),
-                ["zelazo"] = maly(0), ["zloto"] = maly(1), ["oddanie"] = maly(2),
+                ["wiara"] = lewy(0), ["krew"] = lewy(1), ["jedzenie"] = lewy(2),
+                ["zelazo"] = prawy(0), ["zloto"] = prawy(1), ["oddanie"] = prawy(2),
             };
             return new UkladKsiegi { lewa = lewa, prawa = prawa, naglowek = naglowek, medaliony = medaliony, zasoby = zasoby };
         }

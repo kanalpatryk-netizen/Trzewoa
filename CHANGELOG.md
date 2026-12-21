@@ -1,5 +1,17 @@
 # Zmiany
 
+## TRZEWIA: księga z obrazka użytkownika — 21.12
+Gałąź `claude/project-thread-ayxy1r` (od `main` 2917f36). Prośba użytkownika, z obrazkiem otwartej księgi: „Zmień
+aktualny wygląd księgi na tą”. Sam wygląd, bez nowego systemu.
+- Księga ludu pod płytą to teraz rysunek użytkownika (`dane/grafika/ksiega/`, `Rysunek/Interfejs/KsiegaObraz.cs`):
+  ciemnoczerwona oprawa i gładkie beżowe karty z czarnym obrysem. Obrazek jest węższy niż miejsce na księgę, więc
+  rozciągają się tylko karty, a brzegi i grzbiet zostają w proporcjach.
+- Lewa karta: czerwony nagłówek z klamrą, godła ról po skosie jak na obrazku (kilof, krzyż, miecz w pierścieniach
+  ociekających smołą) z odznaką liczby; zaznaczona rola — złoty pierścień i złota nazwa, pusta — przygaszona.
+- Prawa karta: „zasoby” i nazwy małą literą, ikony z obrazka (złoty krzyż, kropla krwi, jabłko, srebrne i złote monety,
+  zielona pięść oddania) — te same ikony w lotach zasobów, oknie ulepszeń i atlasie. Udziec i mięso zostały z kreski.
+- Przewracana kartka i zagięty róg w tym samym stylu (beż, czarny obrys). Księga atlasu została z pergaminu.
+
 ## TRZEWIA: chodzenie w głąb, światło i mrok — na `main` — 20.12
 Gałąź `claude/project-thread-i02rag` (od `main` 272e8fa), scalona z `main` 20.12 po początku gry (prośba użytkownika:
 „Scal wszystko co jeszcze scalone nie jest na main”). Prośba użytkownika: „postacie ma się dać wysłać gdziekolwiek
