@@ -233,7 +233,7 @@ namespace Trzewia.Symulacja
                     var zyla = kruszecKafla(w.get(x, y));
                     c.polecenie = zyla != null ? new Polecenie { typ = "kop", x = x, y = y, od = sim.tick, zyla = zyla, zx = x, zy = y, zylaIle = 0 } : new Polecenie { typ = "kop", x = x, y = y, od = sim.tick };
                     c.odmowa = null;
-                    zapisz(sim, "praca", $"{kto(sim, c)}: rozkaz — {(zyla != null ? $"kop żyłę {(zyla == "zelazo" ? "żelaza" : "złota")} od" : "kop do")} ({JS.S(x)}, {JS.S(y)})", x, y);
+                    zapisz(sim, "praca", $"{kto(sim, c)}: rozkaz — {(zyla != null ? $"kop żyłę {(zyla == "zelazo" ? "srebra" : "złota")} od" : "kop do")} ({JS.S(x)}, {JS.S(y)})", x, y);
                     return null;
                 }
                 var p = najblizszaPodloga(sim, x, y, P.celPromien);

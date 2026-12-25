@@ -33,7 +33,7 @@ namespace Trzewia.Rysunek
         {
             ["sypialnia"] = ("sen w niej zdejmuje osłabienia", "dotknij skały — plan stanie pod kursorem; kują go robotnicy"),
             ["warsztat"] = ("robotnicy zamieniają w nim złoto w wiarę", "dotknij skały — plan stanie pod kursorem; kują go robotnicy"),
-            ["kuznia"] = ("z żelaza wykuwa zbroję rycerza", "dotknij skały — plan stanie pod kursorem; kują go robotnicy"),
+            ["kuznia"] = ("ze srebra wykuwa zbroję rycerza", "dotknij skały — plan stanie pod kursorem; kują go robotnicy"),
             ["korytarz"] = ("przejście w bok, na 2 kafle wysokości", "przeciągnij w bok od miejsca, gdzie stoi lud"),
             ["szyb"] = ("proste schody w dół — da się nimi wrócić", "przeciągnij w dół i w bok od miejsca, gdzie stoi lud"),
             ["lina"] = ("lud wchodzi po niej wyżej niż o stopień", "dotknij skały, której uczepi się hak — lina spadnie do podłogi"),

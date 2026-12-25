@@ -102,7 +102,7 @@ namespace Trzewia.Atlas
             napis("taras", X(0.02), gora - h * 0.018);
             napis("szyb", sx + w * 0.09, gora + h * 0.07);
             napis("sala", sx + w * 0.17, salaY + h * 0.012);
-            napis("płytka — żelazo", X(0.02), lerp(h * 0.22, yP, 0.55));
+            napis("płytka — srebro", X(0.02), lerp(h * 0.22, yP, 0.55));
             napis("środkowa — złoto, ruiny", X(0.02), lerp(yP, yS, 0.12));
             napis("głęboka", X(0.02), lerp(yS, dno, 0.35));
             napis("krypta", sx + w * 0.31, ky + h * 0.012);

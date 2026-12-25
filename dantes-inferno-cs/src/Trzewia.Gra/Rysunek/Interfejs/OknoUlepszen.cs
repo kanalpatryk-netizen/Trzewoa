@@ -190,7 +190,7 @@ namespace Trzewia.Rysunek
                 linia = $"„{podKursorem.nazwa}” — {podKursorem.opis} {procent(galazPod.zaWezel)}: {galazPod.skutek}. ({stan})";
                 kolor = nrPod == poz && DrzewoUlepszen.czemuNie(sim, galazPod.id) != null ? "rgba(236,140,110,0.98)" : "rgba(240,222,180,0.95)";
             }
-            else { linia = "Każdy węzeł działa od razu na całą szóstkę. Obrażenia płaci się krwią, chód — jedzeniem z worów i wiader, kopanie — żelazem."; kolor = "rgba(196,176,140,0.85)"; }
+            else { linia = "Każdy węzeł działa od razu na całą szóstkę. Obrażenia płaci się krwią, chód — jedzeniem z worów i wiader, kopanie — srebrem."; kolor = "rgba(196,176,140,0.85)"; }
             ctx.fillStyle = kolor;
             var linie = OknoPostaci.lamLinie(ctx, linia, o.w - pad * 2, 2);
             for (int i = 0; i < linie.Count; i++) ctx.fillText(linie[i], o.x + pad, o.y + o.h - pad - (linie.Count - 1 - i) * rozmiar * 1.15);

@@ -1053,7 +1053,7 @@ namespace Trzewia.Rysunek
             // etap 3f: rycerz w kuźni zakłada części z wieszaka
             if (r == "kuznia" && rycerzy != 0 && robotnikow == 0)
                 return naWieszaku != 0 ? ($"załóż zbroję z wieszaka ({Js.Js.S(naWieszaku)} {(naWieszaku == 1 ? "część" : "części")})", true) : ("nie ma części na wieszaku", false);
-            if (robotnikow != 0) return (r == "warsztat" ? "pracuj: krzyże ze złota" : rycerzy != 0 ? "pracuj: zbroja z żelaza (rycerz ją założy)" : "pracuj: zbroja z żelaza", true);
+            if (robotnikow != 0) return (r == "warsztat" ? "pracuj: krzyże ze złota" : rycerzy != 0 ? "pracuj: zbroja ze srebra (rycerz ją założy)" : "pracuj: zbroja ze srebra", true);
             return (innych != 0 ? "wejdź do środka (pracują tu grabarze)" : "", true);
         }
     }

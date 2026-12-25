@@ -80,7 +80,7 @@ namespace Trzewia.Rysunek
                 Q.Add(bud ? new Mozliwosc { akcja = "droga", nazwa = "Buduj schody drogi wiernych", opis = "szyb jest wykopany — od dołu osadzają w nim kamienne stopnie: dwóch murarzy na rusztowaniu, jeden kręci kołowrotem, który opuszcza im stopnie", ids = E(B), ok = true }
                     : new Mozliwosc { akcja = "droga", nazwa = "Kop drogę wiernych", opis = A.laka ? "kopią drogę wiernych: schodami z obozu w dół, do groty ze starym kamieniem — tam modlą się mnisi" : $"kopią drogę wiernych: szyb od wnęki przy sali w dół do starej komnaty z {("dźwignią")}, a z niej drugi szyb w dół, na przedproże lochu; schody stawia się w wykopanym szybie, od dołu", ids = E(B), ok = Y >= 0, powod = i });
                 if (I("warsztat") != null) Q.Add(new Mozliwosc { akcja = "warsztat", nazwa = "Pracuj w warsztacie", opis = "ze złota robią krzyże — każdy staje się wiarą", ids = E(B), ok = A.zloto > 0, powod = "nie ma złota" });
-                if (I("kuznia") != null) Q.Add(new Mozliwosc { akcja = "kuznia", nazwa = "Pracuj w kuźni", opis = "z żelaza wykuwają części zbroi rycerza", ids = E(B), ok = A.zelazo > 0, powod = "nie ma żelaza" });
+                if (I("kuznia") != null) Q.Add(new Mozliwosc { akcja = "kuznia", nazwa = "Pracuj w kuźni", opis = "ze srebra wykuwają części zbroi rycerza", ids = E(B), ok = A.zelazo > 0, powod = "nie ma srebra" });
             }
             if (o.Count > 0 && I("kuznia") != null)
             {

@@ -315,7 +315,7 @@ namespace Trzewia.Rysunek
 
         static readonly Dictionary<string, string> NAPIS_ZASOBU = new Dictionary<string, string>
         {
-            ["wiara"] = "Wiara", ["krew"] = "Krew", ["jedzenie"] = "Jedzenie", ["zelazo"] = "Żelazo", ["zloto"] = "Złoto", ["oddanie"] = "Oddanie",
+            ["wiara"] = "Wiara", ["krew"] = "Krew", ["jedzenie"] = "Jedzenie", ["zelazo"] = "Srebro", ["zloto"] = "Złoto", ["oddanie"] = "Oddanie",
         };
         /// <summary>Ostatnio pokazana liczba każdego zasobu — przy zmianie liczba na chwilę rośnie, obok wznosi się „+N”.</summary>
         sealed class Ostatnia { public double n, t, roznica; public bool wiecej; }

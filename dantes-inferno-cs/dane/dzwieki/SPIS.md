@@ -242,7 +242,7 @@ Razem: 329 plików.
 | `swiat/wiadro-1.mp3` | wiadro z jedzeniem wyłania się ze stropu (skrzyp kołowrotu, stuk drewna) | 3.32 s |
 | `swiat/wiadro-2.mp3` | wiadro z jedzeniem wyłania się ze stropu (skrzyp kołowrotu, stuk drewna) | 3.29 s |
 | `swiat/wiadro-3.mp3` | wiadro z jedzeniem wyłania się ze stropu (skrzyp kołowrotu, stuk drewna) | 3.36 s |
-| `swiat/kruszec-zelazo.mp3` | okruch żelaza wpada do licznika | 0.21 s |
+| `swiat/kruszec-zelazo.mp3` | okruch srebra wpada do licznika | 0.21 s |
 | `swiat/kruszec-zloto.mp3` | okruch złota wpada do licznika | 0.46 s |
 | `swiat/kropla.mp3` | kropla krwi wpada do misy albo do licznika | 0.19 s |
 | `swiat/zawal-1.mp3` | góra zawala się nad ludem (łoskot) | 4.03 s |

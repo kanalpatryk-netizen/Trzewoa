@@ -424,7 +424,7 @@ namespace Trzewia.Symulacja
                     if (cz == null) { pom.brak = "zbroja gotowa"; continue; }
                     if (pom.zaplacone != true)
                     {
-                        if (sim.zelazo < cz.zelazo) { pom.brak = $"brak żelaza ({cz.nazwa}: {JS.S(cz.zelazo)})"; continue; }
+                        if (sim.zelazo < cz.zelazo) { pom.brak = $"brak srebra ({cz.nazwa}: {JS.S(cz.zelazo)})"; continue; }
                         sim.zelazo -= cz.zelazo; pom.zaplacone = true; pom.postep = 0; pom.brak = null;
                     }
                     pom.postep = (pom.postep ?? 0) + (1 + 0.5 * (ilu - 1)) / cz.tikow;

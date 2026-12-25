@@ -52,7 +52,7 @@ public class DrzewoUlepszenTesty
         sim.zelazo = 0;
         var powod = DrzewoUlepszen.kup(sim, "kopanie");
         Assert.NotNull(powod);
-        Assert.Contains("żelaza", powod);
+        Assert.Contains("srebra", powod);
         Assert.Equal(0, DrzewoUlepszen.poziom(sim, "kopanie"));
         sim.zelazo = 1;
         Assert.Null(DrzewoUlepszen.kup(sim, "kopanie"));

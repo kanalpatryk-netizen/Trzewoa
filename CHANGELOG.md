@@ -1,5 +1,12 @@
 # Zmiany
 
+## TRZEWIA: żelazo to teraz srebro — 21.12 (25.12: bez nowej księgi)
+Gałąź `claude/project-thread-ayxy1r` (od `main` 2917f36).
+- **Żelazo to teraz srebro** (decyzja użytkownika z 21.12: „Srebro w całej grze”): wszystkie napisy gry, atlas,
+  samouczek, podpowiedzi i `WIZJA.md`. W kodzie zasób dalej nazywa się `zelazo` (zapisy gry bez zmian). Przymiotniki
+  przedmiotów („żelazny uchwyt”, „Żelazne ramię”) zostały.
+- Księga z obrazka użytkownika (21.12) cofnięta 25.12 na jego prośbę: „usun ta nowa ksiege” — wraca księga z pergaminu.
+
 ## TRZEWIA: chodzenie w głąb, światło i mrok — na `main` — 20.12
 Gałąź `claude/project-thread-i02rag` (od `main` 272e8fa), scalona z `main` 20.12 po początku gry (prośba użytkownika:
 „Scal wszystko co jeszcze scalone nie jest na main”). Prośba użytkownika: „postacie ma się dać wysłać gdziekolwiek

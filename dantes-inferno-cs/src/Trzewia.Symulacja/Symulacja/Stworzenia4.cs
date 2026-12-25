@@ -201,7 +201,7 @@ namespace Trzewia.Symulacja
                 {
                     c.jx = p.x; c.jy = p.y; c.dig = 0; c.droga = null;
                     zamiar(plan != null ? $"kuje plan: {NAZWA_POMIESZCZENIA[plan.rodzaj]} — tak kazałeś"
-                        : p.zyla != null ? $"kuje żyłę {(p.zyla == "zelazo" ? "żelaza" : "złota")} — tak kazałeś" : "kuje tam, gdzie kazałeś", Job.DIG, Z);
+                        : p.zyla != null ? $"kuje żyłę {(p.zyla == "zelazo" ? "srebra" : "złota")} — tak kazałeś" : "kuje tam, gdzie kazałeś", Job.DIG, Z);
                     return true;
                 }
                 bool obok(double x, double y) => siega(x, y, p.x, p.y) && KopanieZiemi.stanowisko(sim, x, y);

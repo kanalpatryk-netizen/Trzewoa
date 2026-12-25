@@ -38,7 +38,7 @@ namespace Trzewia.Symulacja
             while (u.Count > 0 && (u.Count >= K.urobekMaks || sim.tick - u[0].tik > K.urobekTikow)) u.RemoveAt(0);
             u.Add(new Urobek { x = x, y = y, rodzaj = rodzaj, ile = ile, tik = sim.tick });
             // kronika sumuje urobek z krótkiego okna w jeden wpis
-            var nazwa = rodzaj == "zelazo" ? "żelaza" : "złota";
+            var nazwa = rodzaj == "zelazo" ? "srebra" : "złota";
             sim.gdzie(x + 0.5, y + 0.5).log($"{"Grabarze wykuli kruszec: +"}{JS.S(ile)} {nazwa}.", "swiat",
                 "urobek-" + rodzaj, n => $"{"Grabarze wykuli kruszec: +"}{JS.S(n * ile)} {nazwa}.");
         }
