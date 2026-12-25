@@ -17,11 +17,6 @@
 // z poniszczonego pergaminu z nadpalonymi brzegami i zaschniętą krwią (KsiegaPergamin.cs); pismo na kartach atramentem,
 // nagłówki czerwienią rubryk, postacie ról narysowane wprost na karcie, odznaki i plakietka racji. Dymki
 // i zwinięta księga zostały ciemne.
-//
-// 21.12 — prośba użytkownika, z obrazkiem: „Zmień aktualny wygląd księgi na tą”. Księga ludu jest rysunkiem użytkownika
-// (KsiegaObraz.cs): ciemnoczerwona oprawa, gładkie beżowe karty z czarnym obrysem; na lewej karcie czerwony nagłówek
-// i godła ról po skosie (pierścienie ociekające smołą), na prawej „zasoby” małą literą z ikonami z obrazka w dwóch
-// kolumnach. Pergamin (KsiegaPergamin.cs) został w księdze atlasu.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -76,6 +71,12 @@ namespace Trzewia.Rysunek
                 return (uint)(x ^ (int)((uint)x >> 16)) / 4294967296.0;
             }
         }
+        static int hashTekstu(string t)
+        {
+            int h = 7;
+            unchecked { for (int i = 0; i < t.Length; i++) h = h * 31 + t[i]; }
+            return h;
+        }
 
         /// <summary>
         /// Prosty napis krojem `kroj` (`waga` — np. "600"): bez przechyłu i cieni; za szeroki (`maxW`) ściska się
@@ -114,29 +115,6 @@ namespace Trzewia.Rysunek
             ctx.restore();
         }
 
-        /// <summary>Czerwień nagłówków na obrazku księgi (21.12).</summary>
-        static readonly (double r, double g, double b) CZERWIEN_NAGLOWKA = (196, 8, 8);
-
-        /// <summary>
-        /// (21.12) Nagłówek karty jak na obrazku księgi: czerwony napis krojem Tytuł, pod nim czerwona kreska zagięta
-        /// na końcach w dół.
-        /// </summary>
-        static void naglowekKsiegi(IPlotno ctx, string tekst, double x, double y, double rozmiar, double maxW)
-        {
-            var barwa = rgbA(CZERWIEN_NAGLOWKA, 1);
-            var w = napis(ctx, tekst, x, y, rozmiar, barwa, Ink.SERIF_TYTUL, "center", maxW);
-            double d = w / 2 + rozmiar * 0.2, yl = y + rozmiar * 0.32, hak = rozmiar * 0.28;
-            ctx.save();
-            ctx.strokeStyle = barwa; ctx.lineWidth = Math.Max(1.4, rozmiar * 0.1); ctx.lineCap = "round"; ctx.lineJoin = "round";
-            ctx.beginPath(); ctx.moveTo(x - d, yl); ctx.lineTo(x + d, yl); ctx.stroke();
-            foreach (var kier in new double[] { -1, 1 })
-            {
-                double kx = x + kier * d;
-                ctx.beginPath(); ctx.moveTo(kx, yl - hak * 0.55); ctx.quadraticCurveTo(kx + kier * hak * 0.15, yl, kx, yl + hak); ctx.stroke();
-            }
-            ctx.restore();
-        }
-
         static void zaokraglony(IPlotno ctx, double x, double y, double w, double h, double r)
         {
             ctx.beginPath();
@@ -168,9 +146,6 @@ namespace Trzewia.Rysunek
         /// </summary>
         public static void ikonaZasobu(IPlotno ctx, string rodzaj, double x, double y, double s, double teraz, (double poziom, bool malo, bool pelna)? krew = null)
         {
-            // (21.12) ikony z obrazka księgi użytkownika (dane/grafika/ksiega): złoty krzyż, kropla krwi, jabłko, srebrne
-            // i złote monety; udziec i surowe mięso — dalej z kreski
-            if (ikonaZObrazka(ctx, rodzaj, x, y, s)) return;
             ctx.save();
             ctx.translate(x, y);
             ctx.lineJoin = "round"; ctx.lineCap = "round";
@@ -298,22 +273,9 @@ namespace Trzewia.Rysunek
         /// </summary>
         public static string ikonaJedzenia(Sim sim) => !Zapasy.Aktywne(sim) ? "jedzenie" : Mieso.tylkoMieso(sim) ? "mieso" : "jablko";
 
-        /// <summary>Ikona zasobu z obrazka księgi, wpisana w kwadrat `s` (kropla z zaciekami trochę wyższa). false — nie ma.</summary>
-        static bool ikonaZObrazka(IPlotno ctx, string rodzaj, double x, double y, double s)
-        {
-            if (rodzaj is not ("wiara" or "krew" or "jablko" or "zelazo" or "zloto" or "oddanie")) return false;
-            var o = KsiegaObraz.Obraz(rodzaj);
-            if (o == null) return false;
-            var bok = s * (rodzaj == "krew" ? 1.2 : rodzaj == "oddanie" ? 1.05 : 0.95);
-            var wys = o.height >= o.width ? bok : bok * o.height / o.width;
-            KsiegaObraz.Ikona(ctx, rodzaj, x, y, wys);
-            return true;
-        }
-
-        /// <summary>Oddanie: zielona pięść z obrazka księgi (21.12); bez obrazka — złożone dłonie napełnione złotem do poziomu oddania.</summary>
+        /// <summary>Oddanie: złożone dłonie, od rękawów napełnione złotem do poziomu oddania.</summary>
         static void ikonaOddania(IPlotno ctx, double x, double y, double s, double oddanie)
         {
-            if (ikonaZObrazka(ctx, "oddanie", x, y, s)) return;
             var (obrys, _) = Plyta.zlozoneDlonie();
             var k = s / 100;
             ctx.save();
@@ -353,8 +315,7 @@ namespace Trzewia.Rysunek
 
         static readonly Dictionary<string, string> NAPIS_ZASOBU = new Dictionary<string, string>
         {
-            // (21.12) małą literą — jak na obrazku księgi
-            ["wiara"] = "wiara", ["krew"] = "krew", ["jedzenie"] = "jedzenie", ["zelazo"] = "srebro", ["zloto"] = "złoto", ["oddanie"] = "oddanie",
+            ["wiara"] = "Wiara", ["krew"] = "Krew", ["jedzenie"] = "Jedzenie", ["zelazo"] = "Srebro", ["zloto"] = "Złoto", ["oddanie"] = "Oddanie",
         };
         /// <summary>Ostatnio pokazana liczba każdego zasobu — przy zmianie liczba na chwilę rośnie, obok wznosi się „+N”.</summary>
         sealed class Ostatnia { public double n, t, roznica; public bool wiecej; }
@@ -386,7 +347,7 @@ namespace Trzewia.Rysunek
         /// (−1 — bez nich: kartka się przewraca). Liczona raz na układ i stronę: leży w pamięci w pikselach ekranu, a klatka
         /// tylko ją kopiuje.
         /// </summary>
-        static void okladkaZCieniem(IPlotno ctx, Obszar k, double oprawa, int strona) => okladkaZCieniem(ctx, k, oprawa, strona, ref okladkaCien, ziarnaStrony(strona), true);
+        static void okladkaZCieniem(IPlotno ctx, Obszar k, double oprawa, int strona) => okladkaZCieniem(ctx, k, oprawa, strona, ref okladkaCien, ziarnaStrony(strona));
 
         static Odbitka? okladkaAtlasu;
         /// <summary>
@@ -395,58 +356,38 @@ namespace Trzewia.Rysunek
         /// </summary>
         public static void ksiegaAtlasu(IPlotno ctx, Obszar k, double oprawa) => okladkaZCieniem(ctx, k, oprawa, 0, ref okladkaAtlasu, (53, 71));
 
-        static void okladkaZCieniem(IPlotno ctx, Obszar k, double oprawa, int strona, ref Odbitka? pamiec, (int l, int p) ziarna, bool zObrazka = false)
+        static void okladkaZCieniem(IPlotno ctx, Obszar k, double oprawa, int strona, ref Odbitka? pamiec, (int l, int p) ziarna)
         {
-            // (21.12) księga ludu z obrazka użytkownika (KsiegaObraz): karty są w obrazku — przy każdej stronie te same
-            if (zObrazka) strona = 0;
             double x = k.x - oprawa, y = k.y - oprawa, w = k.w + oprawa * 2, h = k.h + oprawa * 2;
             var t = ctx.getTransform();
             if (t.b != 0 || t.c != 0)
             {
-                rysujOprawe(ctx, k, oprawa, strona, ziarna, zObrazka);
+                ctx.save();
+                ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+                ctx.drawImage(okladka(k.w, k.h, oprawa), x, y, w, h);
+                ctx.restore();
+                if (strona >= 0) kartyStrony(ctx, k, ziarna);
                 return;
             }
             var r = wPikselach(t, x, y, w, h, 44);
-            var klucz = $"{S(x)},{S(y)},{S(w)},{S(h)},{S(t.a)},{S(t.d)},{S(t.e)},{S(t.f)},{S(strona)},{zObrazka}";
+            var klucz = $"{S(x)},{S(y)},{S(w)},{S(h)},{S(t.a)},{S(t.d)},{S(t.e)},{S(t.f)},{S(strona)}";
             if (pamiec == null || pamiec.klucz != klucz)
             {
                 var c = pamiec?.c ?? Plotno.Nowe((int)r.W, (int)r.H);
                 c.width = (int)r.W; c.height = (int)r.H;
                 var g = c.getContext("2d");
                 g.setTransform(t.a, 0, 0, t.d, t.e - r.X, t.f - r.Y);
-                g.clearRect(x - 44, y - 44, w + 88, h + 88);
-                rysujOprawe(g, k, oprawa, strona, ziarna, zObrazka);
+                g.save();
+                g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = 16; g.shadowOffsetY = 6;
+                g.drawImage(okladka(k.w, k.h, oprawa), x, y, w, h);
+                g.restore();
+                if (strona >= 0) kartyStrony(g, k, ziarna);
                 pamiec = new Odbitka { c = c, klucz = klucz, X = r.X, Y = r.Y };
             }
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.drawImage(pamiec.c, pamiec.X, pamiec.Y);
             ctx.restore();
-        }
-
-        /// <summary>Okładka z cieniem i karty: z obrazka użytkownika (21.12) albo dawna z pergaminu.</summary>
-        static void rysujOprawe(IPlotno g, Obszar k, double oprawa, int strona, (int l, int p) ziarna, bool zObrazka)
-        {
-            double x = k.x - oprawa, y = k.y - oprawa, w = k.w + oprawa * 2, h = k.h + oprawa * 2;
-            if (zObrazka)
-            {
-                // pasy obrazka najpierw na osobnym płótnie — cień pod całością, nie pod każdym pasem (ciemne szwy)
-                var sk = Math.Max(1, Math.Abs(g.getTransform().a));
-                using var c = Plotno.Nowe((int)Math.Ceiling(w * sk), (int)Math.Ceiling(h * sk));
-                var gg = c.getContext("2d");
-                gg.scale(sk, sk);
-                KsiegaObraz.Rysuj(gg, new Obszar(0, 0, w, h));
-                g.save();
-                g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = 16; g.shadowOffsetY = 6;
-                g.drawImage(c, x, y, c.width / sk, c.height / sk);
-                g.restore();
-                return;
-            }
-            g.save();
-            g.shadowColor = "rgba(0,0,0,0.75)"; g.shadowBlur = 16; g.shadowOffsetY = 6;
-            g.drawImage(okladka(k.w, k.h, oprawa), x, y, w, h);
-            g.restore();
-            if (!zObrazka && strona >= 0) kartyStrony(g, k, ziarna);
         }
 
         // ------------------------------------------------------------------ ramki ról
@@ -467,41 +408,55 @@ namespace Trzewia.Rysunek
             napis(ctx, S(ile), x, y + r * 0.4, r * 1.15, "#fbeedd", Ink.SERIF, "center", waga: "600");
         }
 
-        /// <summary>
-        /// (21.12) Godło roli z obrazka użytkownika: czarny pierścień ociekający smołą z narzędziem roli (kilof, krzyż,
-        /// miecz), odznaka z liczbą przy pierścieniu, nazwa pod spodem. Zaznaczona rola — złota obwódka w pierścieniu
-        /// i złota nazwa; pod wskaźnikiem godło lekko rośnie; pusta rola — przygaszona.
-        /// </summary>
+        /// <summary>Ramka roli: postać narysowana na karcie w cienkiej ramce, odznaka z liczbą w rogu, nazwa pod spodem.</summary>
         static void ramkaRoli(IPlotno ctx, Sim sim, (string rola, double x, double y, double rx, double ry) m, List<Creature> lud, int zazn,
             IReadOnlyCollection<double> zaznaczeni, bool pod, double naglowek, double czas)
         {
             var ile = lud.Count;
-            double wys = m.ry * 2, szer = m.rx * 2;
-            // środek pierścienia na obrazku godła: 48% szerokości, 36% wysokości; promień — 46% szerokości
-            double kx = m.x - szer * 0.02, ky = m.y - wys * 0.14, kr = szer * 0.46;
-            var powieksz = Nastroj.plynnie("ksiega-godlo-" + m.rola, pod && ile > 0 ? 1.06 : 1, 140);
-            if (zazn > 0)
+            double x0 = m.x - m.rx, y0 = m.y - m.ry, w = m.rx * 2, h = m.ry * 2;
+            // (7.12) rysunek wprost na pergaminie — bez ciemnego tła (to wyglądało jak wgłębienie w karcie): postać z cieniem
+            // pod stopami i kreskami ziemi, wokół cienka ramka atramentem (pod wskaźnikiem mocniejsza, zaznaczona — złocona)
+            if (pod && ile > 0) { ctx.fillStyle = "rgba(110,70,30,0.1)"; ctx.fillRect(x0, y0, w, h); }
+            var wzor = lud.FirstOrDefault(c => zaznaczeni.Contains(c.id)) ?? lud.FirstOrDefault();
+            if (wzor != null)
             {
                 ctx.save();
-                var g = ctx.createRadialGradient(kx, ky, kr * 0.5, kx, ky, kr * 1.35);
-                g.addColorStop(0, Barwa.Rgba(236, 188, 80, 0.55)); g.addColorStop(1, Barwa.Rgba(236, 188, 80, 0));
-                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(kx, ky, kr * 1.35, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+                double stopy = y0 + h * 0.9;
+                ctx.save();
+                ctx.translate(m.x, stopy); ctx.scale(1, 0.2);
+                var gc = ctx.createRadialGradient(0, 0, 1, 0, 0, w * 0.4);
+                gc.addColorStop(0, Barwa.Rgba(40, 22, 8, 0.42)); gc.addColorStop(1, Barwa.Rgba(40, 22, 8, 0));
+                ctx.fillStyle = gc; ctx.fillRect(-w * 0.4, -w * 0.4, w * 0.8, w * 0.8);
+                ctx.restore();
+                ctx.strokeStyle = rgbA(INK, 0.4); ctx.lineWidth = 0.7; ctx.lineCap = "round";
+                for (int i = 0; i < 7; i++)
+                {
+                    var hx = m.x + (i - 3) * w * 0.11 + (los(hashTekstu(m.rola) + i) - 0.5) * 3; var dl = w * (0.05 + 0.05 * los(hashTekstu(m.rola) + i + 40));
+                    ctx.beginPath(); ctx.moveTo(hx - dl, stopy + 1.5 + (i % 2)); ctx.lineTo(hx + dl, stopy + 1.5 + (i % 2)); ctx.stroke();
+                }
+                ctx.translate(m.x, stopy);
+                Figury.rysujPostac(ctx, sim, Druzyna.zastepca(m.rola, wzor), h * 0.74, czas, "stoi");
                 ctx.restore();
             }
             ctx.save();
-            ctx.translate(m.x, m.y); ctx.scale(powieksz, powieksz); ctx.translate(-m.x, -m.y);
-            KsiegaObraz.Ikona(ctx, "godlo-" + m.rola, m.x, m.y, wys, ile == 0 ? 0.32 : 1);
+            ctx.lineJoin = "round";
             if (zazn > 0)
             {
-                ctx.strokeStyle = Barwa.Rgba(214, 160, 40); ctx.lineWidth = Math.Max(1.6, kr * 0.09);
-                ctx.beginPath(); ctx.arc(kx, ky, kr * 0.78, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = rgbA(INK, 0.55); ctx.lineWidth = 3; ctx.strokeRect(x0, y0, w, h);
+                ctx.strokeStyle = Barwa.Rgba(198, 146, 46); ctx.lineWidth = 1.7; ctx.strokeRect(x0, y0, w, h);
+            }
+            else
+            {
+                ctx.strokeStyle = rgbA(INK, ile == 0 ? 0.3 : pod ? 0.95 : 0.62); ctx.lineWidth = pod ? 1.5 : 1; ctx.strokeRect(x0, y0, w, h);
+                ctx.strokeStyle = rgbA(INK, ile == 0 ? 0.15 : 0.3); ctx.lineWidth = 0.6; ctx.strokeRect(x0 + 2.5, y0 + 2.5, w - 5, h - 5);
             }
             ctx.restore();
-            odznaka(ctx, kx + kr * 0.78, ky - kr * 0.78, Math.Max(8, naglowek * 0.5), ile);
+            odznaka(ctx, x0 + w - 2, y0 + 2, Math.Max(8.5, naglowek * 0.56), ile);
             var nazwa = SLud.NAZWA_ROLI_MNOGA[m.rola];
             nazwa = nazwa.Substring(0, 1).ToUpperInvariant() + nazwa.Substring(1);
-            Styl kolor = zazn > 0 ? rgbA(ZLOTO_K, 1) : ile == 0 ? rgbA(INK_SLABY, 0.7) : Barwa.Rgba(14, 10, 8);
-            napis(ctx, nazwa, m.x, m.y + m.ry + Math.Max(12, naglowek * 0.72) * 0.95, Math.Max(12, naglowek * 0.72), kolor, Ink.SERIF, "center", szer * 1.7, zazn > 0 ? "600" : "");
+            Styl kolor = zazn > 0 ? rgbA(ZLOTO_K, 1) : ile == 0 ? rgbA(INK_SLABY, 0.8) : rgbA(INK, 1);
+            napis(ctx, nazwa, m.x, y0 + h + naglowek * 1.0, Math.Max(12, naglowek * 0.72), kolor, Ink.SERIF, "center", w * 1.4, zazn > 0 ? "600" : "");
         }
 
         // ------------------------------------------------------------------ (7.12) umysł ludu i racje
@@ -702,8 +657,6 @@ namespace Trzewia.Rysunek
             public Sim sim = null!; public UkladKsiegi u = null!; public Obszar k; public double oprawa, czas;
             public (double x, double y) kursor; public IReadOnlyCollection<double> zaznaczeni = null!; public Urobki urobki = null!;
             public List<PoleKsiegi> pola = null!;
-            /// <summary>(21.12) Cała księga z oprawą — tu leży obrazek księgi.</summary>
-            public Obszar r => new Obszar(k.x - oprawa, k.y - oprawa, k.w + oprawa * 2, k.h + oprawa * 2);
             /// <summary>Ta sama karta bez wskaźnika i pól — rysunek przewracanej kartki nie reaguje na mysz.</summary>
             public Karta bezDotyku() => new Karta { sim = sim, u = u, k = k, oprawa = oprawa, czas = czas, kursor = (-1e9, -1e9), zaznaczeni = zaznaczeni, urobki = urobki, pola = new List<PoleKsiegi>() };
         }
@@ -725,10 +678,8 @@ namespace Trzewia.Rysunek
         /// </summary>
         static void przewracanaKartka(IPlotno ctx, Karta K, int z, double t)
         {
-            var k = K.k;
-            // (21.12) karty obrazka księgi; przewracana kartka — płaska, beżowa, z czarnym obrysem jak karty na obrazku
-            Obszar L = KsiegaObraz.Karta(K.r, true), P = KsiegaObraz.Karta(K.r, false);
-            var grzbiet = P.x; var cy = L.y + L.h / 2;
+            var k = K.k; var grzbiet = k.x + k.w / 2; var cy = k.y + k.h / 2;
+            Obszar L = kartaL(k), P = kartaP(k);
             var e = t * t * (3 - 2 * t);
             var kat = Math.PI * (z == 0 ? e : 1 - e);   // 0 — kartka leży na prawej, π — na lewej
             var c = Math.Cos(kat); var sn = Math.Sin(kat);
@@ -736,6 +687,8 @@ namespace Trzewia.Rysunek
             var R = naPrawej ? P : L;
             // pod kartką: lewa karta strony 0 (A) i prawa strony 1 (C); kartka to B — z przodu prawa strony 0, z tyłu
             // (odbita) lewa strony 1
+            kartaNaKsiedze(ctx, L, ZIARNO_A, true);
+            kartaNaKsiedze(ctx, P, ZIARNO_C, false);
             rysujKarte(ctx, K, 0, true);
             rysujKarte(ctx, K, 1, false);
             ctx.save();
@@ -745,7 +698,7 @@ namespace Trzewia.Rysunek
             var g1 = ctx.createLinearGradient(kraw, 0, kraw + (naPrawej ? dl : -dl), 0);
             g1.addColorStop(0, Barwa.Rgba(0, 0, 0, 0.45 * sn)); g1.addColorStop(1, Barwa.Rgba(0, 0, 0, 0));
             ctx.fillStyle = g1;
-            ctx.fillRect(naPrawej ? kraw : kraw - dl, L.y, dl, L.h);
+            ctx.fillRect(naPrawej ? kraw : kraw - dl, k.y, dl, k.h);
             var druga = naPrawej ? L : P;
             var g2 = ctx.createLinearGradient(grzbiet, 0, naPrawej ? druga.x : druga.x + druga.w, 0);
             g2.addColorStop(0, Barwa.Rgba(0, 0, 0, 0.3 * sn)); g2.addColorStop(0.35, Barwa.Rgba(0, 0, 0, 0));
@@ -754,9 +707,8 @@ namespace Trzewia.Rysunek
             ctx.translate(grzbiet, cy);
             ctx.scale(f, 1 + 0.05 * sn);
             ctx.translate(-grzbiet, -cy);
-            ctx.fillStyle = Barwa.Rgba(234, 212, 171); ctx.fillRect(R.x, R.y, R.w, R.h);
-            ctx.save(); ctx.strokeStyle = "#000"; ctx.lineWidth = 2.2 / f; ctx.strokeRect(R.x, R.y, R.w, R.h); ctx.restore();
-            ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+            kartaNaKsiedze(ctx, R, ZIARNO_B, !naPrawej);
+            sciezkaObrysu(ctx, obrysKarty(R.w, R.h, ZIARNO_B, 1), R.x, R.y, R.w, !naPrawej); ctx.clip();
             rysujKarte(ctx, K, naPrawej ? 0 : 1, !naPrawej);
             // światło: przy grzbiecie cień, w pół obrotu cała kartka ciemnieje (stoi bokiem do lampki)
             var g = ctx.createLinearGradient(grzbiet, 0, naPrawej ? R.x + R.w : R.x, 0);
@@ -764,12 +716,12 @@ namespace Trzewia.Rysunek
             g.addColorStop(1, Barwa.Rgba(0, 0, 0, 0.3 * (1 - f)));
             ctx.fillStyle = g; ctx.fillRect(R.x, R.y, R.w, R.h);
             ctx.restore();
-            // czarny brzeg kartki na zewnątrz (z boku widać jej grubość)
+            // zwęglona krawędź kartki na zewnątrz (z boku widać jej grubość)
             if (f > 0.02)
             {
                 ctx.save();
-                ctx.strokeStyle = Barwa.Rgba(0, 0, 0, 0.6 + 0.4 * sn); ctx.lineWidth = 1.6 + 0.8 * sn;
-                double hk = L.h * (1 + 0.05 * sn);
+                ctx.strokeStyle = Barwa.Rgba(22, 10, 3, 0.35 + 0.45 * sn); ctx.lineWidth = 1.2 + 0.8 * sn;
+                double hk = k.h * (1 + 0.05 * sn);
                 ctx.beginPath(); ctx.moveTo(kraw, cy - hk / 2 + 2); ctx.lineTo(kraw, cy + hk / 2 - 2); ctx.stroke();
                 ctx.restore();
             }
@@ -781,14 +733,14 @@ namespace Trzewia.Rysunek
         /// </summary>
         static void rogKartki(IPlotno ctx, Karta K, bool dalej)
         {
-            var R = KsiegaObraz.Karta(K.r, !dalej);
+            var R = dalej ? kartaP(K.k) : kartaL(K.k);
             double x = dalej ? R.x + R.w : R.x, y = R.y + R.h, kier = dalej ? -1 : 1;
             const double POLE = 34;
             double px = dalej ? x - POLE : x;
             var pod = K.kursor.x >= px && K.kursor.x <= px + POLE && K.kursor.y >= y - POLE && K.kursor.y <= y + 4;
             var s = Nastroj.plynnie(dalej ? "ksiega-rog-p" : "ksiega-rog-l", pod ? 21 : 13, 160) + (pod ? 1.2 * Math.Sin(K.czas * 0.009) : 0);
             ctx.save();
-            // pod zagiętym rogiem — następna kartka w cieniu
+            // pod zagiętym rogiem — następna, ciemniejsza i nadpalona kartka w cieniu
             ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + kier * s, y); ctx.lineTo(x, y - s); ctx.closePath();
             var gp = ctx.createLinearGradient(x, y, x + kier * s * 0.5, y - s * 0.5);
             gp.addColorStop(0, Barwa.Rgba(40, 20, 8)); gp.addColorStop(1, Barwa.Rgba(92, 62, 34));
@@ -797,16 +749,15 @@ namespace Trzewia.Rysunek
             ctx.beginPath(); ctx.moveTo(x + kier * s, y); ctx.lineTo(x, y - s); ctx.lineTo(x + kier * s, y - s); ctx.closePath();
             ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 5; ctx.shadowOffsetX = kier * 1.5; ctx.shadowOffsetY = -1.5;
             var g = ctx.createLinearGradient(x, y, x + kier * s, y - s);
-            // (21.12) beż kart z obrazka księgi
-            if (pod) { g.addColorStop(0, Barwa.Rgba(246, 230, 196)); g.addColorStop(1, Barwa.Rgba(214, 188, 140)); }
-            else { g.addColorStop(0, Barwa.Rgba(232, 210, 168)); g.addColorStop(1, Barwa.Rgba(196, 168, 120)); }
+            if (pod) { g.addColorStop(0, Barwa.Rgba(214, 186, 136)); g.addColorStop(1, Barwa.Rgba(160, 124, 78)); }
+            else { g.addColorStop(0, Barwa.Rgba(190, 160, 112)); g.addColorStop(1, Barwa.Rgba(136, 100, 60)); }
             ctx.fillStyle = g; ctx.fill();
             ctx.shadowColor = "rgba(0,0,0,0)"; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
             // zgięcie — jasna kreska; dawne brzegi kartki (teraz na rogu) — zwęglone
             ctx.beginPath(); ctx.moveTo(x + kier * s, y); ctx.lineTo(x, y - s);
             ctx.strokeStyle = pod ? Barwa.Rgba(248, 232, 196, 0.8) : Barwa.Rgba(232, 212, 172, 0.55); ctx.lineWidth = 0.9; ctx.stroke();
             ctx.beginPath(); ctx.moveTo(x + kier * s, y); ctx.lineTo(x + kier * s, y - s); ctx.lineTo(x, y - s);
-            ctx.strokeStyle = "#000"; ctx.lineWidth = pod ? 2 : 1.7; ctx.stroke();
+            ctx.strokeStyle = Barwa.Rgba(20, 8, 2, 0.9); ctx.lineWidth = pod ? 1.8 : 1.5; ctx.stroke();
             ctx.restore();
             K.pola.Add(new PoleKsiegi { akcja = "kartka", x = px, y = y - POLE, w = POLE, h = POLE + 4 });
         }
@@ -841,7 +792,7 @@ namespace Trzewia.Rysunek
             {
                 stronaUmyslu(ctx, K);
                 // (7.12) zasobów nie widać — okruchy i loty zasobów wpadają pod zagięty róg (do strony z zasobami)
-                var L = KsiegaObraz.Karta(K.r, true);
+                var L = kartaL(K.k);
                 foreach (var z in new[] { "wiara", "krew", "jedzenie", "zelazo", "zloto" }) urobki.cele[z] = (L.x + 9, L.y + L.h - 9);
             }
             if (druga) rogKartki(ctx, K, Strona == 0);
@@ -853,7 +804,7 @@ namespace Trzewia.Rysunek
         {
             var sim = K.sim; var u = K.u; var kursor = K.kursor; var zaznaczeni = K.zaznaczeni; var czas = K.czas; var pola = K.pola;
             // (12.12) na łące samouczka to pielgrzymi, nie potępieni
-            naglowekKsiegi(ctx, sim.laka ? "Twoi pielgrzymi" : "Twoi potępieni", u.lewa.x + u.lewa.w * 0.36, u.lewa.y + u.naglowek * 0.9, u.naglowek, u.lewa.w * 0.62);
+            naglowekKarty(ctx, sim.laka ? "Twoi pielgrzymi" : "Twoi potępieni", u.lewa.x + u.lewa.w / 2, u.lewa.y + u.naglowek * 0.95, u.naglowek, u.lewa.w);
             foreach (var m in u.medaliony)
             {
                 var lud = Druzyna.ludRoli(sim, m.rola); var zazn = lud.Count(c => zaznaczeni.Contains(c.id));
@@ -867,7 +818,7 @@ namespace Trzewia.Rysunek
         static void stronaZasobow(IPlotno ctx, Karta K)
         {
             var sim = K.sim; var u = K.u; var kursor = K.kursor; var czas = K.czas; var pola = K.pola; var urobki = K.urobki; var k = K.k; var oprawa = K.oprawa;
-            naglowekKsiegi(ctx, "zasoby", u.prawa.x + u.prawa.w * 0.48, u.prawa.y + u.naglowek * 0.9, u.naglowek * 1.1, u.prawa.w * 0.6);
+            naglowekKarty(ctx, "Zasoby", u.prawa.x + u.prawa.w / 2, u.prawa.y + u.naglowek * 0.95, u.naglowek, u.prawa.w);
             var R = OLTARZ.rytualy;
             double krewMax = GORA.krewMax, naRytual = new[] { R.modlitwa.krew, R.szal.krew, R.wskrzeszenie.krew, R.ofiaraKrwi.krew, R.ofiaraZycia.krew }.Where(x => x > 0).Min();
             var liczby = new Dictionary<string, double>
@@ -886,10 +837,7 @@ namespace Trzewia.Rysunek
             foreach (var z in new[] { "wiara", "krew", "jedzenie", "zelazo", "zloto", "oddanie" })
             {
                 var m = u.zasoby[z];
-                // (21.12) w prawej kolumnie nazwa i liczba z lewej strony ikony, dosunięte do niej (wyrównane do prawej)
-                var odIkony = Math.Max(6, m.s * 0.3);
-                double tx = m.tekstZLewej ? m.x - m.s * 0.5 - odIkony : m.x + m.s * 0.5 + odIkony, yN = m.y - m.pismo * 0.3, yL = m.y + m.pismo * 0.7;
-                var wyr = m.tekstZLewej ? "right" : "left";
+                double tx = m.x + m.s * 0.5 + Math.Max(6, m.s * 0.3), yN = m.y - m.pismo * 0.3, yL = m.y + m.pismo * 0.7;
                 // ikona (okruchy i loty zasobów lecą do niej), nazwa i liczba
                 if (z == "oddanie") ikonaOddania(ctx, m.x, m.y, m.s, oddanie);
                 else
@@ -897,11 +845,11 @@ namespace Trzewia.Rysunek
                     ikonaZasobu(ctx, z == "jedzenie" ? ikonaJedzenia(sim) : z, m.x, m.y, m.s, czas, z == "krew" ? (Math.Min(1, Math.Max(0, sim.krew) / krewMax), malo, sim.krew >= krewMax - 0.5) : null);
                     urobki.cele[z] = (m.x, m.y);
                 }
-                napis(ctx, NAPIS_ZASOBU[z], tx, yN, Math.Max(12.5, m.pismo * 0.78), Barwa.Rgba(14, 10, 8), Ink.SERIF, wyr, m.szer);
+                napis(ctx, NAPIS_ZASOBU[z], tx, yN, Math.Max(12.5, m.pismo * 0.74), rgbA(INK_SLABY, 1), Ink.SERIF, maxW: m.szer);
                 if (z == "oddanie")
                 {
-                    napis(ctx, $"{S(Math.Floor(oddanie * 100))}%", tx, yL, m.pismo, rgbA(dosc ? ZLOTO_K : BARWA_NA_KARCIE[z], 1), Ink.SERIF, wyr, waga: "600");
-                    obszarOddania = m.obszar;
+                    var wO = napis(ctx, $"{S(Math.Floor(oddanie * 100))}%", tx, yL, m.pismo, rgbA(dosc ? ZLOTO_K : BARWA_NA_KARCIE[z], 1), Ink.SERIF, waga: "600");
+                    obszarOddania = new Obszar(m.x - m.s / 2, m.y - m.s / 2, tx + Math.Max(wO, m.szer * 0.6) - (m.x - m.s / 2), m.s);
                     continue;
                 }
                 var n = liczby[z];
@@ -915,7 +863,7 @@ namespace Trzewia.Rysunek
                 var podbicie = blysk > 0 ? 1 + (OKRUCH.podbicie - 1) * blysk * blysk : 1;
                 if (kPuls >= 0 && kPuls < 1) podbicie *= 1 + (Visual.VisualConfig.Uderzenia.PulsSkala - 1) * Math.Sin(kPuls * Math.PI);
                 var barwa = z == "krew" && malo ? CZERWIEN_K : BARWA_NA_KARCIE[z];
-                var wLiczby = napis(ctx, S(n), tx, yL, m.pismo * podbicie, rgbA(barwa, 1), Ink.SERIF, wyr, waga: "600");
+                var wLiczby = napis(ctx, S(n), tx, yL, m.pismo * podbicie, rgbA(barwa, 1), Ink.SERIF, waga: "600");
                 // (7.12) racje: plakietka „racja 1” obok liczby jedzenia — dotknięcie otwiera okno racji
                 if (z == "jedzenie" && Racje.Aktywne(sim))
                     plakietkaRacji(ctx, sim, tx + Math.Max(wLiczby, m.pismo * 0.6) + m.pismo * 0.4, yL - m.pismo * 0.34, m.pismo, tx + m.szer + 8, kursor, k.y - oprawa - 40, u.naglowek, pola);
@@ -925,8 +873,8 @@ namespace Trzewia.Rysunek
                 if (uderzenie && kZm >= 0 && kZm < 1 && Math.Abs(st.roznica) >= progZ)
                 {
                     var a = Math.Min(1, kZm * 10) * (1 - kZm * kZm);
-                    napis(ctx, napisZmiany(st.roznica), m.tekstZLewej ? tx - wLiczby - m.pismo * 0.3 : tx + wLiczby + m.pismo * 0.3, yL - m.pismo * 0.4 * kZm, m.pismo * 0.7,
-                        st.roznica > 0 ? rgbA(BARWA_NA_KARCIE[z], a) : rgbA(CZERWIEN_K, a), Ink.SERIF, wyr, waga: "600");
+                    napis(ctx, napisZmiany(st.roznica), tx + wLiczby + m.pismo * 0.3, yL - m.pismo * 0.4 * kZm, m.pismo * 0.7,
+                        st.roznica > 0 ? rgbA(BARWA_NA_KARCIE[z], a) : rgbA(CZERWIEN_K, a), Ink.SERIF, waga: "600");
                 }
                 if (z == "krew")
                 {

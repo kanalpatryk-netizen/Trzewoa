@@ -55,7 +55,8 @@ namespace Trzewia.Rysunek
         /// <summary>Złożone dłonie oddania w księdze (prawa karta).</summary>
         public static Obszar obszarOddania(Plate p, double vh)
         {
-            return Przyciski.ukladKsiegi(Przyciski.ukladDolu(p, vh)).zasoby["oddanie"].obszar;
+            var o = Przyciski.ukladKsiegi(Przyciski.ukladDolu(p, vh)).zasoby["oddanie"];
+            return new Obszar(o.x - o.s / 2, o.y - o.s / 2, o.s + 6 + o.szer, o.s);
         }
 
         /// <summary>Spis ludu — na komputerze lewa karta księgi.</summary>
